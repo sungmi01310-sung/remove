@@ -12,8 +12,8 @@
 
 | 항목 | 상태 |
 |---|---|
-| 진행 단계 | **STEP 03 — PostgreSQL·Prisma·ERD·API 데이터 구조** (STEP 01 기획, STEP 02 개발 환경 완료) |
-| 구현 코드 | 개발 환경 + DB 기반: Health Check(DB 포함), 공통 오류·로깅, NestJS↔FastAPI 연동, Prisma 스키마(32 모델)·마이그레이션·Seed, AI 데이터 계약. **업무 API·인증·AI 기능은 미구현** |
+| 진행 단계 | **STEP 04 — 프론트엔드 디자인 시스템·홈페이지·사용자별 UI** (STEP 01 기획, STEP 02 개발 환경, STEP 03 DB·데이터 구조 완료) |
+| 구현 코드 | 개발 환경 + DB 기반(Health Check, Prisma 32 모델·마이그레이션·Seed, AI 데이터 계약) + **프론트엔드: 디자인 시스템, 서비스 소개 홈페이지, 로그인·가입 UI, 환자·치료사·관리자 화면(51개 페이지)을 가상 데이터 시연 모드로 구현.** **업무 API·인증·실제 AI 추론은 미구현** — 분석 화면은 시연 데이터로만 동작 |
 | 배포 | 없음 |
 | AI 성능 수치 | **아직 측정하지 않음** — 모든 수치는 실제 실험 후 [docs/09-ai-evaluation.md](docs/09-ai-evaluation.md)에 기록 |
 
@@ -119,21 +119,23 @@ flowchart TB
 
 ## 기능 현황
 
-범례: ⬜ 미착수 · 🟨 진행 중 · ✅ 완료(평가 포함)
+범례: ⬜ 미착수 · 🖥 시연 화면 완료(가상 데이터, 실제 기능 미연결) · 🟨 진행 중 · ✅ 완료(평가 포함)
 
 | 구분 | 기능 | 우선순위 | 상태 |
 |---|---|---|---|
-| CORE AI 01 | AI 체형 및 자세 분석 | MVP | ⬜ |
-| CORE AI 02 | 실시간 AI 재활 운동 분석 | MVP (제한된 동작 유형) | ⬜ |
+| CORE AI 01 | AI 체형 및 자세 분석 | MVP | 🖥 |
+| CORE AI 02 | 실시간 AI 재활 운동 분석 | MVP (제한된 동작 유형) | 🖥 |
 | CORE AI 03 | 딥러닝 동작 분류 모델 | 2차 | ⬜ |
-| CORE AI 04 | AI 보행 분석 | 2차 | ⬜ |
-| CORE AI 05 | AI 치료 상담 기록 자동화 (STT + SOAP 초안) | MVP | ⬜ |
-| CORE AI 06 | RAG 기반 재활 정보 어시스턴트 | 2차 | ⬜ |
+| CORE AI 04 | AI 보행 분석 | 2차 | 🖥 |
+| CORE AI 05 | AI 치료 상담 기록 자동화 (STT + SOAP 초안) | MVP | 🖥 |
+| CORE AI 06 | RAG 기반 재활 정보 어시스턴트 | 2차 | 🖥 |
 | CORE AI 07 | LangGraph AI Workflow | 2차 | ⬜ |
-| SERVICE 01 | 환자 관리 | MVP | ⬜ |
-| SERVICE 02 | 재활 계획 관리 | MVP | ⬜ |
-| SERVICE 03 | 치료사 통합 대시보드 | 2차 (MVP는 기본 목록) | ⬜ |
-| SERVICE 04 | 보고서 및 알림 | 2차 | ⬜ |
+| SERVICE 01 | 환자 관리 | MVP | 🖥 |
+| SERVICE 02 | 재활 계획 관리 | MVP | 🖥 |
+| SERVICE 03 | 치료사 통합 대시보드 | 2차 (MVP는 기본 목록) | 🖥 |
+| SERVICE 04 | 보고서 및 알림 | 2차 | 🖥 |
+
+> 🖥 표시는 STEP 04에서 **화면과 상호작용만** 가상 데이터로 구현했다는 뜻이다. AI 추론·저장·인증은 연결되지 않았다. 화면별 상태: [docs/18](docs/18-ui-screen-specification.md).
 
 ---
 
@@ -228,7 +230,8 @@ yarn db:studio            # Prisma Studio — 127.0.0.1:5555 (로컬 전용)
 
 | 확인 | URL |
 |---|---|
-| 개발 상태 화면 | http://localhost:3000 |
+| 서비스 홈 (시연 모드) | http://localhost:3000 — 체험하기 → 환자/치료사 데모 |
+| 개발 상태 화면 | http://localhost:3000/dev/status (STEP 04에서 `/` → `/dev/status`로 이동) |
 | Backend Liveness / Readiness / AI 연결 / DB | http://localhost:4000/api/v1/health/live · /health/ready · /health/ai · /health/database |
 | Swagger | http://localhost:4000/api/docs |
 | FastAPI (호스트 실행 시) | http://127.0.0.1:8000/health/live · /docs |
@@ -237,7 +240,16 @@ yarn db:studio            # Prisma Studio — 127.0.0.1:5555 (로컬 전용)
 yarn lint:frontend; yarn lint:backend; yarn typecheck
 yarn test:shared; yarn test:frontend; yarn test:backend; yarn test:database; yarn test:ai
 yarn build:frontend; yarn build:backend
+
+# E2E (frontend 빌드 후, Windows는 설치된 Edge 사용)
+$env:PLAYWRIGHT_CHANNEL="msedge"; yarn workspace @remove/frontend test:e2e
 ```
+
+### 프론트엔드 (STEP 04)
+
+- 구조·상태 관리·Demo Repository: [docs/17](docs/17-frontend-architecture.md) · 화면 목록·구현 상태: [docs/18](docs/18-ui-screen-specification.md) · 이미지 자산: [docs/19](docs/19-image-assets.md) · 검증 결과·스크린샷: [docs/20](docs/20-frontend-verification.md)
+- 환자·치료사·관리자 화면은 **가상 데이터만 쓰는 시연 모드**다. 데모 역할 선택은 인증이 아니며 서버 데이터에 접근하지 않는다. 공개 배포에서 끄려면 `NEXT_PUBLIC_DEMO_MODE=false`.
+- 폰트: Pretendard Variable (SIL OFL-1.1) 로컬 번들. 실사 사진은 아직 없으며 선 그림 일러스트로 대체 표시한다.
 
 ---
 
@@ -261,6 +273,10 @@ yarn build:frontend; yarn build:backend
 | 14 | [ERD](docs/14-erd.md) | 전체·도메인별 Mermaid ERD, 관계 검토 |
 | 15 | [AI 데이터 계약](docs/15-ai-data-contract.md) | PoseFrame·분석 결과·STT·SOAP 계약, 좌표계·단위·검증 |
 | 16 | [데이터 거버넌스](docs/16-data-governance.md) | 기관 격리, 동의, 파일·로그·삭제 정책, 실제 데이터 사용 제한 |
+| 17 | [프론트엔드 아키텍처](docs/17-frontend-architecture.md) | 폴더·Route Group, 컴포넌트 계층, 상태 관리, Demo Repository, API 연결 계획 |
+| 18 | [UI 화면 명세](docs/18-ui-screen-specification.md) | 전체 페이지·구현 상태, 사용자별 내비게이션, 핵심 AI 화면 데이터 구조 |
+| 19 | [이미지 자산](docs/19-image-assets.md) | 사용 자산·라이선스, 필요한 실사 이미지 목록·규격 |
+| 20 | [프론트엔드 검증](docs/20-frontend-verification.md) | 테스트·빌드·반응형·대비 검수 결과, 발견·해결한 문제 |
 
 ---
 

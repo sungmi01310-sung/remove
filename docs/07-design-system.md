@@ -1,6 +1,91 @@
 # 07. 디자인 시스템 및 UI/UX 가이드
 
-> 이번 단계는 가이드 문서만 작성한다. 실제 토큰 구현(Tailwind 설정)과 공통 컴포넌트는 STEP 04에서 구현한다.
+> STEP 01에서 가이드로 작성했고, **STEP 04에서 실제 토큰(Tailwind v4 `@theme`)과 공통 컴포넌트로 구현했다.** 구현 결과와 초안 대비 변경점은 아래 §0에 정리했으며, §1 이후의 원칙은 그대로 유효하다.
+> 구현 코드: `apps/frontend/src/app/globals.css`, `src/components/**` · 아키텍처: [17](17-frontend-architecture.md) · 화면 명세: [18](18-ui-screen-specification.md) · 검증: [20](20-frontend-verification.md)
+
+---
+
+## 0. STEP 04 구현 반영
+
+### 0.1 브랜드 컬러 (최종 토큰)
+
+| Tailwind 토큰 | 값 | 용도 | 초안 대비 |
+|---|---|---|---|
+| `primary` | `#1664E8` | 주요 버튼·링크·선택·차트 1번 시리즈 | 동일 |
+| `primary-hover` | `#1255C8` | hover/pressed (흰 글자 대비 6.65) | `#0F4FBF` → STEP 04 지정값 |
+| `primary-50` / `primary-100` | `#EAF2FF` / `#D6E5FF` | 정보 배경·선택 행 | Light Blue 지정값 |
+| `navy` / `navy-800` / `navy-700` / `navy-300` | `#12243B` / `#1A3150` / `#284565` / `#9FB0C6` | 헤더·사이드바·Hero·다크 패널 / 다크 배경 보조 텍스트 | 단계 추가 |
+| `canvas` | `#F6F8FB` | 앱 배경 | 동일 |
+| `surface` | `#FFFFFF` | 패널·표·입력 | 동일 |
+| `ink` | `#172B42` | 본문 (14.38:1) | 동일 |
+| `ink-2` | `#5B6B80` | 보조 텍스트 (흰 배경 5.44, canvas 5.11) | 지정값 `#64748B` 대신 진하게 조정 |
+| `ink-3` | `#5F6E85` | 캡션·플레이스홀더 (canvas 4.87) | `#64748B`는 canvas 위 4.47로 미달 → 조정 |
+| `line` / `line-strong` / `grid` | `#E2E8F0` / `#CBD5E1` / `#E8EDF3` | 구분선·입력 테두리·차트 격자 | Border 지정값 |
+| `success` / `success-50` | `#15803D` / `#ECF7EF` | 저장 완료·유효 (제한적으로만) | STEP 04 지정값 |
+| `warning` / `warning-50` | `#B45309` / `#FEF5E7` | 품질 보통·확인 필요 | STEP 04 지정값 |
+| `danger` / `danger-50` | `#DC2626` / `#FDECEC` | 오류·실패 (배지 텍스트는 `#B91C1C`, 5.66:1) | STEP 04 지정값 + 배지 대비 보정 |
+| `ai` / `ai-50` | `#5B4BC4` / `#F1EFFB` | **AI 초안 표식 전용** | 동일 |
+| (시연 표식) | `#FFF7E0` · `#FFFBEB` 배경 / `#5C3B00` · `#7A4A00` 텍스트 | 시연 모드 배너·배지·안내 | 신규 |
+
+- 민트·청록·녹색을 브랜드 색으로 쓰지 않는다. 녹색은 성공 상태에만 쓴다.
+- 차트 시리즈: `#1664E8` → `#C0397E` → `#8A6D00` 고정 순서(CVD 검증 통과), 이전 값 같은 맥락 값은 회색 `#9FB0C6`, 기준선은 `#5B6B80` 점선. 좌/우 비교는 색 + 실선/점선을 함께 쓴다.
+
+### 0.2 타이포그래피
+
+- 폰트: **Pretendard Variable**(OFL-1.1, npm `pretendard`)을 `next/font/local`로 로컬 번들. 라틴은 Pretendard 내장(Inter 기반). Fallback: `system-ui, Apple SD Gothic Neo, Malgun Gothic, Noto Sans KR`. 외부 폰트 CDN을 사용하지 않아 오프라인 CI에서도 빌드된다.
+- 스케일(모바일은 `clamp()`로 축소):
+
+| 토큰 | 크기 | 사용 |
+|---|---|---|
+| `text-hero` | 40 → 72px | 홈 Hero |
+| `text-page` | 28 → 36px | 페이지 제목 |
+| `text-section` | 24 → 32px | 섹션 제목 |
+| `text-sub` | 18 → 21px | 부제 |
+| 본문 | 15~17px (환자 화면 16~17px) | |
+| 캡션 | 12~13px (환자 화면 주요 정보에는 사용하지 않음) | |
+| `text-metric-xl` | 56px tabular | 운동 횟수 |
+
+- 숫자는 `tabular` 유틸리티(tabular-nums), 한글 줄바꿈은 `word-break: keep-all`.
+
+### 0.3 간격·모서리·그림자·레이아웃
+
+- 4px 기반 Tailwind 기본 스케일(4·8·12·16·20·24·32·40·48·64·80·96).
+- Radius: 배지 4px(`rounded-sm`), 버튼·입력 6px(`rounded-md`), 패널·모달 8px(`rounded-lg`), 이미지 컨테이너 최대 12px. 캡슐형 버튼 없음(원형은 아바타·상태 점·타임라인 점만).
+- 그림자: 모달·드롭다운·토스트·떠 있는 HUD에만 사용.
+- 최대 폭: 공개 페이지 1280px(`container-page`), 환자 1200px, 치료사 1600px, 관리자 1440px.
+- 브레이크포인트 검수: 390 · 768 · 1024 · 1440px(docs/20).
+
+### 0.4 모션
+
+메뉴·헤더 전환, 버튼 hover, Dialog fade, Drawer slide(200ms), 횟수 증가 강조(200ms scale), 진행률 너비 전환만 사용. `prefers-reduced-motion: reduce`에서는 모든 애니메이션·전환을 0.01ms로 줄인다.
+
+### 0.5 로고
+
+- `Logo`(워드마크): "RE" + 위아래로 쌓인 **두 개의 사각 점(콜론)** + "MOVE". 회복(RE)과 움직임(MOVE)을 잇는 연결점을 표현하며, 의료 십자가를 쓰지 않는다. CSS 텍스트로 구현해 작은 크기에서도 선명하다.
+- `LogoDark`(흰 배경용, 콜론 Primary) / `LogoLight`(네이비·사진 배경용, 콜론 `#7FB0FF`) / `LogoMark`(정사각 "R" + 콜론, 사이드바·파비콘용 SVG).
+
+### 0.6 컴포넌트 매핑 (§3 가이드 → 구현)
+
+| §3 가이드 | 구현 |
+|---|---|
+| Button | `Button`, `ButtonLink` (primary/secondary/ghost/danger/inverse × sm/md/lg) |
+| Input/Select/Textarea | `Input`(단위 표시), `Select`(네이티브), `Textarea`, `DatePicker`(네이티브 date), `Checkbox`, `Radio`/`RadioCard`, `Switch`, `SearchInput`, `Field`(레이블·도움말·오류 연결) |
+| DataTable | `Table` 프리미티브 + `features/therapist/patient-table`(정렬·필터·페이지네이션·모바일 목록) |
+| Panel | `Panel` |
+| Tabs | `Tabs`(underline/segmented) |
+| StatusBadge | `StatusBadge`(계획·일지·AI 작업·세션·측정·리포트·지표·모델·일정 Enum → 기호 + 라벨 + 색) |
+| MetricDisplay | `Metric`(변화량은 "+1.2°" 중립 텍스트) |
+| TrendChart / ComparisonChart | `LineChart`, `TimeSeriesChart`, `BarChart`, `DonutChart`, `ComparisonChart` + `ChartFrame` |
+| CameraStage | `CameraViewport` + `PoseCanvas` + `LandmarkOverlay` |
+| AIDraftBlock / EvidencePopover | `TherapyNoteEditor`(보라 3px 라인 + "AI 초안 · 치료사 검토 전"), `EvidenceChip`, `CitationCard` |
+| Disclaimer | `Disclaimer`, `DemoNotice`, `DemoBadge` |
+| JobProgress | `AIProcessingTimeline`, `ProgressBar`, `AnalysisStatus` |
+| EmptyState / Toast | `EmptyState`, `ErrorState`, `Toast`(성공 4초, 오류는 수동 닫기) |
+| ConsentDialog | `Dialog` 기반 카메라 사용 안내(자세 분석). 실제 동의 저장은 STEP 05 |
+
+### 0.7 §5 IA 변경
+
+STEP 04 요구 라우팅에 맞춰 경로를 조정했다(예: `/patient/exercise/:planItemId` → `/patient/motion/[id]`, `/patient/assessment` → `/patient/assessments/new`, `/patient/records` → `/patient/history`, `/therapist/review` → 대시보드 "검토 대기" + `/therapist/notes`, `/therapist/templates` → 계획 폼의 운동 선택). 최종 경로 목록은 [18 화면 명세](18-ui-screen-specification.md) §1.
 
 ---
 

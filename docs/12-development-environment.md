@@ -204,7 +204,8 @@ docker compose down                                       # 볼륨 유지 (-v �
 
 | URL | 기대 응답 |
 |---|---|
-| http://localhost:3000 | 개발 환경 상태 화면 (Frontend/Backend/AI/Readiness, 마지막 확인 시각, 새로고침) |
+| http://localhost:3000 | 서비스 소개 홈 (STEP 04). 시연 모드: 체험하기 → 환자/치료사 데모 |
+| http://localhost:3000/dev/status | 개발 환경 상태 화면 (Frontend/Backend/AI/Readiness, 마지막 확인 시각, 새로고침) — STEP 04에서 `/` → `/dev/status`로 이동 |
 | http://localhost:4000/api/v1/health/live | 200 `{status:"ok", service:"remove-backend", version, timestamp}` |
 | http://localhost:4000/api/v1/health/ready | 200 `ready` 또는 503 `not_ready` + `checks[]`(postgres·redis 필수, aiServer 선택) + `notChecked:["qdrant","object-storage"]` |
 | http://localhost:4000/api/v1/health/ai | 200 `{status:"connected", aiServerStatus:"ok", version, latencyMs}` / 503 `{status:"unavailable", service}` |

@@ -6,6 +6,12 @@
 export const publicEnv = {
   appName: process.env.NEXT_PUBLIC_APP_NAME ?? "RE:MOVE",
   apiBaseUrl: process.env.NEXT_PUBLIC_API_BASE_URL ?? "",
+  /**
+   * 시연 모드(가상 데이터 화면) 허용 여부. 기본 true.
+   * 실제 인증(STEP 05)이 연결된 공개 배포에서 "false"로 두면 환자·치료사·관리자 데모 화면 진입을 막는다.
+   * 이 값은 인증 수단이 아니다 — 데모 화면은 서버 데이터에 접근하지 않는다.
+   */
+  demoMode: process.env.NEXT_PUBLIC_DEMO_MODE !== "false",
 } as const;
 
 export function requireApiBaseUrl(): string {

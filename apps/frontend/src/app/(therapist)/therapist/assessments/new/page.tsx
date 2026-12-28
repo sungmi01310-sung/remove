@@ -1,0 +1,19 @@
+import type { Metadata } from "next";
+import { PageHeader } from "@/components/layout/page-header";
+import { DemoBadge } from "@/components/ui/demo-notice";
+import { PostureWorkspace } from "@/features/posture/posture-workspace";
+import { DEMO_PATIENT } from "@/mocks/patients";
+import { repositories } from "@/repositories";
+
+export const metadata: Metadata = { title: "새 자세 측정" };
+
+export default async function TherapistNewAssessment() {
+  const list = (await repositories.assessments.listPosture(DEMO_PATIENT.id)).sort((a, b) => b.capturedAt.localeCompare(a.capturedAt));
+  const latest = (d: "FRONT" | "SIDE" | "BACK") => list.find((a) => a.captureDirection === d);
+  return (
+    <>
+      <PageHeader title="새 자세 측정" description={`대상: ${DEMO_PATIENT.patientCode} ${DEMO_PATIENT.displayName} (시연)`} breadcrumb={[{ label: "초기 측정", href: "/therapist/assessments" }, { label: "새 측정" }]} badges={<DemoBadge label="시연: 카메라 미사용" />} />
+      <PostureWorkspace results={{ FRONT: latest("FRONT"), SIDE: latest("SIDE"), BACK: latest("BACK") }} previous={list.filter((a) => a.captureDirection === "FRONT")[1]} />
+    </>
+  );
+}

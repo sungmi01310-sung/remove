@@ -1,6 +1,6 @@
 # 11. 사용자 플로우
 
-> 화면 경로는 [07-design-system.md §5](07-design-system.md), API는 [06-api-specification.md](06-api-specification.md)를 따른다.
+> 화면 경로는 [07-design-system.md §5](07-design-system.md)(STEP 01 초안)와 [18-ui-screen-specification.md](18-ui-screen-specification.md)(STEP 04 구현 경로), API는 [06-api-specification.md](06-api-specification.md)를 따른다. STEP 04 시연 모드 화면 흐름은 §6.
 
 ---
 
@@ -258,3 +258,69 @@ flowchart LR
 ```
 
 - 기록의 공식 횟수는 **서버 재분석 값**을 기본으로 표시하되, 불일치 시 두 값을 모두 보여 주고 치료사가 판단한다(자동 보정하지 않음).
+
+---
+
+## 6. STEP 04 시연 모드 화면 흐름
+
+> STEP 04에서 구현한 화면 기준의 실제 경로와 흐름이다. 모든 환자·치료사·관리자 화면은 가상 데이터만 쓰는 **시연 모드**이며, 위 §1~5의 서버 연동 흐름(초대 코드 가입, 동의 재확인, 업로드, AIJob)은 STEP 05 이후 연결된다. 화면별 상태는 [18 화면 명세](18-ui-screen-specification.md)를 따른다.
+
+### 6.1 진입
+
+```mermaid
+flowchart LR
+    H["/ 홈"] -->|체험하기 · 서비스 체험하기 · 데모 체험하기| D["/login#demo<br/>데모 체험 영역"]
+    H -->|로그인| L["/login"]
+    L -->|형식 검증만<br/>(전송 없음)| N["안내: 실제 로그인은 STEP 05"]
+    L --> R["/register<br/>환자·치료사만 선택, 초대 코드, 필수 동의"]
+    D -->|환자 데모| P["/patient (가상 환자 01)"]
+    D -->|치료사 데모| T["/therapist (데모 치료사 A1)"]
+    F["푸터 '관리자 데모'"] --> A["/admin"]
+    P <-->|사용자 메뉴: 역할 전환| T
+    P -->|시연 모드 종료| L
+```
+
+- 데모 역할 선택은 `sessionStorage`의 화면 상태일 뿐 인증이 아니다. 서버 권한을 부여하지 않는다.
+- 모든 앱 화면 상단에 "시연 모드" 배너, 데이터 영역에 "시연 데이터" 배지가 표시된다.
+
+### 6.2 환자: 오늘의 운동 → AI 운동 분석 → 기록
+
+```mermaid
+flowchart TB
+    PH["/patient 홈<br/>오늘 운동 3개 · 1개 완료"] -->|시작| MO["/patient/motion/[planItemId]"]
+    PH -->|안내| EX["/patient/exercises/[id]"]
+    EX -->|AI 운동 분석 시작| MO
+    MO --> S0["CREATED"] -->|세션 시작| S1["IN_PROGRESS<br/>가상 시계열 재생 · 횟수·각도 갱신"]
+    S1 -->|일시 정지| SP["PAUSED (화면 상태, 서버는 IN_PROGRESS)"] -->|재개| S1
+    S1 -->|세션 종료 / 재생 끝| CK{"유효 프레임 ≥ 60%?"}
+    CK -->|예| SC["COMPLETED"]
+    CK -->|아니오| SF["FAILED (횟수 미확정)"]
+    S1 -->|취소 → 확인 Dialog| SX["CANCELLED"]
+    SC --> HI["/patient/history 수행 기록"]
+```
+
+### 6.3 환자: AI 자세 분석
+
+`/patient/assessments/new` — 촬영 방향(정면·측면·후면) 선택 → 카메라 시작 → `CAMERA_PERMISSION_REQUIRED`(권한 안내 Dialog, 카메라는 켜지 않음) → `READY` → 측정 시작 → `CAPTURING`(3초) → `PROCESSING` → `COMPLETED` 또는 `LOW_CONFIDENCE`(후면 시연 데이터, 또는 시나리오 선택) / `ERROR`(관절 미검출 시나리오). 결과 저장은 "저장되지 않음" 안내.
+
+### 6.4 치료사: 환자 확인 → 치료 일지 승인
+
+```mermaid
+flowchart TB
+    TD["/therapist 대시보드<br/>검토 대기 3건"] --> PL["/therapist/patients<br/>검색·필터·정렬·페이지"]
+    PL --> PD["/therapist/patients/[id]<br/>개요·자세 측정·운동 기록·보행·상담 및 치료 일지·재활 계획·리포트"]
+    PD -->|상담 선택| CW["/therapist/consultations/[id]<br/>상담 정보·음성 | 원문 | SOAP"]
+    TD -->|검토 대기 항목| CW
+    CW -->|근거 칩| HL["원문 구간 강조·위치 이동"]
+    CW -->|검토 요청| PR["PENDING_REVIEW"]
+    CW -->|승인 → 확인 Dialog| AP["APPROVED (치료사 승인 기록)"]
+    CW -->|반려 → 사유 5자 이상| RJ["REJECTED"]
+```
+
+### 6.5 치료사: 재활 계획 등록
+
+`/therapist/plans/new`(또는 환자 상세 → 계획 등록 `?patient=`) → 기본 정보·수행 요일 → 운동 추가·순서 변경·목표 값 입력(치료사 입력) → 임시 저장(DRAFT) 또는 활성화(확인 Dialog, ACTIVE) → `/therapist/plans` 목록에 "이번 시연에서 저장"으로 표시(새로고침 시 사라짐, 실제 저장 STEP 06).
+
+### 6.6 AI 정보 검색
+
+`/patient/assistant`, `/therapist/knowledge` — 질문 → 생성 중 상태 → `GROUNDED`(출처: 문서·버전·페이지) · `DATA` · `NO_ANSWER` · `BLOCKED`(진단·처방·약물). "(오류)" 예시 질문으로 오류 상태 확인.

@@ -1,16 +1,152 @@
 @import "tailwindcss";
 
-/* STEP 01 디자인 토큰 초안(docs/07). 공식 토큰 체계는 STEP 04에서 구현한다. */
-:root {
+/*
+ * RE:MOVE 디자인 토큰 (docs/07 §2). Tailwind v4 @theme 변수 → bg-primary, text-ink-2 같은 유틸리티로 사용.
+ * 대비 검증 값은 docs/07 §2.1 표 참고. 초기안 대비 조정: text secondary #64748B → #5B6B80 (Background 위 4.5:1 확보).
+ */
+@theme {
   --color-primary: #1664e8;
+  --color-primary-hover: #1255c8;
+  --color-primary-50: #eaf2ff;
+  --color-primary-100: #d6e5ff;
+  --color-primary-200: #a9c8fb;
+
   --color-navy: #12243b;
-  --color-bg: #f6f8fb;
+  --color-navy-800: #1a3150;
+  --color-navy-700: #284565;
+  --color-navy-300: #9fb0c6;
+
+  --color-canvas: #f6f8fb;
   --color-surface: #ffffff;
-  --color-text: #172b42;
+  --color-ink: #172b42;
+  --color-ink-2: #5b6b80;
+  --color-ink-3: #5f6e85; /* 초안 #64748B는 Background 위 4.47:1 → 조정 */
+  --color-line: #e2e8f0;
+  --color-line-strong: #cbd5e1;
+  --color-grid: #e8edf3;
+
+  --color-success: #15803d;
+  --color-success-50: #ecf7ef;
+  --color-warning: #b45309;
+  --color-warning-50: #fef5e7;
+  --color-danger: #dc2626;
+  --color-danger-50: #fdecec;
+  /* AI 생성 콘텐츠 표식 전용 (다른 용도 금지) */
+  --color-ai: #5b4bc4;
+  --color-ai-50: #f1effb;
+
+  --font-sans: var(--font-pretendard), "Pretendard", "Pretendard Variable", system-ui, -apple-system, "Segoe UI", "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
+  --font-mono: ui-monospace, "SFMono-Regular", "Cascadia Mono", "Consolas", monospace;
+
+  /* 타이포 스케일 (모바일은 clamp로 축소) */
+  --text-hero: clamp(2.5rem, 1.6rem + 3.6vw, 4.5rem);
+  --text-hero--line-height: 1.12;
+  --text-page: clamp(1.75rem, 1.4rem + 1.2vw, 2.25rem);
+  --text-page--line-height: 1.25;
+  --text-section: clamp(1.5rem, 1.25rem + 0.9vw, 2rem);
+  --text-section--line-height: 1.3;
+  --text-sub: clamp(1.125rem, 1.05rem + 0.3vw, 1.3125rem);
+  --text-sub--line-height: 1.5;
+  --text-metric-xl: 3.5rem;
+  --text-metric-xl--line-height: 1;
+
+  --shadow-sm: 0 1px 2px rgb(18 36 59 / 0.06);
+  --shadow-md: 0 4px 12px rgb(18 36 59 / 0.08);
+  --shadow-lg: 0 12px 32px rgb(18 36 59 / 0.14);
+
+  --ease-out-soft: cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 
-body {
-  background: var(--color-bg);
-  color: var(--color-text);
-  font-family: "Pretendard", system-ui, -apple-system, "Segoe UI", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    scroll-padding-top: 5rem;
+  }
+
+  body {
+    background: var(--color-canvas);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-feature-settings: "ss06";
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+
+  /* 가로 스크롤 영역 안의 sr-only(absolute) 요소가 페이지 폭을 넓히지 않도록 위치 기준을 만든다 */
+  [role="region"] {
+    position: relative;
+  }
+
+  ::selection {
+    background: var(--color-primary-100);
+  }
+
+  dialog::backdrop {
+    background: rgb(18 36 59 / 0.48);
+  }
 }
+
+@utility tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+@utility container-page {
+  width: 100%;
+  max-width: 1280px;
+  margin-inline: auto;
+  padding-inline: 1.25rem;
+  @media (width >= 768px) {
+    padding-inline: 2rem;
+  }
+}
+
+@utility container-wide {
+  width: 100%;
+  max-width: 1440px;
+  margin-inline: auto;
+  padding-inline: 1rem;
+  @media (width >= 768px) {
+    padding-inline: 1.5rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@keyframes rm-fade-in {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes rm-pulse-count {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.08); }
+  100% { transform: scale(1); }
+}
+
+@keyframes rm-indeterminate {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(250%); }
+}
+
+@keyframes rm-drawer-in {
+  from { transform: translateX(100%); }
+  to { transform: none; }
+}
+
+.animate-fade-in { animation: rm-fade-in 180ms var(--ease-out-soft); }
+.animate-count { animation: rm-pulse-count 200ms var(--ease-out-soft); }
+.animate-indeterminate { animation: rm-indeterminate 1.2s ease-in-out infinite; }
