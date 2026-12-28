@@ -1,0 +1,12 @@
+import { defineConfig } from 'vitest/config';
+
+export default defineConfig({
+  resolve: { tsconfigPaths: true },
+  test: {
+    globals: true,
+    root: './',
+    include: ['src/**/*.spec.ts', 'test/**/*.e2e-spec.ts'],
+    // 테스트는 실제 .env 파일 대신 각 테스트가 주입한 환경변수를 사용한다.
+    env: { NODE_ENV: 'test' },
+  },
+});

@@ -1,0 +1,22 @@
+{
+  "model": "GaitAnalysisResult",
+  "description": "측정 불가 값은 null",
+  "payload": {
+    "assessmentId": "01940000-0000-7000-8000-00000000b001",
+    "status": "COMPLETED",
+    "assessedStepCount": 8,
+    "cadenceEstimate": 104.2,
+    "averageCycleDurationMs": 1150,
+    "leftCycleDurationMs": 1160,
+    "rightCycleDurationMs": null,
+    "temporalAsymmetry": null,
+    "observedKneeAngleRange": 55,
+    "qualityScore": 0.83,
+    "validFrameCount": 410,
+    "modelVersion": "mediapipe-pose-landmarker-full@contract-example",
+    "algorithmVersion": "gait-1.0.0",
+    "warnings": [
+      "RIGHT_HEEL_LOW_VISIBILITY"
+    ]
+  }
+}

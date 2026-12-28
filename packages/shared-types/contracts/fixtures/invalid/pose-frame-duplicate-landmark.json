@@ -1,0 +1,48 @@
+{
+  "model": "PoseFrame",
+  "reason": "landmark index 중복",
+  "schemaDetectable": false,
+  "payload": {
+    "schemaVersion": "1.0",
+    "sessionId": "01940000-0000-7000-8000-00000000a001",
+    "frameIndex": 0,
+    "timestampOffsetMs": 0,
+    "imageWidth": 1280,
+    "imageHeight": 720,
+    "coordinateSystem": "IMAGE_NORMALIZED",
+    "landmarks": [
+      {
+        "index": 0,
+        "x": 0.3,
+        "y": 0.1,
+        "z": -0.05,
+        "visibility": 0.95,
+        "presence": 0.98
+      },
+      {
+        "index": 1,
+        "x": 0.38,
+        "y": 0.1,
+        "z": -0.05,
+        "visibility": 0.95,
+        "presence": 0.98
+      },
+      {
+        "index": 2,
+        "x": 0.45999999999999996,
+        "y": 0.1,
+        "z": -0.05,
+        "visibility": 0.95,
+        "presence": 0.98
+      },
+      {
+        "index": 0,
+        "x": 0.3,
+        "y": 0.1,
+        "z": -0.05,
+        "visibility": 0.95,
+        "presence": 0.98
+      }
+    ]
+  }
+}

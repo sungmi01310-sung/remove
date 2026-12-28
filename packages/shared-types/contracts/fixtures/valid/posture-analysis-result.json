@@ -1,0 +1,43 @@
+{
+  "model": "PostureAnalysisResult",
+  "description": "측정 불가 지표는 value=null/UNAVAILABLE",
+  "payload": {
+    "assessmentId": "01940000-0000-7000-8000-00000000b001",
+    "status": "COMPLETED",
+    "modelVersion": "mediapipe-pose-landmarker-full@contract-example",
+    "algorithmVersion": "posture-1.0.0",
+    "metrics": [
+      {
+        "metricCode": "SHOULDER_TILT",
+        "bodySide": "NONE",
+        "value": 2.1,
+        "unit": "deg",
+        "status": "VALID",
+        "confidence": 0.91,
+        "sampleCount": 80
+      },
+      {
+        "metricCode": "LEFT_KNEE_ANGLE",
+        "bodySide": "LEFT",
+        "value": null,
+        "unit": "deg",
+        "status": "UNAVAILABLE",
+        "confidence": null,
+        "sampleCount": 0
+      },
+      {
+        "metricCode": "BODY_CENTER_OFFSET",
+        "bodySide": "NONE",
+        "value": null,
+        "unit": "ratio",
+        "status": "LOW_CONFIDENCE",
+        "confidence": 0.42
+      }
+    ],
+    "validFrameCount": 80,
+    "processingTimeMs": 35,
+    "warnings": [
+      "LOWER_BODY_PARTIALLY_OUT_OF_FRAME"
+    ]
+  }
+}

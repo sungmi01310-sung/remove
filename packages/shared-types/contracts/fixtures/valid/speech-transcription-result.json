@@ -1,0 +1,30 @@
+{
+  "model": "SpeechTranscriptionResult",
+  "description": "화자 미확인 구간 speakerLabel=null, 신뢰도 미제공 null",
+  "payload": {
+    "consultationId": "01940000-0000-7000-8000-00000000c001",
+    "language": "ko",
+    "transcriptText": "어깨를 들어 올릴 때 조금 당기는 느낌이 있어요. 다음 주까지 같은 운동을 유지해 보겠습니다.",
+    "segments": [
+      {
+        "segmentIndex": 0,
+        "startOffsetMs": 0,
+        "endOffsetMs": 4200,
+        "text": "어깨를 들어 올릴 때 조금 당기는 느낌이 있어요.",
+        "speakerLabel": null,
+        "confidence": null
+      },
+      {
+        "segmentIndex": 1,
+        "startOffsetMs": 4300,
+        "endOffsetMs": 8800,
+        "text": "다음 주까지 같은 운동을 유지해 보겠습니다.",
+        "speakerLabel": "SPEAKER_1",
+        "confidence": null
+      }
+    ],
+    "modelVersion": "whisper@contract-example",
+    "processingTimeMs": 2100,
+    "warnings": []
+  }
+}

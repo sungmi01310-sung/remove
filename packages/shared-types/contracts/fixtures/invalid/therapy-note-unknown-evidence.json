@@ -1,0 +1,34 @@
+{
+  "model": "TherapyNoteResult",
+  "reason": "evidenceReferences에 없는 근거 ID",
+  "schemaDetectable": false,
+  "payload": {
+    "consultationId": "01940000-0000-7000-8000-00000000c001",
+    "subjective": {
+      "items": [
+        {
+          "text": "어깨를 들어 올릴 때 당기는 느낌이 있다고 말함.",
+          "evidenceSegmentIds": [
+            "01940000-0000-7000-8000-0000000d0000"
+          ]
+        }
+      ]
+    },
+    "objective": null,
+    "assessment": null,
+    "plan": {
+      "items": [
+        {
+          "text": "다음 주까지 같은 운동 유지.",
+          "evidenceSegmentIds": [
+            "01940000-0000-7000-8000-0000000d0001"
+          ]
+        }
+      ]
+    },
+    "evidenceReferences": [],
+    "promptVersion": "soap_v1",
+    "modelVersion": "llm@contract-example",
+    "reviewRequired": true
+  }
+}

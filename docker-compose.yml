@@ -1,0 +1,161 @@
+# RE:MOVE — 로컬 통합 개발 환경
+#
+#   기본 서비스      : docker compose up -d --build
+#                     (frontend, backend, ai-server, postgres, redis)
+#   선택 AI 인프라   : docker compose --profile ai-infra up -d qdrant object-storage
+#   DB/Redis만 실행  : docker compose up -d postgres redis   (= yarn infra:up)
+#
+# 호스트 포트 정책
+#   - frontend(3000), backend(4000)만 127.0.0.1 에 바인딩한다.
+#   - ai-server, postgres, redis, qdrant, object-storage 는 내부 네트워크 전용이다.
+#     로컬 디버깅이 필요하면 docker-compose.dev-ports.yml 을 추가로 지정한다(127.0.0.1 바인딩).
+#
+# 비밀 값은 루트 .env 에서 읽는다(.env.example 참고). 이 파일에 실제 비밀번호를 쓰지 않는다.
+
+name: remove-platform
+
+x-restart: &restart
+  restart: unless-stopped
+
+services:
+  # ── Data ───────────────────────────────────────────────
+  postgres:
+    image: postgres:17-alpine
+    <<: *restart
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-remove_db}
+      POSTGRES_USER: ${POSTGRES_USER:-remove_dev}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD를 루트 .env에 설정하세요}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 10s
+    networks: [remove-net]
+
+  redis:
+    image: redis:7.4-alpine
+    <<: *restart
+    # AOF 영속화: 이후 BullMQ 작업 상태가 컨테이너 재시작 후에도 유지되도록 한다(STEP 07).
+    command: ["redis-server", "--appendonly", "yes", "--save", "60", "1000"]
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    networks: [remove-net]
+
+  # ── Application ────────────────────────────────────────
+  ai-server:
+    build:
+      context: ./apps/ai-server
+      dockerfile: Dockerfile
+    image: remove/ai-server:dev
+    <<: *restart
+    environment:
+      APP_ENV: ${APP_ENV:-development}
+      APP_VERSION: ${APP_VERSION:-0.1.0}
+      LOG_LEVEL: ${AI_LOG_LEVEL:-INFO}
+    networks: [remove-net]
+
+  backend:
+    build:
+      context: .
+      dockerfile: apps/backend/Dockerfile
+    image: remove/backend:dev
+    <<: *restart
+    environment:
+      NODE_ENV: ${NODE_ENV:-development}
+      APP_VERSION: ${APP_VERSION:-0.1.0}
+      PORT: 4000
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+      SWAGGER_ENABLED: ${SWAGGER_ENABLED:-true}
+      FRONTEND_URL: ${FRONTEND_URL:-http://localhost:3000}
+      AI_SERVER_URL: http://ai-server:8000
+      DATABASE_URL: postgresql://${POSTGRES_USER:-remove_dev}:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD를 루트 .env에 설정하세요}@postgres:5432/${POSTGRES_DB:-remove_db}?schema=public
+      REDIS_URL: redis://redis:6379
+    ports:
+      - "127.0.0.1:4000:4000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      # AI 서버는 선택 의존성: 준비되지 않아도 backend는 기동한다(/health/ai 로 상태 확인).
+      ai-server:
+        condition: service_started
+    networks: [remove-net]
+
+  frontend:
+    build:
+      context: .
+      dockerfile: apps/frontend/Dockerfile
+      args:
+        # 브라우저가 호출할 주소(호스트 기준). Docker 서비스명(backend)을 쓰지 않는다.
+        NEXT_PUBLIC_API_BASE_URL: ${NEXT_PUBLIC_API_BASE_URL:-http://localhost:4000/api/v1}
+        NEXT_PUBLIC_APP_NAME: ${NEXT_PUBLIC_APP_NAME:-RE:MOVE}
+    image: remove/frontend:dev
+    <<: *restart
+    ports:
+      - "127.0.0.1:3000:3000"
+    depends_on:
+      backend:
+        condition: service_started
+    networks: [remove-net]
+
+  # ── Optional AI infrastructure (profile: ai-infra) ─────
+  qdrant:
+    image: qdrant/qdrant:v1.21.0
+    profiles: ["ai-infra"]
+    <<: *restart
+    volumes:
+      - qdrant-data:/qdrant/storage
+    healthcheck:
+      # 이미지에 curl이 없어 bash /dev/tcp 로 /readyz 를 확인한다.
+      test:
+        - CMD-SHELL
+        - >-
+          bash -c 'exec 3<>/dev/tcp/127.0.0.1/6333 &&
+          printf "GET /readyz HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n" >&3 &&
+          grep -q "200 OK" <&3'
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    networks: [remove-net]
+
+  # MinIO 커뮤니티 배포 중단(저장소 archived, Docker Hub 이미지 제거)으로
+  # S3 호환 오픈소스 RustFS(Apache-2.0)를 로컬 개발용 Object Storage로 사용한다. (docs/12 참고)
+  # 버킷은 기본 비공개이며, 원본 환자 영상 저장은 기본 활성화하지 않는다.
+  object-storage:
+    image: rustfs/rustfs:1.1.0
+    profiles: ["ai-infra"]
+    <<: *restart
+    environment:
+      RUSTFS_ADDRESS: 0.0.0.0:9000
+      RUSTFS_CONSOLE_ADDRESS: 0.0.0.0:9001
+      RUSTFS_CONSOLE_ENABLE: "true"
+      RUSTFS_ACCESS_KEY: ${OBJECT_STORAGE_ROOT_USER:?OBJECT_STORAGE_ROOT_USER를 루트 .env에 설정하세요}
+      RUSTFS_SECRET_KEY: ${OBJECT_STORAGE_ROOT_PASSWORD:?OBJECT_STORAGE_ROOT_PASSWORD를 루트 .env에 설정하세요}
+    volumes:
+      - object-storage-data:/data
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:9000/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    networks: [remove-net]
+
+networks:
+  remove-net:
+    driver: bridge
+
+volumes:
+  postgres-data:
+  redis-data:
+  qdrant-data:
+  object-storage-data:

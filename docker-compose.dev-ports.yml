@@ -1,0 +1,14 @@
+# 로컬 디버깅 전용 포트 바인딩(127.0.0.1 한정). 공개 인터넷에 노출하지 않는다.
+#   docker compose -f docker-compose.yml -f docker-compose.dev-ports.yml up -d postgres redis
+#   (호스트에서 yarn dev:backend 를 실행할 때 DB/Redis 접속용)
+services:
+  postgres:
+    ports: ["127.0.0.1:5432:5432"]
+  redis:
+    ports: ["127.0.0.1:6379:6379"]
+  ai-server:
+    ports: ["127.0.0.1:8000:8000"]
+  qdrant:
+    ports: ["127.0.0.1:6333:6333"]
+  object-storage:
+    ports: ["127.0.0.1:9000:9000", "127.0.0.1:9001:9001"]

@@ -1,0 +1,22 @@
+{
+  "model": "PoseFrame",
+  "reason": "NaN 좌표",
+  "schemaDetectable": false,
+  "payload": {
+    "schemaVersion": "1.0",
+    "sessionId": "01940000-0000-7000-8000-00000000a001",
+    "frameIndex": 0,
+    "timestampOffsetMs": 0,
+    "imageWidth": 1280,
+    "imageHeight": 720,
+    "coordinateSystem": "IMAGE_NORMALIZED",
+    "landmarks": [
+      {
+        "index": 0,
+        "x": NaN,
+        "y": 0.5,
+        "z": 0
+      }
+    ]
+  }
+}

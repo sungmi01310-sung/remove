@@ -1,0 +1,1267 @@
+{
+  "$defs": {
+    "AnalysisConfig": {
+      "additionalProperties": false,
+      "description": "치료사가 등록한 운동 분석 설정(버전별). AI가 처방하지 않는다.",
+      "properties": {
+        "captureDirection": {
+          "enum": [
+            "FRONT",
+            "SIDE"
+          ],
+          "title": "Capturedirection",
+          "type": "string"
+        },
+        "demoOnly": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Demoonly"
+        },
+        "direction": {
+          "anyOf": [
+            {
+              "enum": [
+                "INCREASING",
+                "DECREASING"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Direction"
+        },
+        "hysteresis": {
+          "anyOf": [
+            {
+              "maximum": 45,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Hysteresis"
+        },
+        "minRepMs": {
+          "anyOf": [
+            {
+              "maximum": 60000,
+              "minimum": 100,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Minrepms"
+        },
+        "minVisibility": {
+          "anyOf": [
+            {
+              "maximum": 1.0,
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Minvisibility"
+        },
+        "schemaVersion": {
+          "const": "1",
+          "title": "Schemaversion",
+          "type": "string"
+        },
+        "side": {
+          "anyOf": [
+            {
+              "enum": [
+                "LEFT",
+                "RIGHT",
+                "BOTH"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Side"
+        },
+        "startAngle": {
+          "anyOf": [
+            {
+              "maximum": 180,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Startangle"
+        },
+        "targetAngle": {
+          "anyOf": [
+            {
+              "maximum": 180,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Targetangle"
+        },
+        "trackedJoints": {
+          "items": {
+            "maximum": 32,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "maxItems": 33,
+          "minItems": 1,
+          "title": "Trackedjoints",
+          "type": "array"
+        }
+      },
+      "required": [
+        "schemaVersion",
+        "trackedJoints",
+        "captureDirection"
+      ],
+      "title": "AnalysisConfig",
+      "type": "object"
+    },
+    "EvidenceReference": {
+      "additionalProperties": false,
+      "properties": {
+        "endOffsetMs": {
+          "anyOf": [
+            {
+              "maximum": 86400000,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Endoffsetms"
+        },
+        "segmentId": {
+          "format": "uuid",
+          "title": "Segmentid",
+          "type": "string"
+        },
+        "startOffsetMs": {
+          "anyOf": [
+            {
+              "maximum": 86400000,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Startoffsetms"
+        }
+      },
+      "required": [
+        "segmentId"
+      ],
+      "title": "EvidenceReference",
+      "type": "object"
+    },
+    "GaitAnalysisResult": {
+      "additionalProperties": false,
+      "properties": {
+        "algorithmVersion": {
+          "maxLength": 40,
+          "minLength": 1,
+          "title": "Algorithmversion",
+          "type": "string"
+        },
+        "assessedStepCount": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Assessedstepcount"
+        },
+        "assessmentId": {
+          "format": "uuid",
+          "title": "Assessmentid",
+          "type": "string"
+        },
+        "averageCycleDurationMs": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Averagecycledurationms"
+        },
+        "cadenceEstimate": {
+          "anyOf": [
+            {
+              "maximum": 400,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Cadenceestimate"
+        },
+        "leftCycleDurationMs": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Leftcycledurationms"
+        },
+        "modelVersion": {
+          "anyOf": [
+            {
+              "maxLength": 120,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Modelversion"
+        },
+        "observedKneeAngleRange": {
+          "anyOf": [
+            {
+              "maximum": 180,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Observedkneeanglerange"
+        },
+        "qualityScore": {
+          "anyOf": [
+            {
+              "maximum": 1.0,
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Qualityscore"
+        },
+        "rightCycleDurationMs": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Rightcycledurationms"
+        },
+        "status": {
+          "enum": [
+            "COMPLETED",
+            "FAILED"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "temporalAsymmetry": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Temporalasymmetry"
+        },
+        "validFrameCount": {
+          "minimum": 0,
+          "title": "Validframecount",
+          "type": "integer"
+        },
+        "warnings": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Warnings",
+          "type": "array"
+        }
+      },
+      "required": [
+        "assessmentId",
+        "status",
+        "assessedStepCount",
+        "cadenceEstimate",
+        "averageCycleDurationMs",
+        "leftCycleDurationMs",
+        "rightCycleDurationMs",
+        "temporalAsymmetry",
+        "observedKneeAngleRange",
+        "qualityScore",
+        "validFrameCount",
+        "modelVersion",
+        "algorithmVersion"
+      ],
+      "title": "GaitAnalysisResult",
+      "type": "object"
+    },
+    "Landmark": {
+      "additionalProperties": false,
+      "description": "단일 키포인트. 좌표 단위는 PoseFrame.coordinateSystem 으로 결정된다.",
+      "properties": {
+        "index": {
+          "maximum": 32,
+          "minimum": 0,
+          "title": "Index",
+          "type": "integer"
+        },
+        "presence": {
+          "anyOf": [
+            {
+              "maximum": 1.0,
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Presence"
+        },
+        "visibility": {
+          "anyOf": [
+            {
+              "maximum": 1.0,
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Visibility"
+        },
+        "x": {
+          "title": "X",
+          "type": "number"
+        },
+        "y": {
+          "title": "Y",
+          "type": "number"
+        },
+        "z": {
+          "title": "Z",
+          "type": "number"
+        }
+      },
+      "required": [
+        "index",
+        "x",
+        "y",
+        "z"
+      ],
+      "title": "Landmark",
+      "type": "object"
+    },
+    "MetricResult": {
+      "additionalProperties": false,
+      "description": "측정값. 측정 실패는 value=null + status=UNAVAILABLE (0으로 표현하지 않음).",
+      "properties": {
+        "bodySide": {
+          "default": "NONE",
+          "enum": [
+            "LEFT",
+            "RIGHT",
+            "BILATERAL",
+            "NONE"
+          ],
+          "title": "Bodyside",
+          "type": "string"
+        },
+        "confidence": {
+          "anyOf": [
+            {
+              "maximum": 1.0,
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Confidence"
+        },
+        "metricCode": {
+          "pattern": "^[A-Z][A-Z0-9_]{1,63}$",
+          "title": "Metriccode",
+          "type": "string"
+        },
+        "sampleCount": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Samplecount"
+        },
+        "status": {
+          "enum": [
+            "VALID",
+            "LOW_CONFIDENCE",
+            "UNAVAILABLE"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "unit": {
+          "enum": [
+            "deg",
+            "ratio",
+            "normalized_coordinate",
+            "count",
+            "ms",
+            "steps_per_min",
+            "score"
+          ],
+          "title": "Unit",
+          "type": "string"
+        },
+        "value": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Value"
+        }
+      },
+      "required": [
+        "metricCode",
+        "value",
+        "unit",
+        "status"
+      ],
+      "title": "MetricResult",
+      "type": "object"
+    },
+    "MotionAnalysisRequest": {
+      "additionalProperties": false,
+      "properties": {
+        "analysisConfig": {
+          "$ref": "#/$defs/AnalysisConfig"
+        },
+        "exerciseCode": {
+          "pattern": "^[A-Z][A-Z0-9_]{1,63}$",
+          "title": "Exercisecode",
+          "type": "string"
+        },
+        "frames": {
+          "anyOf": [
+            {
+              "items": {
+                "$ref": "#/$defs/PoseFrame"
+              },
+              "maxItems": 300,
+              "minItems": 1,
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Frames"
+        },
+        "seriesRef": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/SeriesReference"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "sessionId": {
+          "format": "uuid",
+          "title": "Sessionid",
+          "type": "string"
+        }
+      },
+      "required": [
+        "sessionId",
+        "exerciseCode",
+        "analysisConfig"
+      ],
+      "title": "MotionAnalysisRequest",
+      "type": "object"
+    },
+    "MotionAnalysisResult": {
+      "additionalProperties": false,
+      "properties": {
+        "algorithmVersion": {
+          "maxLength": 40,
+          "minLength": 1,
+          "title": "Algorithmversion",
+          "type": "string"
+        },
+        "detectedRepetitions": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Detectedrepetitions"
+        },
+        "durationMs": {
+          "minimum": 0,
+          "title": "Durationms",
+          "type": "integer"
+        },
+        "metrics": {
+          "items": {
+            "$ref": "#/$defs/MetricResult"
+          },
+          "title": "Metrics",
+          "type": "array"
+        },
+        "modelVersion": {
+          "anyOf": [
+            {
+              "maxLength": 120,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Modelversion"
+        },
+        "repetitions": {
+          "items": {
+            "$ref": "#/$defs/RepetitionResult"
+          },
+          "title": "Repetitions",
+          "type": "array"
+        },
+        "sessionId": {
+          "format": "uuid",
+          "title": "Sessionid",
+          "type": "string"
+        },
+        "validFrameCount": {
+          "minimum": 0,
+          "title": "Validframecount",
+          "type": "integer"
+        },
+        "warnings": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Warnings",
+          "type": "array"
+        }
+      },
+      "required": [
+        "sessionId",
+        "detectedRepetitions",
+        "durationMs",
+        "validFrameCount",
+        "metrics",
+        "repetitions",
+        "modelVersion",
+        "algorithmVersion"
+      ],
+      "title": "MotionAnalysisResult",
+      "type": "object"
+    },
+    "PoseFrame": {
+      "additionalProperties": false,
+      "description": "한 프레임의 포즈 랜드마크.\n\n- timestampOffsetMs: 세션 시작 기준 상대 시간(ms). 서버 저장 시각과 별개다.\n- coordinateSystem:\n    IMAGE_NORMALIZED — x,y는 이미지 폭·높이로 나눈 0~1 값(프레임 밖 랜드마크는 약간 벗어날 수 있어 -1~2 허용),\n                       z는 MediaPipe 상대 깊이(단위 없음)\n    WORLD_ESTIMATED  — MediaPipe 추정 3D 좌표(미터, 엉덩이 중심 원점), 각 축 |v| ≤ 3\n  한 프레임 안에서 두 좌표계를 섞지 않는다.",
+      "properties": {
+        "coordinateSystem": {
+          "enum": [
+            "IMAGE_NORMALIZED",
+            "WORLD_ESTIMATED"
+          ],
+          "title": "Coordinatesystem",
+          "type": "string"
+        },
+        "frameIndex": {
+          "minimum": 0,
+          "title": "Frameindex",
+          "type": "integer"
+        },
+        "imageHeight": {
+          "exclusiveMinimum": 0,
+          "maximum": 8192,
+          "title": "Imageheight",
+          "type": "integer"
+        },
+        "imageWidth": {
+          "exclusiveMinimum": 0,
+          "maximum": 8192,
+          "title": "Imagewidth",
+          "type": "integer"
+        },
+        "landmarks": {
+          "items": {
+            "$ref": "#/$defs/Landmark"
+          },
+          "maxItems": 33,
+          "minItems": 1,
+          "title": "Landmarks",
+          "type": "array"
+        },
+        "schemaVersion": {
+          "const": "1.0",
+          "title": "Schemaversion",
+          "type": "string"
+        },
+        "sessionId": {
+          "format": "uuid",
+          "title": "Sessionid",
+          "type": "string"
+        },
+        "timestampOffsetMs": {
+          "maximum": 86400000,
+          "minimum": 0,
+          "title": "Timestampoffsetms",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "schemaVersion",
+        "sessionId",
+        "frameIndex",
+        "timestampOffsetMs",
+        "imageWidth",
+        "imageHeight",
+        "coordinateSystem",
+        "landmarks"
+      ],
+      "title": "PoseFrame",
+      "type": "object"
+    },
+    "PostureAnalysisRequest": {
+      "additionalProperties": false,
+      "properties": {
+        "analysisConfigVersion": {
+          "maxLength": 40,
+          "minLength": 1,
+          "title": "Analysisconfigversion",
+          "type": "string"
+        },
+        "assessmentId": {
+          "format": "uuid",
+          "title": "Assessmentid",
+          "type": "string"
+        },
+        "captureDirection": {
+          "enum": [
+            "FRONT",
+            "SIDE",
+            "BACK"
+          ],
+          "title": "Capturedirection",
+          "type": "string"
+        },
+        "frames": {
+          "items": {
+            "$ref": "#/$defs/PoseFrame"
+          },
+          "maxItems": 300,
+          "minItems": 1,
+          "title": "Frames",
+          "type": "array"
+        },
+        "requestId": {
+          "pattern": "^[A-Za-z0-9._:-]{8,128}$",
+          "title": "Requestid",
+          "type": "string"
+        }
+      },
+      "required": [
+        "requestId",
+        "assessmentId",
+        "captureDirection",
+        "frames",
+        "analysisConfigVersion"
+      ],
+      "title": "PostureAnalysisRequest",
+      "type": "object"
+    },
+    "PostureAnalysisResult": {
+      "additionalProperties": false,
+      "properties": {
+        "algorithmVersion": {
+          "maxLength": 40,
+          "minLength": 1,
+          "title": "Algorithmversion",
+          "type": "string"
+        },
+        "assessmentId": {
+          "format": "uuid",
+          "title": "Assessmentid",
+          "type": "string"
+        },
+        "metrics": {
+          "items": {
+            "$ref": "#/$defs/MetricResult"
+          },
+          "title": "Metrics",
+          "type": "array"
+        },
+        "modelVersion": {
+          "anyOf": [
+            {
+              "maxLength": 120,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Modelversion"
+        },
+        "processingTimeMs": {
+          "minimum": 0,
+          "title": "Processingtimems",
+          "type": "integer"
+        },
+        "status": {
+          "enum": [
+            "COMPLETED",
+            "FAILED"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "validFrameCount": {
+          "minimum": 0,
+          "title": "Validframecount",
+          "type": "integer"
+        },
+        "warnings": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Warnings",
+          "type": "array"
+        }
+      },
+      "required": [
+        "assessmentId",
+        "status",
+        "modelVersion",
+        "algorithmVersion",
+        "metrics",
+        "validFrameCount",
+        "processingTimeMs"
+      ],
+      "title": "PostureAnalysisResult",
+      "type": "object"
+    },
+    "RepetitionResult": {
+      "additionalProperties": false,
+      "properties": {
+        "confidence": {
+          "anyOf": [
+            {
+              "maximum": 1.0,
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Confidence"
+        },
+        "endOffsetMs": {
+          "maximum": 86400000,
+          "minimum": 0,
+          "title": "Endoffsetms",
+          "type": "integer"
+        },
+        "observedMaxAngle": {
+          "anyOf": [
+            {
+              "maximum": 180,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Observedmaxangle"
+        },
+        "observedMinAngle": {
+          "anyOf": [
+            {
+              "maximum": 180,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Observedminangle"
+        },
+        "qualityStatus": {
+          "enum": [
+            "VALID",
+            "PARTIAL",
+            "LOW_CONFIDENCE"
+          ],
+          "title": "Qualitystatus",
+          "type": "string"
+        },
+        "repetitionIndex": {
+          "minimum": 0,
+          "title": "Repetitionindex",
+          "type": "integer"
+        },
+        "similarityScore": {
+          "anyOf": [
+            {
+              "maximum": 1.0,
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Similarityscore"
+        },
+        "startOffsetMs": {
+          "maximum": 86400000,
+          "minimum": 0,
+          "title": "Startoffsetms",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "repetitionIndex",
+        "startOffsetMs",
+        "endOffsetMs",
+        "qualityStatus"
+      ],
+      "title": "RepetitionResult",
+      "type": "object"
+    },
+    "SeriesReference": {
+      "additionalProperties": false,
+      "description": "Object Storage에 저장된 시계열 파일 참조(대용량 프레임을 요청 본문에 싣지 않기 위함).",
+      "properties": {
+        "checksum": {
+          "anyOf": [
+            {
+              "pattern": "^[a-f0-9]{64}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Checksum"
+        },
+        "coordinateSystem": {
+          "enum": [
+            "IMAGE_NORMALIZED",
+            "WORLD_ESTIMATED",
+            "JOINT_ANGLE"
+          ],
+          "title": "Coordinatesystem",
+          "type": "string"
+        },
+        "format": {
+          "enum": [
+            "JSON_GZ",
+            "PARQUET",
+            "NPZ"
+          ],
+          "title": "Format",
+          "type": "string"
+        },
+        "schemaVersion": {
+          "maxLength": 40,
+          "minLength": 1,
+          "title": "Schemaversion",
+          "type": "string"
+        },
+        "storageKey": {
+          "maxLength": 1024,
+          "minLength": 1,
+          "title": "Storagekey",
+          "type": "string"
+        }
+      },
+      "required": [
+        "storageKey",
+        "format",
+        "schemaVersion",
+        "coordinateSystem"
+      ],
+      "title": "SeriesReference",
+      "type": "object"
+    },
+    "SoapItem": {
+      "additionalProperties": false,
+      "properties": {
+        "evidenceSegmentIds": {
+          "items": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Evidencesegmentids",
+          "type": "array"
+        },
+        "source": {
+          "default": "TRANSCRIPT",
+          "enum": [
+            "TRANSCRIPT",
+            "MEASUREMENT"
+          ],
+          "title": "Source",
+          "type": "string"
+        },
+        "text": {
+          "maxLength": 2000,
+          "minLength": 1,
+          "title": "Text",
+          "type": "string"
+        }
+      },
+      "required": [
+        "text",
+        "evidenceSegmentIds"
+      ],
+      "title": "SoapItem",
+      "type": "object"
+    },
+    "SoapSection": {
+      "additionalProperties": false,
+      "properties": {
+        "items": {
+          "items": {
+            "$ref": "#/$defs/SoapItem"
+          },
+          "minItems": 1,
+          "title": "Items",
+          "type": "array"
+        }
+      },
+      "required": [
+        "items"
+      ],
+      "title": "SoapSection",
+      "type": "object"
+    },
+    "SpeechTranscriptionResult": {
+      "additionalProperties": false,
+      "properties": {
+        "consultationId": {
+          "format": "uuid",
+          "title": "Consultationid",
+          "type": "string"
+        },
+        "language": {
+          "pattern": "^[a-z]{2}(-[A-Z]{2})?$",
+          "title": "Language",
+          "type": "string"
+        },
+        "modelVersion": {
+          "maxLength": 120,
+          "minLength": 1,
+          "title": "Modelversion",
+          "type": "string"
+        },
+        "processingTimeMs": {
+          "minimum": 0,
+          "title": "Processingtimems",
+          "type": "integer"
+        },
+        "segments": {
+          "items": {
+            "$ref": "#/$defs/TranscriptSegmentResult"
+          },
+          "title": "Segments",
+          "type": "array"
+        },
+        "transcriptText": {
+          "title": "Transcripttext",
+          "type": "string"
+        },
+        "warnings": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Warnings",
+          "type": "array"
+        }
+      },
+      "required": [
+        "consultationId",
+        "language",
+        "transcriptText",
+        "segments",
+        "modelVersion",
+        "processingTimeMs"
+      ],
+      "title": "SpeechTranscriptionResult",
+      "type": "object"
+    },
+    "TherapyNoteResult": {
+      "additionalProperties": false,
+      "description": "SOAP 초안. 원문에 없는 섹션은 null. 의료 기록 초안이므로 reviewRequired는 항상 true.",
+      "properties": {
+        "assessment": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/SoapSection"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "consultationId": {
+          "format": "uuid",
+          "title": "Consultationid",
+          "type": "string"
+        },
+        "evidenceReferences": {
+          "items": {
+            "$ref": "#/$defs/EvidenceReference"
+          },
+          "title": "Evidencereferences",
+          "type": "array"
+        },
+        "modelVersion": {
+          "maxLength": 120,
+          "minLength": 1,
+          "title": "Modelversion",
+          "type": "string"
+        },
+        "objective": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/SoapSection"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "plan": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/SoapSection"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "promptVersion": {
+          "maxLength": 40,
+          "minLength": 1,
+          "title": "Promptversion",
+          "type": "string"
+        },
+        "reviewRequired": {
+          "const": true,
+          "title": "Reviewrequired",
+          "type": "boolean"
+        },
+        "subjective": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/SoapSection"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "consultationId",
+        "subjective",
+        "objective",
+        "assessment",
+        "plan",
+        "evidenceReferences",
+        "promptVersion",
+        "modelVersion",
+        "reviewRequired"
+      ],
+      "title": "TherapyNoteResult",
+      "type": "object"
+    },
+    "TranscriptSegmentResult": {
+      "additionalProperties": false,
+      "properties": {
+        "confidence": {
+          "anyOf": [
+            {
+              "maximum": 1.0,
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Confidence"
+        },
+        "endOffsetMs": {
+          "maximum": 86400000,
+          "minimum": 0,
+          "title": "Endoffsetms",
+          "type": "integer"
+        },
+        "segmentIndex": {
+          "minimum": 0,
+          "title": "Segmentindex",
+          "type": "integer"
+        },
+        "speakerLabel": {
+          "anyOf": [
+            {
+              "maxLength": 40,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Speakerlabel"
+        },
+        "startOffsetMs": {
+          "maximum": 86400000,
+          "minimum": 0,
+          "title": "Startoffsetms",
+          "type": "integer"
+        },
+        "text": {
+          "maxLength": 5000,
+          "title": "Text",
+          "type": "string"
+        }
+      },
+      "required": [
+        "segmentIndex",
+        "startOffsetMs",
+        "endOffsetMs",
+        "text"
+      ],
+      "title": "TranscriptSegmentResult",
+      "type": "object"
+    }
+  },
+  "$id": "https://remove.local/schemas/ai-contract.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "Generated from apps/ai-server/app/schemas/contracts.py — do not edit by hand.",
+  "title": "RE:MOVE AI data contract",
+  "x-contract-version": "1.0",
+  "x-models": [
+    "GaitAnalysisResult",
+    "MotionAnalysisRequest",
+    "MotionAnalysisResult",
+    "PoseFrame",
+    "PostureAnalysisRequest",
+    "PostureAnalysisResult",
+    "SpeechTranscriptionResult",
+    "TherapyNoteResult"
+  ]
+}

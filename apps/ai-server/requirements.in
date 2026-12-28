@@ -1,0 +1,6 @@
+# 런타임 직접 의존성 (STEP 02). AI 라이브러리는 해당 STEP에서 추가한다.
+fastapi
+uvicorn[standard]
+pydantic
+pydantic-settings
+httpx

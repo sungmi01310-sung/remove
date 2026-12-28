@@ -1,0 +1,21 @@
+{
+  "model": "PostureAnalysisResult",
+  "reason": "VALID인데 value=null",
+  "schemaDetectable": false,
+  "payload": {
+    "assessmentId": "01940000-0000-7000-8000-00000000b001",
+    "status": "COMPLETED",
+    "modelVersion": null,
+    "algorithmVersion": "posture-1.0.0",
+    "metrics": [
+      {
+        "metricCode": "SHOULDER_TILT",
+        "value": null,
+        "unit": "deg",
+        "status": "VALID"
+      }
+    ],
+    "validFrameCount": 1,
+    "processingTimeMs": 1
+  }
+}

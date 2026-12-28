@@ -1,0 +1,45 @@
+{
+  "model": "TherapyNoteResult",
+  "reason": "reviewRequired=false (의료 기록 초안은 항상 true)",
+  "schemaDetectable": true,
+  "payload": {
+    "consultationId": "01940000-0000-7000-8000-00000000c001",
+    "subjective": {
+      "items": [
+        {
+          "text": "어깨를 들어 올릴 때 당기는 느낌이 있다고 말함.",
+          "evidenceSegmentIds": [
+            "01940000-0000-7000-8000-0000000d0000"
+          ]
+        }
+      ]
+    },
+    "objective": null,
+    "assessment": null,
+    "plan": {
+      "items": [
+        {
+          "text": "다음 주까지 같은 운동 유지.",
+          "evidenceSegmentIds": [
+            "01940000-0000-7000-8000-0000000d0001"
+          ]
+        }
+      ]
+    },
+    "evidenceReferences": [
+      {
+        "segmentId": "01940000-0000-7000-8000-0000000d0000",
+        "startOffsetMs": 0,
+        "endOffsetMs": 4200
+      },
+      {
+        "segmentId": "01940000-0000-7000-8000-0000000d0001",
+        "startOffsetMs": 4300,
+        "endOffsetMs": 8800
+      }
+    ],
+    "promptVersion": "soap_v1",
+    "modelVersion": "llm@contract-example",
+    "reviewRequired": false
+  }
+}

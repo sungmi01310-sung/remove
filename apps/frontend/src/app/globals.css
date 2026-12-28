@@ -1,0 +1,16 @@
+@import "tailwindcss";
+
+/* STEP 01 디자인 토큰 초안(docs/07). 공식 토큰 체계는 STEP 04에서 구현한다. */
+:root {
+  --color-primary: #1664e8;
+  --color-navy: #12243b;
+  --color-bg: #f6f8fb;
+  --color-surface: #ffffff;
+  --color-text: #172b42;
+}
+
+body {
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: "Pretendard", system-ui, -apple-system, "Segoe UI", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+}

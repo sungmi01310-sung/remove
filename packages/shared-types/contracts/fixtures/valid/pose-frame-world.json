@@ -1,0 +1,29 @@
+{
+  "model": "PoseFrame",
+  "description": "World 좌표(미터) 일부 랜드마크",
+  "payload": {
+    "schemaVersion": "1.0",
+    "sessionId": "01940000-0000-7000-8000-00000000a001",
+    "frameIndex": 1,
+    "timestampOffsetMs": 33,
+    "imageWidth": 1280,
+    "imageHeight": 720,
+    "coordinateSystem": "WORLD_ESTIMATED",
+    "landmarks": [
+      {
+        "index": 11,
+        "x": -0.18,
+        "y": -0.45,
+        "z": 0.02,
+        "visibility": 0.9
+      },
+      {
+        "index": 12,
+        "x": 0.17,
+        "y": -0.46,
+        "z": 0.03,
+        "visibility": 0.88
+      }
+    ]
+  }
+}

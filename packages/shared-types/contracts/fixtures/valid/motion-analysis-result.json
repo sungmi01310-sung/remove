@@ -1,0 +1,49 @@
+{
+  "model": "MotionAnalysisResult",
+  "description": "반복 2회 결과",
+  "payload": {
+    "sessionId": "01940000-0000-7000-8000-00000000a001",
+    "detectedRepetitions": 2,
+    "durationMs": 6000,
+    "validFrameCount": 170,
+    "metrics": [
+      {
+        "metricCode": "REPETITION_COUNT",
+        "value": 2,
+        "unit": "count",
+        "status": "VALID"
+      },
+      {
+        "metricCode": "OBSERVED_ANGLE_RANGE",
+        "value": 98.5,
+        "unit": "deg",
+        "status": "VALID",
+        "confidence": 0.88
+      }
+    ],
+    "repetitions": [
+      {
+        "repetitionIndex": 0,
+        "startOffsetMs": 500,
+        "endOffsetMs": 2600,
+        "observedMinAngle": 58,
+        "observedMaxAngle": 157,
+        "similarityScore": null,
+        "confidence": 0.9,
+        "qualityStatus": "VALID"
+      },
+      {
+        "repetitionIndex": 1,
+        "startOffsetMs": 3000,
+        "endOffsetMs": 5200,
+        "observedMinAngle": 61,
+        "observedMaxAngle": 156,
+        "confidence": 0.86,
+        "qualityStatus": "VALID"
+      }
+    ],
+    "modelVersion": null,
+    "algorithmVersion": "motion-py-1.0.0",
+    "warnings": []
+  }
+}

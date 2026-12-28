@@ -1,0 +1,49 @@
+{
+  "name": "remove-platform",
+  "version": "0.1.0",
+  "private": true,
+  "description": "RE:MOVE - AI-Powered Motion Analysis & Rehabilitation Platform (monorepo)",
+  "packageManager": "yarn@4.19.0",
+  "engines": {
+    "node": ">=24.0.0 <25"
+  },
+  "workspaces": [
+    "apps/frontend",
+    "apps/backend",
+    "packages/*"
+  ],
+  "scripts": {
+    "build:shared": "yarn workspace @remove/shared-types build",
+    "dev:frontend": "yarn build:shared && yarn workspace @remove/frontend dev",
+    "dev:backend": "yarn build:shared && yarn db:generate && yarn workspace @remove/backend start:dev",
+    "dev:ai": "node infrastructure/scripts/ai-server.mjs dev",
+    "dev:all": "yarn build:shared && yarn db:generate && concurrently -n frontend,backend,ai -c blue,green,magenta \"yarn workspace @remove/frontend dev\" \"yarn workspace @remove/backend start:dev\" \"node infrastructure/scripts/ai-server.mjs dev\"",
+    "build:frontend": "yarn build:shared && yarn workspace @remove/frontend build",
+    "build:backend": "yarn build:shared && yarn db:generate && yarn workspace @remove/backend build",
+    "lint:frontend": "yarn workspace @remove/frontend lint",
+    "lint:backend": "yarn workspace @remove/backend lint",
+    "test:frontend": "yarn build:shared && yarn workspace @remove/frontend test",
+    "test:backend": "yarn build:shared && yarn db:generate && yarn workspace @remove/backend test",
+    "test:ai": "node infrastructure/scripts/ai-server.mjs test",
+    "typecheck": "yarn build:shared && yarn db:generate && yarn workspaces foreach -A --exclude remove-platform run typecheck",
+    "infra:up": "docker compose -f docker-compose.yml -f docker-compose.dev-ports.yml up -d postgres redis",
+    "infra:up:ai": "docker compose -f docker-compose.yml -f docker-compose.dev-ports.yml --profile ai-infra up -d postgres redis qdrant object-storage",
+    "infra:down": "docker compose -f docker-compose.yml -f docker-compose.dev-ports.yml --profile ai-infra down",
+    "infra:logs": "docker compose -f docker-compose.yml -f docker-compose.dev-ports.yml --profile ai-infra logs -f --tail=200",
+    "db:generate": "yarn workspace @remove/backend db:generate",
+    "test:shared": "yarn workspace @remove/shared-types test",
+    "test:database": "yarn build:shared && yarn db:generate && yarn workspace @remove/backend test:database",
+    "db:format": "yarn workspace @remove/backend db:format",
+    "db:validate": "yarn workspace @remove/backend db:validate",
+    "db:migrate": "yarn workspace @remove/backend db:migrate",
+    "db:migrate:create": "yarn workspace @remove/backend db:migrate:create",
+    "db:migrate:deploy": "yarn workspace @remove/backend db:migrate:deploy",
+    "db:migrate:status": "yarn workspace @remove/backend db:migrate:status",
+    "db:drift": "yarn workspace @remove/backend db:drift",
+    "db:seed": "yarn workspace @remove/backend db:seed",
+    "db:studio": "yarn workspace @remove/backend db:studio"
+  },
+  "devDependencies": {
+    "concurrently": "10.1.0"
+  }
+}
