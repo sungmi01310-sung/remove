@@ -298,10 +298,10 @@ CI(`.github/workflows/ci.yml`)는 PR과 `main`/`develop` push에서 frontend·ba
 | FastAPI 서버 프로세스(uvicorn) 실행 | ⚠️ 미검증 | 개발 PC의 애플리케이션 제어 정책이 격리 Python의 `_ctypes` DLL을 차단. 정식 Python 3.11 설치 후 확인 필요 |
 | NestJS ↔ AI 서버 연결·장애·재연결 | ✅ 검증(대체 서버) | 실제 FastAPI 앱이 생성한 `/health/live` 응답을 반환하는 대체 HTTP 서버로 connected → unavailable → connected, Request ID 전달 확인 |
 | Frontend → NestJS | ✅ 검증 | 프로덕션 서버 200, CORS 허용/거부, 상태 패널 동작은 컴포넌트 테스트로 검증. 실제 브라우저 화면 육안 확인은 미수행 |
-| Docker Compose | ⚠️ 부분 검증 | Docker 미설치. 공식 Compose Spec 스키마 검증 통과, 이미지 태그 존재 확인. `docker compose config`·빌드·컨테이너 실행은 미검증 → CI `docker` 작업 또는 Docker 설치 후 확인 |
+| Docker Compose | 🟨 부분 검증 | GitHub Actions(run 52232367509)에서 `docker compose config --quiet`와 frontend·backend·ai-server **이미지 빌드 성공**. 컨테이너 실행·헬스체크는 미검증(개발 PC에 Docker 없음) |
 | PostgreSQL 실제 연결 성공 | ✅ 검증(STEP 03) | 로컬 PostgreSQL 18.6: `/health/database` 200, readiness postgres up |
 | Redis 실제 연결 성공 | ⚠️ 미검증 | Redis 미설치(Docker 없음). 실패 경로만 실제 소켓 테스트로 검증 |
-| GitHub Actions | ⚠️ 미실행 | 원격 저장소·push 없음 |
+| GitHub Actions | ✅ 통과 | `sungmi01310-sung/remove` main — 5개 job 성공 (run 52232367509) |
 
 ### 13.1 STEP 03 추가 검증 (2026-12-28)
 
@@ -313,5 +313,5 @@ CI(`.github/workflows/ci.yml`)는 PR과 `main`/`develop` push에서 frontend·ba
 | Seed 2회 실행 | ✅ | 두 번째 실행 후 건수 동일 |
 | DB 통합 테스트 | ✅ | 48 tests (`remove_test`) |
 | Backend 단위·e2e / shared-types / frontend / ai-server 테스트 | ✅ | 71 / 38 / 11 / 53 tests |
-| CI DB job (postgres 17 서비스 컨테이너) | ⚠️ 미실행 | 원격 저장소·push 없음 |
-| Docker 이미지에서 prisma generate 포함 빌드 | ⚠️ 미검증 | Docker 미설치(CI docker job에서 검증 예정) |
+| CI DB job (postgres 17 서비스 컨테이너) | ✅ | migrate deploy · drift · DB 통합 테스트 · AI 계약 테스트 통과(Linux) |
+| Docker 이미지에서 prisma generate 포함 빌드 | ✅ | CI docker job 통과. 첫 실행은 빈 `apps/frontend/public`이 Git에 없어 실패 → `.gitkeep` 추가로 해결 |
