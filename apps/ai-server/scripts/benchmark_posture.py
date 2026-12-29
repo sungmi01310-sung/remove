@@ -70,7 +70,9 @@ def timed(fn, repeat: int) -> dict[str, float]:  # type: ignore[no-untyped-def]
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--repeat", type=int, default=50)
-    ap.add_argument("--out", default=str(ROOT.parents[1] / "docs" / "assets" / "step09" / "16-performance-benchmark.json"))
+    ap.add_argument(
+        "--out", default=str(ROOT.parents[1] / "docs" / "assets" / "step09" / "16-performance-benchmark.json")
+    )
     args = ap.parse_args()
     cfg = DEFAULT_CONFIG
     pts = dict(BASE_FRONT)
