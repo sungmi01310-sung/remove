@@ -1,6 +1,6 @@
 """STEP 09 자세 분석 알고리즘 벤치마크(실측).
 
-  python scripts/benchmark_posture.py [--repeat 50] [--out ../../docs/assets/step09/benchmark-results.json]
+  python scripts/benchmark_posture.py [--repeat 50] [--out ../../docs/assets/step09/16-performance-benchmark.json]
 
 - 입력: 합성 정적 자세 좌표(결정적 난수 흔들림 σ=1.5px, 10 FPS)를 STEP 08 배치 형식 gzip chunk(30프레임)로 만든 것.
 - 단계별 시간: gzip 해제+JSON 파싱 / 관절·시간 전처리 / 프레임 Metric(NumPy 벡터화 vs Python 루프) / 통계 집계 / 엔진 전체.
@@ -70,7 +70,7 @@ def timed(fn, repeat: int) -> dict[str, float]:  # type: ignore[no-untyped-def]
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--repeat", type=int, default=50)
-    ap.add_argument("--out", default=str(ROOT.parents[1] / "docs" / "assets" / "step09" / "benchmark-results.json"))
+    ap.add_argument("--out", default=str(ROOT.parents[1] / "docs" / "assets" / "step09" / "16-performance-benchmark.json"))
     args = ap.parse_args()
     cfg = DEFAULT_CONFIG
     pts = dict(BASE_FRONT)

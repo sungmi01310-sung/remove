@@ -6,7 +6,7 @@
 
 - 측정: 2026-12-29T20:37:05+0900, Python 3.11.18, NumPy 2.4.6, Windows-10-10.0.26300-SP0 (AMD Ryzen 5 5600), 각 50회 반복
 - 입력: 합성 정적 자세 좌표(결정적 흔들림 σ=1.5px, 10 FPS)를 STEP 08 형식 gzip chunk(30프레임)로 만든 것. 정면 7개 Metric.
-- 방법: `python apps/ai-server/scripts/benchmark_posture.py` — 측정 전에 벡터화·루프 구현의 결과(값·사유) 일치를 먼저 확인. 원본: [`assets/step09/benchmark-results.json`](assets/step09/benchmark-results.json)
+- 방법: `python apps/ai-server/scripts/benchmark_posture.py` — 측정 전에 벡터화·루프 구현의 결과(값·사유) 일치를 먼저 확인. 원본: [`assets/step09/16-performance-benchmark.json`](assets/step09/16-performance-benchmark.json)
 - 단위: ms(중앙값), 엔진 전체는 평균 / 중앙값 / p95 / 최대
 
 | 프레임 | 압축 크기 | gzip 해제+JSON 파싱 | 관절·시간 전처리 | Metric(NumPy 벡터화) | Metric(Python 루프) | 루프/벡터화 | 통계 집계 | analyze 전체 | 엔진 전체 | 처리량(프레임/s) | 최대 메모리(KiB) |

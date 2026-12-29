@@ -1,0 +1,38 @@
+{
+  "measuredAt": "2026-12-29T11:56:41.656Z",
+  "note": "CI 실제 PostgreSQL·Redis·FastAPI·RustFS. 작업 생성→완료 시각(DB) 기준",
+  "timings": [
+    {
+      "jobId": "01a2c1a8-e10a-7005-bde3-ade2b0a109e2",
+      "frames": 80,
+      "queueWaitMs": 201,
+      "endToEndMs": 350,
+      "aiServerInferenceMs": 103,
+      "workerTotalProcessingMs": 143
+    },
+    {
+      "jobId": "01a2c1a8-e349-7569-8597-8fe701fad789",
+      "frames": 60,
+      "queueWaitMs": 124,
+      "endToEndMs": 159,
+      "aiServerInferenceMs": 21,
+      "workerTotalProcessingMs": 31
+    },
+    {
+      "jobId": "01a2c1a8-e4c6-7329-9961-b48c73e77048",
+      "frames": 80,
+      "queueWaitMs": 143,
+      "endToEndMs": 176,
+      "aiServerInferenceMs": 21,
+      "workerTotalProcessingMs": 29
+    },
+    {
+      "jobId": "01a2c1a8-e5c7-72cc-aebd-fd4de808c12c",
+      "frames": 80,
+      "queueWaitMs": 187,
+      "endToEndMs": 219,
+      "aiServerInferenceMs": 20,
+      "workerTotalProcessingMs": 28
+    }
+  ]
+}

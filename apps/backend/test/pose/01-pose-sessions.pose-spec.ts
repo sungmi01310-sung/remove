@@ -131,6 +131,19 @@ describe('Pose 좌표 기록 세션 API', () => {
       expect(s.qualitySummary).toMatchObject({ detectedFrameCount: 28, flags: { NO_POSE: 2 } });
     });
 
+    it('프레임 1개 배치(느린 추론)·긴 간격 배치도 저장(샘플링 주기 > 0 — DB CHECK)', async () => {
+      const one = batch(1, 1);
+      const r = await p1.post(`/pose-sessions/${sid}/landmark-batches`, one);
+      expect(r.status).toBe(200);
+      const two = batch(2, 2, { startIndex: 1 });
+      two.frames[1]!.relativeTimeMs = 590_000; // 590초 간격(세션 최대 600초 이내) → 0.00으로 반올림되지 않게
+      two.lastTimestampMs = 590_000;
+      expect((await p1.post(`/pose-sessions/${sid}/landmark-batches`, two)).status).toBe(200);
+      const arts = await t.prisma.motionSeriesArtifact.findMany({ where: { motionSessionId: sid }, orderBy: { sequenceNumber: 'asc' } });
+      expect(arts[0]!.sampleRate).toBe(10); // 설정된 기록 FPS(명목값)
+      expect(arts[1]!.sampleRate).toBeGreaterThan(0);
+    });
+
     it('같은 batchId·같은 내용 재전송은 replayed(중복 저장 없음), 다른 내용은 409', async () => {
       const b = batch(1);
       await p1.post(`/pose-sessions/${sid}/landmark-batches`, b);

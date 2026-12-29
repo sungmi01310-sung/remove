@@ -77,6 +77,7 @@ const SESSION_SELECT = {
   facingDirection: true,
   captureProtocolVersion: true,
   cameraMirrored: true,
+  analysisConfigSnapshot: true,
 } satisfies Prisma.MotionSessionSelect;
 type SessionRow = Prisma.MotionSessionGetPayload<{ select: typeof SESSION_SELECT }>;
 
@@ -251,7 +252,7 @@ export class PoseSessionsService {
             format: 'JSON_GZ',
             schemaVersion: batch.schemaVersion,
             coordinateSystem: 'NORMALIZED_AND_WORLD',
-            sampleRate: sampleRate(batch),
+            sampleRate: sampleRate(batch, nominalFps(session.analysisConfigSnapshot)),
             frameCount: batch.frameCount,
             // 저장 객체(gzip 바이트) SHA-256 — AI 서버가 내려받은 바이트를 이 값으로 검증한다(STEP 09)
             checksum: createHash('sha256').update(gz).digest('hex'),
@@ -558,8 +559,18 @@ function mergeQuality(prev: QualitySummary | null, add: ReturnType<typeof summar
   return { detectedFrameCount: (prev?.detectedFrameCount ?? 0) + add.detected, flags };
 }
 
-/** 배치의 실제 평균 샘플링 주기(Hz). 프레임이 1개면 0(측정 불가). */
-function sampleRate(b: LandmarkBatchRequest): number {
+/**
+ * 배치 샘플링 주기(Hz, DB CHECK: 유한값 > 0).
+ * 프레임 2개 이상: 실제 간격으로 계산(0.01 Hz 미만으로 반올림되지 않게 하한). 프레임 1개(추론이 느려 시간 간격으로 확정된 배치):
+ * 간격을 잴 수 없으므로 세션에 설정된 목표 기록 FPS(명목값)를 기록한다.
+ */
+export function sampleRate(b: LandmarkBatchRequest, nominal: number): number {
   const span = b.lastTimestampMs - b.firstTimestampMs;
-  return b.frameCount > 1 && span > 0 ? Math.round(((b.frameCount - 1) * 1000 * 100) / span) / 100 : 0;
+  if (b.frameCount > 1 && span > 0) return Math.max(0.01, Math.round(((b.frameCount - 1) * 1000 * 100) / span) / 100);
+  return nominal;
+}
+
+function nominalFps(snapshot: unknown): number {
+  const v = (snapshot as { recordingFps?: unknown } | null)?.recordingFps;
+  return typeof v === 'number' && Number.isFinite(v) && v > 0 ? v : 10;
 }
