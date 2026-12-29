@@ -191,7 +191,11 @@ class PoseEstimationEngine(AnalysisEngine):
                 min_tracking_confidence=0.5,
                 output_segmentation_masks=False,
             )
-            self._landmarker = PoseLandmarker.create_from_options(options)
+            try:
+                self._landmarker = PoseLandmarker.create_from_options(options)
+            except OSError as exc:  # 네이티브 런타임 라이브러리 없음(예: libEGL) — 엔진 비활성으로 격리
+                self._state = (False, "MEDIAPIPE_UNAVAILABLE")
+                raise AppError("ENGINE_UNAVAILABLE", status_code=422, retryable=False) from exc
             return self._landmarker
 
     def close(self) -> None:

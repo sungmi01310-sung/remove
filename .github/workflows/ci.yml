@@ -228,6 +228,9 @@ jobs:
       - name: Pose 모델·테스트 자산 내려받기 (체크섬 검증)
         working-directory: .
         run: node scripts/setup-pose-models.mjs --variants full --no-wasm
+      # mediapipe(Linux)는 그래픽 런타임 라이브러리(libEGL·GLES)를 로드한다(CPU delegate여도 필요)
+      - name: MediaPipe 런타임 시스템 라이브러리
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libegl1 libgles2 libgl1
       - run: python -m pip install -r requirements.txt -r requirements-dev.txt
       - run: python -m ruff check .
       - run: python -m ruff format --check .

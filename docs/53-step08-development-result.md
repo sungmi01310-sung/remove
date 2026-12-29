@@ -24,7 +24,7 @@
 | SDK Version | `@mediapipe/tasks-vision` 1.5.0 |
 | WASM Version | tasks-vision 1.5.0 `vision_wasm_internal.{js,wasm}`(classic Worker용, SHA-256 manifest 고정) |
 | GPU/CPU Delegate | GPU를 먼저 시도하고 실패하면 CPU(실측 환경에서 GPU 초기화 성공, CPU 강제도 측정) |
-| Python Model Version | `mediapipe` 1.5.0, 같은 `.task` 파일(FULL), IMAGE 모드·CPU |
+| Python Model Version | `mediapipe` 1.5.0, 같은 `.task` 파일(FULL), IMAGE 모드·CPU(XNNPACK). 실측 평균 22.5 ms / p95 23.3 ms |
 | License | Apache-2.0(Lite 모델 카드에서 확인. Full·Heavy 카드는 미확인) |
 
 ## 3. 실시간 추론 아키텍처
@@ -141,8 +141,8 @@
 | 구분 | Pass | Fail | Skip | Blocked |
 |---|---|---|---|---|
 | Unit: shared 66 / frontend 113 / backend 212 | 391 | 0 | 3(기존) | — |
-| Model Integration: 브라우저 실제 모델(E2E 02·03·nopose 포함) | E2E에 포함 | 0 | — | Python 실제 모델 2건(로컬 mediapipe 차단 → CI) |
-| Model Integration: Python 로직·계약 | 178 | 0 | 2 | 2(위와 같음) |
+| Model Integration: 브라우저 실제 모델(E2E 02·03·nopose 포함) | E2E에 포함 | 0 | — | — |
+| Model Integration: Python(실제 모델 2건 포함) | 180 | 0 | 0 | — |
 | API Integration: `test:pose` 40, pipeline-db 44 | 84 | 0 | 0 | 저장소는 메모리 테스트 더블(실제 S3는 CI) |
 | E2E: pose·pose-nopose | 6 | 0 | 2 | 2(05·06 저장소 필요 → CI `pose-e2e`) |
 | Regression: rehab 76 / auth 94 / database 48 / backend e2e 15 / lint·typecheck·build·drift | 233 + 정적 검사 통과 | 0 | 0 | backend type-aware lint(tsgolint 차단 → CI) |
@@ -175,12 +175,17 @@
   - 초기화 시간 표시가 0이었다: FilesetResolver는 경로만 정한다. 초기화(createFromOptions)와 다운로드·검증 시간을 분리해 측정했다.
   - uv lock 재생성 시 기존 패키지가 의도치 않게 업그레이드됨: 기존 lock을 입력으로 다시 생성해 추가만 반영했다.
   - E2E 07 실패: 서버 시각이 고정된 E2E에서 같은 환자의 철회·재동의 이력 시각이 같아졌다. 시나리오별로 환자를 분리해 해결했다.
-- 해결하지 않고 차단으로 기록: 로컬 Python mediapipe import는 애플리케이션 제어로 차단되고, 로컬 Docker는 WSL 미설치로 사용할 수 없다.
+- 로컬 Python mediapipe: 작업 초반에는 import가 애플리케이션 제어로 차단됐지만 이후 재실행에서 로드되어 실제 모델 테스트가 통과했고, 서버 처리 시간도 실측했다(FULL 평균 22.5 ms).
+- CI 첫 실행 실패 3건:
+  - Linux에서 libEGL 없음: apt로 설치(Dockerfile 포함).
+  - DTO 인스턴스 spread lint 경고: 명시적으로 필드를 복사.
+  - 동의 상태 조회가 같은 시각의 철회 행을 고르는 문제: GRANTED 행을 우선하도록 ConsentPolicy와 판단을 맞췄다.
+- 해결하지 않고 차단으로 기록: 로컬 Docker는 WSL 미설치로 사용할 수 없다.
 
 ## 15. 알려진 제한사항
 
 - 브라우저 성능 값은 클라이언트가 보고한 값이며 서버가 독립적으로 측정하지 않는다. 다른 장치는 측정하지 않았다(실제 웹캠·모바일 포함).
-- 좌표 저장 E2E(05·06)와 Python 실제 모델 테스트는 로컬 BLOCKED. 이번 푸시 후 CI 결과로 확인해야 한다.
+- 좌표 저장 E2E(05·06)는 로컬 BLOCKED(S3 저장소 없음). CI `pose-e2e` 잡 결과로 확인한다.
 - FULL·메인 스레드·GPU 벤치마크 실패(원인 미확인). GPU의 첫 추론 지연은 약 3.5초다.
 - 업로드 요청 본문은 압축하지 않는다(저장은 gzip). 오프라인 버퍼링은 하지 않는다. 메모리 상한을 넘으면 기록을 자동으로 멈춘다.
 - 동의 철회 시 이미 저장된 좌표는 자동 삭제하지 않는다(보존·삭제 정책은 후속). 사용자가 취소한 기록은 삭제한다.
@@ -203,6 +208,6 @@
 
 **COMPLETED_PARTIALLY_VERIFIED**
 
-브라우저 실제 모델 추론·검증, API·DB·동의 흐름은 로컬에서 실제로 검증했다. 다만 좌표 저장 E2E(실제 S3 저장소)와 Python 실제 모델 테스트는 로컬 환경 제약으로 BLOCKED이며, 새로 추가한 CI 잡에서 확인해야 한다. 벤치마크 1개 조건은 측정에 실패했다.
+브라우저와 Python 실제 모델 추론, API·DB·동의 흐름은 로컬에서 실제로 검증했다. 다만 좌표 저장 E2E(실제 S3 저장소)는 로컬 환경 제약(Docker 사용 불가)으로 BLOCKED이며, CI `pose-e2e` 잡에서 확인해야 한다. 벤치마크 1개 조건은 측정에 실패했다.
 
 STEP 09(AI 체형·자세 분석 알고리즘)는 사용자 요청 전까지 진행하지 않는다.

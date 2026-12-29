@@ -165,7 +165,7 @@ export class PoseSessionsService {
             startedAt: now,
             lastActivityAt: now,
             expiresAt: new Date(now.getTime() + this.config.poseSessionIdleTimeoutMs),
-            analysisConfigSnapshot: { kind: 'POSE_CAPTURE', recordingFps: dto.recordingFps, capture: { ...dto.capture }, maxSessionSeconds: this.config.poseMaxSessionSeconds },
+            analysisConfigSnapshot: { kind: 'POSE_CAPTURE', recordingFps: dto.recordingFps, capture: { width: dto.capture.width, height: dto.capture.height, frameRate: dto.capture.frameRate ?? null, mirrored: dto.capture.mirrored }, maxSessionSeconds: this.config.poseMaxSessionSeconds },
             idempotencyKey: `pose:${dto.clientRequestId}`,
           },
           select: SESSION_SELECT,
@@ -296,7 +296,19 @@ export class PoseSessionsService {
       if (dto.lastSequenceNumber !== cur.last_sequence_number) throw PoseErrors.incomplete(`server_${cur.last_sequence_number}`);
       if (cur.stored_batch_count === 0) throw PoseErrors.incomplete('no_batches');
       const now = this.clock.now();
-      const stats: PoseClientStats & { provenance: 'CLIENT_REPORTED' } = { ...dto.clientStats, provenance: 'CLIENT_REPORTED' };
+      const c = dto.clientStats;
+      const stats: PoseClientStats & { provenance: 'CLIENT_REPORTED' } = {
+        inferenceFrameCount: c.inferenceFrameCount,
+        detectedFrameCount: c.detectedFrameCount,
+        droppedFrameCount: c.droppedFrameCount,
+        recordedFrameCount: c.recordedFrameCount,
+        averageInferenceFps: c.averageInferenceFps,
+        averageInferenceDurationMs: c.averageInferenceDurationMs,
+        p95InferenceDurationMs: c.p95InferenceDurationMs,
+        averageRenderFps: c.averageRenderFps,
+        segmentCount: c.segmentCount,
+        provenance: 'CLIENT_REPORTED',
+      };
       const done = await tx.motionSession.update({
         where: { id: session.id },
         data: {

@@ -23,11 +23,12 @@ export class ConsentsService {
   async status(ctx: AuthContext, patientId: string): Promise<ConsentView[]> {
     const rows = await this.prisma.consent.findMany({
       where: { organizationId: ctx.organizationId, patientId },
-      orderBy: { grantedAt: 'desc' },
+      orderBy: [{ grantedAt: 'desc' }, { id: 'desc' }],
       select: { consentType: true, status: true, policyVersion: true, grantedAt: true, revokedAt: true },
     });
     return CONSENT_TYPES.map((t) => {
-      const latest = rows.find((r) => r.consentType === t);
+      // 유효한(GRANTED) 행이 있으면 그 행 — ConsentPolicy.hasActive와 같은 판단. 같은 시각 이력(고정 시각 테스트 등)에서도 철회 행을 고르지 않는다
+      const latest = rows.find((r) => r.consentType === t && r.status === 'GRANTED') ?? rows.find((r) => r.consentType === t);
       return latest
         ? { consentType: t, status: latest.status, policyVersion: latest.policyVersion, grantedAt: latest.grantedAt.toISOString(), revokedAt: latest.revokedAt?.toISOString() ?? null }
         : { consentType: t, status: 'NONE', policyVersion: null, grantedAt: null, revokedAt: null };

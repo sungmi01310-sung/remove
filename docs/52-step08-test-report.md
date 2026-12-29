@@ -13,7 +13,7 @@
 | Backend Pose 통합 | `test:pose` | 40 passed | 실제 PostgreSQL. 저장소는 **메모리 테스트 더블**(실제 S3 아님) |
 | Backend 회귀 | rehab 76 / auth 94 / pipeline-db 44 / database 48 / e2e 15 | 전부 통과 | database 테스트의 테이블 수·최신 migration 기대값만 STEP 08 반영 |
 | Prisma drift | `yarn db:drift` | No difference | migration 2개 추가(enum 값 / 테이블·CHECK·트리거) |
-| Python | `pytest` | 178 passed, **2 skipped(BLOCKED)** | 실제 모델 테스트 2건: 로컬 mediapipe import가 애플리케이션 제어로 차단 → CI에서 skip 금지 설정 |
+| Python | `pytest` | **180 passed** | 실제 MediaPipe 모델 테스트 2건 포함(공식 이미지 → 공식 기대 좌표 오차 < 0.03, 빈 화면 → NO_POSE). 작업 초반에는 mediapipe import가 애플리케이션 제어로 차단되어 skip(BLOCKED)이었으나 이후 재실행에서 로드되어 통과. CI는 skip 금지 설정 |
 | Python lint | ruff check / format | 통과 | 계약 스키마 export --check 통과 |
 | 브라우저 E2E(실제 모델) | `playwright test --project=pose --project=pose-nopose` | **6 passed, 2 skipped(BLOCKED)** | 05·06(좌표 저장)은 S3 저장소 필요 → CI `pose-e2e` 잡(RustFS) |
 | Type-aware lint(backend) | `yarn lint` | BLOCKED(로컬) | tsgolint.exe 실행이 애플리케이션 제어로 차단. oxlint 기본 규칙은 통과, CI에서 실행 |
@@ -37,7 +37,8 @@
 
 ## 4. 차단(BLOCKED)·미검증 항목
 
-- 로컬 Python mediapipe 실제 추론(애플리케이션 제어) → CI `ai-server` 잡(`POSE_REAL_MODEL_REQUIRED=1`).
+- (해소) 로컬 Python mediapipe 실제 추론: 초반 차단 → 재실행에서 통과. CI 첫 실행은 Linux에 libEGL이 없어 실패 → 시스템 라이브러리 설치 단계 추가.
 - 로컬 S3 저장소(Docker 엔진 사용 불가 — WSL 미설치) → CI `pose-e2e` 잡(RustFS). 백엔드 Pose 통합 테스트는 메모리 테스트 더블.
+- CI 첫 실행(52500092946) 실패 3건과 조치: ① backend type-aware lint 경고(DTO 인스턴스 spread) → 명시적 필드 복사, ② Python 실제 모델 테스트 `libEGL.so.1` 없음 → apt 설치(Dockerfile 포함), ③ pose-e2e 05·06 → E2E 고정 시각에서 같은 시각의 철회·재동의 이력 중 철회 행을 상태로 표시하던 문제(동의 상태 조회가 ConsentPolicy와 다른 판단) → GRANTED 행 우선 + id 보조 정렬로 수정.
 - 이번 작업에서 추가한 CI 잡(`pose-e2e`, ai-server 실제 모델 단계)의 실제 실행 결과는 푸시 후 GitHub Actions에서 확인해야 한다(이 문서 작성 시점 미확인).
 - 벤치마크 1개 조건(FULL·메인 스레드·GPU) 측정 실패.

@@ -15,7 +15,7 @@ RUN useradd --create-home --uid 10001 appuser
 # STEP 08: mediapipe → opencv-contrib-python 런타임 라이브러리(libGL·GLib). 모델 파일은 이미지에 넣지 않는다
 # (scripts/setup-pose-models.mjs로 받아 AI_POSE_MODEL_DIR로 마운트).
 RUN apt-get update \
- && apt-get install -y --no-install-recommends libgl1 libglib2.0-0 \
+ && apt-get install -y --no-install-recommends libgl1 libglib2.0-0 libegl1 libgles2 \
  && rm -rf /var/lib/apt/lists/*
 
 COPY requirements.txt ./

@@ -42,7 +42,17 @@
 - 요청 본문은 현재 압축하지 않는다(서버가 gzip 저장). 업로드 대역폭이 문제가 되면 요청 압축은 후속 과제.
 - 배치 크기(약 200 KB)는 서버 한도(`POSE_MAX_BATCH_BYTES` 1 MiB, 60프레임) 안이다.
 
-## 4. 측정하지 않은 항목
+## 4. 서버 MediaPipe(IMAGE 모드, CPU) 처리 시간 (실측)
+
+`PoseEstimationEngine.run()` 직접 호출(HTTP·Queue 제외), 공식 테스트 이미지 1000×667, 30회. 원본: [`assets/step08/server-benchmark.json`](assets/step08/server-benchmark.json)
+
+| 모델 | 평균 | 중앙값 | p95 | 첫 실행(로드·초기화 포함) |
+|---|---|---|---|---|
+| LITE | 18.57 ms | 18.53 ms | 19.25 ms | 851 ms(mediapipe 최초 import 포함) |
+| FULL | 22.51 ms | 22.35 ms | 23.34 ms | 135 ms |
+
+서버 엔진은 진단용(허가된 테스트 이미지)이며 실시간 경로가 아니다.
+
+## 5. 측정하지 않은 항목
 
 - 실제 모바일 기기, 다른 GPU, 실제 웹캠(가짜 카메라만 사용), 장시간(10분) 연속 기록의 메모리 추이.
-- 서버 측 MediaPipe(IMAGE 모드) 처리 시간: 로컬은 애플리케이션 제어로 mediapipe 네이티브 라이브러리 로드가 차단되어 미측정(BLOCKED). CI(Linux)의 실제 모델 테스트가 실행 여부를 검증한다.

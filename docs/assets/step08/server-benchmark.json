@@ -1,0 +1,8 @@
+{
+  "measuredAt": "2026-12-29",
+  "note": "FastAPI PoseEstimationEngine.run() 직접 호출(HTTP 제외), Windows 11 · Ryzen 5 5600 · mediapipe 1.5.0 CPU(XNNPACK). 입력 pose.jpg(1000×667, Apache-2.0). firstRunTotalMs는 모델 로드·초기화 포함(LITE 값은 mediapipe 최초 import 비용 포함).",
+  "results": {
+    "LITE": { "firstRunTotalMs": 851.2, "n": 30, "meanMs": 18.57, "medianMs": 18.53, "p95Ms": 19.25, "detectedPoseCount": 1, "sdk": "1.5.0" },
+    "FULL": { "firstRunTotalMs": 135.3, "n": 30, "meanMs": 22.51, "medianMs": 22.35, "p95Ms": 23.34, "detectedPoseCount": 1, "sdk": "1.5.0" }
+  }
+}
