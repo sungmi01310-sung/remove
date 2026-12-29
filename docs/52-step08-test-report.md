@@ -41,5 +41,5 @@
 - 로컬 S3 저장소(Docker 엔진 사용 불가 — WSL 미설치) → CI `pose-e2e` 잡(RustFS). 백엔드 Pose 통합 테스트는 메모리 테스트 더블.
 - CI 첫 실행(52500092946) 실패 3건과 조치: ① backend type-aware lint 경고(DTO 인스턴스 spread) → 명시적 필드 복사, ② Python 실제 모델 테스트 `libEGL.so.1` 없음 → apt 설치(Dockerfile 포함), ③ pose-e2e 05·06 → E2E 고정 시각에서 같은 시각의 철회·재동의 이력 중 철회 행을 상태로 표시하던 문제(동의 상태 조회가 ConsentPolicy와 다른 판단) → GRANTED 행 우선 + id 보조 정렬로 수정.
 - CI 두 번째 실행(52502340777): AI Server 실제 모델 테스트 통과(Linux), pose-e2e 05(실제 RustFS 저장) 통과. 06 실패 → 기록 중 동의 패널 버튼을 비활성화해 **기록 중 철회가 불가능하던 버그** 발견 → 철회는 항상 가능하도록 수정.
-- 이번 작업에서 추가한 CI 잡(`pose-e2e`, ai-server 실제 모델 단계)의 실제 실행 결과는 푸시 후 GitHub Actions에서 확인해야 한다(이 문서 작성 시점 미확인).
+- **CI 최종 실행 52503830140: 7개 잡 모두 성공.** pose-e2e(Chromium·가짜 카메라·실제 모델·RustFS) 8/8 통과(01~07 + 미검출, 05 실제 저장·06 기록 중 철회 포함), AI Server 실제 MediaPipe 모델 테스트 통과(skip 금지).
 - 벤치마크 1개 조건(FULL·메인 스레드·GPU) 측정 실패.

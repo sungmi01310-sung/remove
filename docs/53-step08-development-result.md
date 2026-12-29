@@ -144,11 +144,11 @@
 | Model Integration: 브라우저 실제 모델(E2E 02·03·nopose 포함) | E2E에 포함 | 0 | — | — |
 | Model Integration: Python(실제 모델 2건 포함) | 180 | 0 | 0 | — |
 | API Integration: `test:pose` 40, pipeline-db 44 | 84 | 0 | 0 | 저장소는 메모리 테스트 더블(실제 S3는 CI) |
-| E2E: pose·pose-nopose | 6 | 0 | 2 | 2(05·06 저장소 필요 → CI `pose-e2e`) |
+| E2E: pose·pose-nopose | 로컬 6 / **CI 8** | 0 | 로컬 2 | 로컬 05·06(저장소 없음) → CI에서 실제 RustFS로 통과 |
 | Regression: rehab 76 / auth 94 / database 48 / backend e2e 15 / lint·typecheck·build·drift | 233 + 정적 검사 통과 | 0 | 0 | backend type-aware lint(tsgolint 차단 → CI) |
 
 - Mock 테스트(카메라·fetch·AI 서버 스텁·메모리 저장소)는 모델 통합 검증으로 계산하지 않았다.
-- 새 CI 잡(`pose-e2e`, ai-server 실제 모델 단계)의 결과는 푸시 후 GitHub Actions에서 확인해야 한다.
+- CI 최종 실행 52503830140: 7개 잡 모두 성공(pose-e2e 8/8, AI Server 실제 모델 테스트 포함).
 
 ## 13. 사용자 직접 확인 방법
 
@@ -186,7 +186,7 @@
 ## 15. 알려진 제한사항
 
 - 브라우저 성능 값은 클라이언트가 보고한 값이며 서버가 독립적으로 측정하지 않는다. 다른 장치는 측정하지 않았다(실제 웹캠·모바일 포함).
-- 좌표 저장 E2E(05·06)는 로컬 BLOCKED(S3 저장소 없음). CI `pose-e2e` 잡 결과로 확인한다.
+- 좌표 저장 E2E(05·06)는 로컬에서 실행할 수 없다(S3 저장소 없음, Docker 사용 불가). CI에서는 실제 RustFS로 통과했다.
 - FULL·메인 스레드·GPU 벤치마크 실패(원인 미확인). GPU의 첫 추론 지연은 약 3.5초다.
 - 업로드 요청 본문은 압축하지 않는다(저장은 gzip). 오프라인 버퍼링은 하지 않는다. 메모리 상한을 넘으면 기록을 자동으로 멈춘다.
 - 동의 철회 시 이미 저장된 좌표는 자동 삭제하지 않는다(보존·삭제 정책은 후속). 사용자가 취소한 기록은 삭제한다.
@@ -207,8 +207,14 @@
 
 ## 17. STEP 08 완료 상태
 
-**COMPLETED_PARTIALLY_VERIFIED**
+**COMPLETED_VERIFIED**
 
-브라우저와 Python 실제 모델 추론, API·DB·동의 흐름은 로컬에서 실제로 검증했다. 다만 좌표 저장 E2E(실제 S3 저장소)는 로컬 환경 제약(Docker 사용 불가)으로 BLOCKED이며, CI `pose-e2e` 잡에서 확인해야 한다. 벤치마크 1개 조건은 측정에 실패했다.
+검증한 내용:
+- 브라우저와 Python 실제 모델 추론, 좌표 기록 API·DB·동의 흐름을 로컬과 CI에서 실제로 실행해 검증했다.
+- 실제 S3 저장소(RustFS)를 쓰는 좌표 기록 E2E는 CI에서 통과했다(최종 CI 7개 잡 성공).
+
+남은 한계(문서 15번 참고):
+- 벤치마크 8개 조건 중 1개(FULL·메인 스레드·GPU)는 측정에 실패했다.
+- 실제 웹캠·모바일 기기는 검증하지 않았다.
 
 STEP 09(AI 체형·자세 분석 알고리즘)는 사용자 요청 전까지 진행하지 않는다.
