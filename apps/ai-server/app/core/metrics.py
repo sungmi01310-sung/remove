@@ -29,6 +29,13 @@ class AiMetrics:
     posture_analysis_duration: Histogram
     posture_valid_frame_ratio: Histogram
     posture_metrics_unavailable: Counter
+    # STEP 10 운동 동작 분석(라벨: 운동 유형·품질 상태·오류 코드처럼 종류가 정해진 값만 — 환자·좌표 정보 없음)
+    exercise_analysis_total: Counter
+    exercise_analysis_failed: Counter
+    exercise_analysis_duration: Histogram
+    exercise_repetitions_detected: Histogram
+    exercise_valid_angle_ratio: Histogram
+    exercise_comparison_total: Counter
 
 
 def build_metrics() -> AiMetrics:
@@ -75,5 +82,36 @@ def build_metrics() -> AiMetrics:
         ),
         posture_metrics_unavailable=Counter(
             "remove_posture_metrics_unavailable_total", "측정 불가 Metric 수", ["metric_code"], registry=registry
+        ),
+        exercise_analysis_total=Counter(
+            "remove_exercise_analysis_total",
+            "운동 동작 분석 완료 수",
+            ["exercise_type", "quality_status"],
+            registry=registry,
+        ),
+        exercise_analysis_failed=Counter(
+            "remove_exercise_analysis_failed_total", "운동 동작 분석 실패 수", ["error_code"], registry=registry
+        ),
+        exercise_analysis_duration=Histogram(
+            "remove_exercise_analysis_duration_seconds",
+            "운동 동작 분석 실행 시간(초)",
+            ["exercise_type"],
+            buckets=_BUCKETS,
+            registry=registry,
+        ),
+        exercise_repetitions_detected=Histogram(
+            "remove_exercise_repetitions_detected",
+            "분석당 완료 반복 수(엔지니어링 기준)",
+            buckets=(0, 1, 2, 3, 5, 8, 10, 15, 20, 30, 50),
+            registry=registry,
+        ),
+        exercise_valid_angle_ratio=Histogram(
+            "remove_exercise_valid_angle_ratio",
+            "Timestamp가 유효한 프레임 중 관절 각도를 계산한 비율",
+            buckets=(0.1, 0.3, 0.5, 0.7, 0.8, 0.9, 0.95, 1.0),
+            registry=registry,
+        ),
+        exercise_comparison_total=Counter(
+            "remove_exercise_reference_comparison_total", "Reference 비교 상태 수", ["status"], registry=registry
         ),
     )

@@ -14,6 +14,7 @@ from collections.abc import Callable
 
 from app.core.config import Settings
 from app.engines.base import AnalysisEngine
+from app.engines.exercise_motion import ExerciseMotionAnalysisEngine
 from app.engines.pipeline_check import PipelineCheckEngine
 from app.engines.pose_estimation import PoseEstimationEngine
 from app.engines.posture_analysis import PostureAnalysisEngine
@@ -82,4 +83,6 @@ def build_registry(settings: Settings) -> EngineRegistry:
     registry.register_factory("POSE_ESTIMATION", lambda: PoseEstimationEngine(settings))
     # STEP 09: 저장된 좌표 기반 자세 기하 측정(학습 모델 없음)
     registry.register_factory("POSTURE_ANALYSIS", lambda: PostureAnalysisEngine(settings))
+    # STEP 10: 저장된 좌표 기반 운동 동작 분석(관절 각도·반복·DTW, 학습 모델 없음)
+    registry.register_factory("MOTION_ANALYSIS", lambda: ExerciseMotionAnalysisEngine(settings))
     return registry

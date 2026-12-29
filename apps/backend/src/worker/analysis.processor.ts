@@ -1,5 +1,16 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { Injectable, Logger, Optional } from '@nestjs/common';
 import { UnrecoverableError } from 'bullmq';
+import { createHash } from 'node:crypto';
+import { gzipSync } from 'node:zlib';
+import {
+  EXERCISE_CAPTURE_PROTOCOL_VERSION,
+  EXERCISE_MOTION_ALGORITHM_VERSION,
+  type AnalyzedBodySide,
+  type ExerciseCaptureView,
+  type ExerciseMotionAnalysisInput,
+  type ExerciseType,
+  type ReferenceMotionSnapshot,
+} from '@remove/shared-types';
 import { POSTURE_ALGORITHM_VERSION, type AnalysisExecuteRequest, type AnalysisExecuteResponse, type ConsentType, type FacingDirection, type PoseInferenceSource, type PoseModelVariant, type PostureCaptureView } from '@remove/shared-types';
 import { logAnalysisEvent } from '../common/logging/analysis-events.js';
 import { AppConfigService } from '../config/app-config.service.js';
@@ -12,6 +23,7 @@ import { AiIntegrationService } from '../integrations/ai/ai-integration.service.
 import { AiServerError } from '../integrations/ai/ai-integration.types.js';
 import { MetricsService } from '../metrics/metrics.service.js';
 import type { AnalysisQueuePayload } from '../queue/queue.constants.js';
+import { StorageService } from '../storage/storage.service.js';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 const OPERATION = 'analysis.execute';
@@ -42,6 +54,11 @@ const ERROR_MESSAGES: Record<string, string> = {
   INPUT_FILE_UNAVAILABLE: '입력 파일을 사용할 수 없습니다.',
   MAX_ATTEMPTS_EXCEEDED: '최대 재시도 횟수를 초과했습니다.',
   WORKER_ERROR: '작업 처리 중 오류가 발생했습니다.',
+  EXERCISE_INPUT_UNAVAILABLE: '운동 동작 분석 입력(기록·분석 정의·기준 동작)을 사용할 수 없습니다.',
+  EXERCISE_STORAGE_UNAVAILABLE: '분석 시계열을 저장할 저장소를 사용할 수 없습니다.',
+  INVALID_EXERCISE_CONFIGURATION: '운동 분석 정의가 올바르지 않습니다.',
+  ARTIFACT_CHECKSUM_MISMATCH: '분석 입력의 체크섬이 일치하지 않습니다.',
+  EXERCISE_ANALYSIS_NOT_SUPPORTED: '이 운동·측면·촬영 방향 조합은 동작 분석을 지원하지 않습니다.',
 };
 const messageFor = (code: string) => ERROR_MESSAGES[code] ?? '분석 작업이 실패했습니다.';
 
@@ -53,15 +70,40 @@ const REQUIRED_CONSENTS: Partial<Record<string, ConsentType[]>> = {
   NOTE_GENERATION: ['AUDIO_RECORDING', 'AI_PROCESSING'],
 };
 
-/** STEP 09: 저장된 좌표(motion session)로 분석하는 자세 작업은 좌표 저장 동의도 필요 */
+/** STEP 09·10: 저장된 좌표(motion session)로 분석하는 자세·운동 동작 작업은 좌표 저장 동의도 필요 */
 const requiredConsents = (row: Pick<AIJob, 'jobType' | 'motionSessionId'>): ConsentType[] => [
   ...(REQUIRED_CONSENTS[row.jobType] ?? ['AI_PROCESSING']),
-  ...(row.jobType === 'POSTURE_ANALYSIS' && row.motionSessionId ? (['LANDMARK_DATA_STORAGE'] as ConsentType[]) : []),
+  ...((row.jobType === 'POSTURE_ANALYSIS' || row.jobType === 'MOTION_ANALYSIS') && row.motionSessionId ? (['LANDMARK_DATA_STORAGE'] as ConsentType[]) : []),
 ];
+
+/** STEP 10 작업 입력(inputPayload) — 작업 생성 시 서버가 결정한 대상 */
+interface ExercisePayload {
+  definitionId?: string;
+  referenceMotionId?: string | null;
+  analyzedBodySide?: string;
+  exerciseType?: string;
+}
+const exercisePayload = (row: AIJob): ExercisePayload => (row.inputPayload ?? {}) as ExercisePayload;
+const isExerciseJob = (row: AIJob) => row.jobType === 'MOTION_ANALYSIS' && Boolean(row.motionSessionId);
+
+/** 저장 전에 올린 시계열 아티팩트 */
+interface StoredTimeSeries {
+  key: string;
+  sha256: string;
+  sizeBytes: number;
+}
 
 interface Classified {
   code: string;
   retryable: boolean;
+}
+
+/** 저장소 일시 오류 등 Worker 내부의 재시도 가능 실패(classifyAiError가 재시도로 분류) */
+class RetryableAsAiError extends Error {
+  constructor(readonly code: string) {
+    super(code);
+    this.name = 'RetryableAsAiError';
+  }
 }
 
 /** AI 서버 호출 오류 → (오류 코드, 재시도 여부) */
@@ -77,6 +119,7 @@ export function classifyAiError(error: unknown): Classified {
     const retryable = error.retryable ?? (error.httpStatus !== undefined && (error.httpStatus >= 500 || error.httpStatus === 429));
     return { code, retryable };
   }
+  if (error instanceof RetryableAsAiError) return { code: error.code, retryable: true };
   return { code: 'WORKER_ERROR', retryable: true };
 }
 
@@ -102,6 +145,7 @@ export class AnalysisProcessor {
     private readonly consents: ConsentPolicy,
     private readonly config: AppConfigService,
     private readonly metrics: MetricsService,
+    @Optional() private readonly storage: StorageService | null = null,
   ) {}
 
   async process(data: AnalysisQueuePayload): Promise<ProcessOutcome> {
@@ -167,13 +211,29 @@ export class AnalysisProcessor {
     const stopWatch = this.watch(row.id, attempt.id, controller);
     try {
       const raw = await this.ai.executeAnalysis(request, row.requestId ?? row.id, controller.signal);
-      const checked = validateExecuteResponse(raw, { jobId: row.id, attemptId: attempt.id, analysisType: row.jobType, postureRequired: row.jobType === 'POSTURE_ANALYSIS' && Boolean(row.motionSessionId) });
+      const checked = validateExecuteResponse(raw, {
+        jobId: row.id,
+        attemptId: attempt.id,
+        analysisType: row.jobType,
+        postureRequired: row.jobType === 'POSTURE_ANALYSIS' && Boolean(row.motionSessionId),
+        exercise: isExerciseJob(row) ? this.expectedExercise(row, request) : undefined,
+      });
       if (!checked.ok) {
         this.logger.warn({ message: 'ai_output_invalid', event: 'ANALYSIS_FAILED', jobId: row.id, attemptId: attempt.id, reason: checked.reason });
         throw new AiServerError('INVALID_OUTPUT');
       }
       stopWatch();
-      const saved = await this.saveResult(row, attempt.id, checked.value, latency());
+      // STEP 10: 대용량 시계열은 트랜잭션 밖에서 Object Storage에 먼저 올리고, 결과 행에는 키·SHA-256·크기만 저장
+      let timeSeries: StoredTimeSeries | null = null;
+      if (isExerciseJob(row)) timeSeries = await this.uploadTimeSeries(row, attempt.id, checked.value);
+      let saved: Awaited<ReturnType<AnalysisProcessor['saveResult']>>;
+      try {
+        saved = await this.saveResult(row, attempt.id, checked.value, latency(), timeSeries);
+      } catch (error) {
+        if (timeSeries) await this.discardTimeSeries(timeSeries.key);
+        throw error;
+      }
+      if (timeSeries && saved !== 'succeeded') await this.discardTimeSeries(timeSeries.key);
       if (saved === 'consent_revoked' || saved === 'input_mismatch') {
         // 저장 직전 재검증 실패: 결과를 저장하지 않고 작업을 실패로 종료(트랜잭션 안에서 기록됨)
         outcomeTimer('failed');
@@ -335,6 +395,24 @@ export class AnalysisProcessor {
       });
       if (!s || s._count.seriesArtifacts === 0) return 'POSTURE_INPUT_UNAVAILABLE';
     }
+    if (isExerciseJob(row)) {
+      // 대기 중 세션 취소·좌표 삭제·정의/기준 폐기 확인(폐기된 정의·기준으로는 새로 분석하지 않는다)
+      const p = exercisePayload(row);
+      const s = await this.prisma.motionSession.findFirst({
+        where: { id: row.motionSessionId!, organizationId: row.organizationId, patientId: row.patientId ?? undefined, status: 'COMPLETED', sessionKind: 'POSE_CAPTURE' },
+        select: { analyzedBodySide: true, _count: { select: { seriesArtifacts: { where: { deletedAt: null, batchId: { not: null } } } } } },
+      });
+      if (!s || s._count.seriesArtifacts === 0 || !p.definitionId || s.analyzedBodySide !== p.analyzedBodySide) return 'EXERCISE_INPUT_UNAVAILABLE';
+      const def = await this.prisma.exerciseAnalysisDefinition.findFirst({ where: { id: p.definitionId, organizationId: row.organizationId, retiredAt: null }, select: { id: true } });
+      if (!def) return 'EXERCISE_INPUT_UNAVAILABLE';
+      if (p.referenceMotionId) {
+        const ref = await this.prisma.exerciseReferenceMotion.findFirst({
+          where: { id: p.referenceMotionId, organizationId: row.organizationId, definitionId: p.definitionId, retiredAt: null, approvalStatus: { in: ['APPROVED', 'TECHNICAL_DEMO_ONLY'] } },
+          select: { id: true },
+        });
+        if (!ref) return 'EXERCISE_INPUT_UNAVAILABLE';
+      }
+    }
     return null;
   }
 
@@ -352,6 +430,7 @@ export class AnalysisProcessor {
     if (row.jobType === 'PIPELINE_CHECK' && input.points?.length) req.input = { points: input.points };
     if (input.simulation && !this.config.isProduction) req.options = { simulation: input.simulation.mode, delayMs: input.simulation.delayMs ?? 0 };
     if (row.jobType === 'POSTURE_ANALYSIS' && row.motionSessionId) req.postureInput = await this.buildPostureInput(row);
+    if (isExerciseJob(row)) req.exerciseInput = await this.buildExerciseInput(row);
     if (row.inputFileId) {
       const file = await this.prisma.mediaAsset.findFirst({ where: { id: row.inputFileId, organizationId: row.organizationId, status: 'READY' } });
       if (!file || !file.checksum) throw new Error('input file unavailable');
@@ -383,6 +462,111 @@ export class AnalysisProcessor {
       poseModel: { name: s.modelName!, variant: s.modelVariant as PoseModelVariant, version: s.modelFileVersion!, checksum: s.modelChecksum!, sdkVersion: s.sdkVersion! },
       chunks: s.seriesArtifacts.map((a) => ({ bucket: this.config.storageBucket, key: a.storageKey, sizeBytes: a.byteSize!, sha256: a.checksum!, sequenceNumber: a.sequenceNumber! })),
     };
+  }
+
+  /**
+   * STEP 10: 운동 동작 분석 입력. 정의·기준은 DB의 불변 버전 행을 그대로 스냅샷으로 보낸다(AI 서버가 해시·체크섬을 다시 검증).
+   * 좌표 내용은 AI 서버가 저장소에서 직접 읽는다(키·크기·SHA-256만 전달).
+   */
+  private async buildExerciseInput(row: AIJob): Promise<ExerciseMotionAnalysisInput> {
+    const p = exercisePayload(row);
+    const s = await this.prisma.motionSession.findFirstOrThrow({
+      where: { id: row.motionSessionId!, organizationId: row.organizationId },
+      select: {
+        id: true, captureView: true, facingDirection: true, captureProtocolVersion: true, cameraMirrored: true, inferenceSource: true, coordinateSchemaVersion: true,
+        modelName: true, modelVariant: true, modelFileVersion: true, modelChecksum: true, sdkVersion: true, analyzedBodySide: true,
+        seriesArtifacts: { where: { deletedAt: null, batchId: { not: null } }, orderBy: { sequenceNumber: 'asc' }, select: { storageKey: true, byteSize: true, checksum: true, sequenceNumber: true } },
+      },
+    });
+    if (!s.seriesArtifacts.length || s.seriesArtifacts.some((a) => !a.checksum || !a.byteSize || !a.sequenceNumber)) throw new Error('exercise input unavailable');
+    const def = await this.prisma.exerciseAnalysisDefinition.findFirstOrThrow({
+      where: { id: p.definitionId!, organizationId: row.organizationId },
+      select: { id: true, exerciseType: true, definitionVersion: true, configurationHash: true, config: true, exerciseTemplate: { select: { id: true, version: true } } },
+    });
+    let reference: ReferenceMotionSnapshot | null = null;
+    if (p.referenceMotionId) {
+      const r = await this.prisma.exerciseReferenceMotion.findFirstOrThrow({
+        where: { id: p.referenceMotionId, organizationId: row.organizationId, definitionId: def.id },
+        include: { definition: { select: { definitionVersion: true } } },
+      });
+      reference = {
+        referenceId: r.id,
+        referenceVersion: r.referenceVersion,
+        exerciseType: r.exerciseType as ExerciseType,
+        exerciseDefinitionVersion: r.definition.definitionVersion,
+        exerciseVersionId: r.exerciseTemplateId,
+        bodySide: r.bodySide as AnalyzedBodySide,
+        captureView: r.captureView as ExerciseCaptureView,
+        coordinateSystem: 'IMAGE_CARTESIAN_PX',
+        angleConvention: r.angleConvention as ReferenceMotionSnapshot['angleConvention'],
+        angleMetric: r.angleMetric,
+        samplingIntervalMs: r.samplingIntervalMs,
+        samples: r.samples as number[],
+        smoothingConfig: r.smoothingConfig as Record<string, unknown>,
+        algorithmVersion: r.algorithmVersion,
+        source: r.source as ReferenceMotionSnapshot['source'],
+        checksum: r.checksum,
+        approvalStatus: r.approvalStatus as ReferenceMotionSnapshot['approvalStatus'],
+      };
+    }
+    return {
+      motionSessionId: s.id,
+      exerciseType: def.exerciseType as ExerciseType,
+      analyzedBodySide: s.analyzedBodySide as AnalyzedBodySide,
+      captureView: (s.captureView ?? 'UNKNOWN') as ExerciseCaptureView,
+      facingDirection: (s.facingDirection ?? 'UNKNOWN') as FacingDirection,
+      cameraMirrored: s.cameraMirrored,
+      captureProtocolVersion: s.captureProtocolVersion ?? EXERCISE_CAPTURE_PROTOCOL_VERSION,
+      algorithmVersion: row.configVersion ?? EXERCISE_MOTION_ALGORITHM_VERSION,
+      landmarkSource: (s.inferenceSource ?? 'CLIENT_MODEL') as PoseInferenceSource,
+      coordinateSchemaVersion: s.coordinateSchemaVersion ?? '1.0',
+      poseModel: { name: s.modelName!, variant: s.modelVariant as PoseModelVariant, version: s.modelFileVersion!, checksum: s.modelChecksum!, sdkVersion: s.sdkVersion! },
+      definition: {
+        definitionId: def.id,
+        definitionVersion: def.definitionVersion,
+        configurationHash: def.configurationHash,
+        exerciseVersionId: def.exerciseTemplate.id,
+        exerciseVersion: def.exerciseTemplate.version,
+        config: def.config as Record<string, unknown>,
+      },
+      reference,
+      chunks: s.seriesArtifacts.map((a) => ({ bucket: this.config.storageBucket, key: a.storageKey, sizeBytes: a.byteSize!, sha256: a.checksum!, sequenceNumber: a.sequenceNumber! })),
+    };
+  }
+
+  /** 응답 검증 기대값: 요청에 보낸 세션·정의 해시·측면·운동·기준과 같아야 한다 */
+  private expectedExercise(row: AIJob, request: AnalysisExecuteRequest): NonNullable<Parameters<typeof validateExecuteResponse>[1]['exercise']> {
+    const inp = request.exerciseInput!;
+    return {
+      motionSessionId: row.motionSessionId!,
+      definitionHash: inp.definition.configurationHash,
+      analyzedBodySide: inp.analyzedBodySide,
+      exerciseType: inp.exerciseType,
+      referenceId: inp.reference?.referenceId ?? null,
+    };
+  }
+
+  /** 시계열(열 배열)을 gzip JSON으로 저장. 저장소가 없으면 결과를 저장하지 않는다(시계열 없는 결과를 만들지 않음) */
+  private async uploadTimeSeries(row: AIJob, attemptId: string, res: AnalysisExecuteResponse): Promise<StoredTimeSeries> {
+    if (!this.storage || !this.storage.configured) throw new RetryableAsAiError('EXERCISE_STORAGE_UNAVAILABLE');
+    const ts = res.exerciseMotion!.timeSeries;
+    const body = gzipSync(Buffer.from(JSON.stringify({ schemaVersion: '1.0', aiJobId: row.id, motionSessionId: row.motionSessionId, timeSeries: ts }), 'utf8'));
+    const key = `organizations/${row.organizationId}/motion-sessions/${row.motionSessionId}/analysis/${attemptId}-timeseries.json.gz`;
+    try {
+      await this.storage.putObject(key, body, 'application/gzip');
+    } catch {
+      throw new RetryableAsAiError('EXERCISE_STORAGE_UNAVAILABLE');
+    }
+    return { key, sha256: createHash('sha256').update(body).digest('hex'), sizeBytes: body.length };
+  }
+
+  /** 결과가 저장되지 않은 시계열 객체 정리(실패해도 결과에는 영향 없음 — 참조 없는 객체는 유지보수 배치 대상) */
+  private async discardTimeSeries(key: string): Promise<void> {
+    try {
+      await this.storage?.delete(key);
+    } catch {
+      this.logger.warn({ message: 'exercise_time_series_cleanup_failed', event: 'STORAGE_CLEANUP_FAILED' });
+    }
   }
 
   /** 실행 중 감시: 취소 요청 감지(→ HTTP 중단) + 임대 갱신 */
@@ -422,6 +606,7 @@ export class AnalysisProcessor {
     attemptId: string,
     res: Awaited<ReturnType<AiIntegrationService['executeAnalysis']>>,
     latencyMs: number,
+    timeSeries: StoredTimeSeries | null = null,
   ): Promise<'succeeded' | 'cancelled' | 'late_discarded' | 'consent_revoked' | 'input_mismatch'> {
     try {
       return await this.prisma.$transaction(async (tx) => {
@@ -512,6 +697,45 @@ export class AnalysisProcessor {
               details: p as unknown as Prisma.InputJsonValue,
             },
           });
+        } else if (isExerciseJob(row)) {
+          const guard = await this.exerciseSaveGuard(tx, row, res);
+          if (guard || !timeSeries) {
+            const code = (guard ?? 'input_mismatch').toUpperCase();
+            await tx.aIExecution.update({ where: { id: attemptId }, data: { status: 'FAILED', errorCode: code, retryable: false, finishedAt: now, latencyMs } });
+            await tx.aIJob.update({ where: { id: row.id }, data: { status: 'FAILED', finishedAt: now, leaseExpiresAt: null, errorCode: code } });
+            return guard ?? 'input_mismatch';
+          }
+          const e = res.exerciseMotion!;
+          const p = exercisePayload(row);
+          // 대용량 시계열은 Object Storage(timeSeriesObjectKey). details에는 요약·반복·비교 결과만(ExercisePerformance는 변경하지 않음)
+          const { timeSeries: _omit, ...details } = e;
+          await tx.analysisResult.create({
+            data: {
+              ...common,
+              patientId: row.patientId!,
+              analysisType: 'MOTION_ANALYSIS',
+              engineKind: res.engine.kind,
+              modelName: null,
+              modelVersion: null,
+              motionSessionId: row.motionSessionId,
+              algorithmVersion: e.algorithmVersion,
+              metricDefinitionVersion: e.definitionVersion,
+              qualityConfigVersion: e.definitionVersion,
+              captureProtocolVersion: e.captureProtocol.captureProtocolVersion,
+              captureView: e.captureProtocol.captureView,
+              qualityStatus: e.qualityStatus,
+              inputManifestHash: e.inputArtifactHash,
+              configurationHash: e.definitionHash,
+              exerciseType: e.exerciseType,
+              analyzedBodySide: e.analyzedBodySide,
+              exerciseDefinitionId: p.definitionId!,
+              referenceMotionId: p.referenceMotionId ?? null,
+              timeSeriesObjectKey: timeSeries.key,
+              timeSeriesSha256: timeSeries.sha256,
+              timeSeriesSizeBytes: timeSeries.sizeBytes,
+              details: details as unknown as Prisma.InputJsonValue,
+            },
+          });
         } else {
           if (!row.patientId) throw new Error('patient job without patient');
           await tx.analysisResult.create({
@@ -552,6 +776,32 @@ export class AnalysisProcessor {
     const session = await tx.motionSession.findFirst({ where: { id: row.motionSessionId!, organizationId: row.organizationId }, select: { inferenceSource: true, status: true } });
     const p = res.posture;
     if (!session || session.status !== 'COMPLETED' || !p || p.motionSessionId !== row.motionSessionId || p.provenance.landmarkSource !== session.inferenceSource) return 'input_mismatch';
+    return null;
+  }
+
+  /**
+   * STEP 10 저장 직전 재검증(같은 트랜잭션): 동의(FOR SHARE) + 세션·좌표 출처·정의(해시)·측면 일치.
+   * 정의 행은 FOR SHARE로 읽어 동시 폐기와 경합하지 않게 한다.
+   */
+  private async exerciseSaveGuard(tx: Prisma.TransactionClient, row: AIJob, res: AnalysisExecuteResponse): Promise<'consent_revoked' | 'input_mismatch' | null> {
+    const types = requiredConsents(row);
+    const rows = await tx.$queryRaw<Array<{ consent_type: string }>>`
+      SELECT consent_type::text AS consent_type FROM consents
+      WHERE organization_id = ${row.organizationId}::uuid AND patient_id = ${row.patientId}::uuid AND status = 'GRANTED'
+      FOR SHARE`;
+    const granted = new Set(rows.map((r) => r.consent_type));
+    if (!types.every((t) => granted.has(t))) return 'consent_revoked';
+    const p = exercisePayload(row);
+    const e = res.exerciseMotion;
+    const session = await tx.motionSession.findFirst({ where: { id: row.motionSessionId!, organizationId: row.organizationId }, select: { inferenceSource: true, status: true, analyzedBodySide: true } });
+    const [def] = await tx.$queryRaw<Array<{ configuration_hash: string }>>`
+      SELECT configuration_hash FROM exercise_analysis_definitions
+      WHERE id = ${p.definitionId ?? null}::uuid AND organization_id = ${row.organizationId}::uuid
+      FOR SHARE`;
+    if (!session || session.status !== 'COMPLETED' || !e || !def) return 'input_mismatch';
+    if (e.motionSessionId !== row.motionSessionId || e.inputSource !== session.inferenceSource) return 'input_mismatch';
+    if (e.definitionId !== p.definitionId || e.definitionHash !== def.configuration_hash) return 'input_mismatch';
+    if (e.analyzedBodySide !== session.analyzedBodySide || e.analyzedBodySide !== p.analyzedBodySide) return 'input_mismatch';
     return null;
   }
 

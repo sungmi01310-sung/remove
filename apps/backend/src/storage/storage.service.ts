@@ -40,7 +40,7 @@ export const poseChunkKey = (organizationId: string, sessionId: string, sequence
   `organizations/${organizationId}/motion-sessions/${sessionId}/chunks/${String(sequence).padStart(6, '0')}-${batchId}-${payloadHash.slice(0, 12)}.json.gz`;
 
 const SAFE_KEY =
-  /^(organizations\/[0-9a-f-]{36}\/files\/[0-9a-f-]{36}|staging\/[0-9a-f-]{36}\/[0-9a-f-]{36}\/[A-Za-z0-9_-]{16,64}|organizations\/[0-9a-f-]{36}\/motion-sessions\/[0-9a-f-]{36}\/chunks\/\d{6}-[0-9a-f-]{36}-[0-9a-f]{12}\.json\.gz)$/;
+  /^(organizations\/[0-9a-f-]{36}\/files\/[0-9a-f-]{36}|staging\/[0-9a-f-]{36}\/[0-9a-f-]{36}\/[A-Za-z0-9_-]{16,64}|organizations\/[0-9a-f-]{36}\/motion-sessions\/[0-9a-f-]{36}\/chunks\/\d{6}-[0-9a-f-]{36}-[0-9a-f]{12}\.json\.gz|organizations\/[0-9a-f-]{36}\/motion-sessions\/[0-9a-f-]{36}\/analysis\/[0-9a-f-]{36}-timeseries\.json\.gz)$/;
 
 /**
  * S3 호환 Object Storage(MinIO/RustFS) 접근.

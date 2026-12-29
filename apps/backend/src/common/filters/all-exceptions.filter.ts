@@ -81,6 +81,11 @@ const DEFAULT_MESSAGES: Record<ErrorCode, string> = {
   POSTURE_SESSION_NOT_ANALYZABLE: '자세 분석에 사용할 수 없는 기록입니다.',
   POSTURE_REVIEW_REQUIRED: '치료사 검토가 끝난 결과만 공개할 수 있습니다.',
   POSTURE_ALREADY_PUBLISHED: '이미 공개된 결과입니다.',
+  EXERCISE_SESSION_NOT_ANALYZABLE: '운동 동작 분석에 사용할 수 없는 기록입니다.',
+  EXERCISE_ANALYSIS_NOT_SUPPORTED: '이 운동·측면·촬영 방향 조합은 동작 분석을 지원하지 않습니다.',
+  EXERCISE_REVIEW_REQUIRED: '치료사 검토 후에 공개할 수 있습니다.',
+  EXERCISE_ALREADY_PUBLISHED: '이미 공개된 결과입니다.',
+  EXERCISE_TIME_SERIES_UNAVAILABLE: '분석 시계열을 불러올 수 없습니다.',
 };
 
 /**

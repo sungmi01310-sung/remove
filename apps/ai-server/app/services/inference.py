@@ -15,12 +15,15 @@ import logging
 import time
 from datetime import UTC, datetime
 
+from app.analysis.exercise.exceptions import ExerciseAnalysisError
 from app.core.config import Settings
 from app.core.exceptions import AppError
 from app.core.metrics import AiMetrics
 from app.engines.base import AnalysisEngine, EngineInputError, EngineOutput
+from app.engines.exercise_motion import ExerciseJob
 from app.engines.posture_analysis import PostureJob
 from app.engines.registry import EngineRegistry
+from app.schemas.exercise_motion import ExerciseMotionAnalysisInput, ExerciseMotionAnalysisOutput
 from app.schemas.internal import (
     AnalysisExecuteRequest,
     AnalysisExecuteResponse,
@@ -83,6 +86,10 @@ class InferenceService:
         except TimeoutError as exc:
             outcome, error_code = "timeout", "INFERENCE_TIMEOUT"
             raise AppError("INFERENCE_TIMEOUT", status_code=504, retryable=True) from exc
+        except ExerciseAnalysisError as exc:
+            # 운동 분석 전용 코드(정의 해시 불일치·Reference 체크섬 불일치·불변식 위반) — 재시도 불가
+            outcome, error_code = "input_invalid", exc.code
+            raise AppError(exc.code, status_code=422, retryable=False) from exc  # type: ignore[arg-type]
         except EngineInputError as exc:
             outcome, error_code = "input_invalid", "INPUT_INVALID"
             raise AppError("INPUT_INVALID", status_code=422, retryable=False) from exc
@@ -98,6 +105,8 @@ class InferenceService:
                 self._fail(analysis_type, error_code)
                 if analysis_type == "POSTURE_ANALYSIS":
                     self._metrics.posture_analysis_failed.labels(error_code).inc()
+                if analysis_type == "MOTION_ANALYSIS":
+                    self._metrics.exercise_analysis_failed.labels(error_code).inc()
             self._semaphore.release()
             logger.info(
                 "analysis_executed",
@@ -117,6 +126,8 @@ class InferenceService:
         info = engine.info
         if output.posture is not None:
             self._record_posture(output.posture, time.perf_counter() - perf)
+        if output.exercise_motion is not None:
+            self._record_exercise(output.exercise_motion, time.perf_counter() - perf)
         return AnalysisExecuteResponse(
             request_id=req.request_id,
             job_id=req.job_id,
@@ -136,6 +147,11 @@ class InferenceService:
             warnings=output.warnings,
             pose=PoseEstimationOutput(**output.pose) if output.pose is not None else None,
             posture=PostureAnalysisOutput.model_validate(output.posture) if output.posture is not None else None,
+            exercise_motion=(
+                ExerciseMotionAnalysisOutput.model_validate(output.exercise_motion)
+                if output.exercise_motion is not None
+                else None
+            ),
             execution=ExecutionInfo(
                 duration_ms=round((time.perf_counter() - perf) * 1000, 3),
                 started_at=_iso(started),
@@ -159,6 +175,21 @@ class InferenceService:
             if isinstance(m, dict) and m.get("value") is None:
                 self._metrics.posture_metrics_unavailable.labels(str(m.get("code"))).inc()
 
+    def _record_exercise(self, result: dict[str, object], seconds: float) -> None:
+        """운동 분석 운영 지표. 각도·좌표·환자 정보는 기록하지 않는다(운동 유형·품질 상태·반복 수·비율만)."""
+        exercise_type = str(result.get("exerciseType"))
+        self._metrics.exercise_analysis_total.labels(exercise_type, str(result.get("qualityStatus"))).inc()
+        self._metrics.exercise_analysis_duration.labels(exercise_type).observe(seconds)
+        rep = result.get("repetitionSummary")
+        if isinstance(rep, dict) and isinstance(rep.get("repetitionCount"), int):
+            self._metrics.exercise_repetitions_detected.observe(rep["repetitionCount"])
+        obs = result.get("observationSummary")
+        if isinstance(obs, dict) and isinstance(obs.get("observationCoverage"), float):
+            self._metrics.exercise_valid_angle_ratio.observe(obs["observationCoverage"])
+        cmp_ = result.get("referenceComparison")
+        if isinstance(cmp_, dict):
+            self._metrics.exercise_comparison_total.labels(str(cmp_.get("status"))).inc()
+
     async def _run(self, req: AnalysisExecuteRequest, engine: AnalysisEngine) -> EngineOutput:
         options = req.options
         if options and options.simulation != "NONE":
@@ -174,12 +205,19 @@ class InferenceService:
             posture_input = req.posture_input
             chunks = await asyncio.to_thread(self._read_chunks, posture_input, str(req.organization_id))
             return await asyncio.to_thread(engine.run, PostureJob(posture_input, chunks), None)
+        if req.exercise_input is not None:
+            # STEP 10: 같은 방식으로 좌표 chunk를 검증 후 읽는다(엔진은 저장소 경로를 직접 다루지 않음)
+            exercise_input = req.exercise_input
+            chunks = await asyncio.to_thread(self._read_chunks, exercise_input, str(req.organization_id))
+            return await asyncio.to_thread(engine.run, ExerciseJob(exercise_input, chunks), None)
         file_bytes: bytes | None = None
         if req.input_file is not None:
             file_bytes = await asyncio.to_thread(self._storage.read_verified, req.input_file, str(req.organization_id))
         return await asyncio.to_thread(engine.run, req.input, file_bytes)
 
-    def _read_chunks(self, posture_input: PostureAnalysisInput, organization_id: str) -> list[tuple[int, bytes]]:
+    def _read_chunks(
+        self, posture_input: PostureAnalysisInput | ExerciseMotionAnalysisInput, organization_id: str
+    ) -> list[tuple[int, bytes]]:
         sid = str(posture_input.motion_session_id)
         return [
             (c.sequence_number, self._storage.read_pose_chunk(c, organization_id, sid)) for c in posture_input.chunks

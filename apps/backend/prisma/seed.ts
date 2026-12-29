@@ -17,6 +17,7 @@ import { PrismaPg } from '@prisma/adapter-pg';
 import { config as loadEnv } from 'dotenv';
 import { checkPasswordPolicy, hashPassword } from '../src/auth/services/password.service.js';
 import { PrismaClient, type Prisma } from '../src/generated/prisma/client.js';
+import { seedExerciseAnalysis } from './seed-exercise-analysis.js';
 import { seedRehabilitation } from './seed-rehab.js';
 
 loadEnv({ path: path.join(import.meta.dirname, '..', '.env'), quiet: true });
@@ -623,8 +624,14 @@ export async function seed(prisma: PrismaClient): Promise<Record<string, number>
   // ── STEP 06: 운동 라이브러리·재활 프로그램·일정·수행 기록 등(합성 데이터) ──
   const rehab = await seedRehabilitation(prisma, { orgA: ID.orgA, orgB: ID.orgB, user: ID.user, patient: ID.patient, therapist: ID.therapist, membership: ID.membership, plan: ID.plan, planItem: ID.planItem, template: ID.template });
 
+  // STEP 10: 운동 동작 분석 정의·합성 Reference·옆으로 팔 들기 운동(기존 행은 덮어쓰지 않음)
+  const exerciseAnalysis = await seedExerciseAnalysis(prisma);
+
   return {
     ...rehab,
+    ...exerciseAnalysis,
+    // STEP 10 단계가 데모 운동 헤드를 추가하므로 운동 수는 모든 단계가 끝난 뒤 다시 센다(재실행 시 같은 값)
+    exercises: await prisma.exercise.count({ where: { code: { startsWith: 'DEMO_' } } }),
     organizations: await prisma.organization.count({ where: { isDemo: true } }),
     users: await prisma.user.count({ where: { email: { endsWith: '.demo@example.test' } } }),
     memberships: await prisma.membership.count(),

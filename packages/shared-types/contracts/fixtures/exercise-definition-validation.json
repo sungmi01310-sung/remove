@@ -1,0 +1,1972 @@
+{
+  "description": "분석 정의 검증 판정(Python registry.definition_from_snapshot 결과) — TS validateExerciseDefinitionConfig 동일성 Fixture",
+  "cases": [
+    {
+      "name": "thresholds_reordered",
+      "valid": false,
+      "config": {
+        "schemaVersion": "1.0",
+        "analysisDefinitionVersion": "1.0.0",
+        "supportedSides": [
+          "LEFT",
+          "RIGHT"
+        ],
+        "minDwellMs": 200,
+        "minRepDurationMs": 800,
+        "maxRepDurationMs": 15000,
+        "maxFrameGapMs": 500,
+        "minObservationCoverage": 0.7,
+        "minVisibility": 0.5,
+        "minPresence": 0.5,
+        "minVectorLengthRatio": 0.02,
+        "maxInterpolationGapMs": 250,
+        "minSegmentDurationMs": 1000,
+        "smoothing": {
+          "method": "SAVITZKY_GOLAY",
+          "windowMs": 300,
+          "polyOrder": 2,
+          "resampleIntervalMs": 33,
+          "medianWindow": 5,
+          "emaTauMs": 120,
+          "fallback": "MEDIAN"
+        },
+        "dtw": {
+          "featureScaleDeg": 90,
+          "windowRatio": 0.25,
+          "maxSequenceLength": 600,
+          "resampleIntervalMs": 50
+        },
+        "referenceCompatibilityRules": {
+          "requireSameCaptureView": true,
+          "requireSameBodySide": false,
+          "requireSameExerciseVersion": false
+        },
+        "thresholdSource": "DEMO_ENGINEERING_CONFIG",
+        "exerciseType": "ELBOW_FLEXION_EXTENSION",
+        "primaryMetric": "ELBOW_FLEXION_PROXY_DEG",
+        "angleConvention": "FLEXION_PROXY_180_MINUS_INTERIOR",
+        "supportedCaptureViews": {
+          "LEFT": [
+            "LEFT_SIDE"
+          ],
+          "RIGHT": [
+            "RIGHT_SIDE"
+          ]
+        },
+        "requiredLandmarks": {
+          "LEFT": [
+            11,
+            13,
+            15
+          ],
+          "RIGHT": [
+            12,
+            14,
+            16
+          ]
+        },
+        "motionDirection": "INCREASING",
+        "lowerEnterThreshold": 30,
+        "lowerExitThreshold": 200.0,
+        "upperExitThreshold": 80,
+        "upperEnterThreshold": 90,
+        "minAmplitudeDeg": 45
+      }
+    },
+    {
+      "name": "upper_below_lower",
+      "valid": false,
+      "config": {
+        "schemaVersion": "1.0",
+        "analysisDefinitionVersion": "1.0.0",
+        "supportedSides": [
+          "LEFT",
+          "RIGHT"
+        ],
+        "minDwellMs": 200,
+        "minRepDurationMs": 800,
+        "maxRepDurationMs": 15000,
+        "maxFrameGapMs": 500,
+        "minObservationCoverage": 0.7,
+        "minVisibility": 0.5,
+        "minPresence": 0.5,
+        "minVectorLengthRatio": 0.02,
+        "maxInterpolationGapMs": 250,
+        "minSegmentDurationMs": 1000,
+        "smoothing": {
+          "method": "SAVITZKY_GOLAY",
+          "windowMs": 300,
+          "polyOrder": 2,
+          "resampleIntervalMs": 33,
+          "medianWindow": 5,
+          "emaTauMs": 120,
+          "fallback": "MEDIAN"
+        },
+        "dtw": {
+          "featureScaleDeg": 90,
+          "windowRatio": 0.25,
+          "maxSequenceLength": 600,
+          "resampleIntervalMs": 50
+        },
+        "referenceCompatibilityRules": {
+          "requireSameCaptureView": true,
+          "requireSameBodySide": false,
+          "requireSameExerciseVersion": false
+        },
+        "thresholdSource": "DEMO_ENGINEERING_CONFIG",
+        "exerciseType": "ELBOW_FLEXION_EXTENSION",
+        "primaryMetric": "ELBOW_FLEXION_PROXY_DEG",
+        "angleConvention": "FLEXION_PROXY_180_MINUS_INTERIOR",
+        "supportedCaptureViews": {
+          "LEFT": [
+            "LEFT_SIDE"
+          ],
+          "RIGHT": [
+            "RIGHT_SIDE"
+          ]
+        },
+        "requiredLandmarks": {
+          "LEFT": [
+            11,
+            13,
+            15
+          ],
+          "RIGHT": [
+            12,
+            14,
+            16
+          ]
+        },
+        "motionDirection": "INCREASING",
+        "lowerEnterThreshold": 30,
+        "lowerExitThreshold": 40,
+        "upperExitThreshold": 5.0,
+        "upperEnterThreshold": 90,
+        "minAmplitudeDeg": 45
+      }
+    },
+    {
+      "name": "unknown_top_key",
+      "valid": false,
+      "config": {
+        "schemaVersion": "1.0",
+        "analysisDefinitionVersion": "1.0.0",
+        "supportedSides": [
+          "LEFT",
+          "RIGHT"
+        ],
+        "minDwellMs": 200,
+        "minRepDurationMs": 800,
+        "maxRepDurationMs": 15000,
+        "maxFrameGapMs": 500,
+        "minObservationCoverage": 0.7,
+        "minVisibility": 0.5,
+        "minPresence": 0.5,
+        "minVectorLengthRatio": 0.02,
+        "maxInterpolationGapMs": 250,
+        "minSegmentDurationMs": 1000,
+        "smoothing": {
+          "method": "SAVITZKY_GOLAY",
+          "windowMs": 300,
+          "polyOrder": 2,
+          "resampleIntervalMs": 33,
+          "medianWindow": 5,
+          "emaTauMs": 120,
+          "fallback": "MEDIAN"
+        },
+        "dtw": {
+          "featureScaleDeg": 90,
+          "windowRatio": 0.25,
+          "maxSequenceLength": 600,
+          "resampleIntervalMs": 50
+        },
+        "referenceCompatibilityRules": {
+          "requireSameCaptureView": true,
+          "requireSameBodySide": false,
+          "requireSameExerciseVersion": false
+        },
+        "thresholdSource": "DEMO_ENGINEERING_CONFIG",
+        "exerciseType": "ELBOW_FLEXION_EXTENSION",
+        "primaryMetric": "ELBOW_FLEXION_PROXY_DEG",
+        "angleConvention": "FLEXION_PROXY_180_MINUS_INTERIOR",
+        "supportedCaptureViews": {
+          "LEFT": [
+            "LEFT_SIDE"
+          ],
+          "RIGHT": [
+            "RIGHT_SIDE"
+          ]
+        },
+        "requiredLandmarks": {
+          "LEFT": [
+            11,
+            13,
+            15
+          ],
+          "RIGHT": [
+            12,
+            14,
+            16
+          ]
+        },
+        "motionDirection": "INCREASING",
+        "lowerEnterThreshold": 30,
+        "lowerExitThreshold": 40,
+        "upperExitThreshold": 80,
+        "upperEnterThreshold": 90,
+        "minAmplitudeDeg": 45,
+        "score": 1
+      }
+    },
+    {
+      "name": "unknown_smoothing_key",
+      "valid": false,
+      "config": {
+        "schemaVersion": "1.0",
+        "analysisDefinitionVersion": "1.0.0",
+        "supportedSides": [
+          "LEFT",
+          "RIGHT"
+        ],
+        "minDwellMs": 200,
+        "minRepDurationMs": 800,
+        "maxRepDurationMs": 15000,
+        "maxFrameGapMs": 500,
+        "minObservationCoverage": 0.7,
+        "minVisibility": 0.5,
+        "minPresence": 0.5,
+        "minVectorLengthRatio": 0.02,
+        "maxInterpolationGapMs": 250,
+        "minSegmentDurationMs": 1000,
+        "smoothing": {
+          "method": "SAVITZKY_GOLAY",
+          "windowMs": 300,
+          "polyOrder": 2,
+          "resampleIntervalMs": 33,
+          "medianWindow": 5,
+          "emaTauMs": 120,
+          "fallback": "MEDIAN",
+          "extra": 1
+        },
+        "dtw": {
+          "featureScaleDeg": 90,
+          "windowRatio": 0.25,
+          "maxSequenceLength": 600,
+          "resampleIntervalMs": 50
+        },
+        "referenceCompatibilityRules": {
+          "requireSameCaptureView": true,
+          "requireSameBodySide": false,
+          "requireSameExerciseVersion": false
+        },
+        "thresholdSource": "DEMO_ENGINEERING_CONFIG",
+        "exerciseType": "ELBOW_FLEXION_EXTENSION",
+        "primaryMetric": "ELBOW_FLEXION_PROXY_DEG",
+        "angleConvention": "FLEXION_PROXY_180_MINUS_INTERIOR",
+        "supportedCaptureViews": {
+          "LEFT": [
+            "LEFT_SIDE"
+          ],
+          "RIGHT": [
+            "RIGHT_SIDE"
+          ]
+        },
+        "requiredLandmarks": {
+          "LEFT": [
+            11,
+            13,
+            15
+          ],
+          "RIGHT": [
+            12,
+            14,
+            16
+          ]
+        },
+        "motionDirection": "INCREASING",
+        "lowerEnterThreshold": 30,
+        "lowerExitThreshold": 40,
+        "upperExitThreshold": 80,
+        "upperEnterThreshold": 90,
+        "minAmplitudeDeg": 45
+      }
+    },
+    {
+      "name": "missing_key",
+      "valid": false,
+      "config": {
+        "schemaVersion": "1.0",
+        "analysisDefinitionVersion": "1.0.0",
+        "supportedSides": [
+          "LEFT",
+          "RIGHT"
+        ],
+        "minRepDurationMs": 800,
+        "maxRepDurationMs": 15000,
+        "maxFrameGapMs": 500,
+        "minObservationCoverage": 0.7,
+        "minVisibility": 0.5,
+        "minPresence": 0.5,
+        "minVectorLengthRatio": 0.02,
+        "maxInterpolationGapMs": 250,
+        "minSegmentDurationMs": 1000,
+        "smoothing": {
+          "method": "SAVITZKY_GOLAY",
+          "windowMs": 300,
+          "polyOrder": 2,
+          "resampleIntervalMs": 33,
+          "medianWindow": 5,
+          "emaTauMs": 120,
+          "fallback": "MEDIAN"
+        },
+        "dtw": {
+          "featureScaleDeg": 90,
+          "windowRatio": 0.25,
+          "maxSequenceLength": 600,
+          "resampleIntervalMs": 50
+        },
+        "referenceCompatibilityRules": {
+          "requireSameCaptureView": true,
+          "requireSameBodySide": false,
+          "requireSameExerciseVersion": false
+        },
+        "thresholdSource": "DEMO_ENGINEERING_CONFIG",
+        "exerciseType": "ELBOW_FLEXION_EXTENSION",
+        "primaryMetric": "ELBOW_FLEXION_PROXY_DEG",
+        "angleConvention": "FLEXION_PROXY_180_MINUS_INTERIOR",
+        "supportedCaptureViews": {
+          "LEFT": [
+            "LEFT_SIDE"
+          ],
+          "RIGHT": [
+            "RIGHT_SIDE"
+          ]
+        },
+        "requiredLandmarks": {
+          "LEFT": [
+            11,
+            13,
+            15
+          ],
+          "RIGHT": [
+            12,
+            14,
+            16
+          ]
+        },
+        "motionDirection": "INCREASING",
+        "lowerEnterThreshold": 30,
+        "lowerExitThreshold": 40,
+        "upperExitThreshold": 80,
+        "upperEnterThreshold": 90,
+        "minAmplitudeDeg": 45
+      }
+    },
+    {
+      "name": "wrong_metric",
+      "valid": false,
+      "config": {
+        "schemaVersion": "1.0",
+        "analysisDefinitionVersion": "1.0.0",
+        "supportedSides": [
+          "LEFT",
+          "RIGHT"
+        ],
+        "minDwellMs": 200,
+        "minRepDurationMs": 800,
+        "maxRepDurationMs": 15000,
+        "maxFrameGapMs": 500,
+        "minObservationCoverage": 0.7,
+        "minVisibility": 0.5,
+        "minPresence": 0.5,
+        "minVectorLengthRatio": 0.02,
+        "maxInterpolationGapMs": 250,
+        "minSegmentDurationMs": 1000,
+        "smoothing": {
+          "method": "SAVITZKY_GOLAY",
+          "windowMs": 300,
+          "polyOrder": 2,
+          "resampleIntervalMs": 33,
+          "medianWindow": 5,
+          "emaTauMs": 120,
+          "fallback": "MEDIAN"
+        },
+        "dtw": {
+          "featureScaleDeg": 90,
+          "windowRatio": 0.25,
+          "maxSequenceLength": 600,
+          "resampleIntervalMs": 50
+        },
+        "referenceCompatibilityRules": {
+          "requireSameCaptureView": true,
+          "requireSameBodySide": false,
+          "requireSameExerciseVersion": false
+        },
+        "thresholdSource": "DEMO_ENGINEERING_CONFIG",
+        "exerciseType": "ELBOW_FLEXION_EXTENSION",
+        "primaryMetric": "KNEE_FLEXION_PROXY_DEG",
+        "angleConvention": "FLEXION_PROXY_180_MINUS_INTERIOR",
+        "supportedCaptureViews": {
+          "LEFT": [
+            "LEFT_SIDE"
+          ],
+          "RIGHT": [
+            "RIGHT_SIDE"
+          ]
+        },
+        "requiredLandmarks": {
+          "LEFT": [
+            11,
+            13,
+            15
+          ],
+          "RIGHT": [
+            12,
+            14,
+            16
+          ]
+        },
+        "motionDirection": "INCREASING",
+        "lowerEnterThreshold": 30,
+        "lowerExitThreshold": 40,
+        "upperExitThreshold": 80,
+        "upperEnterThreshold": 90,
+        "minAmplitudeDeg": 45
+      }
+    },
+    {
+      "name": "wrong_convention",
+      "valid": false,
+      "config": {
+        "schemaVersion": "1.0",
+        "analysisDefinitionVersion": "1.0.0",
+        "supportedSides": [
+          "LEFT",
+          "RIGHT"
+        ],
+        "minDwellMs": 200,
+        "minRepDurationMs": 800,
+        "maxRepDurationMs": 15000,
+        "maxFrameGapMs": 500,
+        "minObservationCoverage": 0.7,
+        "minVisibility": 0.5,
+        "minPresence": 0.5,
+        "minVectorLengthRatio": 0.02,
+        "maxInterpolationGapMs": 250,
+        "minSegmentDurationMs": 1000,
+        "smoothing": {
+          "method": "SAVITZKY_GOLAY",
+          "windowMs": 300,
+          "polyOrder": 2,
+          "resampleIntervalMs": 33,
+          "medianWindow": 5,
+          "emaTauMs": 120,
+          "fallback": "MEDIAN"
+        },
+        "dtw": {
+          "featureScaleDeg": 90,
+          "windowRatio": 0.25,
+          "maxSequenceLength": 600,
+          "resampleIntervalMs": 50
+        },
+        "referenceCompatibilityRules": {
+          "requireSameCaptureView": true,
+          "requireSameBodySide": false,
+          "requireSameExerciseVersion": false
+        },
+        "thresholdSource": "DEMO_ENGINEERING_CONFIG",
+        "exerciseType": "LATERAL_ARM_RAISE",
+        "primaryMetric": "SHOULDER_ELEVATION_PROXY_DEG",
+        "angleConvention": "FLEXION_PROXY_180_MINUS_INTERIOR",
+        "supportedCaptureViews": {
+          "LEFT": [
+            "FRONT"
+          ],
+          "RIGHT": [
+            "FRONT"
+          ]
+        },
+        "requiredLandmarks": {
+          "LEFT": [
+            23,
+            11,
+            13
+          ],
+          "RIGHT": [
+            24,
+            12,
+            14
+          ]
+        },
+        "motionDirection": "INCREASING",
+        "lowerEnterThreshold": 30,
+        "lowerExitThreshold": 40,
+        "upperExitThreshold": 70,
+        "upperEnterThreshold": 80,
+        "minAmplitudeDeg": 35
+      }
+    },
+    {
+      "name": "wrong_landmarks",
+      "valid": false,
+      "config": {
+        "schemaVersion": "1.0",
+        "analysisDefinitionVersion": "1.0.0",
+        "supportedSides": [
+          "LEFT",
+          "RIGHT"
+        ],
+        "minDwellMs": 200,
+        "minRepDurationMs": 800,
+        "maxRepDurationMs": 15000,
+        "maxFrameGapMs": 500,
+        "minObservationCoverage": 0.7,
+        "minVisibility": 0.5,
+        "minPresence": 0.5,
+        "minVectorLengthRatio": 0.02,
+        "maxInterpolationGapMs": 250,
+        "minSegmentDurationMs": 1000,
+        "smoothing": {
+          "method": "SAVITZKY_GOLAY",
+          "windowMs": 300,
+          "polyOrder": 2,
+          "resampleIntervalMs": 33,
+          "medianWindow": 5,
+          "emaTauMs": 120,
+          "fallback": "MEDIAN"
+        },
+        "dtw": {
+          "featureScaleDeg": 90,
+          "windowRatio": 0.25,
+          "maxSequenceLength": 600,
+          "resampleIntervalMs": 50
+        },
+        "referenceCompatibilityRules": {
+          "requireSameCaptureView": true,
+          "requireSameBodySide": false,
+          "requireSameExerciseVersion": false
+        },
+        "thresholdSource": "DEMO_ENGINEERING_CONFIG",
+        "exerciseType": "ELBOW_FLEXION_EXTENSION",
+        "primaryMetric": "ELBOW_FLEXION_PROXY_DEG",
+        "angleConvention": "FLEXION_PROXY_180_MINUS_INTERIOR",
+        "supportedCaptureViews": {
+          "LEFT": [
+            "LEFT_SIDE"
+          ],
+          "RIGHT": [
+            "RIGHT_SIDE"
+          ]
+        },
+        "requiredLandmarks": {
+          "LEFT": [
+            11,
+            13,
+            16
+          ],
+          "RIGHT": [
+            12,
+            14,
+            16
+          ]
+        },
+        "motionDirection": "INCREASING",
+        "lowerEnterThreshold": 30,
+        "lowerExitThreshold": 40,
+        "upperExitThreshold": 80,
+        "upperEnterThreshold": 90,
+        "minAmplitudeDeg": 45
+      }
+    },
+    {
+      "name": "bad_view",
+      "valid": false,
+      "config": {
+        "schemaVersion": "1.0",
+        "analysisDefinitionVersion": "1.0.0",
+        "supportedSides": [
+          "LEFT",
+          "RIGHT"
+        ],
+        "minDwellMs": 200,
+        "minRepDurationMs": 800,
+        "maxRepDurationMs": 15000,
+        "maxFrameGapMs": 500,
+        "minObservationCoverage": 0.7,
+        "minVisibility": 0.5,
+        "minPresence": 0.5,
+        "minVectorLengthRatio": 0.02,
+        "maxInterpolationGapMs": 250,
+        "minSegmentDurationMs": 1000,
+        "smoothing": {
+          "method": "SAVITZKY_GOLAY",
+          "windowMs": 300,
+          "polyOrder": 2,
+          "resampleIntervalMs": 33,
+          "medianWindow": 5,
+          "emaTauMs": 120,
+          "fallback": "MEDIAN"
+        },
+        "dtw": {
+          "featureScaleDeg": 90,
+          "windowRatio": 0.25,
+          "maxSequenceLength": 600,
+          "resampleIntervalMs": 50
+        },
+        "referenceCompatibilityRules": {
+          "requireSameCaptureView": true,
+          "requireSameBodySide": false,
+          "requireSameExerciseVersion": false
+        },
+        "thresholdSource": "DEMO_ENGINEERING_CONFIG",
+        "exerciseType": "ELBOW_FLEXION_EXTENSION",
+        "primaryMetric": "ELBOW_FLEXION_PROXY_DEG",
+        "angleConvention": "FLEXION_PROXY_180_MINUS_INTERIOR",
+        "supportedCaptureViews": {
+          "LEFT": [
+            "UNKNOWN"
+          ],
+          "RIGHT": [
+            "RIGHT_SIDE"
+          ]
+        },
+        "requiredLandmarks": {
+          "LEFT": [
+            11,
+            13,
+            15
+          ],
+          "RIGHT": [
+            12,
+            14,
+            16
+          ]
+        },
+        "motionDirection": "INCREASING",
+        "lowerEnterThreshold": 30,
+        "lowerExitThreshold": 40,
+        "upperExitThreshold": 80,
+        "upperEnterThreshold": 90,
+        "minAmplitudeDeg": 45
+      }
+    },
+    {
+      "name": "empty_sides",
+      "valid": false,
+      "config": {
+        "schemaVersion": "1.0",
+        "analysisDefinitionVersion": "1.0.0",
+        "supportedSides": [],
+        "minDwellMs": 200,
+        "minRepDurationMs": 800,
+        "maxRepDurationMs": 15000,
+        "maxFrameGapMs": 500,
+        "minObservationCoverage": 0.7,
+        "minVisibility": 0.5,
+        "minPresence": 0.5,
+        "minVectorLengthRatio": 0.02,
+        "maxInterpolationGapMs": 250,
+        "minSegmentDurationMs": 1000,
+        "smoothing": {
+          "method": "SAVITZKY_GOLAY",
+          "windowMs": 300,
+          "polyOrder": 2,
+          "resampleIntervalMs": 33,
+          "medianWindow": 5,
+          "emaTauMs": 120,
+          "fallback": "MEDIAN"
+        },
+        "dtw": {
+          "featureScaleDeg": 90,
+          "windowRatio": 0.25,
+          "maxSequenceLength": 600,
+          "resampleIntervalMs": 50
+        },
+        "referenceCompatibilityRules": {
+          "requireSameCaptureView": true,
+          "requireSameBodySide": false,
+          "requireSameExerciseVersion": false
+        },
+        "thresholdSource": "DEMO_ENGINEERING_CONFIG",
+        "exerciseType": "ELBOW_FLEXION_EXTENSION",
+        "primaryMetric": "ELBOW_FLEXION_PROXY_DEG",
+        "angleConvention": "FLEXION_PROXY_180_MINUS_INTERIOR",
+        "supportedCaptureViews": {
+          "LEFT": [
+            "LEFT_SIDE"
+          ],
+          "RIGHT": [
+            "RIGHT_SIDE"
+          ]
+        },
+        "requiredLandmarks": {
+          "LEFT": [
+            11,
+            13,
+            15
+          ],
+          "RIGHT": [
+            12,
+            14,
+            16
+          ]
+        },
+        "motionDirection": "INCREASING",
+        "lowerEnterThreshold": 30,
+        "lowerExitThreshold": 40,
+        "upperExitThreshold": 80,
+        "upperEnterThreshold": 90,
+        "minAmplitudeDeg": 45
+      }
+    },
+    {
+      "name": "even_median_window",
+      "valid": false,
+      "config": {
+        "schemaVersion": "1.0",
+        "analysisDefinitionVersion": "1.0.0",
+        "supportedSides": [
+          "LEFT",
+          "RIGHT"
+        ],
+        "minDwellMs": 200,
+        "minRepDurationMs": 800,
+        "maxRepDurationMs": 15000,
+        "maxFrameGapMs": 500,
+        "minObservationCoverage": 0.7,
+        "minVisibility": 0.5,
+        "minPresence": 0.5,
+        "minVectorLengthRatio": 0.02,
+        "maxInterpolationGapMs": 250,
+        "minSegmentDurationMs": 1000,
+        "smoothing": {
+          "method": "SAVITZKY_GOLAY",
+          "windowMs": 300,
+          "polyOrder": 2,
+          "resampleIntervalMs": 33,
+          "medianWindow": 4,
+          "emaTauMs": 120,
+          "fallback": "MEDIAN"
+        },
+        "dtw": {
+          "featureScaleDeg": 90,
+          "windowRatio": 0.25,
+          "maxSequenceLength": 600,
+          "resampleIntervalMs": 50
+        },
+        "referenceCompatibilityRules": {
+          "requireSameCaptureView": true,
+          "requireSameBodySide": false,
+          "requireSameExerciseVersion": false
+        },
+        "thresholdSource": "DEMO_ENGINEERING_CONFIG",
+        "exerciseType": "KNEE_FLEXION_EXTENSION",
+        "primaryMetric": "KNEE_FLEXION_PROXY_DEG",
+        "angleConvention": "FLEXION_PROXY_180_MINUS_INTERIOR",
+        "supportedCaptureViews": {
+          "LEFT": [
+            "LEFT_SIDE"
+          ],
+          "RIGHT": [
+            "RIGHT_SIDE"
+          ]
+        },
+        "requiredLandmarks": {
+          "LEFT": [
+            23,
+            25,
+            27
+          ],
+          "RIGHT": [
+            24,
+            26,
+            28
+          ]
+        },
+        "motionDirection": "DECREASING",
+        "lowerEnterThreshold": 25,
+        "lowerExitThreshold": 35,
+        "upperExitThreshold": 60,
+        "upperEnterThreshold": 70,
+        "minAmplitudeDeg": 35
+      }
+    },
+    {
+      "name": "sg_fallback",
+      "valid": false,
+      "config": {
+        "schemaVersion": "1.0",
+        "analysisDefinitionVersion": "1.0.0",
+        "supportedSides": [
+          "LEFT",
+          "RIGHT"
+        ],
+        "minDwellMs": 200,
+        "minRepDurationMs": 800,
+        "maxRepDurationMs": 15000,
+        "maxFrameGapMs": 500,
+        "minObservationCoverage": 0.7,
+        "minVisibility": 0.5,
+        "minPresence": 0.5,
+        "minVectorLengthRatio": 0.02,
+        "maxInterpolationGapMs": 250,
+        "minSegmentDurationMs": 1000,
+        "smoothing": {
+          "method": "SAVITZKY_GOLAY",
+          "windowMs": 300,
+          "polyOrder": 2,
+          "resampleIntervalMs": 33,
+          "medianWindow": 5,
+          "emaTauMs": 120,
+          "fallback": "SAVITZKY_GOLAY"
+        },
+        "dtw": {
+          "featureScaleDeg": 90,
+          "windowRatio": 0.25,
+          "maxSequenceLength": 600,
+          "resampleIntervalMs": 50
+        },
+        "referenceCompatibilityRules": {
+          "requireSameCaptureView": true,
+          "requireSameBodySide": false,
+          "requireSameExerciseVersion": false
+        },
+        "thresholdSource": "DEMO_ENGINEERING_CONFIG",
+        "exerciseType": "KNEE_FLEXION_EXTENSION",
+        "primaryMetric": "KNEE_FLEXION_PROXY_DEG",
+        "angleConvention": "FLEXION_PROXY_180_MINUS_INTERIOR",
+        "supportedCaptureViews": {
+          "LEFT": [
+            "LEFT_SIDE"
+          ],
+          "RIGHT": [
+            "RIGHT_SIDE"
+          ]
+        },
+        "requiredLandmarks": {
+          "LEFT": [
+            23,
+            25,
+            27
+          ],
+          "RIGHT": [
+            24,
+            26,
+            28
+          ]
+        },
+        "motionDirection": "DECREASING",
+        "lowerEnterThreshold": 25,
+        "lowerExitThreshold": 35,
+        "upperExitThreshold": 60,
+        "upperEnterThreshold": 70,
+        "minAmplitudeDeg": 35
+      }
+    },
+    {
+      "name": "coverage_zero",
+      "valid": false,
+      "config": {
+        "schemaVersion": "1.0",
+        "analysisDefinitionVersion": "1.0.0",
+        "supportedSides": [
+          "LEFT",
+          "RIGHT"
+        ],
+        "minDwellMs": 200,
+        "minRepDurationMs": 800,
+        "maxRepDurationMs": 15000,
+        "maxFrameGapMs": 500,
+        "minObservationCoverage": 0.0,
+        "minVisibility": 0.5,
+        "minPresence": 0.5,
+        "minVectorLengthRatio": 0.02,
+        "maxInterpolationGapMs": 250,
+        "minSegmentDurationMs": 1000,
+        "smoothing": {
+          "method": "SAVITZKY_GOLAY",
+          "windowMs": 300,
+          "polyOrder": 2,
+          "resampleIntervalMs": 33,
+          "medianWindow": 5,
+          "emaTauMs": 120,
+          "fallback": "MEDIAN"
+        },
+        "dtw": {
+          "featureScaleDeg": 90,
+          "windowRatio": 0.25,
+          "maxSequenceLength": 600,
+          "resampleIntervalMs": 50
+        },
+        "referenceCompatibilityRules": {
+          "requireSameCaptureView": true,
+          "requireSameBodySide": false,
+          "requireSameExerciseVersion": false
+        },
+        "thresholdSource": "DEMO_ENGINEERING_CONFIG",
+        "exerciseType": "KNEE_FLEXION_EXTENSION",
+        "primaryMetric": "KNEE_FLEXION_PROXY_DEG",
+        "angleConvention": "FLEXION_PROXY_180_MINUS_INTERIOR",
+        "supportedCaptureViews": {
+          "LEFT": [
+            "LEFT_SIDE"
+          ],
+          "RIGHT": [
+            "RIGHT_SIDE"
+          ]
+        },
+        "requiredLandmarks": {
+          "LEFT": [
+            23,
+            25,
+            27
+          ],
+          "RIGHT": [
+            24,
+            26,
+            28
+          ]
+        },
+        "motionDirection": "DECREASING",
+        "lowerEnterThreshold": 25,
+        "lowerExitThreshold": 35,
+        "upperExitThreshold": 60,
+        "upperEnterThreshold": 70,
+        "minAmplitudeDeg": 35
+      }
+    },
+    {
+      "name": "amplitude_too_big",
+      "valid": false,
+      "config": {
+        "schemaVersion": "1.0",
+        "analysisDefinitionVersion": "1.0.0",
+        "supportedSides": [
+          "LEFT",
+          "RIGHT"
+        ],
+        "minDwellMs": 200,
+        "minRepDurationMs": 800,
+        "maxRepDurationMs": 15000,
+        "maxFrameGapMs": 500,
+        "minObservationCoverage": 0.7,
+        "minVisibility": 0.5,
+        "minPresence": 0.5,
+        "minVectorLengthRatio": 0.02,
+        "maxInterpolationGapMs": 250,
+        "minSegmentDurationMs": 1000,
+        "smoothing": {
+          "method": "SAVITZKY_GOLAY",
+          "windowMs": 300,
+          "polyOrder": 2,
+          "resampleIntervalMs": 33,
+          "medianWindow": 5,
+          "emaTauMs": 120,
+          "fallback": "MEDIAN"
+        },
+        "dtw": {
+          "featureScaleDeg": 90,
+          "windowRatio": 0.25,
+          "maxSequenceLength": 600,
+          "resampleIntervalMs": 50
+        },
+        "referenceCompatibilityRules": {
+          "requireSameCaptureView": true,
+          "requireSameBodySide": false,
+          "requireSameExerciseVersion": false
+        },
+        "thresholdSource": "DEMO_ENGINEERING_CONFIG",
+        "exerciseType": "KNEE_FLEXION_EXTENSION",
+        "primaryMetric": "KNEE_FLEXION_PROXY_DEG",
+        "angleConvention": "FLEXION_PROXY_180_MINUS_INTERIOR",
+        "supportedCaptureViews": {
+          "LEFT": [
+            "LEFT_SIDE"
+          ],
+          "RIGHT": [
+            "RIGHT_SIDE"
+          ]
+        },
+        "requiredLandmarks": {
+          "LEFT": [
+            23,
+            25,
+            27
+          ],
+          "RIGHT": [
+            24,
+            26,
+            28
+          ]
+        },
+        "motionDirection": "DECREASING",
+        "lowerEnterThreshold": 25,
+        "lowerExitThreshold": 35,
+        "upperExitThreshold": 60,
+        "upperEnterThreshold": 70,
+        "minAmplitudeDeg": 500.0
+      }
+    },
+    {
+      "name": "dtw_window_ratio",
+      "valid": false,
+      "config": {
+        "schemaVersion": "1.0",
+        "analysisDefinitionVersion": "1.0.0",
+        "supportedSides": [
+          "LEFT",
+          "RIGHT"
+        ],
+        "minDwellMs": 200,
+        "minRepDurationMs": 800,
+        "maxRepDurationMs": 15000,
+        "maxFrameGapMs": 500,
+        "minObservationCoverage": 0.7,
+        "minVisibility": 0.5,
+        "minPresence": 0.5,
+        "minVectorLengthRatio": 0.02,
+        "maxInterpolationGapMs": 250,
+        "minSegmentDurationMs": 1000,
+        "smoothing": {
+          "method": "SAVITZKY_GOLAY",
+          "windowMs": 300,
+          "polyOrder": 2,
+          "resampleIntervalMs": 33,
+          "medianWindow": 5,
+          "emaTauMs": 120,
+          "fallback": "MEDIAN"
+        },
+        "dtw": {
+          "featureScaleDeg": 90,
+          "windowRatio": 1.5,
+          "maxSequenceLength": 600,
+          "resampleIntervalMs": 50
+        },
+        "referenceCompatibilityRules": {
+          "requireSameCaptureView": true,
+          "requireSameBodySide": false,
+          "requireSameExerciseVersion": false
+        },
+        "thresholdSource": "DEMO_ENGINEERING_CONFIG",
+        "exerciseType": "LATERAL_ARM_RAISE",
+        "primaryMetric": "SHOULDER_ELEVATION_PROXY_DEG",
+        "angleConvention": "INTERIOR_ANGLE",
+        "supportedCaptureViews": {
+          "LEFT": [
+            "FRONT"
+          ],
+          "RIGHT": [
+            "FRONT"
+          ]
+        },
+        "requiredLandmarks": {
+          "LEFT": [
+            23,
+            11,
+            13
+          ],
+          "RIGHT": [
+            24,
+            12,
+            14
+          ]
+        },
+        "motionDirection": "INCREASING",
+        "lowerEnterThreshold": 30,
+        "lowerExitThreshold": 40,
+        "upperExitThreshold": 70,
+        "upperEnterThreshold": 80,
+        "minAmplitudeDeg": 35
+      }
+    },
+    {
+      "name": "rule_not_bool",
+      "valid": false,
+      "config": {
+        "schemaVersion": "1.0",
+        "analysisDefinitionVersion": "1.0.0",
+        "supportedSides": [
+          "LEFT",
+          "RIGHT"
+        ],
+        "minDwellMs": 200,
+        "minRepDurationMs": 800,
+        "maxRepDurationMs": 15000,
+        "maxFrameGapMs": 500,
+        "minObservationCoverage": 0.7,
+        "minVisibility": 0.5,
+        "minPresence": 0.5,
+        "minVectorLengthRatio": 0.02,
+        "maxInterpolationGapMs": 250,
+        "minSegmentDurationMs": 1000,
+        "smoothing": {
+          "method": "SAVITZKY_GOLAY",
+          "windowMs": 300,
+          "polyOrder": 2,
+          "resampleIntervalMs": 33,
+          "medianWindow": 5,
+          "emaTauMs": 120,
+          "fallback": "MEDIAN"
+        },
+        "dtw": {
+          "featureScaleDeg": 90,
+          "windowRatio": 0.25,
+          "maxSequenceLength": 600,
+          "resampleIntervalMs": 50
+        },
+        "referenceCompatibilityRules": {
+          "requireSameCaptureView": true,
+          "requireSameBodySide": 1,
+          "requireSameExerciseVersion": false
+        },
+        "thresholdSource": "DEMO_ENGINEERING_CONFIG",
+        "exerciseType": "LATERAL_ARM_RAISE",
+        "primaryMetric": "SHOULDER_ELEVATION_PROXY_DEG",
+        "angleConvention": "INTERIOR_ANGLE",
+        "supportedCaptureViews": {
+          "LEFT": [
+            "FRONT"
+          ],
+          "RIGHT": [
+            "FRONT"
+          ]
+        },
+        "requiredLandmarks": {
+          "LEFT": [
+            23,
+            11,
+            13
+          ],
+          "RIGHT": [
+            24,
+            12,
+            14
+          ]
+        },
+        "motionDirection": "INCREASING",
+        "lowerEnterThreshold": 30,
+        "lowerExitThreshold": 40,
+        "upperExitThreshold": 70,
+        "upperEnterThreshold": 80,
+        "minAmplitudeDeg": 35
+      }
+    },
+    {
+      "name": "bool_as_number",
+      "valid": false,
+      "config": {
+        "schemaVersion": "1.0",
+        "analysisDefinitionVersion": "1.0.0",
+        "supportedSides": [
+          "LEFT",
+          "RIGHT"
+        ],
+        "minDwellMs": true,
+        "minRepDurationMs": 800,
+        "maxRepDurationMs": 15000,
+        "maxFrameGapMs": 500,
+        "minObservationCoverage": 0.7,
+        "minVisibility": 0.5,
+        "minPresence": 0.5,
+        "minVectorLengthRatio": 0.02,
+        "maxInterpolationGapMs": 250,
+        "minSegmentDurationMs": 1000,
+        "smoothing": {
+          "method": "SAVITZKY_GOLAY",
+          "windowMs": 300,
+          "polyOrder": 2,
+          "resampleIntervalMs": 33,
+          "medianWindow": 5,
+          "emaTauMs": 120,
+          "fallback": "MEDIAN"
+        },
+        "dtw": {
+          "featureScaleDeg": 90,
+          "windowRatio": 0.25,
+          "maxSequenceLength": 600,
+          "resampleIntervalMs": 50
+        },
+        "referenceCompatibilityRules": {
+          "requireSameCaptureView": true,
+          "requireSameBodySide": false,
+          "requireSameExerciseVersion": false
+        },
+        "thresholdSource": "DEMO_ENGINEERING_CONFIG",
+        "exerciseType": "LATERAL_ARM_RAISE",
+        "primaryMetric": "SHOULDER_ELEVATION_PROXY_DEG",
+        "angleConvention": "INTERIOR_ANGLE",
+        "supportedCaptureViews": {
+          "LEFT": [
+            "FRONT"
+          ],
+          "RIGHT": [
+            "FRONT"
+          ]
+        },
+        "requiredLandmarks": {
+          "LEFT": [
+            23,
+            11,
+            13
+          ],
+          "RIGHT": [
+            24,
+            12,
+            14
+          ]
+        },
+        "motionDirection": "INCREASING",
+        "lowerEnterThreshold": 30,
+        "lowerExitThreshold": 40,
+        "upperExitThreshold": 70,
+        "upperEnterThreshold": 80,
+        "minAmplitudeDeg": 35
+      }
+    },
+    {
+      "name": "string_number",
+      "valid": false,
+      "config": {
+        "schemaVersion": "1.0",
+        "analysisDefinitionVersion": "1.0.0",
+        "supportedSides": [
+          "LEFT",
+          "RIGHT"
+        ],
+        "minDwellMs": "120",
+        "minRepDurationMs": 800,
+        "maxRepDurationMs": 15000,
+        "maxFrameGapMs": 500,
+        "minObservationCoverage": 0.7,
+        "minVisibility": 0.5,
+        "minPresence": 0.5,
+        "minVectorLengthRatio": 0.02,
+        "maxInterpolationGapMs": 250,
+        "minSegmentDurationMs": 1000,
+        "smoothing": {
+          "method": "SAVITZKY_GOLAY",
+          "windowMs": 300,
+          "polyOrder": 2,
+          "resampleIntervalMs": 33,
+          "medianWindow": 5,
+          "emaTauMs": 120,
+          "fallback": "MEDIAN"
+        },
+        "dtw": {
+          "featureScaleDeg": 90,
+          "windowRatio": 0.25,
+          "maxSequenceLength": 600,
+          "resampleIntervalMs": 50
+        },
+        "referenceCompatibilityRules": {
+          "requireSameCaptureView": true,
+          "requireSameBodySide": false,
+          "requireSameExerciseVersion": false
+        },
+        "thresholdSource": "DEMO_ENGINEERING_CONFIG",
+        "exerciseType": "LATERAL_ARM_RAISE",
+        "primaryMetric": "SHOULDER_ELEVATION_PROXY_DEG",
+        "angleConvention": "INTERIOR_ANGLE",
+        "supportedCaptureViews": {
+          "LEFT": [
+            "FRONT"
+          ],
+          "RIGHT": [
+            "FRONT"
+          ]
+        },
+        "requiredLandmarks": {
+          "LEFT": [
+            23,
+            11,
+            13
+          ],
+          "RIGHT": [
+            24,
+            12,
+            14
+          ]
+        },
+        "motionDirection": "INCREASING",
+        "lowerEnterThreshold": 30,
+        "lowerExitThreshold": 40,
+        "upperExitThreshold": 70,
+        "upperEnterThreshold": 80,
+        "minAmplitudeDeg": 35
+      }
+    },
+    {
+      "name": "interp_ge_gap",
+      "valid": false,
+      "config": {
+        "schemaVersion": "1.0",
+        "analysisDefinitionVersion": "1.0.0",
+        "supportedSides": [
+          "LEFT",
+          "RIGHT"
+        ],
+        "minDwellMs": 200,
+        "minRepDurationMs": 800,
+        "maxRepDurationMs": 15000,
+        "maxFrameGapMs": 500,
+        "minObservationCoverage": 0.7,
+        "minVisibility": 0.5,
+        "minPresence": 0.5,
+        "minVectorLengthRatio": 0.02,
+        "maxInterpolationGapMs": 100000.0,
+        "minSegmentDurationMs": 1000,
+        "smoothing": {
+          "method": "SAVITZKY_GOLAY",
+          "windowMs": 300,
+          "polyOrder": 2,
+          "resampleIntervalMs": 33,
+          "medianWindow": 5,
+          "emaTauMs": 120,
+          "fallback": "MEDIAN"
+        },
+        "dtw": {
+          "featureScaleDeg": 90,
+          "windowRatio": 0.25,
+          "maxSequenceLength": 600,
+          "resampleIntervalMs": 50
+        },
+        "referenceCompatibilityRules": {
+          "requireSameCaptureView": true,
+          "requireSameBodySide": false,
+          "requireSameExerciseVersion": false
+        },
+        "thresholdSource": "DEMO_ENGINEERING_CONFIG",
+        "exerciseType": "LATERAL_ARM_RAISE",
+        "primaryMetric": "SHOULDER_ELEVATION_PROXY_DEG",
+        "angleConvention": "INTERIOR_ANGLE",
+        "supportedCaptureViews": {
+          "LEFT": [
+            "FRONT"
+          ],
+          "RIGHT": [
+            "FRONT"
+          ]
+        },
+        "requiredLandmarks": {
+          "LEFT": [
+            23,
+            11,
+            13
+          ],
+          "RIGHT": [
+            24,
+            12,
+            14
+          ]
+        },
+        "motionDirection": "INCREASING",
+        "lowerEnterThreshold": 30,
+        "lowerExitThreshold": 40,
+        "upperExitThreshold": 70,
+        "upperEnterThreshold": 80,
+        "minAmplitudeDeg": 35
+      }
+    },
+    {
+      "name": "bad_source",
+      "valid": false,
+      "config": {
+        "schemaVersion": "1.0",
+        "analysisDefinitionVersion": "1.0.0",
+        "supportedSides": [
+          "LEFT",
+          "RIGHT"
+        ],
+        "minDwellMs": 200,
+        "minRepDurationMs": 800,
+        "maxRepDurationMs": 15000,
+        "maxFrameGapMs": 500,
+        "minObservationCoverage": 0.7,
+        "minVisibility": 0.5,
+        "minPresence": 0.5,
+        "minVectorLengthRatio": 0.02,
+        "maxInterpolationGapMs": 250,
+        "minSegmentDurationMs": 1000,
+        "smoothing": {
+          "method": "SAVITZKY_GOLAY",
+          "windowMs": 300,
+          "polyOrder": 2,
+          "resampleIntervalMs": 33,
+          "medianWindow": 5,
+          "emaTauMs": 120,
+          "fallback": "MEDIAN"
+        },
+        "dtw": {
+          "featureScaleDeg": 90,
+          "windowRatio": 0.25,
+          "maxSequenceLength": 600,
+          "resampleIntervalMs": 50
+        },
+        "referenceCompatibilityRules": {
+          "requireSameCaptureView": true,
+          "requireSameBodySide": false,
+          "requireSameExerciseVersion": false
+        },
+        "thresholdSource": "CLINICAL_STANDARD",
+        "exerciseType": "LATERAL_ARM_RAISE",
+        "primaryMetric": "SHOULDER_ELEVATION_PROXY_DEG",
+        "angleConvention": "INTERIOR_ANGLE",
+        "supportedCaptureViews": {
+          "LEFT": [
+            "FRONT"
+          ],
+          "RIGHT": [
+            "FRONT"
+          ]
+        },
+        "requiredLandmarks": {
+          "LEFT": [
+            23,
+            11,
+            13
+          ],
+          "RIGHT": [
+            24,
+            12,
+            14
+          ]
+        },
+        "motionDirection": "INCREASING",
+        "lowerEnterThreshold": 30,
+        "lowerExitThreshold": 40,
+        "upperExitThreshold": 70,
+        "upperEnterThreshold": 80,
+        "minAmplitudeDeg": 35
+      }
+    },
+    {
+      "name": "bad_schema",
+      "valid": false,
+      "config": {
+        "schemaVersion": "9.9",
+        "analysisDefinitionVersion": "1.0.0",
+        "supportedSides": [
+          "LEFT",
+          "RIGHT"
+        ],
+        "minDwellMs": 200,
+        "minRepDurationMs": 800,
+        "maxRepDurationMs": 15000,
+        "maxFrameGapMs": 500,
+        "minObservationCoverage": 0.7,
+        "minVisibility": 0.5,
+        "minPresence": 0.5,
+        "minVectorLengthRatio": 0.02,
+        "maxInterpolationGapMs": 250,
+        "minSegmentDurationMs": 1000,
+        "smoothing": {
+          "method": "SAVITZKY_GOLAY",
+          "windowMs": 300,
+          "polyOrder": 2,
+          "resampleIntervalMs": 33,
+          "medianWindow": 5,
+          "emaTauMs": 120,
+          "fallback": "MEDIAN"
+        },
+        "dtw": {
+          "featureScaleDeg": 90,
+          "windowRatio": 0.25,
+          "maxSequenceLength": 600,
+          "resampleIntervalMs": 50
+        },
+        "referenceCompatibilityRules": {
+          "requireSameCaptureView": true,
+          "requireSameBodySide": false,
+          "requireSameExerciseVersion": false
+        },
+        "thresholdSource": "DEMO_ENGINEERING_CONFIG",
+        "exerciseType": "LATERAL_ARM_RAISE",
+        "primaryMetric": "SHOULDER_ELEVATION_PROXY_DEG",
+        "angleConvention": "INTERIOR_ANGLE",
+        "supportedCaptureViews": {
+          "LEFT": [
+            "FRONT"
+          ],
+          "RIGHT": [
+            "FRONT"
+          ]
+        },
+        "requiredLandmarks": {
+          "LEFT": [
+            23,
+            11,
+            13
+          ],
+          "RIGHT": [
+            24,
+            12,
+            14
+          ]
+        },
+        "motionDirection": "INCREASING",
+        "lowerEnterThreshold": 30,
+        "lowerExitThreshold": 40,
+        "upperExitThreshold": 70,
+        "upperEnterThreshold": 80,
+        "minAmplitudeDeg": 35
+      }
+    },
+    {
+      "name": "therapist_source_ok",
+      "valid": true,
+      "config": {
+        "schemaVersion": "1.0",
+        "analysisDefinitionVersion": "1.0.0",
+        "supportedSides": [
+          "LEFT",
+          "RIGHT"
+        ],
+        "minDwellMs": 200,
+        "minRepDurationMs": 800,
+        "maxRepDurationMs": 15000,
+        "maxFrameGapMs": 500,
+        "minObservationCoverage": 0.7,
+        "minVisibility": 0.5,
+        "minPresence": 0.5,
+        "minVectorLengthRatio": 0.02,
+        "maxInterpolationGapMs": 250,
+        "minSegmentDurationMs": 1000,
+        "smoothing": {
+          "method": "SAVITZKY_GOLAY",
+          "windowMs": 300,
+          "polyOrder": 2,
+          "resampleIntervalMs": 33,
+          "medianWindow": 5,
+          "emaTauMs": 120,
+          "fallback": "MEDIAN"
+        },
+        "dtw": {
+          "featureScaleDeg": 90,
+          "windowRatio": 0.25,
+          "maxSequenceLength": 600,
+          "resampleIntervalMs": 50
+        },
+        "referenceCompatibilityRules": {
+          "requireSameCaptureView": true,
+          "requireSameBodySide": false,
+          "requireSameExerciseVersion": false
+        },
+        "thresholdSource": "THERAPIST_DEFINED_CONFIG",
+        "exerciseType": "ELBOW_FLEXION_EXTENSION",
+        "primaryMetric": "ELBOW_FLEXION_PROXY_DEG",
+        "angleConvention": "FLEXION_PROXY_180_MINUS_INTERIOR",
+        "supportedCaptureViews": {
+          "LEFT": [
+            "LEFT_SIDE"
+          ],
+          "RIGHT": [
+            "RIGHT_SIDE"
+          ]
+        },
+        "requiredLandmarks": {
+          "LEFT": [
+            11,
+            13,
+            15
+          ],
+          "RIGHT": [
+            12,
+            14,
+            16
+          ]
+        },
+        "motionDirection": "INCREASING",
+        "lowerEnterThreshold": 30,
+        "lowerExitThreshold": 40,
+        "upperExitThreshold": 80,
+        "upperEnterThreshold": 90,
+        "minAmplitudeDeg": 45
+      }
+    },
+    {
+      "name": "dwell_changed_ok",
+      "valid": true,
+      "config": {
+        "schemaVersion": "1.0",
+        "analysisDefinitionVersion": "1.0.0",
+        "supportedSides": [
+          "LEFT",
+          "RIGHT"
+        ],
+        "minDwellMs": 150.0,
+        "minRepDurationMs": 800,
+        "maxRepDurationMs": 15000,
+        "maxFrameGapMs": 500,
+        "minObservationCoverage": 0.7,
+        "minVisibility": 0.5,
+        "minPresence": 0.5,
+        "minVectorLengthRatio": 0.02,
+        "maxInterpolationGapMs": 250,
+        "minSegmentDurationMs": 1000,
+        "smoothing": {
+          "method": "SAVITZKY_GOLAY",
+          "windowMs": 300,
+          "polyOrder": 2,
+          "resampleIntervalMs": 33,
+          "medianWindow": 5,
+          "emaTauMs": 120,
+          "fallback": "MEDIAN"
+        },
+        "dtw": {
+          "featureScaleDeg": 90,
+          "windowRatio": 0.25,
+          "maxSequenceLength": 600,
+          "resampleIntervalMs": 50
+        },
+        "referenceCompatibilityRules": {
+          "requireSameCaptureView": true,
+          "requireSameBodySide": false,
+          "requireSameExerciseVersion": false
+        },
+        "thresholdSource": "DEMO_ENGINEERING_CONFIG",
+        "exerciseType": "KNEE_FLEXION_EXTENSION",
+        "primaryMetric": "KNEE_FLEXION_PROXY_DEG",
+        "angleConvention": "FLEXION_PROXY_180_MINUS_INTERIOR",
+        "supportedCaptureViews": {
+          "LEFT": [
+            "LEFT_SIDE"
+          ],
+          "RIGHT": [
+            "RIGHT_SIDE"
+          ]
+        },
+        "requiredLandmarks": {
+          "LEFT": [
+            23,
+            25,
+            27
+          ],
+          "RIGHT": [
+            24,
+            26,
+            28
+          ]
+        },
+        "motionDirection": "DECREASING",
+        "lowerEnterThreshold": 25,
+        "lowerExitThreshold": 35,
+        "upperExitThreshold": 60,
+        "upperEnterThreshold": 70,
+        "minAmplitudeDeg": 35
+      }
+    },
+    {
+      "name": "version_changed_ok",
+      "valid": true,
+      "config": {
+        "schemaVersion": "1.0",
+        "analysisDefinitionVersion": "demo-2.0.0",
+        "supportedSides": [
+          "LEFT",
+          "RIGHT"
+        ],
+        "minDwellMs": 200,
+        "minRepDurationMs": 800,
+        "maxRepDurationMs": 15000,
+        "maxFrameGapMs": 500,
+        "minObservationCoverage": 0.7,
+        "minVisibility": 0.5,
+        "minPresence": 0.5,
+        "minVectorLengthRatio": 0.02,
+        "maxInterpolationGapMs": 250,
+        "minSegmentDurationMs": 1000,
+        "smoothing": {
+          "method": "SAVITZKY_GOLAY",
+          "windowMs": 300,
+          "polyOrder": 2,
+          "resampleIntervalMs": 33,
+          "medianWindow": 5,
+          "emaTauMs": 120,
+          "fallback": "MEDIAN"
+        },
+        "dtw": {
+          "featureScaleDeg": 90,
+          "windowRatio": 0.25,
+          "maxSequenceLength": 600,
+          "resampleIntervalMs": 50
+        },
+        "referenceCompatibilityRules": {
+          "requireSameCaptureView": true,
+          "requireSameBodySide": false,
+          "requireSameExerciseVersion": false
+        },
+        "thresholdSource": "DEMO_ENGINEERING_CONFIG",
+        "exerciseType": "LATERAL_ARM_RAISE",
+        "primaryMetric": "SHOULDER_ELEVATION_PROXY_DEG",
+        "angleConvention": "INTERIOR_ANGLE",
+        "supportedCaptureViews": {
+          "LEFT": [
+            "FRONT"
+          ],
+          "RIGHT": [
+            "FRONT"
+          ]
+        },
+        "requiredLandmarks": {
+          "LEFT": [
+            23,
+            11,
+            13
+          ],
+          "RIGHT": [
+            24,
+            12,
+            14
+          ]
+        },
+        "motionDirection": "INCREASING",
+        "lowerEnterThreshold": 30,
+        "lowerExitThreshold": 40,
+        "upperExitThreshold": 70,
+        "upperEnterThreshold": 80,
+        "minAmplitudeDeg": 35
+      }
+    },
+    {
+      "name": "demo_ELBOW_FLEXION_EXTENSION",
+      "valid": true,
+      "config": {
+        "schemaVersion": "1.0",
+        "analysisDefinitionVersion": "1.0.0",
+        "supportedSides": [
+          "LEFT",
+          "RIGHT"
+        ],
+        "minDwellMs": 200,
+        "minRepDurationMs": 800,
+        "maxRepDurationMs": 15000,
+        "maxFrameGapMs": 500,
+        "minObservationCoverage": 0.7,
+        "minVisibility": 0.5,
+        "minPresence": 0.5,
+        "minVectorLengthRatio": 0.02,
+        "maxInterpolationGapMs": 250,
+        "minSegmentDurationMs": 1000,
+        "smoothing": {
+          "method": "SAVITZKY_GOLAY",
+          "windowMs": 300,
+          "polyOrder": 2,
+          "resampleIntervalMs": 33,
+          "medianWindow": 5,
+          "emaTauMs": 120,
+          "fallback": "MEDIAN"
+        },
+        "dtw": {
+          "featureScaleDeg": 90,
+          "windowRatio": 0.25,
+          "maxSequenceLength": 600,
+          "resampleIntervalMs": 50
+        },
+        "referenceCompatibilityRules": {
+          "requireSameCaptureView": true,
+          "requireSameBodySide": false,
+          "requireSameExerciseVersion": false
+        },
+        "thresholdSource": "DEMO_ENGINEERING_CONFIG",
+        "exerciseType": "ELBOW_FLEXION_EXTENSION",
+        "primaryMetric": "ELBOW_FLEXION_PROXY_DEG",
+        "angleConvention": "FLEXION_PROXY_180_MINUS_INTERIOR",
+        "supportedCaptureViews": {
+          "LEFT": [
+            "LEFT_SIDE"
+          ],
+          "RIGHT": [
+            "RIGHT_SIDE"
+          ]
+        },
+        "requiredLandmarks": {
+          "LEFT": [
+            11,
+            13,
+            15
+          ],
+          "RIGHT": [
+            12,
+            14,
+            16
+          ]
+        },
+        "motionDirection": "INCREASING",
+        "lowerEnterThreshold": 30,
+        "lowerExitThreshold": 40,
+        "upperExitThreshold": 80,
+        "upperEnterThreshold": 90,
+        "minAmplitudeDeg": 45
+      }
+    },
+    {
+      "name": "demo_KNEE_FLEXION_EXTENSION",
+      "valid": true,
+      "config": {
+        "schemaVersion": "1.0",
+        "analysisDefinitionVersion": "1.0.0",
+        "supportedSides": [
+          "LEFT",
+          "RIGHT"
+        ],
+        "minDwellMs": 200,
+        "minRepDurationMs": 800,
+        "maxRepDurationMs": 15000,
+        "maxFrameGapMs": 500,
+        "minObservationCoverage": 0.7,
+        "minVisibility": 0.5,
+        "minPresence": 0.5,
+        "minVectorLengthRatio": 0.02,
+        "maxInterpolationGapMs": 250,
+        "minSegmentDurationMs": 1000,
+        "smoothing": {
+          "method": "SAVITZKY_GOLAY",
+          "windowMs": 300,
+          "polyOrder": 2,
+          "resampleIntervalMs": 33,
+          "medianWindow": 5,
+          "emaTauMs": 120,
+          "fallback": "MEDIAN"
+        },
+        "dtw": {
+          "featureScaleDeg": 90,
+          "windowRatio": 0.25,
+          "maxSequenceLength": 600,
+          "resampleIntervalMs": 50
+        },
+        "referenceCompatibilityRules": {
+          "requireSameCaptureView": true,
+          "requireSameBodySide": false,
+          "requireSameExerciseVersion": false
+        },
+        "thresholdSource": "DEMO_ENGINEERING_CONFIG",
+        "exerciseType": "KNEE_FLEXION_EXTENSION",
+        "primaryMetric": "KNEE_FLEXION_PROXY_DEG",
+        "angleConvention": "FLEXION_PROXY_180_MINUS_INTERIOR",
+        "supportedCaptureViews": {
+          "LEFT": [
+            "LEFT_SIDE"
+          ],
+          "RIGHT": [
+            "RIGHT_SIDE"
+          ]
+        },
+        "requiredLandmarks": {
+          "LEFT": [
+            23,
+            25,
+            27
+          ],
+          "RIGHT": [
+            24,
+            26,
+            28
+          ]
+        },
+        "motionDirection": "DECREASING",
+        "lowerEnterThreshold": 25,
+        "lowerExitThreshold": 35,
+        "upperExitThreshold": 60,
+        "upperEnterThreshold": 70,
+        "minAmplitudeDeg": 35
+      }
+    },
+    {
+      "name": "demo_LATERAL_ARM_RAISE",
+      "valid": true,
+      "config": {
+        "schemaVersion": "1.0",
+        "analysisDefinitionVersion": "1.0.0",
+        "supportedSides": [
+          "LEFT",
+          "RIGHT"
+        ],
+        "minDwellMs": 200,
+        "minRepDurationMs": 800,
+        "maxRepDurationMs": 15000,
+        "maxFrameGapMs": 500,
+        "minObservationCoverage": 0.7,
+        "minVisibility": 0.5,
+        "minPresence": 0.5,
+        "minVectorLengthRatio": 0.02,
+        "maxInterpolationGapMs": 250,
+        "minSegmentDurationMs": 1000,
+        "smoothing": {
+          "method": "SAVITZKY_GOLAY",
+          "windowMs": 300,
+          "polyOrder": 2,
+          "resampleIntervalMs": 33,
+          "medianWindow": 5,
+          "emaTauMs": 120,
+          "fallback": "MEDIAN"
+        },
+        "dtw": {
+          "featureScaleDeg": 90,
+          "windowRatio": 0.25,
+          "maxSequenceLength": 600,
+          "resampleIntervalMs": 50
+        },
+        "referenceCompatibilityRules": {
+          "requireSameCaptureView": true,
+          "requireSameBodySide": false,
+          "requireSameExerciseVersion": false
+        },
+        "thresholdSource": "DEMO_ENGINEERING_CONFIG",
+        "exerciseType": "LATERAL_ARM_RAISE",
+        "primaryMetric": "SHOULDER_ELEVATION_PROXY_DEG",
+        "angleConvention": "INTERIOR_ANGLE",
+        "supportedCaptureViews": {
+          "LEFT": [
+            "FRONT"
+          ],
+          "RIGHT": [
+            "FRONT"
+          ]
+        },
+        "requiredLandmarks": {
+          "LEFT": [
+            23,
+            11,
+            13
+          ],
+          "RIGHT": [
+            24,
+            12,
+            14
+          ]
+        },
+        "motionDirection": "INCREASING",
+        "lowerEnterThreshold": 30,
+        "lowerExitThreshold": 40,
+        "upperExitThreshold": 70,
+        "upperEnterThreshold": 80,
+        "minAmplitudeDeg": 35
+      }
+    }
+  ],
+  "referenceChecksums": [
+    {
+      "angleMetric": "ELBOW_FLEXION_PROXY_DEG",
+      "samples": [
+        10.0,
+        45.5,
+        120.0,
+        45.5,
+        10.0
+      ],
+      "samplingIntervalMs": 50.0,
+      "checksum": "8a6567a06f6f6d8e5bd44170fce45fd07dc9e9651c9c1294d3018a32fe2000d2"
+    },
+    {
+      "angleMetric": "KNEE_FLEXION_PROXY_DEG",
+      "samples": [
+        90.0,
+        1e-05,
+        1e-07,
+        90.0
+      ],
+      "samplingIntervalMs": 33.333,
+      "checksum": "66d5dc460ab257b085afce4fdff9857e7c5c62646cb6f344cdc76a8e1f2c6133"
+    }
+  ]
+}

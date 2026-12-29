@@ -181,6 +181,17 @@
           "title": "Attemptnumber",
           "type": "integer"
         },
+        "exerciseInput": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ExerciseMotionAnalysisInput"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
         "input": {
           "anyOf": [
             {
@@ -293,6 +304,17 @@
         },
         "execution": {
           "$ref": "#/$defs/ExecutionInfo"
+        },
+        "exerciseMotion": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ExerciseMotionAnalysisOutput"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
         },
         "jobId": {
           "format": "uuid",
@@ -422,6 +444,137 @@
         "unit"
       ],
       "title": "AnalysisMetric",
+      "type": "object"
+    },
+    "AngleMetricInfo": {
+      "additionalProperties": false,
+      "properties": {
+        "algorithmVersion": {
+          "maxLength": 40,
+          "minLength": 1,
+          "title": "Algorithmversion",
+          "type": "string"
+        },
+        "angleConvention": {
+          "enum": [
+            "FLEXION_PROXY_180_MINUS_INTERIOR",
+            "INTERIOR_ANGLE"
+          ],
+          "title": "Angleconvention",
+          "type": "string"
+        },
+        "bodySide": {
+          "enum": [
+            "LEFT",
+            "RIGHT"
+          ],
+          "title": "Bodyside",
+          "type": "string"
+        },
+        "coordinateSystem": {
+          "const": "IMAGE_CARTESIAN_PX",
+          "title": "Coordinatesystem",
+          "type": "string"
+        },
+        "joint": {
+          "enum": [
+            "ELBOW",
+            "KNEE",
+            "SHOULDER"
+          ],
+          "title": "Joint",
+          "type": "string"
+        },
+        "landmarkIndices": {
+          "items": {
+            "maximum": 32,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "maxItems": 3,
+          "minItems": 3,
+          "title": "Landmarkindices",
+          "type": "array"
+        },
+        "landmarkNames": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 3,
+          "minItems": 3,
+          "title": "Landmarknames",
+          "type": "array"
+        },
+        "measurementKind": {
+          "const": "PROJECTED_2D_ANGLE",
+          "title": "Measurementkind",
+          "type": "string"
+        },
+        "measurementLimitations": {
+          "items": {
+            "pattern": "^[A-Z][A-Z0-9_]{1,63}$",
+            "type": "string"
+          },
+          "title": "Measurementlimitations",
+          "type": "array"
+        },
+        "metricCode": {
+          "pattern": "^[A-Z][A-Z0-9_]{1,63}$",
+          "title": "Metriccode",
+          "type": "string"
+        },
+        "role": {
+          "enum": [
+            "PRIMARY",
+            "SUPPORTING"
+          ],
+          "title": "Role",
+          "type": "string"
+        },
+        "unit": {
+          "const": "DEGREE",
+          "title": "Unit",
+          "type": "string"
+        }
+      },
+      "required": [
+        "metricCode",
+        "role",
+        "unit",
+        "joint",
+        "bodySide",
+        "coordinateSystem",
+        "measurementKind",
+        "angleConvention",
+        "landmarkIndices",
+        "landmarkNames",
+        "measurementLimitations",
+        "algorithmVersion"
+      ],
+      "title": "AngleMetricInfo",
+      "type": "object"
+    },
+    "AngularVelocitySummary": {
+      "additionalProperties": false,
+      "properties": {
+        "raw": {
+          "$ref": "#/$defs/VelocityStats"
+        },
+        "smoothed": {
+          "$ref": "#/$defs/VelocityStats"
+        },
+        "unit": {
+          "const": "DEGREE_PER_SECOND",
+          "title": "Unit",
+          "type": "string"
+        }
+      },
+      "required": [
+        "unit",
+        "smoothed",
+        "raw"
+      ],
+      "title": "AngularVelocitySummary",
       "type": "object"
     },
     "CapabilitiesResponse": {
@@ -558,6 +711,159 @@
         "requiresStorage"
       ],
       "title": "Capability",
+      "type": "object"
+    },
+    "CaptureProtocolSummary": {
+      "additionalProperties": false,
+      "properties": {
+        "cameraMirrored": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Cameramirrored"
+        },
+        "captureProtocolVersion": {
+          "maxLength": 40,
+          "minLength": 1,
+          "title": "Captureprotocolversion",
+          "type": "string"
+        },
+        "captureView": {
+          "enum": [
+            "FRONT",
+            "LEFT_SIDE",
+            "RIGHT_SIDE",
+            "UNKNOWN"
+          ],
+          "title": "Captureview",
+          "type": "string"
+        },
+        "facingDirection": {
+          "enum": [
+            "IMAGE_LEFT",
+            "IMAGE_RIGHT",
+            "UNKNOWN"
+          ],
+          "title": "Facingdirection",
+          "type": "string"
+        },
+        "flags": {
+          "items": {
+            "pattern": "^[A-Z][A-Z0-9_]{1,63}$",
+            "type": "string"
+          },
+          "title": "Flags",
+          "type": "array"
+        },
+        "oppositeSideVisibilityMedian": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Oppositesidevisibilitymedian"
+        },
+        "selectedSideVisibilityMedian": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Selectedsidevisibilitymedian"
+        },
+        "shoulderTrunkRatio": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Shouldertrunkratio"
+        },
+        "subjectJumpCount": {
+          "minimum": 0,
+          "title": "Subjectjumpcount",
+          "type": "integer"
+        },
+        "supported": {
+          "title": "Supported",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "captureView",
+        "facingDirection",
+        "cameraMirrored",
+        "captureProtocolVersion",
+        "supported",
+        "flags",
+        "shoulderTrunkRatio",
+        "selectedSideVisibilityMedian",
+        "oppositeSideVisibilityMedian",
+        "subjectJumpCount"
+      ],
+      "title": "CaptureProtocolSummary",
+      "type": "object"
+    },
+    "DtwAlignment": {
+      "additionalProperties": false,
+      "properties": {
+        "observedSamples": {
+          "items": {
+            "type": "number"
+          },
+          "title": "Observedsamples",
+          "type": "array"
+        },
+        "path": {
+          "items": {
+            "items": {
+              "type": "integer"
+            },
+            "maxItems": 2,
+            "minItems": 2,
+            "type": "array"
+          },
+          "title": "Path",
+          "type": "array"
+        },
+        "referenceSamples": {
+          "items": {
+            "type": "number"
+          },
+          "title": "Referencesamples",
+          "type": "array"
+        },
+        "repetitionIndex": {
+          "title": "Repetitionindex",
+          "type": "integer"
+        },
+        "sampleIntervalMs": {
+          "title": "Sampleintervalms",
+          "type": "number"
+        }
+      },
+      "required": [
+        "repetitionIndex",
+        "referenceSamples",
+        "observedSamples",
+        "path",
+        "sampleIntervalMs"
+      ],
+      "title": "DtwAlignment",
       "type": "object"
     },
     "EngineDescriptor": {
@@ -719,6 +1025,825 @@
         }
       },
       "title": "ExecutionOptions",
+      "type": "object"
+    },
+    "ExerciseDefinitionSnapshot": {
+      "additionalProperties": false,
+      "properties": {
+        "config": {
+          "additionalProperties": true,
+          "title": "Config",
+          "type": "object"
+        },
+        "configurationHash": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Configurationhash",
+          "type": "string"
+        },
+        "definitionId": {
+          "format": "uuid",
+          "title": "Definitionid",
+          "type": "string"
+        },
+        "definitionVersion": {
+          "maxLength": 40,
+          "minLength": 1,
+          "title": "Definitionversion",
+          "type": "string"
+        },
+        "exerciseVersion": {
+          "maximum": 100000,
+          "minimum": 1,
+          "title": "Exerciseversion",
+          "type": "integer"
+        },
+        "exerciseVersionId": {
+          "format": "uuid",
+          "title": "Exerciseversionid",
+          "type": "string"
+        }
+      },
+      "required": [
+        "definitionId",
+        "definitionVersion",
+        "configurationHash",
+        "exerciseVersionId",
+        "exerciseVersion",
+        "config"
+      ],
+      "title": "ExerciseDefinitionSnapshot",
+      "type": "object"
+    },
+    "ExerciseMotionAnalysisInput": {
+      "additionalProperties": false,
+      "properties": {
+        "algorithmVersion": {
+          "maxLength": 40,
+          "minLength": 1,
+          "title": "Algorithmversion",
+          "type": "string"
+        },
+        "analyzedBodySide": {
+          "enum": [
+            "LEFT",
+            "RIGHT"
+          ],
+          "title": "Analyzedbodyside",
+          "type": "string"
+        },
+        "cameraMirrored": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Cameramirrored"
+        },
+        "captureProtocolVersion": {
+          "maxLength": 40,
+          "minLength": 1,
+          "title": "Captureprotocolversion",
+          "type": "string"
+        },
+        "captureView": {
+          "enum": [
+            "FRONT",
+            "LEFT_SIDE",
+            "RIGHT_SIDE",
+            "UNKNOWN"
+          ],
+          "title": "Captureview",
+          "type": "string"
+        },
+        "chunks": {
+          "items": {
+            "$ref": "#/$defs/PoseChunkRef"
+          },
+          "maxItems": 1000,
+          "minItems": 1,
+          "title": "Chunks",
+          "type": "array"
+        },
+        "coordinateSchemaVersion": {
+          "maxLength": 40,
+          "minLength": 1,
+          "title": "Coordinateschemaversion",
+          "type": "string"
+        },
+        "definition": {
+          "$ref": "#/$defs/ExerciseDefinitionSnapshot"
+        },
+        "exerciseType": {
+          "enum": [
+            "ELBOW_FLEXION_EXTENSION",
+            "KNEE_FLEXION_EXTENSION",
+            "LATERAL_ARM_RAISE"
+          ],
+          "title": "Exercisetype",
+          "type": "string"
+        },
+        "facingDirection": {
+          "enum": [
+            "IMAGE_LEFT",
+            "IMAGE_RIGHT",
+            "UNKNOWN"
+          ],
+          "title": "Facingdirection",
+          "type": "string"
+        },
+        "landmarkSource": {
+          "enum": [
+            "CLIENT_MODEL",
+            "SERVER_MODEL",
+            "SYNTHETIC_TEST"
+          ],
+          "title": "Landmarksource",
+          "type": "string"
+        },
+        "motionSessionId": {
+          "format": "uuid",
+          "title": "Motionsessionid",
+          "type": "string"
+        },
+        "poseModel": {
+          "$ref": "#/$defs/PoseModelInfo"
+        },
+        "reference": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ReferenceMotionSnapshot"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "motionSessionId",
+        "exerciseType",
+        "analyzedBodySide",
+        "captureView",
+        "facingDirection",
+        "cameraMirrored",
+        "captureProtocolVersion",
+        "algorithmVersion",
+        "landmarkSource",
+        "coordinateSchemaVersion",
+        "poseModel",
+        "definition",
+        "reference",
+        "chunks"
+      ],
+      "title": "ExerciseMotionAnalysisInput",
+      "type": "object"
+    },
+    "ExerciseMotionAnalysisOutput": {
+      "additionalProperties": false,
+      "properties": {
+        "algorithmVersion": {
+          "maxLength": 40,
+          "minLength": 1,
+          "title": "Algorithmversion",
+          "type": "string"
+        },
+        "analysisSource": {
+          "const": "SERVER_GEOMETRY",
+          "title": "Analysissource",
+          "type": "string"
+        },
+        "analyzedBodySide": {
+          "enum": [
+            "LEFT",
+            "RIGHT"
+          ],
+          "title": "Analyzedbodyside",
+          "type": "string"
+        },
+        "angularVelocitySummary": {
+          "$ref": "#/$defs/AngularVelocitySummary"
+        },
+        "captureProtocol": {
+          "$ref": "#/$defs/CaptureProtocolSummary"
+        },
+        "consistencySummary": {
+          "additionalProperties": true,
+          "title": "Consistencysummary",
+          "type": "object"
+        },
+        "coordinateSystem": {
+          "const": "IMAGE_CARTESIAN_PX",
+          "title": "Coordinatesystem",
+          "type": "string"
+        },
+        "definitionHash": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Definitionhash",
+          "type": "string"
+        },
+        "definitionId": {
+          "format": "uuid",
+          "title": "Definitionid",
+          "type": "string"
+        },
+        "definitionSnapshot": {
+          "additionalProperties": true,
+          "title": "Definitionsnapshot",
+          "type": "object"
+        },
+        "definitionVersion": {
+          "maxLength": 40,
+          "minLength": 1,
+          "title": "Definitionversion",
+          "type": "string"
+        },
+        "engineName": {
+          "const": "exercise-motion-analysis",
+          "title": "Enginename",
+          "type": "string"
+        },
+        "engineType": {
+          "const": "GEOMETRY_ALGORITHM",
+          "title": "Enginetype",
+          "type": "string"
+        },
+        "exerciseType": {
+          "enum": [
+            "ELBOW_FLEXION_EXTENSION",
+            "KNEE_FLEXION_EXTENSION",
+            "LATERAL_ARM_RAISE"
+          ],
+          "title": "Exercisetype",
+          "type": "string"
+        },
+        "exerciseVersion": {
+          "title": "Exerciseversion",
+          "type": "integer"
+        },
+        "exerciseVersionId": {
+          "format": "uuid",
+          "title": "Exerciseversionid",
+          "type": "string"
+        },
+        "inputArtifactHash": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Inputartifacthash",
+          "type": "string"
+        },
+        "inputModelProvenance": {
+          "$ref": "#/$defs/InputModelProvenance"
+        },
+        "inputSource": {
+          "enum": [
+            "CLIENT_MODEL",
+            "SERVER_MODEL",
+            "SYNTHETIC_TEST"
+          ],
+          "title": "Inputsource",
+          "type": "string"
+        },
+        "jointAngleSummary": {
+          "$ref": "#/$defs/JointAngleSummary"
+        },
+        "limitations": {
+          "items": {
+            "pattern": "^[A-Z][A-Z0-9_]{1,63}$",
+            "type": "string"
+          },
+          "title": "Limitations",
+          "type": "array"
+        },
+        "measurementKind": {
+          "const": "PROJECTED_2D_ANGLE",
+          "title": "Measurementkind",
+          "type": "string"
+        },
+        "motionSessionId": {
+          "format": "uuid",
+          "title": "Motionsessionid",
+          "type": "string"
+        },
+        "movementRangeSummary": {
+          "$ref": "#/$defs/MovementRangeSummary"
+        },
+        "observationSummary": {
+          "$ref": "#/$defs/ObservationSummary"
+        },
+        "processingTimeMs": {
+          "minimum": 0,
+          "title": "Processingtimems",
+          "type": "number"
+        },
+        "qualityFlags": {
+          "items": {
+            "pattern": "^[A-Z][A-Z0-9_]{1,63}$",
+            "type": "string"
+          },
+          "title": "Qualityflags",
+          "type": "array"
+        },
+        "qualityStatus": {
+          "enum": [
+            "VALID",
+            "LIMITED",
+            "INSUFFICIENT_DATA",
+            "UNSUPPORTED_PROTOCOL",
+            "NOT_ANALYZABLE"
+          ],
+          "title": "Qualitystatus",
+          "type": "string"
+        },
+        "referenceComparison": {
+          "$ref": "#/$defs/ReferenceComparison"
+        },
+        "repetitionSummary": {
+          "$ref": "#/$defs/RepetitionSummary"
+        },
+        "repetitions": {
+          "items": {
+            "$ref": "#/$defs/ExerciseRepetitionResult"
+          },
+          "title": "Repetitions",
+          "type": "array"
+        },
+        "schemaVersion": {
+          "const": "1.0",
+          "title": "Schemaversion",
+          "type": "string"
+        },
+        "stageTimingsMs": {
+          "additionalProperties": {
+            "minimum": 0,
+            "type": "number"
+          },
+          "title": "Stagetimingsms",
+          "type": "object"
+        },
+        "tempoSummary": {
+          "additionalProperties": true,
+          "title": "Temposummary",
+          "type": "object"
+        },
+        "thresholdSource": {
+          "enum": [
+            "DEMO_ENGINEERING_CONFIG",
+            "THERAPIST_DEFINED_CONFIG"
+          ],
+          "title": "Thresholdsource",
+          "type": "string"
+        },
+        "timeSeries": {
+          "$ref": "#/$defs/ExerciseTimeSeries"
+        }
+      },
+      "required": [
+        "schemaVersion",
+        "algorithmVersion",
+        "engineType",
+        "engineName",
+        "motionSessionId",
+        "exerciseType",
+        "exerciseVersionId",
+        "exerciseVersion",
+        "definitionId",
+        "definitionVersion",
+        "definitionHash",
+        "thresholdSource",
+        "definitionSnapshot",
+        "inputArtifactHash",
+        "inputSource",
+        "analysisSource",
+        "inputModelProvenance",
+        "coordinateSystem",
+        "measurementKind",
+        "captureProtocol",
+        "analyzedBodySide",
+        "qualityStatus",
+        "qualityFlags",
+        "observationSummary",
+        "jointAngleSummary",
+        "movementRangeSummary",
+        "angularVelocitySummary",
+        "repetitionSummary",
+        "repetitions",
+        "tempoSummary",
+        "consistencySummary",
+        "referenceComparison",
+        "timeSeries",
+        "limitations",
+        "processingTimeMs",
+        "stageTimingsMs"
+      ],
+      "title": "ExerciseMotionAnalysisOutput",
+      "type": "object"
+    },
+    "ExerciseRepetitionResult": {
+      "additionalProperties": false,
+      "properties": {
+        "ascentDurationMs": {
+          "minimum": 0,
+          "title": "Ascentdurationms",
+          "type": "number"
+        },
+        "ascentMeanAngularVelocity": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Ascentmeanangularvelocity"
+        },
+        "countedNumber": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Countednumber"
+        },
+        "descentDurationMs": {
+          "minimum": 0,
+          "title": "Descentdurationms",
+          "type": "number"
+        },
+        "descentMeanAngularVelocity": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Descentmeanangularvelocity"
+        },
+        "durationMs": {
+          "minimum": 0,
+          "title": "Durationms",
+          "type": "number"
+        },
+        "endedAtMs": {
+          "title": "Endedatms",
+          "type": "number"
+        },
+        "frameCount": {
+          "minimum": 1,
+          "title": "Framecount",
+          "type": "integer"
+        },
+        "maximumAngle": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Maximumangle"
+        },
+        "meanAbsoluteAngularVelocity": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Meanabsoluteangularvelocity"
+        },
+        "minimumAngle": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Minimumangle"
+        },
+        "missingFrameCount": {
+          "minimum": 0,
+          "title": "Missingframecount",
+          "type": "integer"
+        },
+        "observationCoverage": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Observationcoverage"
+        },
+        "observedAngleRange": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Observedanglerange"
+        },
+        "peakAngularVelocity": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Peakangularvelocity"
+        },
+        "peakAtMs": {
+          "title": "Peakatms",
+          "type": "number"
+        },
+        "peakHoldDurationMs": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Peakholddurationms"
+        },
+        "qualityFlags": {
+          "items": {
+            "pattern": "^[A-Z][A-Z0-9_]{1,63}$",
+            "type": "string"
+          },
+          "title": "Qualityflags",
+          "type": "array"
+        },
+        "rawObservedMaximumAngle": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Rawobservedmaximumangle"
+        },
+        "rawObservedMinimumAngle": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Rawobservedminimumangle"
+        },
+        "repetitionIndex": {
+          "minimum": 1,
+          "title": "Repetitionindex",
+          "type": "integer"
+        },
+        "segmentId": {
+          "minimum": 0,
+          "title": "Segmentid",
+          "type": "integer"
+        },
+        "startedAtMs": {
+          "title": "Startedatms",
+          "type": "number"
+        },
+        "status": {
+          "enum": [
+            "COMPLETED",
+            "PARTIAL",
+            "INTERRUPTED",
+            "REJECTED_BY_ANALYSIS_RULE"
+          ],
+          "title": "Status",
+          "type": "string"
+        }
+      },
+      "required": [
+        "repetitionIndex",
+        "countedNumber",
+        "status",
+        "segmentId",
+        "startedAtMs",
+        "peakAtMs",
+        "endedAtMs",
+        "durationMs",
+        "ascentDurationMs",
+        "descentDurationMs",
+        "peakHoldDurationMs",
+        "minimumAngle",
+        "maximumAngle",
+        "observedAngleRange",
+        "rawObservedMinimumAngle",
+        "rawObservedMaximumAngle",
+        "meanAbsoluteAngularVelocity",
+        "peakAngularVelocity",
+        "ascentMeanAngularVelocity",
+        "descentMeanAngularVelocity",
+        "observationCoverage",
+        "frameCount",
+        "missingFrameCount",
+        "qualityFlags"
+      ],
+      "title": "ExerciseRepetitionResult",
+      "type": "object"
+    },
+    "ExerciseTimeSeries": {
+      "additionalProperties": false,
+      "description": "프레임별 시계열(열 배열). Worker가 RustFS 아티팩트로 저장하고 DB에는 참조만 남긴다.",
+      "properties": {
+        "angularVelocity": {
+          "items": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "title": "Angularvelocity",
+          "type": "array"
+        },
+        "frameIndex": {
+          "items": {
+            "type": "integer"
+          },
+          "title": "Frameindex",
+          "type": "array"
+        },
+        "interpolated": {
+          "items": {
+            "type": "boolean"
+          },
+          "title": "Interpolated",
+          "type": "array"
+        },
+        "interpolatedAngle": {
+          "items": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "title": "Interpolatedangle",
+          "type": "array"
+        },
+        "invalidReason": {
+          "items": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "title": "Invalidreason",
+          "type": "array"
+        },
+        "rawAngle": {
+          "items": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "title": "Rawangle",
+          "type": "array"
+        },
+        "rawAngularVelocity": {
+          "items": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "title": "Rawangularvelocity",
+          "type": "array"
+        },
+        "segmentId": {
+          "items": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "title": "Segmentid",
+          "type": "array"
+        },
+        "segments": {
+          "items": {
+            "$ref": "#/$defs/TimeSeriesSegment"
+          },
+          "title": "Segments",
+          "type": "array"
+        },
+        "smoothedAngle": {
+          "items": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "title": "Smoothedangle",
+          "type": "array"
+        },
+        "stateTransitions": {
+          "items": {
+            "$ref": "#/$defs/StateTransitionLog"
+          },
+          "title": "Statetransitions",
+          "type": "array"
+        },
+        "stateTransitionsTruncated": {
+          "title": "Statetransitionstruncated",
+          "type": "boolean"
+        },
+        "timestampMs": {
+          "items": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "title": "Timestampms",
+          "type": "array"
+        },
+        "valid": {
+          "items": {
+            "type": "boolean"
+          },
+          "title": "Valid",
+          "type": "array"
+        }
+      },
+      "required": [
+        "frameIndex",
+        "timestampMs",
+        "segmentId",
+        "rawAngle",
+        "interpolatedAngle",
+        "smoothedAngle",
+        "angularVelocity",
+        "rawAngularVelocity",
+        "valid",
+        "interpolated",
+        "invalidReason",
+        "segments",
+        "stateTransitions",
+        "stateTransitionsTruncated"
+      ],
+      "title": "ExerciseTimeSeries",
       "type": "object"
     },
     "GaitAnalysisResult": {
@@ -926,6 +2051,109 @@
         "mimeType"
       ],
       "title": "InputFileRef",
+      "type": "object"
+    },
+    "InputModelProvenance": {
+      "additionalProperties": false,
+      "properties": {
+        "coordinateSchemaVersion": {
+          "maxLength": 40,
+          "minLength": 1,
+          "title": "Coordinateschemaversion",
+          "type": "string"
+        },
+        "poseModelChecksum": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Posemodelchecksum",
+          "type": "string"
+        },
+        "poseModelName": {
+          "title": "Posemodelname",
+          "type": "string"
+        },
+        "poseModelVariant": {
+          "enum": [
+            "LITE",
+            "FULL",
+            "HEAVY"
+          ],
+          "title": "Posemodelvariant",
+          "type": "string"
+        },
+        "poseModelVersion": {
+          "maxLength": 40,
+          "minLength": 1,
+          "title": "Posemodelversion",
+          "type": "string"
+        },
+        "sdkVersion": {
+          "maxLength": 40,
+          "minLength": 1,
+          "title": "Sdkversion",
+          "type": "string"
+        }
+      },
+      "required": [
+        "poseModelName",
+        "poseModelVariant",
+        "poseModelVersion",
+        "poseModelChecksum",
+        "sdkVersion",
+        "coordinateSchemaVersion"
+      ],
+      "title": "InputModelProvenance",
+      "type": "object"
+    },
+    "JointAngleSummary": {
+      "additionalProperties": false,
+      "properties": {
+        "metrics": {
+          "items": {
+            "$ref": "#/$defs/AngleMetricInfo"
+          },
+          "title": "Metrics",
+          "type": "array"
+        },
+        "motionDirection": {
+          "enum": [
+            "INCREASING",
+            "DECREASING"
+          ],
+          "title": "Motiondirection",
+          "type": "string"
+        },
+        "primaryMetric": {
+          "pattern": "^[A-Z][A-Z0-9_]{1,63}$",
+          "title": "Primarymetric",
+          "type": "string"
+        },
+        "smoothingMethod": {
+          "enum": [
+            "SAVITZKY_GOLAY",
+            "MEDIAN",
+            "EMA",
+            "NONE"
+          ],
+          "title": "Smoothingmethod",
+          "type": "string"
+        },
+        "smoothingMethodsUsed": {
+          "additionalProperties": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "title": "Smoothingmethodsused",
+          "type": "object"
+        }
+      },
+      "required": [
+        "primaryMetric",
+        "metrics",
+        "smoothingMethod",
+        "smoothingMethodsUsed",
+        "motionDirection"
+      ],
+      "title": "JointAngleSummary",
       "type": "object"
     },
     "Landmark": {
@@ -1214,6 +2442,315 @@
         "algorithmVersion"
       ],
       "title": "MotionAnalysisResult",
+      "type": "object"
+    },
+    "MovementRange": {
+      "additionalProperties": false,
+      "properties": {
+        "basis": {
+          "enum": [
+            "SMOOTHED",
+            "RAW_OBSERVED"
+          ],
+          "title": "Basis",
+          "type": "string"
+        },
+        "maximumAngle": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Maximumangle"
+        },
+        "medianAngle": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Medianangle"
+        },
+        "metricCode": {
+          "pattern": "^[A-Z][A-Z0-9_]{1,63}$",
+          "title": "Metriccode",
+          "type": "string"
+        },
+        "minimumAngle": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Minimumangle"
+        },
+        "observedAngleRange": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Observedanglerange"
+        },
+        "observedDurationMs": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Observeddurationms"
+        },
+        "percentile05": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Percentile05"
+        },
+        "percentile95": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Percentile95"
+        },
+        "robustAngleRange": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Robustanglerange"
+        },
+        "unavailableReason": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Z][A-Z0-9_]{1,63}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Unavailablereason"
+        },
+        "validSampleCount": {
+          "minimum": 0,
+          "title": "Validsamplecount",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "metricCode",
+        "basis",
+        "validSampleCount",
+        "observedDurationMs",
+        "minimumAngle",
+        "maximumAngle",
+        "observedAngleRange",
+        "medianAngle",
+        "percentile05",
+        "percentile95",
+        "robustAngleRange",
+        "unavailableReason"
+      ],
+      "title": "MovementRange",
+      "type": "object"
+    },
+    "MovementRangeSummary": {
+      "additionalProperties": false,
+      "properties": {
+        "raw": {
+          "$ref": "#/$defs/MovementRange"
+        },
+        "smoothed": {
+          "$ref": "#/$defs/MovementRange"
+        }
+      },
+      "required": [
+        "smoothed",
+        "raw"
+      ],
+      "title": "MovementRangeSummary",
+      "type": "object"
+    },
+    "ObservationSummary": {
+      "additionalProperties": false,
+      "properties": {
+        "analyzableSegmentCount": {
+          "minimum": 0,
+          "title": "Analyzablesegmentcount",
+          "type": "integer"
+        },
+        "analyzedDurationMs": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Analyzeddurationms"
+        },
+        "duplicateTimestampFrames": {
+          "minimum": 0,
+          "title": "Duplicatetimestampframes",
+          "type": "integer"
+        },
+        "interpolatedFrames": {
+          "minimum": 0,
+          "title": "Interpolatedframes",
+          "type": "integer"
+        },
+        "invalidReasons": {
+          "additionalProperties": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "title": "Invalidreasons",
+          "type": "object"
+        },
+        "maxIntervalMs": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Maxintervalms"
+        },
+        "medianIntervalMs": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Medianintervalms"
+        },
+        "nonFiniteTimestampFrames": {
+          "minimum": 0,
+          "title": "Nonfinitetimestampframes",
+          "type": "integer"
+        },
+        "observationCoverage": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Observationcoverage"
+        },
+        "observedFps": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Observedfps"
+        },
+        "recordingDurationMs": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Recordingdurationms"
+        },
+        "reversedTimestampFrames": {
+          "minimum": 0,
+          "title": "Reversedtimestampframes",
+          "type": "integer"
+        },
+        "segmentBreaks": {
+          "additionalProperties": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "title": "Segmentbreaks",
+          "type": "object"
+        },
+        "segmentCount": {
+          "minimum": 0,
+          "title": "Segmentcount",
+          "type": "integer"
+        },
+        "timestampValidFrames": {
+          "minimum": 0,
+          "title": "Timestampvalidframes",
+          "type": "integer"
+        },
+        "totalFrames": {
+          "minimum": 0,
+          "title": "Totalframes",
+          "type": "integer"
+        },
+        "validAngleFrames": {
+          "minimum": 0,
+          "title": "Validangleframes",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "totalFrames",
+        "timestampValidFrames",
+        "duplicateTimestampFrames",
+        "reversedTimestampFrames",
+        "nonFiniteTimestampFrames",
+        "validAngleFrames",
+        "interpolatedFrames",
+        "invalidReasons",
+        "observationCoverage",
+        "recordingDurationMs",
+        "analyzedDurationMs",
+        "medianIntervalMs",
+        "maxIntervalMs",
+        "observedFps",
+        "segmentCount",
+        "analyzableSegmentCount",
+        "segmentBreaks"
+      ],
+      "title": "ObservationSummary",
       "type": "object"
     },
     "PipelineCheckInput": {
@@ -2541,6 +4078,468 @@
       "title": "PostureRepresentativeFrame",
       "type": "object"
     },
+    "ReferenceComparison": {
+      "additionalProperties": false,
+      "properties": {
+        "alignment": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/DtwAlignment"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "comparedRepetitionCount": {
+          "minimum": 0,
+          "title": "Comparedrepetitioncount",
+          "type": "integer"
+        },
+        "featureScaleDeg": {
+          "title": "Featurescaledeg",
+          "type": "number"
+        },
+        "maxNormalizedDistance": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Maxnormalizeddistance"
+        },
+        "maxSequenceLength": {
+          "title": "Maxsequencelength",
+          "type": "integer"
+        },
+        "medianNormalizedDistance": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Mediannormalizeddistance"
+        },
+        "minNormalizedDistance": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Minnormalizeddistance"
+        },
+        "reasons": {
+          "items": {
+            "pattern": "^[A-Z][A-Z0-9_]{1,63}$",
+            "type": "string"
+          },
+          "title": "Reasons",
+          "type": "array"
+        },
+        "reference": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ReferenceInfo"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "referenceAngleRange": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Referenceanglerange"
+        },
+        "referenceDurationMs": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Referencedurationms"
+        },
+        "repetitions": {
+          "items": {
+            "$ref": "#/$defs/RepetitionComparison"
+          },
+          "title": "Repetitions",
+          "type": "array"
+        },
+        "status": {
+          "enum": [
+            "COMPARED",
+            "COMPARISON_NOT_AVAILABLE",
+            "REFERENCE_INCOMPATIBLE"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "warpWindowRatio": {
+          "title": "Warpwindowratio",
+          "type": "number"
+        }
+      },
+      "required": [
+        "status",
+        "reasons",
+        "reference",
+        "featureScaleDeg",
+        "warpWindowRatio",
+        "maxSequenceLength",
+        "medianNormalizedDistance",
+        "minNormalizedDistance",
+        "maxNormalizedDistance",
+        "comparedRepetitionCount",
+        "referenceDurationMs",
+        "referenceAngleRange",
+        "repetitions",
+        "alignment"
+      ],
+      "title": "ReferenceComparison",
+      "type": "object"
+    },
+    "ReferenceInfo": {
+      "additionalProperties": false,
+      "properties": {
+        "angleMetric": {
+          "pattern": "^[A-Z][A-Z0-9_]{1,63}$",
+          "title": "Anglemetric",
+          "type": "string"
+        },
+        "approvalStatus": {
+          "title": "Approvalstatus",
+          "type": "string"
+        },
+        "bodySide": {
+          "enum": [
+            "LEFT",
+            "RIGHT"
+          ],
+          "title": "Bodyside",
+          "type": "string"
+        },
+        "captureView": {
+          "enum": [
+            "FRONT",
+            "LEFT_SIDE",
+            "RIGHT_SIDE",
+            "UNKNOWN"
+          ],
+          "title": "Captureview",
+          "type": "string"
+        },
+        "checksum": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Checksum",
+          "type": "string"
+        },
+        "referenceId": {
+          "format": "uuid",
+          "title": "Referenceid",
+          "type": "string"
+        },
+        "referenceVersion": {
+          "title": "Referenceversion",
+          "type": "integer"
+        },
+        "source": {
+          "enum": [
+            "SYNTHETIC_REFERENCE",
+            "CONSENTED_DEMO_REFERENCE",
+            "THERAPIST_APPROVED_REFERENCE"
+          ],
+          "title": "Source",
+          "type": "string"
+        }
+      },
+      "required": [
+        "referenceId",
+        "referenceVersion",
+        "source",
+        "checksum",
+        "approvalStatus",
+        "captureView",
+        "bodySide",
+        "angleMetric"
+      ],
+      "title": "ReferenceInfo",
+      "type": "object"
+    },
+    "ReferenceMotionSnapshot": {
+      "additionalProperties": false,
+      "properties": {
+        "algorithmVersion": {
+          "maxLength": 40,
+          "minLength": 1,
+          "title": "Algorithmversion",
+          "type": "string"
+        },
+        "angleConvention": {
+          "enum": [
+            "FLEXION_PROXY_180_MINUS_INTERIOR",
+            "INTERIOR_ANGLE"
+          ],
+          "title": "Angleconvention",
+          "type": "string"
+        },
+        "angleMetric": {
+          "pattern": "^[A-Z][A-Z0-9_]{1,63}$",
+          "title": "Anglemetric",
+          "type": "string"
+        },
+        "approvalStatus": {
+          "enum": [
+            "APPROVED",
+            "TECHNICAL_DEMO_ONLY",
+            "PENDING",
+            "RETIRED"
+          ],
+          "title": "Approvalstatus",
+          "type": "string"
+        },
+        "bodySide": {
+          "enum": [
+            "LEFT",
+            "RIGHT"
+          ],
+          "title": "Bodyside",
+          "type": "string"
+        },
+        "captureView": {
+          "enum": [
+            "FRONT",
+            "LEFT_SIDE",
+            "RIGHT_SIDE",
+            "UNKNOWN"
+          ],
+          "title": "Captureview",
+          "type": "string"
+        },
+        "checksum": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Checksum",
+          "type": "string"
+        },
+        "coordinateSystem": {
+          "const": "IMAGE_CARTESIAN_PX",
+          "title": "Coordinatesystem",
+          "type": "string"
+        },
+        "exerciseDefinitionVersion": {
+          "maxLength": 40,
+          "minLength": 1,
+          "title": "Exercisedefinitionversion",
+          "type": "string"
+        },
+        "exerciseType": {
+          "enum": [
+            "ELBOW_FLEXION_EXTENSION",
+            "KNEE_FLEXION_EXTENSION",
+            "LATERAL_ARM_RAISE"
+          ],
+          "title": "Exercisetype",
+          "type": "string"
+        },
+        "exerciseVersionId": {
+          "anyOf": [
+            {
+              "format": "uuid",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Exerciseversionid"
+        },
+        "referenceId": {
+          "format": "uuid",
+          "title": "Referenceid",
+          "type": "string"
+        },
+        "referenceVersion": {
+          "maximum": 100000,
+          "minimum": 1,
+          "title": "Referenceversion",
+          "type": "integer"
+        },
+        "samples": {
+          "items": {
+            "maximum": 180,
+            "minimum": 0,
+            "type": "number"
+          },
+          "maxItems": 2000,
+          "minItems": 2,
+          "title": "Samples",
+          "type": "array"
+        },
+        "samplingIntervalMs": {
+          "exclusiveMinimum": 0,
+          "maximum": 1000,
+          "title": "Samplingintervalms",
+          "type": "number"
+        },
+        "smoothingConfig": {
+          "additionalProperties": true,
+          "title": "Smoothingconfig",
+          "type": "object"
+        },
+        "source": {
+          "enum": [
+            "SYNTHETIC_REFERENCE",
+            "CONSENTED_DEMO_REFERENCE",
+            "THERAPIST_APPROVED_REFERENCE"
+          ],
+          "title": "Source",
+          "type": "string"
+        }
+      },
+      "required": [
+        "referenceId",
+        "referenceVersion",
+        "exerciseType",
+        "exerciseDefinitionVersion",
+        "exerciseVersionId",
+        "bodySide",
+        "captureView",
+        "coordinateSystem",
+        "angleConvention",
+        "angleMetric",
+        "samplingIntervalMs",
+        "samples",
+        "smoothingConfig",
+        "algorithmVersion",
+        "source",
+        "checksum",
+        "approvalStatus"
+      ],
+      "title": "ReferenceMotionSnapshot",
+      "type": "object"
+    },
+    "RepetitionComparison": {
+      "additionalProperties": false,
+      "properties": {
+        "durationDifferenceMs": {
+          "title": "Durationdifferencems",
+          "type": "number"
+        },
+        "normalizedDistance": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Normalizeddistance"
+        },
+        "observedDurationMs": {
+          "title": "Observeddurationms",
+          "type": "number"
+        },
+        "observedSequenceLength": {
+          "title": "Observedsequencelength",
+          "type": "integer"
+        },
+        "pathLength": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Pathlength"
+        },
+        "rangeDifference": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Rangedifference"
+        },
+        "rawDistance": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Rawdistance"
+        },
+        "reason": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Z][A-Z0-9_]{1,63}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Reason"
+        },
+        "referenceSequenceLength": {
+          "title": "Referencesequencelength",
+          "type": "integer"
+        },
+        "repetitionIndex": {
+          "title": "Repetitionindex",
+          "type": "integer"
+        },
+        "status": {
+          "enum": [
+            "COMPARED",
+            "COMPARISON_NOT_AVAILABLE"
+          ],
+          "title": "Status",
+          "type": "string"
+        }
+      },
+      "required": [
+        "repetitionIndex",
+        "status",
+        "reason",
+        "rawDistance",
+        "normalizedDistance",
+        "pathLength",
+        "observedSequenceLength",
+        "referenceSequenceLength",
+        "observedDurationMs",
+        "durationDifferenceMs",
+        "rangeDifference"
+      ],
+      "title": "RepetitionComparison",
+      "type": "object"
+    },
     "RepetitionResult": {
       "additionalProperties": false,
       "properties": {
@@ -2634,6 +4633,74 @@
         "qualityStatus"
       ],
       "title": "RepetitionResult",
+      "type": "object"
+    },
+    "RepetitionSummary": {
+      "additionalProperties": false,
+      "properties": {
+        "completed": {
+          "minimum": 0,
+          "title": "Completed",
+          "type": "integer"
+        },
+        "countStatus": {
+          "enum": [
+            "DETERMINED",
+            "NOT_DETERMINABLE"
+          ],
+          "title": "Countstatus",
+          "type": "string"
+        },
+        "interrupted": {
+          "minimum": 0,
+          "title": "Interrupted",
+          "type": "integer"
+        },
+        "notDeterminableReason": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Z][A-Z0-9_]{1,63}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Notdeterminablereason"
+        },
+        "partial": {
+          "minimum": 0,
+          "title": "Partial",
+          "type": "integer"
+        },
+        "rejected": {
+          "minimum": 0,
+          "title": "Rejected",
+          "type": "integer"
+        },
+        "repetitionCount": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Repetitioncount"
+        }
+      },
+      "required": [
+        "countStatus",
+        "repetitionCount",
+        "completed",
+        "partial",
+        "interrupted",
+        "rejected",
+        "notDeterminableReason"
+      ],
+      "title": "RepetitionSummary",
       "type": "object"
     },
     "SeriesReference": {
@@ -2801,6 +4868,43 @@
       "title": "SpeechTranscriptionResult",
       "type": "object"
     },
+    "StateTransitionLog": {
+      "additionalProperties": false,
+      "properties": {
+        "fromState": {
+          "pattern": "^[A-Z][A-Z0-9_]{1,63}$",
+          "title": "Fromstate",
+          "type": "string"
+        },
+        "reason": {
+          "pattern": "^[A-Z][A-Z0-9_]{1,63}$",
+          "title": "Reason",
+          "type": "string"
+        },
+        "segmentId": {
+          "title": "Segmentid",
+          "type": "integer"
+        },
+        "tMs": {
+          "title": "Tms",
+          "type": "number"
+        },
+        "toState": {
+          "pattern": "^[A-Z][A-Z0-9_]{1,63}$",
+          "title": "Tostate",
+          "type": "string"
+        }
+      },
+      "required": [
+        "tMs",
+        "segmentId",
+        "fromState",
+        "toState",
+        "reason"
+      ],
+      "title": "StateTransitionLog",
+      "type": "object"
+    },
     "TherapyNoteResult": {
       "additionalProperties": false,
       "description": "SOAP 초안. 원문에 없는 섹션은 null. 의료 기록 초안이므로 reviewRequired는 항상 true.",
@@ -2889,6 +4993,78 @@
       "title": "TherapyNoteResult",
       "type": "object"
     },
+    "TimeSeriesSegment": {
+      "additionalProperties": false,
+      "properties": {
+        "analyzable": {
+          "title": "Analyzable",
+          "type": "boolean"
+        },
+        "endMs": {
+          "title": "Endms",
+          "type": "number"
+        },
+        "fallbackReason": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Z][A-Z0-9_]{1,63}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Fallbackreason"
+        },
+        "flags": {
+          "items": {
+            "pattern": "^[A-Z][A-Z0-9_]{1,63}$",
+            "type": "string"
+          },
+          "title": "Flags",
+          "type": "array"
+        },
+        "frameCount": {
+          "title": "Framecount",
+          "type": "integer"
+        },
+        "interpolatedFrames": {
+          "title": "Interpolatedframes",
+          "type": "integer"
+        },
+        "segmentId": {
+          "title": "Segmentid",
+          "type": "integer"
+        },
+        "smoothingMethod": {
+          "title": "Smoothingmethod",
+          "type": "string"
+        },
+        "startMs": {
+          "title": "Startms",
+          "type": "number"
+        },
+        "startedBy": {
+          "pattern": "^[A-Z][A-Z0-9_]{1,63}$",
+          "title": "Startedby",
+          "type": "string"
+        }
+      },
+      "required": [
+        "segmentId",
+        "startedBy",
+        "startMs",
+        "endMs",
+        "frameCount",
+        "interpolatedFrames",
+        "analyzable",
+        "smoothingMethod",
+        "fallbackReason",
+        "flags"
+      ],
+      "title": "TimeSeriesSegment",
+      "type": "object"
+    },
     "TranscriptSegmentResult": {
       "additionalProperties": false,
       "properties": {
@@ -2950,6 +5126,93 @@
       ],
       "title": "TranscriptSegmentResult",
       "type": "object"
+    },
+    "VelocityStats": {
+      "additionalProperties": false,
+      "properties": {
+        "meanAbsoluteAngularVelocity": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Meanabsoluteangularvelocity"
+        },
+        "meanSignedAngularVelocity": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Meansignedangularvelocity"
+        },
+        "medianAbsoluteAngularVelocity": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Medianabsoluteangularvelocity"
+        },
+        "peakAbsoluteAngularVelocity": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Peakabsoluteangularvelocity"
+        },
+        "peakNegativeAngularVelocity": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Peaknegativeangularvelocity"
+        },
+        "peakPositiveAngularVelocity": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Peakpositiveangularvelocity"
+        },
+        "sampleCount": {
+          "minimum": 0,
+          "title": "Samplecount",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "sampleCount",
+        "meanSignedAngularVelocity",
+        "meanAbsoluteAngularVelocity",
+        "medianAbsoluteAngularVelocity",
+        "peakAbsoluteAngularVelocity",
+        "peakPositiveAngularVelocity",
+        "peakNegativeAngularVelocity"
+      ],
+      "title": "VelocityStats",
+      "type": "object"
     }
   },
   "$id": "https://remove.local/schemas/ai-contract.schema.json",
@@ -2962,6 +5225,8 @@
     "AnalysisExecuteRequest",
     "AnalysisExecuteResponse",
     "CapabilitiesResponse",
+    "ExerciseMotionAnalysisInput",
+    "ExerciseMotionAnalysisOutput",
     "GaitAnalysisResult",
     "MotionAnalysisRequest",
     "MotionAnalysisResult",

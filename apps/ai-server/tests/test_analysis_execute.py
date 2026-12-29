@@ -136,7 +136,8 @@ def test_contract_violations_are_validation_errors(internal_client: TestClient, 
     assert "홍길동" not in res.text
 
 
-@pytest.mark.parametrize("analysis_type", ["MOTION_ANALYSIS", "GAIT_ANALYSIS", "TRANSCRIPTION", "NOTE_GENERATION"])
+# STEP 10에서 MOTION_ANALYSIS가 구현되어 미구현 목록에서 REPORT_GENERATION으로 대체(동작 검증은 test_exercise_engine.py)
+@pytest.mark.parametrize("analysis_type", ["REPORT_GENERATION", "GAIT_ANALYSIS", "TRANSCRIPTION", "NOTE_GENERATION"])
 def test_unimplemented_engines_are_unavailable(internal_client: TestClient, analysis_type: str) -> None:
     res = internal_client.post("/internal/v1/analysis/execute", json=body(analysisType=analysis_type))
     assert res.status_code == 422
@@ -157,8 +158,14 @@ def test_capabilities_report_implemented_engines_by_default(internal_client: Tes
     # STEP 09 POSTURE_ANALYSIS(기하 알고리즘)는 기본 활성
     assert by_type["POSTURE_ANALYSIS"]["available"] is True
     assert by_type["POSTURE_ANALYSIS"]["engineKind"] == "GEOMETRY_ALGORITHM"
-    others = [e for t, e in by_type.items() if t not in ("PIPELINE_CHECK", "POSE_ESTIMATION", "POSTURE_ANALYSIS")]
-    assert len(others) == 6 and all(e["available"] is False for e in others)
+    # STEP 10 MOTION_ANALYSIS(운동 동작 기하 분석)도 기본 활성
+    assert by_type["MOTION_ANALYSIS"]["available"] is True
+    assert by_type["MOTION_ANALYSIS"]["engineKind"] == "GEOMETRY_ALGORITHM"
+    assert by_type["MOTION_ANALYSIS"]["engineName"] == "exercise-motion-analysis"
+    assert by_type["MOTION_ANALYSIS"]["requiresStorage"] is True
+    implemented = ("PIPELINE_CHECK", "POSE_ESTIMATION", "POSTURE_ANALYSIS", "MOTION_ANALYSIS")
+    others = [e for t, e in by_type.items() if t not in implemented]
+    assert len(others) == 5 and all(e["available"] is False for e in others)
     # 미구현 유형은 엔진 클래스 자체가 없다(엔진 이름·버전 null)
     assert all(e["unavailableReason"] == "NOT_IMPLEMENTED" and e["engineName"] is None for e in others)
 

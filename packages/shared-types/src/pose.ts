@@ -153,6 +153,9 @@ export interface CreatePoseSessionRequest {
   captureView?: 'FRONT' | 'LEFT_SIDE' | 'RIGHT_SIDE' | 'UNKNOWN';
   /** 측면 촬영에서 대상자가 바라보는 영상 방향 */
   facingDirection?: 'IMAGE_LEFT' | 'IMAGE_RIGHT' | 'UNKNOWN';
+  /** STEP 10 운동 동작 분석: 운동 버전(ExerciseTemplate)과 분석 측면 — 둘 다 주거나 둘 다 생략 */
+  exerciseTemplateId?: Uuid | null;
+  analyzedBodySide?: 'LEFT' | 'RIGHT' | null;
 }
 
 /** 클라이언트가 보고한 기술 성능 값(서버가 독립 검증한 값이 아님) */
@@ -199,6 +202,9 @@ export interface PoseSessionView {
   captureView: 'FRONT' | 'LEFT_SIDE' | 'RIGHT_SIDE' | 'UNKNOWN';
   facingDirection: 'IMAGE_LEFT' | 'IMAGE_RIGHT' | 'UNKNOWN';
   captureProtocolVersion: string | null;
+  /** STEP 10 운동 동작 분석 대상(선택) */
+  exerciseTemplateId: Uuid | null;
+  analyzedBodySide: 'LEFT' | 'RIGHT' | null;
 }
 
 /** 서버 모델(Python) 진단 추론 결과 — 허가된 테스트 이미지 전용 */

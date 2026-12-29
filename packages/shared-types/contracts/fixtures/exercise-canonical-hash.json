@@ -1,0 +1,268 @@
+{
+  "description": "canonical JSON(정렬 키·공백 없음·ECMAScript 숫자 표기) + SHA-256 — Python·TS 동일성 Fixture",
+  "cases": [
+    {
+      "value": {
+        "b": 1.0,
+        "a": [
+          1,
+          2.5,
+          {
+            "z": true,
+            "y": null
+          }
+        ]
+      },
+      "canonical": "{\"a\":[1,2.5,{\"y\":null,\"z\":true}],\"b\":1}",
+      "sha256": "df92dc717727a5be73a233f3f9131e6c68f16a2d3a775ac635860314eb056a81"
+    },
+    {
+      "value": {
+        "small": 1e-05,
+        "tiny": 1.5e-07,
+        "safeBig": 9007199254740991.0,
+        "exp": 2.5e-10,
+        "neg": -0.25,
+        "third": 0.30000000000000004
+      },
+      "canonical": "{\"exp\":2.5e-10,\"neg\":-0.25,\"safeBig\":9007199254740991,\"small\":0.00001,\"third\":0.30000000000000004,\"tiny\":1.5e-7}",
+      "sha256": "43fdfba38ae638867f9d8bb1dca62b0c75535ab911acdf993b0ccf0e02b468c5"
+    },
+    {
+      "value": {
+        "한글": "값",
+        "quote": "a\"b\\c",
+        "nl": "x\ny",
+        "ctrl": "\u0001"
+      },
+      "canonical": "{\"ctrl\":\"\\u0001\",\"nl\":\"x\\ny\",\"quote\":\"a\\\"b\\\\c\",\"한글\":\"값\"}",
+      "sha256": "1405e521c6d316514b75f944688720c13cb4a8b1d04a6dc2c8f60f1d85bcdd0a"
+    },
+    {
+      "value": [],
+      "canonical": "[]",
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "value": {},
+      "canonical": "{}",
+      "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+    },
+    {
+      "value": {
+        "schemaVersion": "1.0",
+        "analysisDefinitionVersion": "1.0.0",
+        "supportedSides": [
+          "LEFT",
+          "RIGHT"
+        ],
+        "minDwellMs": 200,
+        "minRepDurationMs": 800,
+        "maxRepDurationMs": 15000,
+        "maxFrameGapMs": 500,
+        "minObservationCoverage": 0.7,
+        "minVisibility": 0.5,
+        "minPresence": 0.5,
+        "minVectorLengthRatio": 0.02,
+        "maxInterpolationGapMs": 250,
+        "minSegmentDurationMs": 1000,
+        "smoothing": {
+          "method": "SAVITZKY_GOLAY",
+          "windowMs": 300,
+          "polyOrder": 2,
+          "resampleIntervalMs": 33,
+          "medianWindow": 5,
+          "emaTauMs": 120,
+          "fallback": "MEDIAN"
+        },
+        "dtw": {
+          "featureScaleDeg": 90,
+          "windowRatio": 0.25,
+          "maxSequenceLength": 600,
+          "resampleIntervalMs": 50
+        },
+        "referenceCompatibilityRules": {
+          "requireSameCaptureView": true,
+          "requireSameBodySide": false,
+          "requireSameExerciseVersion": false
+        },
+        "thresholdSource": "DEMO_ENGINEERING_CONFIG",
+        "exerciseType": "ELBOW_FLEXION_EXTENSION",
+        "primaryMetric": "ELBOW_FLEXION_PROXY_DEG",
+        "angleConvention": "FLEXION_PROXY_180_MINUS_INTERIOR",
+        "supportedCaptureViews": {
+          "LEFT": [
+            "LEFT_SIDE"
+          ],
+          "RIGHT": [
+            "RIGHT_SIDE"
+          ]
+        },
+        "requiredLandmarks": {
+          "LEFT": [
+            11,
+            13,
+            15
+          ],
+          "RIGHT": [
+            12,
+            14,
+            16
+          ]
+        },
+        "motionDirection": "INCREASING",
+        "lowerEnterThreshold": 30,
+        "lowerExitThreshold": 40,
+        "upperExitThreshold": 80,
+        "upperEnterThreshold": 90,
+        "minAmplitudeDeg": 45
+      },
+      "canonical": "{\"analysisDefinitionVersion\":\"1.0.0\",\"angleConvention\":\"FLEXION_PROXY_180_MINUS_INTERIOR\",\"dtw\":{\"featureScaleDeg\":90,\"maxSequenceLength\":600,\"resampleIntervalMs\":50,\"windowRatio\":0.25},\"exerciseType\":\"ELBOW_FLEXION_EXTENSION\",\"lowerEnterThreshold\":30,\"lowerExitThreshold\":40,\"maxFrameGapMs\":500,\"maxInterpolationGapMs\":250,\"maxRepDurationMs\":15000,\"minAmplitudeDeg\":45,\"minDwellMs\":200,\"minObservationCoverage\":0.7,\"minPresence\":0.5,\"minRepDurationMs\":800,\"minSegmentDurationMs\":1000,\"minVectorLengthRatio\":0.02,\"minVisibility\":0.5,\"motionDirection\":\"INCREASING\",\"primaryMetric\":\"ELBOW_FLEXION_PROXY_DEG\",\"referenceCompatibilityRules\":{\"requireSameBodySide\":false,\"requireSameCaptureView\":true,\"requireSameExerciseVersion\":false},\"requiredLandmarks\":{\"LEFT\":[11,13,15],\"RIGHT\":[12,14,16]},\"schemaVersion\":\"1.0\",\"smoothing\":{\"emaTauMs\":120,\"fallback\":\"MEDIAN\",\"medianWindow\":5,\"method\":\"SAVITZKY_GOLAY\",\"polyOrder\":2,\"resampleIntervalMs\":33,\"windowMs\":300},\"supportedCaptureViews\":{\"LEFT\":[\"LEFT_SIDE\"],\"RIGHT\":[\"RIGHT_SIDE\"]},\"supportedSides\":[\"LEFT\",\"RIGHT\"],\"thresholdSource\":\"DEMO_ENGINEERING_CONFIG\",\"upperEnterThreshold\":90,\"upperExitThreshold\":80}",
+      "sha256": "fbcb879ac28679c30526aab40b96d85f034a58aa0e57344195867cc555f77a64"
+    },
+    {
+      "value": {
+        "schemaVersion": "1.0",
+        "analysisDefinitionVersion": "1.0.0",
+        "supportedSides": [
+          "LEFT",
+          "RIGHT"
+        ],
+        "minDwellMs": 200,
+        "minRepDurationMs": 800,
+        "maxRepDurationMs": 15000,
+        "maxFrameGapMs": 500,
+        "minObservationCoverage": 0.7,
+        "minVisibility": 0.5,
+        "minPresence": 0.5,
+        "minVectorLengthRatio": 0.02,
+        "maxInterpolationGapMs": 250,
+        "minSegmentDurationMs": 1000,
+        "smoothing": {
+          "method": "SAVITZKY_GOLAY",
+          "windowMs": 300,
+          "polyOrder": 2,
+          "resampleIntervalMs": 33,
+          "medianWindow": 5,
+          "emaTauMs": 120,
+          "fallback": "MEDIAN"
+        },
+        "dtw": {
+          "featureScaleDeg": 90,
+          "windowRatio": 0.25,
+          "maxSequenceLength": 600,
+          "resampleIntervalMs": 50
+        },
+        "referenceCompatibilityRules": {
+          "requireSameCaptureView": true,
+          "requireSameBodySide": false,
+          "requireSameExerciseVersion": false
+        },
+        "thresholdSource": "DEMO_ENGINEERING_CONFIG",
+        "exerciseType": "KNEE_FLEXION_EXTENSION",
+        "primaryMetric": "KNEE_FLEXION_PROXY_DEG",
+        "angleConvention": "FLEXION_PROXY_180_MINUS_INTERIOR",
+        "supportedCaptureViews": {
+          "LEFT": [
+            "LEFT_SIDE"
+          ],
+          "RIGHT": [
+            "RIGHT_SIDE"
+          ]
+        },
+        "requiredLandmarks": {
+          "LEFT": [
+            23,
+            25,
+            27
+          ],
+          "RIGHT": [
+            24,
+            26,
+            28
+          ]
+        },
+        "motionDirection": "DECREASING",
+        "lowerEnterThreshold": 25,
+        "lowerExitThreshold": 35,
+        "upperExitThreshold": 60,
+        "upperEnterThreshold": 70,
+        "minAmplitudeDeg": 35
+      },
+      "canonical": "{\"analysisDefinitionVersion\":\"1.0.0\",\"angleConvention\":\"FLEXION_PROXY_180_MINUS_INTERIOR\",\"dtw\":{\"featureScaleDeg\":90,\"maxSequenceLength\":600,\"resampleIntervalMs\":50,\"windowRatio\":0.25},\"exerciseType\":\"KNEE_FLEXION_EXTENSION\",\"lowerEnterThreshold\":25,\"lowerExitThreshold\":35,\"maxFrameGapMs\":500,\"maxInterpolationGapMs\":250,\"maxRepDurationMs\":15000,\"minAmplitudeDeg\":35,\"minDwellMs\":200,\"minObservationCoverage\":0.7,\"minPresence\":0.5,\"minRepDurationMs\":800,\"minSegmentDurationMs\":1000,\"minVectorLengthRatio\":0.02,\"minVisibility\":0.5,\"motionDirection\":\"DECREASING\",\"primaryMetric\":\"KNEE_FLEXION_PROXY_DEG\",\"referenceCompatibilityRules\":{\"requireSameBodySide\":false,\"requireSameCaptureView\":true,\"requireSameExerciseVersion\":false},\"requiredLandmarks\":{\"LEFT\":[23,25,27],\"RIGHT\":[24,26,28]},\"schemaVersion\":\"1.0\",\"smoothing\":{\"emaTauMs\":120,\"fallback\":\"MEDIAN\",\"medianWindow\":5,\"method\":\"SAVITZKY_GOLAY\",\"polyOrder\":2,\"resampleIntervalMs\":33,\"windowMs\":300},\"supportedCaptureViews\":{\"LEFT\":[\"LEFT_SIDE\"],\"RIGHT\":[\"RIGHT_SIDE\"]},\"supportedSides\":[\"LEFT\",\"RIGHT\"],\"thresholdSource\":\"DEMO_ENGINEERING_CONFIG\",\"upperEnterThreshold\":70,\"upperExitThreshold\":60}",
+      "sha256": "d8dccaf31dd3f80dc6454e9869d1d8d2a68a2cfca635fb82032901cc96dc6b6d"
+    },
+    {
+      "value": {
+        "schemaVersion": "1.0",
+        "analysisDefinitionVersion": "1.0.0",
+        "supportedSides": [
+          "LEFT",
+          "RIGHT"
+        ],
+        "minDwellMs": 200,
+        "minRepDurationMs": 800,
+        "maxRepDurationMs": 15000,
+        "maxFrameGapMs": 500,
+        "minObservationCoverage": 0.7,
+        "minVisibility": 0.5,
+        "minPresence": 0.5,
+        "minVectorLengthRatio": 0.02,
+        "maxInterpolationGapMs": 250,
+        "minSegmentDurationMs": 1000,
+        "smoothing": {
+          "method": "SAVITZKY_GOLAY",
+          "windowMs": 300,
+          "polyOrder": 2,
+          "resampleIntervalMs": 33,
+          "medianWindow": 5,
+          "emaTauMs": 120,
+          "fallback": "MEDIAN"
+        },
+        "dtw": {
+          "featureScaleDeg": 90,
+          "windowRatio": 0.25,
+          "maxSequenceLength": 600,
+          "resampleIntervalMs": 50
+        },
+        "referenceCompatibilityRules": {
+          "requireSameCaptureView": true,
+          "requireSameBodySide": false,
+          "requireSameExerciseVersion": false
+        },
+        "thresholdSource": "DEMO_ENGINEERING_CONFIG",
+        "exerciseType": "LATERAL_ARM_RAISE",
+        "primaryMetric": "SHOULDER_ELEVATION_PROXY_DEG",
+        "angleConvention": "INTERIOR_ANGLE",
+        "supportedCaptureViews": {
+          "LEFT": [
+            "FRONT"
+          ],
+          "RIGHT": [
+            "FRONT"
+          ]
+        },
+        "requiredLandmarks": {
+          "LEFT": [
+            23,
+            11,
+            13
+          ],
+          "RIGHT": [
+            24,
+            12,
+            14
+          ]
+        },
+        "motionDirection": "INCREASING",
+        "lowerEnterThreshold": 30,
+        "lowerExitThreshold": 40,
+        "upperExitThreshold": 70,
+        "upperEnterThreshold": 80,
+        "minAmplitudeDeg": 35
+      },
+      "canonical": "{\"analysisDefinitionVersion\":\"1.0.0\",\"angleConvention\":\"INTERIOR_ANGLE\",\"dtw\":{\"featureScaleDeg\":90,\"maxSequenceLength\":600,\"resampleIntervalMs\":50,\"windowRatio\":0.25},\"exerciseType\":\"LATERAL_ARM_RAISE\",\"lowerEnterThreshold\":30,\"lowerExitThreshold\":40,\"maxFrameGapMs\":500,\"maxInterpolationGapMs\":250,\"maxRepDurationMs\":15000,\"minAmplitudeDeg\":35,\"minDwellMs\":200,\"minObservationCoverage\":0.7,\"minPresence\":0.5,\"minRepDurationMs\":800,\"minSegmentDurationMs\":1000,\"minVectorLengthRatio\":0.02,\"minVisibility\":0.5,\"motionDirection\":\"INCREASING\",\"primaryMetric\":\"SHOULDER_ELEVATION_PROXY_DEG\",\"referenceCompatibilityRules\":{\"requireSameBodySide\":false,\"requireSameCaptureView\":true,\"requireSameExerciseVersion\":false},\"requiredLandmarks\":{\"LEFT\":[23,11,13],\"RIGHT\":[24,12,14]},\"schemaVersion\":\"1.0\",\"smoothing\":{\"emaTauMs\":120,\"fallback\":\"MEDIAN\",\"medianWindow\":5,\"method\":\"SAVITZKY_GOLAY\",\"polyOrder\":2,\"resampleIntervalMs\":33,\"windowMs\":300},\"supportedCaptureViews\":{\"LEFT\":[\"FRONT\"],\"RIGHT\":[\"FRONT\"]},\"supportedSides\":[\"LEFT\",\"RIGHT\"],\"thresholdSource\":\"DEMO_ENGINEERING_CONFIG\",\"upperEnterThreshold\":80,\"upperExitThreshold\":70}",
+      "sha256": "5aea44343378680ada1adcd8c8f06dee651e92dd3604a27ebdc3c1ca52834761"
+    }
+  ]
+}

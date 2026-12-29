@@ -38,6 +38,7 @@ x-pipeline-env: &pipeline-env
 services:
   # ── Data ───────────────────────────────────────────────
   postgres:
+    container_name: remove-postgres
     image: postgres:17-alpine
     <<: *restart
     environment:
@@ -55,6 +56,7 @@ services:
     networks: [remove-net]
 
   redis:
+    container_name: remove-redis
     image: redis:7.4-alpine
     <<: *restart
     # AOF 영속화: 이후 BullMQ 작업 상태가 컨테이너 재시작 후에도 유지되도록 한다(STEP 07).
@@ -70,6 +72,7 @@ services:
 
   # ── Application ────────────────────────────────────────
   ai-server:
+    container_name: remove-ai-server
     build:
       context: ./apps/ai-server
       dockerfile: Dockerfile
@@ -90,6 +93,7 @@ services:
     networks: [remove-net]
 
   backend:
+    container_name: remove-backend
     build:
       context: .
       dockerfile: apps/backend/Dockerfile
@@ -116,7 +120,7 @@ services:
       PUBLIC_SIGNUP_ORGANIZATION_SLUG: ${PUBLIC_SIGNUP_ORGANIZATION_SLUG:-}
       EXPOSE_DEV_INVITATION_TOKEN: ${EXPOSE_DEV_INVITATION_TOKEN:-false}
     ports:
-      - "127.0.0.1:4000:4000"
+      - "127.0.0.1:${BACKEND_HOST_PORT:-4000}:4000"
     depends_on:
       postgres:
         condition: service_healthy
@@ -129,6 +133,7 @@ services:
 
   # STEP 07: AI Worker — Outbox 발행, BullMQ 소비, FastAPI 호출, 결과 저장. 공개 포트 없음.
   worker:
+    container_name: remove-worker
     image: remove/backend:dev
     <<: *restart
     command: ["node", "dist/worker.main.js"]
@@ -164,6 +169,7 @@ services:
     networks: [remove-net]
 
   frontend:
+    container_name: remove-frontend
     build:
       context: .
       dockerfile: apps/frontend/Dockerfile
@@ -174,7 +180,7 @@ services:
     image: remove/frontend:dev
     <<: *restart
     ports:
-      - "127.0.0.1:3000:3000"
+      - "127.0.0.1:${FRONTEND_HOST_PORT:-3000}:3000"
     depends_on:
       backend:
         condition: service_started
@@ -182,6 +188,7 @@ services:
 
   # ── Optional AI infrastructure (profile: ai-infra) ─────
   qdrant:
+    container_name: remove-qdrant
     image: qdrant/qdrant:v1.21.0
     profiles: ["ai-infra"]
     <<: *restart
@@ -205,6 +212,7 @@ services:
   # 버킷은 기본 비공개이며, 원본 환자 영상 저장은 기본 활성화하지 않는다.
   # STEP 07부터 기본 서비스(파일 업로드·분석 입력). 9000만 127.0.0.1에 바인딩(브라우저 서명 URL 업로드용).
   object-storage:
+    container_name: remove-object-storage
     image: rustfs/rustfs:1.1.0
     <<: *restart
     environment:
@@ -216,7 +224,7 @@ services:
     volumes:
       - object-storage-data:/data
     ports:
-      - "127.0.0.1:9000:9000"
+      - "127.0.0.1:${OBJECT_STORAGE_HOST_PORT:-9000}:9000"
     healthcheck:
       test: ["CMD", "curl", "-fsS", "http://127.0.0.1:9000/health"]
       interval: 10s
@@ -227,6 +235,7 @@ services:
   # ── Observability (profile: observability) ─────────────
   # backend·worker의 내부 지표(9464)를 수집한다. 웹 UI는 127.0.0.1:9090에만 바인딩한다.
   prometheus:
+    container_name: remove-prometheus
     image: prom/prometheus:v3.5.0
     profiles: ["observability"]
     <<: *restart
@@ -235,7 +244,7 @@ services:
       - ./infra/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
       - prometheus-data:/prometheus
     ports:
-      - "127.0.0.1:9090:9090"
+      - "127.0.0.1:${PROMETHEUS_HOST_PORT:-9090}:9090"
     networks: [remove-net]
 
 networks:

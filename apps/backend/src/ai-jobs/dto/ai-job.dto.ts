@@ -82,6 +82,11 @@ export class CreateAnalysisJobDto implements CreateAnalysisJobRequest {
   @IsOptional()
   @IsBoolean()
   reanalyze?: boolean;
+
+  @ApiPropertyOptional({ description: 'MOTION_ANALYSIS: 비교할 기준 동작 ID. 생략하면 같은 정의·측면·촬영 방향의 사용 가능한 최신 기준(없으면 비교 없이 분석)' })
+  @IsOptional()
+  @IsUUID()
+  referenceMotionId?: string;
 }
 
 export class ListAiJobsQueryDto {

@@ -39,6 +39,11 @@ ErrorCode = Literal[
     "SIMULATED_PERMANENT_FAILURE",
     # STEP 08: 모델이 검출했다고 보고했지만 좌표가 계약을 만족하지 않음(저장하지 않는다)
     "AI_OUTPUT_VALIDATION_FAILED",
+    # STEP 10 운동 동작 분석(재시도 불가 — 입력 정의·아티팩트·불변식 문제)
+    "INVALID_EXERCISE_CONFIGURATION",
+    "EXERCISE_ANALYSIS_NOT_SUPPORTED",
+    "ARTIFACT_CHECKSUM_MISMATCH",
+    "ANALYSIS_INVARIANT_VIOLATION",
 ]
 # 향후 AI 단계 예약 코드(현재 미사용): POSE_DETECTION_FAILED, LOW_CONFIDENCE, INVALID_MOTION_SEQUENCE,
 # MODEL_NOT_READY, TRANSCRIPTION_FAILED, RAG_RETRIEVAL_FAILED
@@ -74,6 +79,10 @@ _MESSAGES: dict[ErrorCode, str] = {
     "SIMULATED_TRANSIENT_FAILURE": "개발용 일시 장애 시뮬레이션입니다.",
     "SIMULATED_PERMANENT_FAILURE": "개발용 영구 장애 시뮬레이션입니다.",
     "AI_OUTPUT_VALIDATION_FAILED": "AI 모델 출력이 형식 검증을 통과하지 못했습니다.",
+    "INVALID_EXERCISE_CONFIGURATION": "운동 분석 정의가 올바르지 않습니다.",
+    "EXERCISE_ANALYSIS_NOT_SUPPORTED": "지원하지 않는 운동 분석 요청입니다.",
+    "ARTIFACT_CHECKSUM_MISMATCH": "분석 아티팩트의 체크섬이 일치하지 않습니다.",
+    "ANALYSIS_INVARIANT_VIOLATION": "분석 알고리즘의 내부 일관성 검사에 실패했습니다.",
 }
 
 

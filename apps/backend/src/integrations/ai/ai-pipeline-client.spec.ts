@@ -204,3 +204,56 @@ describe('POSTURE_ANALYSIS 응답 검증 (STEP 09)', () => {
     expect(validateExecuteResponse({ ...good, posture }, { jobId: JOB, attemptId: ATTEMPT, analysisType: 'PIPELINE_CHECK' })).toEqual({ ok: false, reason: 'UNEXPECTED_POSTURE' });
   });
 });
+
+describe('MOTION_ANALYSIS 응답 검증 (STEP 10)', () => {
+  // 계약 Fixture(합성 좌표로 실제 엔진을 실행한 결과 — 결과 수치가 실제 환자 데이터가 아님은 Fixture reason에 표기)
+  const exerciseMotion = JSON.parse(readFileSync(path.resolve(import.meta.dirname, '../../../../../packages/shared-types/contracts/fixtures/valid/exercise-motion-analysis-output.json'), 'utf8')).payload;
+  const exercise = {
+    motionSessionId: exerciseMotion.motionSessionId,
+    definitionHash: exerciseMotion.definitionHash,
+    analyzedBodySide: exerciseMotion.analyzedBodySide,
+    exerciseType: exerciseMotion.exerciseType,
+    referenceId: exerciseMotion.referenceComparison.reference?.referenceId ?? null,
+  };
+  const expected = { jobId: JOB, attemptId: ATTEMPT, analysisType: 'MOTION_ANALYSIS', exercise };
+  const res = {
+    ...good,
+    analysisType: 'MOTION_ANALYSIS',
+    source: 'PATIENT_DATA',
+    engine: { ...engine, name: 'exercise-motion-analysis', kind: 'GEOMETRY_ALGORITHM' },
+    metrics: [],
+    exerciseMotion,
+  };
+  const em = (patch: Record<string, unknown>) => ({ exerciseMotion: { ...exerciseMotion, ...patch } });
+
+  it('정상 결과는 통과', () => {
+    expect(validateExecuteResponse(res, expected)).toEqual({ ok: true, value: expect.anything() });
+  });
+
+  it.each([
+    ['exerciseMotion 없음', { exerciseMotion: undefined }, 'EXERCISE_SHAPE'],
+    ['모르는 필드', em({ extra: 1 }), 'EXERCISE_SHAPE'],
+    ['분석 출처가 모델', em({ analysisSource: 'SERVER_MODEL' }), 'EXERCISE_PROVENANCE'],
+    ['3D 각도 표기', em({ measurementKind: 'TRUE_3D_ANGLE' }), 'EXERCISE_PROVENANCE'],
+    ['다른 세션 결과', em({ motionSessionId: '01940000-0000-7000-8000-0000000000ff' }), 'EXERCISE_SESSION_MISMATCH'],
+    ['다른 정의 해시', em({ definitionHash: 'f'.repeat(64) }), 'EXERCISE_DEFINITION_MISMATCH'],
+    ['다른 측면', em({ analyzedBodySide: exerciseMotion.analyzedBodySide === 'LEFT' ? 'RIGHT' : 'LEFT' }), 'EXERCISE_TARGET_MISMATCH'],
+    ['정상/비정상 품질 상태', em({ qualityStatus: 'NORMAL' }), 'EXERCISE_QUALITY'],
+    ['임상 기준 임계값 표기', em({ thresholdSource: 'CLINICAL_STANDARD' }), 'EXERCISE_THRESHOLD_SOURCE'],
+    ['중첩 점수 필드', em({ repetitions: [{ ...exerciseMotion.repetitions[0], score: 90 }] }), 'EXERCISE_BANNED_FIELD'],
+    ['횟수 불일치', em({ repetitionSummary: { ...exerciseMotion.repetitionSummary, repetitionCount: 7 } }), 'EXERCISE_COUNT_INCONSISTENT'],
+    ['판정 불가인데 횟수 0', em({ repetitionSummary: { ...exerciseMotion.repetitionSummary, countStatus: 'NOT_DETERMINABLE', repetitionCount: 0 } }), 'EXERCISE_COUNT_INCONSISTENT'],
+    ['반복 시간 역순', em({ repetitions: [{ ...exerciseMotion.repetitions[0], peakAtMs: exerciseMotion.repetitions[0].endedAtMs + 1 }] }), 'EXERCISE_REPETITION_TIMES'],
+    ['다른 기준 동작', em({ referenceComparison: { ...exerciseMotion.referenceComparison, reference: { ...exerciseMotion.referenceComparison.reference, referenceId: '01940000-0000-7000-8000-0000000000fe' } } }), 'EXERCISE_REFERENCE_MISMATCH'],
+    ['시계열 열 길이 불일치', em({ timeSeries: { ...exerciseMotion.timeSeries, rawAngle: exerciseMotion.timeSeries.rawAngle.slice(1) } }), 'EXERCISE_TIME_SERIES'],
+    ['각도 범위 밖', em({ timeSeries: { ...exerciseMotion.timeSeries, rawAngle: exerciseMotion.timeSeries.rawAngle.map(() => 400) } }), 'EXERCISE_TIME_SERIES_VALUE'],
+    ['진단 아님 고지 누락', em({ limitations: [] }), 'EXERCISE_LIMITATIONS'],
+    ['다른 엔진 이름', { engine: { ...engine, name: 'remove-posture-geometry', kind: 'GEOMETRY_ALGORITHM' } }, 'ENGINE_KIND'],
+  ])('%s → 거부', (_n, patch, reason) => {
+    expect(validateExecuteResponse({ ...res, ...patch }, expected)).toEqual({ ok: false, reason });
+  });
+
+  it('다른 유형 응답에 exerciseMotion이 있으면 거부', () => {
+    expect(validateExecuteResponse({ ...good, exerciseMotion }, { jobId: JOB, attemptId: ATTEMPT, analysisType: 'PIPELINE_CHECK' })).toEqual({ ok: false, reason: 'UNEXPECTED_EXERCISE_MOTION' });
+  });
+});

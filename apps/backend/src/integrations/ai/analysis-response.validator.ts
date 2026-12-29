@@ -1,9 +1,9 @@
-import { POSE_LANDMARK_COUNT, POSE_MODEL_FILE_VERSION, POSE_MODEL_NAME, POSE_MODEL_SHA256, POSE_QUALITY_FLAGS, type AnalysisExecuteResponse, type PoseModelVariant } from '@remove/shared-types';
+import { EXERCISE_CONTRACT_KEYS, EXERCISE_MOTION_ENGINE_NAME, EXERCISE_QUALITY_STATUSES, EXERCISE_REPETITION_STATUSES, EXERCISE_TYPES, POSE_LANDMARK_COUNT, POSE_MODEL_FILE_VERSION, POSE_MODEL_NAME, POSE_MODEL_SHA256, POSE_QUALITY_FLAGS, type AnalysisExecuteResponse, type PoseModelVariant } from '@remove/shared-types';
 
 const UNITS = new Set(['deg', 'count', 'normalized_coordinate', 'bytes', 'ms']);
 const DEVICES = new Set(['cpu', 'cuda', 'mps']);
 const CODE = /^[A-Z][A-Z0-9_]{1,63}$/;
-const TOP_KEYS = new Set(['schemaVersion', 'requestId', 'jobId', 'attemptId', 'analysisType', 'status', 'source', 'engine', 'metrics', 'qualityFlags', 'warnings', 'execution', 'pose', 'posture']);
+const TOP_KEYS = new Set(['schemaVersion', 'requestId', 'jobId', 'attemptId', 'analysisType', 'status', 'source', 'engine', 'metrics', 'qualityFlags', 'warnings', 'execution', 'pose', 'posture', 'exerciseMotion']);
 const POSE_KEYS = new Set(['inferenceSource', 'modelName', 'modelVariant', 'modelFileVersion', 'modelChecksum', 'sdkVersion', 'frameWidth', 'frameHeight', 'detectedPoseCount', 'normalized', 'world', 'qualityFlags', 'inferenceDurationMs']);
 const POSE_FLAGS = new Set<string>(POSE_QUALITY_FLAGS);
 /** 개발·테스트 진단 유형(환자 데이터 아님) — 결과 출처 SYNTHETIC_TEST */
@@ -17,6 +17,8 @@ export interface ExpectedAttempt {
   analysisType: string;
   /** STEP 09: 좌표 세션 기반 POSTURE_ANALYSIS 작업이면 posture 블록 필수 */
   postureRequired?: boolean;
+  /** STEP 10: 좌표 세션 기반 MOTION_ANALYSIS 작업이면 exerciseMotion 블록 필수(세션·정의 해시·측면이 요청과 같아야 함) */
+  exercise?: { motionSessionId: string; definitionHash: string; analyzedBodySide: string; exerciseType: string; referenceId: string | null };
 }
 
 type Result = { ok: true; value: AnalysisExecuteResponse } | { ok: false; reason: string };
@@ -57,6 +59,13 @@ export function validateExecuteResponse(data: unknown, expected: ExpectedAttempt
     if (!isObj(data.engine) || data.engine.kind !== 'GEOMETRY_ALGORITHM') return { ok: false, reason: 'ENGINE_KIND' };
   } else if (data.posture !== undefined && data.posture !== null) {
     return { ok: false, reason: 'UNEXPECTED_POSTURE' };
+  }
+  if (expected.exercise) {
+    const reason = validateExerciseMotion(data.exerciseMotion, expected.exercise);
+    if (reason) return { ok: false, reason };
+    if (!isObj(data.engine) || data.engine.kind !== 'GEOMETRY_ALGORITHM' || data.engine.name !== EXERCISE_MOTION_ENGINE_NAME) return { ok: false, reason: 'ENGINE_KIND' };
+  } else if (data.exerciseMotion !== undefined && data.exerciseMotion !== null) {
+    return { ok: false, reason: 'UNEXPECTED_EXERCISE_MOTION' };
   }
 
   const e = data.engine;
@@ -153,5 +162,102 @@ function validatePosture(p: unknown): string | null {
     if (!numOrNull(m.value) || (m.qualityStatus === 'UNAVAILABLE') !== (m.value === null)) return 'POSTURE_METRIC_VALUE';
     for (const k of ['mean', 'median', 'min', 'max', 'std', 'q1', 'q3', 'iqr', 'mad', 'coverageRatio', 'meanMinusMedian', 'medianExcludingOutliers'] as const) if (!numOrNull(m[k])) return 'POSTURE_METRIC_STATS';
   }
+  return null;
+}
+
+// ── STEP 10 운동 동작 분석 결과 검증 ─────────────────────────────────────────
+
+const keySet = (k: readonly string[]) => new Set<string>(k);
+const EX_TOP = keySet(EXERCISE_CONTRACT_KEYS.ExerciseMotionAnalysisOutput);
+const EX_REP = keySet(EXERCISE_CONTRACT_KEYS.ExerciseRepetitionResult);
+const EX_SUMMARY = keySet(EXERCISE_CONTRACT_KEYS.RepetitionSummary);
+const EX_TS = keySet(EXERCISE_CONTRACT_KEYS.ExerciseTimeSeries);
+const EX_CMP = keySet(EXERCISE_CONTRACT_KEYS.ReferenceComparison);
+const EX_RANGE = keySet(EXERCISE_CONTRACT_KEYS.MovementRange);
+const EX_QUALITY = new Set<string>(EXERCISE_QUALITY_STATUSES);
+const EX_REP_STATUS = new Set<string>(EXERCISE_REPETITION_STATUSES);
+const EX_TYPES = new Set<string>(EXERCISE_TYPES);
+/** 결과 어디에도 있어서는 안 되는 키(점수·진단·정상 판정·처방) */
+const BANNED_KEYS = new Set(['score', 'scores', 'diagnosis', 'isNormal', 'normal', 'abnormal', 'prescription', 'confidence', 'accuracy', 'grade']);
+const MAX_TS_FRAMES = 200_000;
+
+function findBannedKey(v: unknown, depth = 0): string | null {
+  if (depth > 8) return null;
+  if (Array.isArray(v)) {
+    for (const x of v.length > 64 ? v.slice(0, 64) : v) {
+      const r = findBannedKey(x, depth + 1);
+      if (r) return r;
+    }
+    return null;
+  }
+  if (isObj(v)) {
+    for (const [k, x] of Object.entries(v)) {
+      if (BANNED_KEYS.has(k)) return k;
+      const r = findBannedKey(x, depth + 1);
+      if (r) return r;
+    }
+  }
+  return null;
+}
+
+function validateExerciseMotion(p: unknown, exp: NonNullable<ExpectedAttempt['exercise']>): string | null {
+  if (!isObj(p) || !onlyKeys(p, EX_TOP) || Object.keys(p).length !== EX_TOP.size) return 'EXERCISE_SHAPE';
+  if (p.schemaVersion !== '1.0' || p.engineType !== 'GEOMETRY_ALGORITHM' || p.engineName !== EXERCISE_MOTION_ENGINE_NAME) return 'EXERCISE_SHAPE';
+  if (p.analysisSource !== 'SERVER_GEOMETRY' || p.measurementKind !== 'PROJECTED_2D_ANGLE' || p.coordinateSystem !== 'IMAGE_CARTESIAN_PX') return 'EXERCISE_PROVENANCE';
+  if (!['CLIENT_MODEL', 'SERVER_MODEL', 'SYNTHETIC_TEST'].includes(String(p.inputSource))) return 'EXERCISE_PROVENANCE';
+  if (p.motionSessionId !== exp.motionSessionId) return 'EXERCISE_SESSION_MISMATCH';
+  if (p.definitionHash !== exp.definitionHash) return 'EXERCISE_DEFINITION_MISMATCH';
+  if (p.analyzedBodySide !== exp.analyzedBodySide || p.exerciseType !== exp.exerciseType || !EX_TYPES.has(String(p.exerciseType))) return 'EXERCISE_TARGET_MISMATCH';
+  if (typeof p.inputArtifactHash !== 'string' || !HEX64.test(p.inputArtifactHash)) return 'EXERCISE_HASH';
+  if (!str(p.algorithmVersion, 40) || !str(p.definitionVersion, 40)) return 'EXERCISE_VERSION';
+  if (!EX_QUALITY.has(String(p.qualityStatus))) return 'EXERCISE_QUALITY';
+  if (p.thresholdSource !== 'DEMO_ENGINEERING_CONFIG' && p.thresholdSource !== 'THERAPIST_DEFINED_CONFIG') return 'EXERCISE_THRESHOLD_SOURCE';
+  const banned = findBannedKey(p);
+  if (banned) return 'EXERCISE_BANNED_FIELD';
+
+  // 반복 요약 ↔ 반복 목록 일관성. NOT_DETERMINABLE이면 횟수 null(0으로 대체 금지)
+  const sum = p.repetitionSummary;
+  const reps = p.repetitions;
+  if (!isObj(sum) || !onlyKeys(sum, EX_SUMMARY) || !Array.isArray(reps) || reps.length > 1000) return 'EXERCISE_REPETITIONS';
+  for (const r of reps as unknown[]) {
+    if (!isObj(r) || !onlyKeys(r, EX_REP) || !EX_REP_STATUS.has(String(r.status))) return 'EXERCISE_REPETITION_SHAPE';
+    if (!finite(r.startedAtMs) || !finite(r.endedAtMs) || !finite(r.peakAtMs) || r.startedAtMs > r.peakAtMs || r.peakAtMs > r.endedAtMs) return 'EXERCISE_REPETITION_TIMES';
+    if ((r.status === 'COMPLETED') !== (r.countedNumber !== null)) return 'EXERCISE_REPETITION_COUNTED';
+  }
+  const completed = (reps as Array<Record<string, unknown>>).filter((r) => r.status === 'COMPLETED').length;
+  if (sum.countStatus === 'DETERMINED') {
+    if (sum.repetitionCount !== completed || !EX_QUALITY.has(String(p.qualityStatus)) || !['VALID', 'LIMITED'].includes(String(p.qualityStatus))) return 'EXERCISE_COUNT_INCONSISTENT';
+  } else if (sum.countStatus === 'NOT_DETERMINABLE') {
+    if (sum.repetitionCount !== null) return 'EXERCISE_COUNT_INCONSISTENT';
+  } else return 'EXERCISE_COUNT_STATUS';
+  for (let i = 1; i < reps.length; i++) {
+    const a = reps[i - 1] as Record<string, number>;
+    const b = reps[i] as Record<string, number>;
+    if (b.startedAtMs! < a.endedAtMs!) return 'EXERCISE_REPETITION_OVERLAP';
+  }
+
+  const mr = p.movementRangeSummary;
+  if (!isObj(mr) || !isObj(mr.smoothed) || !isObj(mr.raw) || !onlyKeys(mr.smoothed, EX_RANGE) || !onlyKeys(mr.raw, EX_RANGE)) return 'EXERCISE_RANGE';
+  for (const k of ['minimumAngle', 'maximumAngle', 'observedAngleRange'] as const) {
+    if (!numOrNull(mr.smoothed[k]) || !numOrNull(mr.raw[k])) return 'EXERCISE_RANGE';
+  }
+
+  const c = p.referenceComparison;
+  if (!isObj(c) || !onlyKeys(c, EX_CMP) || !['COMPARED', 'COMPARISON_NOT_AVAILABLE', 'REFERENCE_INCOMPATIBLE'].includes(String(c.status))) return 'EXERCISE_COMPARISON';
+  const refId = isObj(c.reference) ? c.reference.referenceId : null;
+  if ((exp.referenceId ?? null) !== (refId ?? null)) return 'EXERCISE_REFERENCE_MISMATCH';
+
+  // 시계열: 열 배열 길이가 모두 같아야 한다
+  const ts = p.timeSeries;
+  if (!isObj(ts) || !onlyKeys(ts, EX_TS) || !Array.isArray(ts.frameIndex)) return 'EXERCISE_TIME_SERIES';
+  const n = ts.frameIndex.length;
+  if (n > MAX_TS_FRAMES) return 'EXERCISE_TIME_SERIES';
+  for (const k of ['timestampMs', 'segmentId', 'rawAngle', 'interpolatedAngle', 'smoothedAngle', 'angularVelocity', 'rawAngularVelocity', 'valid', 'interpolated', 'invalidReason'] as const) {
+    if (!Array.isArray(ts[k]) || (ts[k] as unknown[]).length !== n) return 'EXERCISE_TIME_SERIES';
+  }
+  for (const k of ['rawAngle', 'smoothedAngle'] as const) {
+    if ((ts[k] as unknown[]).some((v) => !numOrNull(v) || (v !== null && ((v as number) < -1 || (v as number) > 181)))) return 'EXERCISE_TIME_SERIES_VALUE';
+  }
+  if (!Array.isArray(p.limitations) || !p.limitations.includes('NOT_A_DIAGNOSIS')) return 'EXERCISE_LIMITATIONS';
   return null;
 }

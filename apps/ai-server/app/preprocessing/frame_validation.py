@@ -7,11 +7,11 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from typing import Protocol
 
 import numpy as np
 from numpy.typing import NDArray
 
-from app.analysis.posture.config import PostureConfig
 from app.preprocessing.landmark_reader import FrameArrays
 
 # 관절 단위 사유 코드(우선순위 순)
@@ -35,7 +35,17 @@ class LandmarkUsability:
     frame_valid: NDArray[np.bool_]  # (N,) 프레임 메타데이터(크기·시간) 유효
 
 
-def landmark_usability(frames: FrameArrays, cfg: PostureConfig) -> LandmarkUsability:
+class VisibilityThresholds(Protocol):
+    """visibility·presence 기준을 가진 설정(PostureConfig, 운동 분석 정의 등)."""
+
+    @property
+    def min_visibility(self) -> float: ...
+
+    @property
+    def min_presence(self) -> float: ...
+
+
+def landmark_usability(frames: FrameArrays, cfg: VisibilityThresholds) -> LandmarkUsability:
     n = frames.normalized
     x, y = n[..., 0], n[..., 1]
     vis, pres = n[..., 3], n[..., 4]

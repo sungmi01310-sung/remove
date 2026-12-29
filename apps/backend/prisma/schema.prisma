@@ -506,6 +506,13 @@ enum AuditAction {
   // ── STEP 09 자세 측정 결과 검토·공개 ──
   POSTURE_RESULT_REVIEWED
   POSTURE_RESULT_PUBLISHED
+  // ── STEP 10 운동 동작 분석(정의·Reference 버전 생성, 결과 검토·공개·조회) ──
+  EXERCISE_ANALYSIS_DEFINITION_CREATED
+  EXERCISE_REFERENCE_MOTION_CREATED
+  EXERCISE_REFERENCE_MOTION_RETIRED
+  EXERCISE_ANALYSIS_REVIEWED
+  EXERCISE_ANALYSIS_PUBLISHED
+  EXERCISE_ANALYSIS_VIEWED
 
   @@map("audit_action")
 }
@@ -723,53 +730,55 @@ model Organization {
   updatedAt   DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
   deletedAt   DateTime? @map("deleted_at") @db.Timestamptz(3)
 
-  memberships                Membership[]
-  patients                   Patient[]
-  therapists                 Therapist[]
-  careAssignments            CareAssignment[]
-  consents                   Consent[]
-  mediaAssets                MediaAsset[]
-  assessments                Assessment[]
-  assessmentMetrics          AssessmentMetric[]
-  exerciseTemplates          ExerciseTemplate[]
-  rehabPlans                 RehabPlan[]
-  rehabPlanItems             RehabPlanItem[]
-  motionSessions             MotionSession[]
-  motionMetrics              MotionMetric[]
-  motionRepetitions          MotionRepetition[]
-  motionSeriesArtifacts      MotionSeriesArtifact[]
-  gaitResults                GaitResult[]
-  consultations              Consultation[]
-  transcripts                Transcript[]
-  transcriptSegments         TranscriptSegment[]
-  therapyNotes               TherapyNote[]
-  knowledgeDocuments         KnowledgeDocument[]
-  knowledgeChunks            KnowledgeChunk[]
-  aiJobs                     AIJob[]
-  aiExecutions               AIExecution[]
-  analysisResults            AnalysisResult[]
-  pipelineCheckResults       PipelineCheckResult[]
-  serverPoseResults          ServerPoseResult[]
-  analysisResultReviews      AnalysisResultReview[]
-  analysisResultPublications AnalysisResultPublication[]
-  outboxEvents               OutboxEvent[]
-  aiReports                  AIReport[]
-  rehabSchedules             RehabSchedule[]
-  notifications              Notification[]
-  auditLogs                  AuditLog[]
-  invitations                TherapistInvitation[]
+  memberships                 Membership[]
+  patients                    Patient[]
+  therapists                  Therapist[]
+  careAssignments             CareAssignment[]
+  consents                    Consent[]
+  mediaAssets                 MediaAsset[]
+  assessments                 Assessment[]
+  assessmentMetrics           AssessmentMetric[]
+  exerciseTemplates           ExerciseTemplate[]
+  rehabPlans                  RehabPlan[]
+  rehabPlanItems              RehabPlanItem[]
+  motionSessions              MotionSession[]
+  motionMetrics               MotionMetric[]
+  motionRepetitions           MotionRepetition[]
+  motionSeriesArtifacts       MotionSeriesArtifact[]
+  gaitResults                 GaitResult[]
+  consultations               Consultation[]
+  transcripts                 Transcript[]
+  transcriptSegments          TranscriptSegment[]
+  therapyNotes                TherapyNote[]
+  knowledgeDocuments          KnowledgeDocument[]
+  knowledgeChunks             KnowledgeChunk[]
+  aiJobs                      AIJob[]
+  aiExecutions                AIExecution[]
+  analysisResults             AnalysisResult[]
+  pipelineCheckResults        PipelineCheckResult[]
+  serverPoseResults           ServerPoseResult[]
+  analysisResultReviews       AnalysisResultReview[]
+  analysisResultPublications  AnalysisResultPublication[]
+  exerciseAnalysisDefinitions ExerciseAnalysisDefinition[]
+  exerciseReferenceMotions    ExerciseReferenceMotion[]
+  outboxEvents                OutboxEvent[]
+  aiReports                   AIReport[]
+  rehabSchedules              RehabSchedule[]
+  notifications               Notification[]
+  auditLogs                   AuditLog[]
+  invitations                 TherapistInvitation[]
   // ── STEP 06 ──
-  exercises                  Exercise[]
-  rehabPlanVersions          RehabPlanVersion[]
-  exerciseSchedules          ExerciseSchedule[]
-  exerciseSessions           ExerciseSession[]
-  exercisePerformances       ExercisePerformance[]
-  patientCheckIns            PatientCheckIn[]
-  therapistFeedback          TherapistFeedback[]
-  clinicalAssessments        ClinicalAssessment[]
-  rehabGoals                 RehabGoal[]
-  rehabPlanTemplates         RehabPlanTemplate[]
-  rehabPlanTemplateItems     RehabPlanTemplateItem[]
+  exercises                   Exercise[]
+  rehabPlanVersions           RehabPlanVersion[]
+  exerciseSchedules           ExerciseSchedule[]
+  exerciseSessions            ExerciseSession[]
+  exercisePerformances        ExercisePerformance[]
+  patientCheckIns             PatientCheckIn[]
+  therapistFeedback           TherapistFeedback[]
+  clinicalAssessments         ClinicalAssessment[]
+  rehabGoals                  RehabGoal[]
+  rehabPlanTemplates          RehabPlanTemplate[]
+  rehabPlanTemplateItems      RehabPlanTemplateItem[]
 
   @@map("organizations")
 }
@@ -785,15 +794,17 @@ model Membership {
   createdAt      DateTime         @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt      DateTime         @updatedAt @map("updated_at") @db.Timestamptz(3)
 
-  organization               Organization                @relation(fields: [organizationId], references: [id], onDelete: Restrict)
-  user                       User                        @relation(fields: [userId], references: [id], onDelete: Restrict)
+  organization               Organization                 @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  user                       User                         @relation(fields: [userId], references: [id], onDelete: Restrict)
   patient                    Patient?
   therapist                  Therapist?
   authSessions               AuthSession[]
-  assignedCareAssignments    CareAssignment[]            @relation("CareAssignmentAssignedBy")
-  endedCareAssignments       CareAssignment[]            @relation("CareAssignmentEndedBy")
+  assignedCareAssignments    CareAssignment[]             @relation("CareAssignmentAssignedBy")
+  endedCareAssignments       CareAssignment[]             @relation("CareAssignmentEndedBy")
   analysisResultReviews      AnalysisResultReview[]
   analysisResultPublications AnalysisResultPublication[]
+  exerciseDefinitionsCreated ExerciseAnalysisDefinition[] @relation("ExerciseDefinitionCreator")
+  exerciseReferencesCreated  ExerciseReferenceMotion[]    @relation("ExerciseReferenceCreator")
 
   @@unique([organizationId, userId])
   /// AuthSession이 (membership, user)를 함께 참조해 다른 사용자의 Membership으로 세션을 만들 수 없게 한다.
@@ -1114,15 +1125,17 @@ model ExerciseTemplate {
   createdAt              DateTime              @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt              DateTime              @updatedAt @map("updated_at") @db.Timestamptz(3)
 
-  organization   Organization            @relation(fields: [organizationId], references: [id], onDelete: Restrict)
-  exercise       Exercise                @relation(fields: [organizationId, exerciseId], references: [organizationId, id], onDelete: Restrict)
-  createdBy      User                    @relation("ExerciseTemplateCreator", fields: [createdByUserId], references: [id], onDelete: Restrict)
-  publishedBy    Therapist?              @relation("ExerciseVersionPublisher", fields: [organizationId, publishedByTherapistId], references: [organizationId, id], onDelete: Restrict)
-  referenceMedia MediaAsset?             @relation(fields: [organizationId, referenceMediaId], references: [organizationId, id], onDelete: Restrict)
-  planItems      RehabPlanItem[]
-  motionSessions MotionSession[]
-  performances   ExercisePerformance[]
-  templateItems  RehabPlanTemplateItem[]
+  organization        Organization                 @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  exercise            Exercise                     @relation(fields: [organizationId, exerciseId], references: [organizationId, id], onDelete: Restrict)
+  createdBy           User                         @relation("ExerciseTemplateCreator", fields: [createdByUserId], references: [id], onDelete: Restrict)
+  publishedBy         Therapist?                   @relation("ExerciseVersionPublisher", fields: [organizationId, publishedByTherapistId], references: [organizationId, id], onDelete: Restrict)
+  referenceMedia      MediaAsset?                  @relation(fields: [organizationId, referenceMediaId], references: [organizationId, id], onDelete: Restrict)
+  planItems           RehabPlanItem[]
+  motionSessions      MotionSession[]
+  performances        ExercisePerformance[]
+  templateItems       RehabPlanTemplateItem[]
+  analysisDefinitions ExerciseAnalysisDefinition[]
+  referenceMotions    ExerciseReferenceMotion[]
 
   @@unique([organizationId, id])
   @@unique([organizationId, exerciseCode, version])
@@ -1316,6 +1329,9 @@ model MotionSession {
   captureProtocolVersion    String?              @map("capture_protocol_version") @db.VarChar(10)
   /// 화면 미러 표시 여부(측정 좌표는 원본 영상 기준 — 표시 정보로만 보존)
   cameraMirrored            Boolean?             @map("camera_mirrored")
+  // ── STEP 10 운동 동작 분석: 분석할 신체 측면(사용자가 선택 — 자동 추정하지 않음). 운동은 exerciseTemplateId ──
+  /// LEFT | RIGHT (해부학적 측면)
+  analyzedBodySide          String?              @map("analyzed_body_side") @db.VarChar(8)
 
   exerciseSession  ExerciseSession?       @relation(fields: [organizationId, exerciseSessionId], references: [organizationId, id], onDelete: Restrict)
   rehabPlanVersion RehabPlanVersion?      @relation(fields: [organizationId, rehabPlanVersionId], references: [organizationId, id], onDelete: Restrict)
@@ -1867,15 +1883,25 @@ model AnalysisResult {
   configurationHash         String?              @map("configuration_hash") @db.Char(64)
   /// 엔진 결과 원문(PostureAnalysisOutput, camelCase)
   details                   Json?
+  // ── STEP 10 운동 동작 분석(MOTION_ANALYSIS). 큰 시계열은 Object Storage에 저장하고 참조·해시만 둔다 ──
+  exerciseType              String?              @map("exercise_type") @db.VarChar(40)
+  analyzedBodySide          String?              @map("analyzed_body_side") @db.VarChar(8)
+  exerciseDefinitionId      String?              @map("exercise_definition_id") @db.Uuid
+  referenceMotionId         String?              @map("reference_motion_id") @db.Uuid
+  timeSeriesObjectKey       String?              @map("time_series_object_key") @db.VarChar(300)
+  timeSeriesSha256          String?              @map("time_series_sha256") @db.Char(64)
+  timeSeriesSizeBytes       Int?                 @map("time_series_size_bytes")
 
-  organization   Organization               @relation(fields: [organizationId], references: [id], onDelete: Restrict)
-  motionSession  MotionSession?             @relation(fields: [organizationId, motionSessionId], references: [organizationId, id], onDelete: Restrict)
-  reviews        AnalysisResultReview[]
-  publication    AnalysisResultPublication?
-  aiJob          AIJob                      @relation(fields: [organizationId, aiJobId], references: [organizationId, id], onDelete: Cascade)
-  execution      AIExecution                @relation(fields: [organizationId, executionId], references: [organizationId, id], onDelete: Restrict)
-  patient        Patient                    @relation(fields: [organizationId, patientId], references: [organizationId, id], onDelete: Restrict)
-  resultArtifact MediaAsset?                @relation("AnalysisResultArtifact", fields: [organizationId, resultArtifactId], references: [organizationId, id], onDelete: Restrict)
+  organization       Organization                @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  motionSession      MotionSession?              @relation(fields: [organizationId, motionSessionId], references: [organizationId, id], onDelete: Restrict)
+  exerciseDefinition ExerciseAnalysisDefinition? @relation(fields: [organizationId, exerciseDefinitionId], references: [organizationId, id], onDelete: Restrict)
+  referenceMotion    ExerciseReferenceMotion?    @relation(fields: [organizationId, referenceMotionId], references: [organizationId, id], onDelete: Restrict)
+  reviews            AnalysisResultReview[]
+  publication        AnalysisResultPublication?
+  aiJob              AIJob                       @relation(fields: [organizationId, aiJobId], references: [organizationId, id], onDelete: Cascade)
+  execution          AIExecution                 @relation(fields: [organizationId, executionId], references: [organizationId, id], onDelete: Restrict)
+  patient            Patient                     @relation(fields: [organizationId, patientId], references: [organizationId, id], onDelete: Restrict)
+  resultArtifact     MediaAsset?                 @relation("AnalysisResultArtifact", fields: [organizationId, resultArtifactId], references: [organizationId, id], onDelete: Restrict)
 
   /// 작업당 결과 하나, 시도당 결과 하나 (중복 저장 방지)
   @@unique([organizationId, aiJobId])
@@ -1884,7 +1910,83 @@ model AnalysisResult {
   @@index([organizationId, patientId, createdAt])
   @@index([organizationId, patientId, analysisType, createdAt])
   @@index([organizationId, motionSessionId])
+  @@index([organizationId, patientId, exerciseType, createdAt])
   @@map("analysis_results")
+}
+
+/// STEP 10: 운동 동작 분석 정의(불변 버전). 반복 기준값은 엔지니어링 설정(DEMO_ENGINEERING_CONFIG) 또는
+/// 치료사가 정한 설정(THERAPIST_DEFINED_CONFIG)이며 임상 기준·치료 목표가 아니다.
+/// config는 Python registry가 엄격히 검증하는 원문, configurationHash = SHA-256(canonical JSON).
+/// 변경은 새 버전으로만(retiredAt 외 컬럼 수정 불가 — 트리거).
+model ExerciseAnalysisDefinition {
+  id                    String    @id @default(uuid(7)) @db.Uuid
+  organizationId        String    @map("organization_id") @db.Uuid
+  /// 운동 버전(ExerciseTemplate)
+  exerciseTemplateId    String    @map("exercise_template_id") @db.Uuid
+  /// ELBOW_FLEXION_EXTENSION | KNEE_FLEXION_EXTENSION | LATERAL_ARM_RAISE
+  exerciseType          String    @map("exercise_type") @db.VarChar(40)
+  definitionVersion     String    @map("definition_version") @db.VarChar(40)
+  schemaVersion         String    @map("schema_version") @db.VarChar(10)
+  config                Json
+  configurationHash     String    @map("configuration_hash") @db.Char(64)
+  /// DEMO_ENGINEERING_CONFIG | THERAPIST_DEFINED_CONFIG
+  thresholdSource       String    @map("threshold_source") @db.VarChar(32)
+  /// seed가 만든 데모 정의는 null
+  createdByMembershipId String?   @map("created_by_membership_id") @db.Uuid
+  createdAt             DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  retiredAt             DateTime? @map("retired_at") @db.Timestamptz(3)
+
+  organization     Organization              @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  exerciseTemplate ExerciseTemplate          @relation(fields: [organizationId, exerciseTemplateId], references: [organizationId, id], onDelete: Restrict)
+  createdBy        Membership?               @relation("ExerciseDefinitionCreator", fields: [createdByMembershipId], references: [id], onDelete: Restrict)
+  referenceMotions ExerciseReferenceMotion[]
+  analysisResults  AnalysisResult[]
+
+  @@unique([organizationId, id])
+  @@unique([organizationId, exerciseTemplateId, definitionVersion])
+  /// 운동 버전당 사용 중(미폐기) 정의는 하나
+  @@unique([exerciseTemplateId], where: raw("retired_at IS NULL"), map: "exercise_analysis_definitions_one_active_key")
+  @@index([organizationId, exerciseType])
+  @@map("exercise_analysis_definitions")
+}
+
+/// STEP 10: Reference 동작(불변 버전). SYNTHETIC_REFERENCE는 수학적으로 만든 기술 시연용 곡선이며 실제 사람의 동작이 아니다.
+/// samples = 균일 간격 Primary Metric 각도(도), checksum = SHA-256(canonical {angleMetric, samples, samplingIntervalMs}).
+model ExerciseReferenceMotion {
+  id                    String    @id @default(uuid(7)) @db.Uuid
+  organizationId        String    @map("organization_id") @db.Uuid
+  exerciseTemplateId    String    @map("exercise_template_id") @db.Uuid
+  definitionId          String    @map("definition_id") @db.Uuid
+  exerciseType          String    @map("exercise_type") @db.VarChar(40)
+  referenceVersion      Int       @map("reference_version")
+  bodySide              String    @map("body_side") @db.VarChar(8)
+  captureView           String    @map("capture_view") @db.VarChar(16)
+  angleMetric           String    @map("angle_metric") @db.VarChar(64)
+  angleConvention       String    @map("angle_convention") @db.VarChar(40)
+  coordinateSystem      String    @map("coordinate_system") @db.VarChar(24)
+  samplingIntervalMs    Float     @map("sampling_interval_ms")
+  samples               Json
+  smoothingConfig       Json      @map("smoothing_config")
+  algorithmVersion      String    @map("algorithm_version") @db.VarChar(40)
+  /// SYNTHETIC_REFERENCE | CONSENTED_DEMO_REFERENCE | THERAPIST_APPROVED_REFERENCE
+  source                String    @db.VarChar(40)
+  checksum              String    @db.Char(64)
+  /// APPROVED | TECHNICAL_DEMO_ONLY | PENDING | RETIRED
+  approvalStatus        String    @map("approval_status") @db.VarChar(24)
+  createdByMembershipId String?   @map("created_by_membership_id") @db.Uuid
+  createdAt             DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  retiredAt             DateTime? @map("retired_at") @db.Timestamptz(3)
+
+  organization     Organization               @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  exerciseTemplate ExerciseTemplate           @relation(fields: [organizationId, exerciseTemplateId], references: [organizationId, id], onDelete: Restrict)
+  definition       ExerciseAnalysisDefinition @relation(fields: [organizationId, definitionId], references: [organizationId, id], onDelete: Restrict)
+  createdBy        Membership?                @relation("ExerciseReferenceCreator", fields: [createdByMembershipId], references: [id], onDelete: Restrict)
+  analysisResults  AnalysisResult[]
+
+  @@unique([organizationId, id])
+  @@unique([organizationId, exerciseTemplateId, bodySide, captureView, referenceVersion])
+  @@index([organizationId, definitionId])
+  @@map("exercise_reference_motions")
 }
 
 /// STEP 09: 분석 결과 치료사 검토 이력(추가만, 수정·삭제 불가). 원본 알고리즘 출력은 바꾸지 않는다.

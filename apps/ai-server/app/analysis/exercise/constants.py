@@ -1,0 +1,86 @@
+"""운동 동작 분석 상수(버전·좌표계·Landmark 인덱스·코드).
+
+- 이 엔진은 MediaPipe가 이미 만든 좌표를 입력으로 받는 기하·신호 처리 알고리즘이다(학습 모델 아님).
+- 버전 규칙: 같은 입력 + 같은 ALGORITHM_VERSION + 같은 분석 정의(configurationHash) → 같은 분석 수치.
+"""
+
+from __future__ import annotations
+
+from typing import Final, Literal
+
+ENGINE_NAME: Final = "exercise-motion-analysis"
+ALGORITHM_VERSION: Final = "1.0.0"
+SUPPORTED_ALGORITHM_VERSIONS: Final = frozenset({ALGORITHM_VERSION})
+RESULT_SCHEMA_VERSION: Final = "1.0"
+# 분석 정의 스냅샷 형식 버전(DB exercise_analysis_definitions.config 구조)
+DEFINITION_SCHEMA_VERSION: Final = "1.0"
+
+# 좌표계: 정규화 좌표 → 픽셀(종횡비 보정) → y 반전(Cartesian). 각도는 영상 평면 투영 2D 각도.
+COORDINATE_SYSTEM: Final = "IMAGE_CARTESIAN_PX"
+MEASUREMENT_KIND: Final = "PROJECTED_2D_ANGLE"
+ANGLE_UNIT: Final = "DEGREE"
+VELOCITY_UNIT: Final = "DEGREE_PER_SECOND"
+
+ExerciseType = Literal["ELBOW_FLEXION_EXTENSION", "KNEE_FLEXION_EXTENSION", "LATERAL_ARM_RAISE"]
+EXERCISE_TYPES: Final[tuple[ExerciseType, ...]] = (
+    "ELBOW_FLEXION_EXTENSION",
+    "KNEE_FLEXION_EXTENSION",
+    "LATERAL_ARM_RAISE",
+)
+BodySide = Literal["LEFT", "RIGHT"]
+CaptureView = Literal["FRONT", "LEFT_SIDE", "RIGHT_SIDE"]
+MotionDirection = Literal["INCREASING", "DECREASING"]
+ThresholdSource = Literal["DEMO_ENGINEERING_CONFIG", "THERAPIST_DEFINED_CONFIG"]
+SmoothingMethod = Literal["SAVITZKY_GOLAY", "MEDIAN", "EMA", "NONE"]
+AngleConvention = Literal["FLEXION_PROXY_180_MINUS_INTERIOR", "INTERIOR_ANGLE"]
+
+# MediaPipe Pose Landmarker 공식 인덱스(app/engines/pose_landmarks.py와 같은 순서)
+LEFT_SHOULDER, RIGHT_SHOULDER = 11, 12
+LEFT_ELBOW, RIGHT_ELBOW = 13, 14
+LEFT_WRIST, RIGHT_WRIST = 15, 16
+LEFT_HIP, RIGHT_HIP = 23, 24
+LEFT_KNEE, RIGHT_KNEE = 25, 26
+LEFT_ANKLE, RIGHT_ANKLE = 27, 28
+
+LANDMARK_NAMES: Final[dict[int, str]] = {
+    LEFT_SHOULDER: "LEFT_SHOULDER",
+    RIGHT_SHOULDER: "RIGHT_SHOULDER",
+    LEFT_ELBOW: "LEFT_ELBOW",
+    RIGHT_ELBOW: "RIGHT_ELBOW",
+    LEFT_WRIST: "LEFT_WRIST",
+    RIGHT_WRIST: "RIGHT_WRIST",
+    LEFT_HIP: "LEFT_HIP",
+    RIGHT_HIP: "RIGHT_HIP",
+    LEFT_KNEE: "LEFT_KNEE",
+    RIGHT_KNEE: "RIGHT_KNEE",
+    LEFT_ANKLE: "LEFT_ANKLE",
+    RIGHT_ANKLE: "RIGHT_ANKLE",
+}
+
+# 프레임·관절 사유 코드 → 이름(관절 각도 유효성)
+ANGLE_REASON_OK: Final = 0
+ANGLE_REASON_NO_POSE: Final = 1
+ANGLE_REASON_MISSING_LANDMARK: Final = 2
+ANGLE_REASON_LOW_VISIBILITY: Final = 3
+ANGLE_REASON_OUT_OF_FRAME: Final = 4
+ANGLE_REASON_SHORT_VECTOR: Final = 5
+ANGLE_REASON_NON_FINITE: Final = 6
+ANGLE_REASON_DROPPED_TIMESTAMP: Final = 7
+ANGLE_REASON_NAMES: Final[dict[int, str]] = {
+    ANGLE_REASON_NO_POSE: "NO_POSE",
+    ANGLE_REASON_MISSING_LANDMARK: "MISSING_LANDMARKS",
+    ANGLE_REASON_LOW_VISIBILITY: "LOW_VISIBILITY",
+    ANGLE_REASON_OUT_OF_FRAME: "OUT_OF_FRAME",
+    ANGLE_REASON_SHORT_VECTOR: "SHORT_VECTOR",
+    ANGLE_REASON_NON_FINITE: "INVALID_COORDINATE",
+    ANGLE_REASON_DROPPED_TIMESTAMP: "DUPLICATE_OR_REVERSED_TIMESTAMP",
+}
+
+# 측정 한계(결과·화면에 그대로 표시). 임상 측정과 같지 않음을 명시한다.
+COMMON_LIMITATIONS: Final[tuple[str, ...]] = (
+    "PROJECTED_2D_ANGLE_FROM_ESTIMATED_LANDMARKS",
+    "PERSPECTIVE_AND_CAMERA_ANGLE_AFFECT_VALUE",
+    "OCCLUSION_AFFECTS_LANDMARK_ESTIMATE",
+    "NOT_A_GONIOMETER_MEASUREMENT",
+    "CAPTURE_VIEW_NOT_FULLY_VERIFIABLE",
+)

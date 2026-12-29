@@ -54,6 +54,8 @@ class Settings(BaseSettings):
     pose_model_variant: Literal["LITE", "FULL", "HEAVY"] = Field(default="FULL", alias="AI_POSE_MODEL_VARIANT")
     # STEP 09 자세 기하 측정 엔진(학습 모델 없음, 환자 좌표 분석). 기본 활성
     posture_analysis_enabled: bool = Field(default=True, alias="AI_POSTURE_ANALYSIS_ENABLED")
+    # STEP 10 운동 동작 분석 엔진(관절 각도·반복·DTW, 학습 모델 없음). 기본 활성
+    exercise_motion_analysis_enabled: bool = Field(default=True, alias="AI_EXERCISE_MOTION_ANALYSIS_ENABLED")
     max_pose_image_pixels: int = Field(default=4096 * 4096, ge=64 * 64, alias="AI_POSE_MAX_IMAGE_PIXELS")
 
     # ── Object Storage (S3 호환: MinIO/RustFS) ─

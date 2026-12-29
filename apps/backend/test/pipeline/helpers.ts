@@ -54,9 +54,10 @@ export function okResponse(req: AnalysisExecuteRequest, over: Partial<AnalysisEx
   };
 }
 
-export function processorWith(prisma: PrismaClient, ai: AiIntegrationService, cfg = workerConfig()) {
+/** storage: STEP 10 운동 분석 시계열 저장용(생략하면 저장소 없음 — 시계열이 필요한 작업은 저장하지 않고 실패) */
+export function processorWith(prisma: PrismaClient, ai: AiIntegrationService, cfg = workerConfig(), storage: unknown = null) {
   const db = prisma as unknown as PrismaService;
-  return new AnalysisProcessor(db, ai, new ConsentPolicy(db), cfg, new MetricsService());
+  return new AnalysisProcessor(db, ai, new ConsentPolicy(db), cfg, new MetricsService(), storage as StorageService | null);
 }
 
 export function publisherWith(prisma: PrismaClient, cfg = workerConfig()) {

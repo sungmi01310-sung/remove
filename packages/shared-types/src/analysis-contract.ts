@@ -8,6 +8,7 @@
 import type { Uuid } from './common.js';
 import type { AnalysisResultSource } from './enums.js';
 import type { PoseLandmarkTuple, PoseModelVariant, PoseQualityFlag } from './pose.js';
+import type { ExerciseMotionAnalysisInput, ExerciseMotionAnalysisOutput } from './exercise-motion.js';
 import type { PoseChunkRef, PoseModelInfo, PostureAnalysisInput, PostureAnalysisOutput, PostureFrameSeries, PostureMetricResult, PostureProvenance, PostureQuality, PostureRepresentativeFrame } from './posture.js';
 
 export const ANALYSIS_SCHEMA_VERSION = '1.0';
@@ -63,6 +64,8 @@ export interface AnalysisExecuteRequest {
   options?: ExecutionOptions | null;
   /** POSTURE_ANALYSIS 전용(STEP 09) */
   postureInput?: PostureAnalysisInput | null;
+  /** MOTION_ANALYSIS 전용(STEP 10) — 운동·측면·촬영 방향 + 분석 정의/Reference 스냅샷 */
+  exerciseInput?: ExerciseMotionAnalysisInput | null;
 }
 
 export interface AnalysisMetric {
@@ -121,6 +124,8 @@ export interface AnalysisExecuteResponse {
   pose?: PoseEstimationOutput | null;
   /** POSTURE_ANALYSIS 전용(STEP 09) */
   posture?: PostureAnalysisOutput | null;
+  /** MOTION_ANALYSIS 전용(STEP 10) */
+  exerciseMotion?: ExerciseMotionAnalysisOutput | null;
 }
 
 export interface Capability {
@@ -153,10 +158,10 @@ type Keys<T> = readonly (keyof T)[];
 /** 스키마 properties 와의 일치 검사용 키 목록 (tests/ai-contract.test.ts) */
 export const ANALYSIS_CONTRACT_KEYS = {
   AnalysisExecuteRequest: [
-    'schemaVersion', 'requestId', 'jobId', 'attemptId', 'attemptNumber', 'organizationId', 'analysisType', 'input', 'inputFile', 'options', 'postureInput',
+    'schemaVersion', 'requestId', 'jobId', 'attemptId', 'attemptNumber', 'organizationId', 'analysisType', 'input', 'inputFile', 'options', 'postureInput', 'exerciseInput',
   ] satisfies Keys<AnalysisExecuteRequest>,
   AnalysisExecuteResponse: [
-    'schemaVersion', 'requestId', 'jobId', 'attemptId', 'analysisType', 'status', 'source', 'engine', 'metrics', 'qualityFlags', 'warnings', 'execution', 'pose', 'posture',
+    'schemaVersion', 'requestId', 'jobId', 'attemptId', 'analysisType', 'status', 'source', 'engine', 'metrics', 'qualityFlags', 'warnings', 'execution', 'pose', 'posture', 'exerciseMotion',
   ] satisfies Keys<AnalysisExecuteResponse>,
   PoseEstimationOutput: [
     'inferenceSource', 'modelName', 'modelVariant', 'modelFileVersion', 'modelChecksum', 'sdkVersion', 'frameWidth', 'frameHeight',

@@ -78,6 +78,8 @@ const SESSION_SELECT = {
   captureProtocolVersion: true,
   cameraMirrored: true,
   analysisConfigSnapshot: true,
+  exerciseTemplateId: true,
+  analyzedBodySide: true,
 } satisfies Prisma.MotionSessionSelect;
 type SessionRow = Prisma.MotionSessionGetPayload<{ select: typeof SESSION_SELECT }>;
 
@@ -128,6 +130,10 @@ export class PoseSessionsService {
     const captureView = dto.captureView ?? 'UNKNOWN';
     const facing = dto.facingDirection ?? 'UNKNOWN';
     if (facing !== 'UNKNOWN' && captureView !== 'LEFT_SIDE' && captureView !== 'RIGHT_SIDE') throw DomainErrors.validation('facingDirection', 'side_view_only');
+    // STEP 10: 운동·측면은 함께 지정(한쪽만 있으면 분석 대상을 정할 수 없음)
+    const exerciseTemplateId = dto.exerciseTemplateId ?? null;
+    const analyzedBodySide = dto.analyzedBodySide ?? null;
+    if ((exerciseTemplateId === null) !== (analyzedBodySide === null)) throw DomainErrors.validation('analyzedBodySide', 'exercise_and_side_required_together');
     if (!this.storage.configured) throw PoseErrors.storage();
 
     const replay = await this.prisma.motionSession.findUnique({
@@ -152,6 +158,7 @@ export class PoseSessionsService {
         });
         const max = this.config.poseMaxActiveSessionsPerUser;
         if (active >= max) throw PoseErrors.limit(max);
+        if (exerciseTemplateId && analyzedBodySide) await assertExerciseCaptureSupported(tx, ctx.organizationId, exerciseTemplateId, analyzedBodySide, captureView);
         if (dto.exerciseSessionId) {
           const es = await tx.exerciseSession.findFirst({ where: { id: dto.exerciseSessionId, organizationId: ctx.organizationId, patientId }, select: { id: true } });
           if (!es) throw DomainErrors.validation('exerciseSessionId', 'not_found');
@@ -183,6 +190,8 @@ export class PoseSessionsService {
             facingDirection: facing,
             captureProtocolVersion: POSTURE_CAPTURE_PROTOCOL_VERSION,
             cameraMirrored: dto.capture.mirrored,
+            exerciseTemplateId,
+            analyzedBodySide,
           },
           select: SESSION_SELECT,
         });
@@ -544,8 +553,25 @@ export class PoseSessionsService {
       captureView: (r.captureView ?? 'UNKNOWN') as PostureCaptureView,
       facingDirection: (r.facingDirection ?? 'UNKNOWN') as FacingDirection,
       captureProtocolVersion: r.captureProtocolVersion,
+      exerciseTemplateId: r.exerciseTemplateId,
+      analyzedBodySide: (r.analyzedBodySide as 'LEFT' | 'RIGHT' | null) ?? null,
     };
   }
+}
+
+/**
+ * STEP 10: 운동 버전에 사용 중인 분석 정의가 있고, 선택한 측면·촬영 방향을 정의가 지원하는지 확인한다.
+ * (촬영 방향을 자동으로 바꾸거나 추정하지 않는다 — 지원하지 않으면 400으로 알린다)
+ */
+async function assertExerciseCaptureSupported(tx: Prisma.TransactionClient, organizationId: string, exerciseTemplateId: string, side: 'LEFT' | 'RIGHT', captureView: string): Promise<void> {
+  const def = await tx.exerciseAnalysisDefinition.findFirst({
+    where: { organizationId, exerciseTemplateId, retiredAt: null, exerciseTemplate: { versionStatus: 'PUBLISHED' } },
+    select: { config: true },
+  });
+  if (!def) throw DomainErrors.validation('exerciseTemplateId', 'exercise_analysis_not_supported');
+  const cfg = def.config as { supportedSides?: string[]; supportedCaptureViews?: Record<string, string[]> };
+  if (!cfg.supportedSides?.includes(side)) throw DomainErrors.validation('analyzedBodySide', 'side_not_supported');
+  if (!cfg.supportedCaptureViews?.[side]?.includes(captureView)) throw DomainErrors.validation('captureView', `capture_view_not_supported_for_exercise:${(cfg.supportedCaptureViews?.[side] ?? []).join('|')}`);
 }
 
 interface QualitySummary {

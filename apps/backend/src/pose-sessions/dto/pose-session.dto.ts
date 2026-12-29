@@ -1,8 +1,8 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
 import { IsBoolean, IsIn, IsInt, IsNumber, IsOptional, IsString, IsUUID, Matches, Max, MaxLength, Min, ValidateNested } from 'class-validator';
-import { FACING_DIRECTIONS, MAX_PAGE_LIMIT, POSE_MODEL_VARIANTS, POSTURE_CAPTURE_VIEWS } from '@remove/shared-types';
-import type { FacingDirection, PoseDelegate, PoseExecutionPath, PoseModelVariant, PostureCaptureView } from '@remove/shared-types';
+import { ANALYZED_BODY_SIDES, FACING_DIRECTIONS, MAX_PAGE_LIMIT, POSE_MODEL_VARIANTS, POSTURE_CAPTURE_VIEWS } from '@remove/shared-types';
+import type { AnalyzedBodySide, FacingDirection, PoseDelegate, PoseExecutionPath, PoseModelVariant, PostureCaptureView } from '@remove/shared-types';
 import { IsClientRequestId } from '../../common/validation/decorators.js';
 
 export class PoseModelDto {
@@ -90,6 +90,16 @@ export class CreatePoseSessionDto {
   @IsOptional()
   @IsIn(FACING_DIRECTIONS)
   facingDirection?: FacingDirection;
+
+  @ApiPropertyOptional({ nullable: true, description: 'STEP 10 운동 동작 분석: 운동 버전 ID(분석 정의가 있는 게시된 운동). analyzedBodySide와 함께' })
+  @IsOptional()
+  @IsUUID()
+  exerciseTemplateId?: string | null;
+
+  @ApiPropertyOptional({ enum: ANALYZED_BODY_SIDES, nullable: true, description: 'STEP 10 분석할 신체 측면(해부학적 왼쪽/오른쪽). 자동 추정하지 않는다' })
+  @IsOptional()
+  @IsIn(ANALYZED_BODY_SIDES)
+  analyzedBodySide?: AnalyzedBodySide | null;
 }
 
 export class PoseClientStatsDto {

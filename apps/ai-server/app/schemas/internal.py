@@ -15,6 +15,7 @@ from uuid import UUID
 from pydantic import Field
 
 from app.schemas.contracts import ContractModel
+from app.schemas.exercise_motion import ExerciseMotionAnalysisInput, ExerciseMotionAnalysisOutput
 from app.schemas.posture import PostureAnalysisInput, PostureAnalysisOutput
 
 ANALYSIS_SCHEMA_VERSION = "1.0"
@@ -81,6 +82,8 @@ class AnalysisExecuteRequest(ContractModel):
     options: ExecutionOptions | None = None
     # POSTURE_ANALYSIS 전용(STEP 09): 저장된 좌표 chunk 참조 + 촬영 메타데이터
     posture_input: PostureAnalysisInput | None = None
+    # MOTION_ANALYSIS 전용(STEP 10): 좌표 chunk 참조 + 운동·측면·촬영 방향 + 분석 정의/Reference 스냅샷
+    exercise_input: ExerciseMotionAnalysisInput | None = None
 
 
 class AnalysisMetric(ContractModel):
@@ -159,6 +162,8 @@ class AnalysisExecuteResponse(ContractModel):
     pose: PoseEstimationOutput | None = None
     # POSTURE_ANALYSIS 전용(STEP 09)
     posture: PostureAnalysisOutput | None = None
+    # MOTION_ANALYSIS 전용(STEP 10)
+    exercise_motion: ExerciseMotionAnalysisOutput | None = None
 
 
 class Capability(ContractModel):
@@ -188,4 +193,6 @@ INTERNAL_CONTRACT_MODELS: dict[str, type[ContractModel]] = {
     "PoseEstimationOutput": PoseEstimationOutput,
     "PostureAnalysisInput": PostureAnalysisInput,
     "PostureAnalysisOutput": PostureAnalysisOutput,
+    "ExerciseMotionAnalysisInput": ExerciseMotionAnalysisInput,
+    "ExerciseMotionAnalysisOutput": ExerciseMotionAnalysisOutput,
 }

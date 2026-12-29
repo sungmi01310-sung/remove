@@ -1,0 +1,1208 @@
+{
+  "model": "ExerciseMotionAnalysisOutput",
+  "reason": "분석 주체는 SERVER_GEOMETRY만 허용",
+  "schemaDetectable": true,
+  "payload": {
+    "schemaVersion": "1.0",
+    "algorithmVersion": "1.0.0",
+    "engineType": "GEOMETRY_ALGORITHM",
+    "engineName": "exercise-motion-analysis",
+    "motionSessionId": "01940000-0000-7000-8000-0000000000ee",
+    "exerciseType": "ELBOW_FLEXION_EXTENSION",
+    "exerciseVersionId": "01940000-0000-7000-8000-00000000e001",
+    "exerciseVersion": 1,
+    "definitionId": "01940000-0000-7000-8000-00000000d001",
+    "definitionVersion": "1.0.0",
+    "definitionHash": "fbcb879ac28679c30526aab40b96d85f034a58aa0e57344195867cc555f77a64",
+    "thresholdSource": "DEMO_ENGINEERING_CONFIG",
+    "definitionSnapshot": {
+      "schemaVersion": "1.0",
+      "analysisDefinitionVersion": "1.0.0",
+      "supportedSides": [
+        "LEFT",
+        "RIGHT"
+      ],
+      "minDwellMs": 200,
+      "minRepDurationMs": 800,
+      "maxRepDurationMs": 15000,
+      "maxFrameGapMs": 500,
+      "minObservationCoverage": 0.7,
+      "minVisibility": 0.5,
+      "minPresence": 0.5,
+      "minVectorLengthRatio": 0.02,
+      "maxInterpolationGapMs": 250,
+      "minSegmentDurationMs": 1000,
+      "smoothing": {
+        "method": "SAVITZKY_GOLAY",
+        "windowMs": 300,
+        "polyOrder": 2,
+        "resampleIntervalMs": 33,
+        "medianWindow": 5,
+        "emaTauMs": 120,
+        "fallback": "MEDIAN"
+      },
+      "dtw": {
+        "featureScaleDeg": 90,
+        "windowRatio": 0.25,
+        "maxSequenceLength": 600,
+        "resampleIntervalMs": 50
+      },
+      "referenceCompatibilityRules": {
+        "requireSameCaptureView": true,
+        "requireSameBodySide": false,
+        "requireSameExerciseVersion": false
+      },
+      "thresholdSource": "DEMO_ENGINEERING_CONFIG",
+      "exerciseType": "ELBOW_FLEXION_EXTENSION",
+      "primaryMetric": "ELBOW_FLEXION_PROXY_DEG",
+      "angleConvention": "FLEXION_PROXY_180_MINUS_INTERIOR",
+      "supportedCaptureViews": {
+        "LEFT": [
+          "LEFT_SIDE"
+        ],
+        "RIGHT": [
+          "RIGHT_SIDE"
+        ]
+      },
+      "requiredLandmarks": {
+        "LEFT": [
+          11,
+          13,
+          15
+        ],
+        "RIGHT": [
+          12,
+          14,
+          16
+        ]
+      },
+      "motionDirection": "INCREASING",
+      "lowerEnterThreshold": 30,
+      "lowerExitThreshold": 40,
+      "upperExitThreshold": 80,
+      "upperEnterThreshold": 90,
+      "minAmplitudeDeg": 45
+    },
+    "inputArtifactHash": "56291c91af4208ba4bf1fe2e78ba2601638c19f52657474ee339448e34678217",
+    "inputSource": "CLIENT_MODEL",
+    "analysisSource": "CLIENT_MODEL",
+    "inputModelProvenance": {
+      "poseModelName": "mediapipe-pose-landmarker",
+      "poseModelVariant": "FULL",
+      "poseModelVersion": "float16/1",
+      "poseModelChecksum": "5134a3aad27a58b93da0088d431f366da362b44e3ccfbe3462b3827a839011b1",
+      "sdkVersion": "1.5.0",
+      "coordinateSchemaVersion": "1.0"
+    },
+    "coordinateSystem": "IMAGE_CARTESIAN_PX",
+    "measurementKind": "PROJECTED_2D_ANGLE",
+    "captureProtocol": {
+      "captureView": "LEFT_SIDE",
+      "facingDirection": "UNKNOWN",
+      "cameraMirrored": false,
+      "captureProtocolVersion": "1.0",
+      "supported": true,
+      "flags": [
+        "CAMERA_ROLL_UNVERIFIED",
+        "CAPTURE_VIEW_NOT_FULLY_VERIFIABLE"
+      ],
+      "shoulderTrunkRatio": 0.05,
+      "selectedSideVisibilityMedian": 0.99,
+      "oppositeSideVisibilityMedian": 0.99,
+      "subjectJumpCount": 0
+    },
+    "analyzedBodySide": "LEFT",
+    "qualityStatus": "VALID",
+    "qualityFlags": [
+      "CAMERA_ROLL_UNVERIFIED",
+      "CAPTURE_VIEW_NOT_FULLY_VERIFIABLE"
+    ],
+    "observationSummary": {
+      "totalFrames": 35,
+      "timestampValidFrames": 35,
+      "duplicateTimestampFrames": 0,
+      "reversedTimestampFrames": 0,
+      "nonFiniteTimestampFrames": 0,
+      "validAngleFrames": 35,
+      "interpolatedFrames": 0,
+      "invalidReasons": {},
+      "observationCoverage": 1.0,
+      "recordingDurationMs": 3400.0,
+      "analyzedDurationMs": 3400.0,
+      "medianIntervalMs": 100.0,
+      "maxIntervalMs": 100.0,
+      "observedFps": 10.0,
+      "segmentCount": 1,
+      "analyzableSegmentCount": 1,
+      "segmentBreaks": {
+        "FRAME_GAP": 0,
+        "CAPTURE_SEGMENT_CHANGED": 0,
+        "FRAME_SIZE_CHANGED": 0,
+        "OBSERVATION_GAP": 0
+      }
+    },
+    "jointAngleSummary": {
+      "primaryMetric": "ELBOW_FLEXION_PROXY_DEG",
+      "metrics": [
+        {
+          "unit": "DEGREE",
+          "joint": "ELBOW",
+          "bodySide": "LEFT",
+          "coordinateSystem": "IMAGE_CARTESIAN_PX",
+          "measurementKind": "PROJECTED_2D_ANGLE",
+          "landmarkIndices": [
+            11,
+            13,
+            15
+          ],
+          "landmarkNames": [
+            "LEFT_SHOULDER",
+            "LEFT_ELBOW",
+            "LEFT_WRIST"
+          ],
+          "algorithmVersion": "1.0.0",
+          "metricCode": "ELBOW_FLEXION_PROXY_DEG",
+          "angleConvention": "FLEXION_PROXY_180_MINUS_INTERIOR",
+          "role": "PRIMARY",
+          "measurementLimitations": [
+            "PROJECTED_2D_ANGLE_FROM_ESTIMATED_LANDMARKS",
+            "PERSPECTIVE_AND_CAMERA_ANGLE_AFFECT_VALUE",
+            "OCCLUSION_AFFECTS_LANDMARK_ESTIMATE",
+            "NOT_A_GONIOMETER_MEASUREMENT",
+            "CAPTURE_VIEW_NOT_FULLY_VERIFIABLE"
+          ]
+        },
+        {
+          "unit": "DEGREE",
+          "joint": "ELBOW",
+          "bodySide": "LEFT",
+          "coordinateSystem": "IMAGE_CARTESIAN_PX",
+          "measurementKind": "PROJECTED_2D_ANGLE",
+          "landmarkIndices": [
+            11,
+            13,
+            15
+          ],
+          "landmarkNames": [
+            "LEFT_SHOULDER",
+            "LEFT_ELBOW",
+            "LEFT_WRIST"
+          ],
+          "algorithmVersion": "1.0.0",
+          "metricCode": "ELBOW_INTERIOR_ANGLE_DEG",
+          "angleConvention": "INTERIOR_ANGLE",
+          "role": "SUPPORTING",
+          "measurementLimitations": [
+            "PROJECTED_2D_ANGLE_FROM_ESTIMATED_LANDMARKS",
+            "PERSPECTIVE_AND_CAMERA_ANGLE_AFFECT_VALUE",
+            "OCCLUSION_AFFECTS_LANDMARK_ESTIMATE",
+            "NOT_A_GONIOMETER_MEASUREMENT",
+            "CAPTURE_VIEW_NOT_FULLY_VERIFIABLE"
+          ]
+        }
+      ],
+      "smoothingMethod": "SAVITZKY_GOLAY",
+      "smoothingMethodsUsed": {
+        "SAVITZKY_GOLAY": 1
+      },
+      "motionDirection": "INCREASING"
+    },
+    "movementRangeSummary": {
+      "smoothed": {
+        "metricCode": "ELBOW_FLEXION_PROXY_DEG",
+        "basis": "SMOOTHED",
+        "validSampleCount": 35,
+        "observedDurationMs": 3400.0,
+        "minimumAngle": 9.888587315766534,
+        "maximumAngle": 120.10241662898464,
+        "observedAngleRange": 110.21382931321811,
+        "medianAngle": 15.027198474530424,
+        "percentile05": 9.967498867063167,
+        "percentile95": 119.72646745951782,
+        "robustAngleRange": 109.75896859245465,
+        "unavailableReason": null
+      },
+      "raw": {
+        "metricCode": "ELBOW_FLEXION_PROXY_DEG",
+        "basis": "RAW_OBSERVED",
+        "validSampleCount": 35,
+        "observedDurationMs": 3400.0,
+        "minimumAngle": 10.000000000000028,
+        "maximumAngle": 120.0,
+        "observedAngleRange": 109.99999999999997,
+        "medianAngle": 14.186625711879202,
+        "percentile05": 10.000000000000028,
+        "percentile95": 120.0,
+        "robustAngleRange": 109.99999999999997,
+        "unavailableReason": null
+      }
+    },
+    "angularVelocitySummary": {
+      "unit": "DEGREE_PER_SECOND",
+      "smoothed": {
+        "sampleCount": 34,
+        "meanSignedAngularVelocity": -3.1347473636475007e-15,
+        "meanAbsoluteAngularVelocity": 64.89539201353388,
+        "medianAbsoluteAngularVelocity": 5.383250463040525,
+        "peakAbsoluteAngularVelocity": 207.32635981812925,
+        "peakPositiveAngularVelocity": 207.23378590925768,
+        "peakNegativeAngularVelocity": -207.32635981812925
+      },
+      "raw": {
+        "sampleCount": 34,
+        "meanSignedAngularVelocity": 0.0,
+        "meanAbsoluteAngularVelocity": 64.70588235294116,
+        "medianAbsoluteAngularVelocity": 0.0,
+        "peakAbsoluteAngularVelocity": 210.47588780079963,
+        "peakPositiveAngularVelocity": 210.47588780079963,
+        "peakNegativeAngularVelocity": -210.47588780079963
+      }
+    },
+    "repetitionSummary": {
+      "countStatus": "DETERMINED",
+      "repetitionCount": 1,
+      "completed": 1,
+      "partial": 0,
+      "interrupted": 0,
+      "rejected": 0,
+      "notDeterminableReason": null
+    },
+    "repetitions": [
+      {
+        "repetitionIndex": 1,
+        "countedNumber": 1,
+        "status": "COMPLETED",
+        "segmentId": 0,
+        "startedAtMs": 1000.0,
+        "peakAtMs": 1800.0,
+        "endedAtMs": 2500.0,
+        "durationMs": 1500.0,
+        "ascentDurationMs": 800.0,
+        "descentDurationMs": 700.0,
+        "peakHoldDurationMs": 700.0,
+        "minimumAngle": 26.67992304138248,
+        "maximumAngle": 120.10241662898464,
+        "observedAngleRange": 93.42249358760216,
+        "rawObservedMinimumAngle": 26.109127034739885,
+        "rawObservedMaximumAngle": 120.0,
+        "meanAbsoluteAngularVelocity": 124.55003032779486,
+        "peakAngularVelocity": 207.32635981812925,
+        "ascentMeanAngularVelocity": 116.75318988011267,
+        "descentMeanAngularVelocity": -133.46070512514595,
+        "observationCoverage": 1.0,
+        "frameCount": 16,
+        "missingFrameCount": 0,
+        "qualityFlags": []
+      }
+    ],
+    "tempoSummary": {
+      "completedRepetitionCount": 1,
+      "totalMotionDurationMs": 1500.0,
+      "sumRepetitionDurationMs": 1500.0,
+      "meanRepetitionDurationMs": 1500.0,
+      "medianRepetitionDurationMs": 1500.0,
+      "repetitionDurationIqrMs": 0.0,
+      "minRepetitionDurationMs": 1500.0,
+      "maxRepetitionDurationMs": 1500.0,
+      "ascentDurationMs": {
+        "mean": 800.0,
+        "median": 800.0,
+        "iqr": 0.0,
+        "min": 800.0,
+        "max": 800.0
+      },
+      "descentDurationMs": {
+        "mean": 700.0,
+        "median": 700.0,
+        "iqr": 0.0,
+        "min": 700.0,
+        "max": 700.0
+      },
+      "peakHoldDurationMs": {
+        "mean": 700.0,
+        "median": 700.0,
+        "iqr": 0.0,
+        "min": 700.0,
+        "max": 700.0
+      }
+    },
+    "consistencySummary": {
+      "basis": "COMPLETED_REPETITIONS",
+      "maximumAngle": {
+        "sampleCount": 1,
+        "median": 120.10241662898464,
+        "iqr": 0.0,
+        "mad": 0.0,
+        "std": null,
+        "min": 120.10241662898464,
+        "max": 120.10241662898464
+      },
+      "minimumAngle": {
+        "sampleCount": 1,
+        "median": 26.67992304138248,
+        "iqr": 0.0,
+        "mad": 0.0,
+        "std": null,
+        "min": 26.67992304138248,
+        "max": 26.67992304138248
+      },
+      "observedAngleRange": {
+        "sampleCount": 1,
+        "median": 93.42249358760216,
+        "iqr": 0.0,
+        "mad": 0.0,
+        "std": null,
+        "min": 93.42249358760216,
+        "max": 93.42249358760216
+      },
+      "durationMs": {
+        "sampleCount": 1,
+        "median": 1500.0,
+        "iqr": 0.0,
+        "mad": 0.0,
+        "std": null,
+        "min": 1500.0,
+        "max": 1500.0
+      },
+      "observationCoverage": {
+        "sampleCount": 1,
+        "median": 1.0,
+        "iqr": 0.0,
+        "mad": 0.0,
+        "std": null,
+        "min": 1.0,
+        "max": 1.0
+      },
+      "restPhaseAngle": {
+        "sampleCount": 21,
+        "median": 10.000000000000014,
+        "iqr": 0.3878936499549841,
+        "mad": 1.0658141036401503e-14,
+        "std": 5.078994910242342,
+        "min": 9.888587315766534,
+        "max": 26.699864724894507
+      }
+    },
+    "referenceComparison": {
+      "featureScaleDeg": 90.0,
+      "warpWindowRatio": 0.25,
+      "maxSequenceLength": 600,
+      "medianNormalizedDistance": 0.039546004661655566,
+      "minNormalizedDistance": 0.039546004661655566,
+      "maxNormalizedDistance": 0.039546004661655566,
+      "comparedRepetitionCount": 1,
+      "referenceDurationMs": 2500.0,
+      "referenceAngleRange": 110.0,
+      "repetitions": [
+        {
+          "repetitionIndex": 1,
+          "observedSequenceLength": 31,
+          "referenceSequenceLength": 51,
+          "observedDurationMs": 1500.0,
+          "durationDifferenceMs": -1000.0,
+          "rangeDifference": -16.577506412397838,
+          "status": "COMPARED",
+          "reason": null,
+          "rawDistance": 2.016846237744434,
+          "normalizedDistance": 0.039546004661655566,
+          "pathLength": 51
+        }
+      ],
+      "alignment": {
+        "repetitionIndex": 1,
+        "referenceSamples": [
+          10.0,
+          11.345946,
+          12.691892,
+          16.5979785,
+          20.504065,
+          26.587938,
+          32.671811,
+          40.337937999999994,
+          48.004065,
+          56.5020325,
+          65.0,
+          73.4979675,
+          81.995935,
+          89.66206199999999,
+          97.328189,
+          103.41206199999999,
+          109.495935,
+          113.4020215,
+          117.308108,
+          118.654054,
+          120.0,
+          120.0,
+          120.0,
+          120.0,
+          120.0,
+          120.0,
+          120.0,
+          120.0,
+          120.0,
+          120.0,
+          120.0,
+          118.654054,
+          117.308108,
+          113.4020215,
+          109.495935,
+          103.41206199999999,
+          97.328189,
+          89.66206199999999,
+          81.995935,
+          73.4979675,
+          65.0,
+          56.5020325,
+          48.004065,
+          40.337938,
+          32.671811,
+          26.587938,
+          20.504065,
+          16.5979785,
+          12.691892,
+          11.345946,
+          10.0
+        ],
+        "observedSamples": [
+          26.699864724894507,
+          35.487978248422756,
+          44.27609177195101,
+          54.6377810674139,
+          64.99947036287678,
+          75.3579892906079,
+          85.71650821833903,
+          94.49608209594729,
+          103.27565597355556,
+          109.0898919179931,
+          114.90412786243063,
+          117.23326263656247,
+          119.5623974106943,
+          119.83225324111729,
+          120.10210907154026,
+          120.10226285026245,
+          120.10241662898464,
+          119.83394741310357,
+          119.56547819722249,
+          117.2387566965005,
+          114.91203519577851,
+          109.09837658163423,
+          103.28471796748995,
+          94.50371503889438,
+          85.72271211029881,
+          75.36097353944932,
+          64.99923496859982,
+          54.632916977693355,
+          44.266598986786896,
+          35.473261014084684,
+          26.67992304138248
+        ],
+        "path": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            3,
+            0
+          ],
+          [
+            4,
+            0
+          ],
+          [
+            5,
+            0
+          ],
+          [
+            6,
+            1
+          ],
+          [
+            7,
+            2
+          ],
+          [
+            8,
+            2
+          ],
+          [
+            9,
+            3
+          ],
+          [
+            10,
+            4
+          ],
+          [
+            11,
+            5
+          ],
+          [
+            12,
+            6
+          ],
+          [
+            13,
+            6
+          ],
+          [
+            14,
+            7
+          ],
+          [
+            15,
+            8
+          ],
+          [
+            16,
+            9
+          ],
+          [
+            17,
+            10
+          ],
+          [
+            18,
+            11
+          ],
+          [
+            19,
+            12
+          ],
+          [
+            20,
+            13
+          ],
+          [
+            21,
+            14
+          ],
+          [
+            22,
+            14
+          ],
+          [
+            23,
+            14
+          ],
+          [
+            24,
+            14
+          ],
+          [
+            25,
+            14
+          ],
+          [
+            26,
+            14
+          ],
+          [
+            27,
+            14
+          ],
+          [
+            28,
+            15
+          ],
+          [
+            29,
+            16
+          ],
+          [
+            30,
+            17
+          ],
+          [
+            31,
+            18
+          ],
+          [
+            32,
+            19
+          ],
+          [
+            33,
+            20
+          ],
+          [
+            34,
+            21
+          ],
+          [
+            35,
+            22
+          ],
+          [
+            36,
+            23
+          ],
+          [
+            37,
+            24
+          ],
+          [
+            38,
+            24
+          ],
+          [
+            39,
+            25
+          ],
+          [
+            40,
+            26
+          ],
+          [
+            41,
+            27
+          ],
+          [
+            42,
+            28
+          ],
+          [
+            43,
+            28
+          ],
+          [
+            44,
+            29
+          ],
+          [
+            45,
+            30
+          ],
+          [
+            46,
+            30
+          ],
+          [
+            47,
+            30
+          ],
+          [
+            48,
+            30
+          ],
+          [
+            49,
+            30
+          ],
+          [
+            50,
+            30
+          ]
+        ],
+        "sampleIntervalMs": 50.0
+      },
+      "reference": {
+        "referenceId": "01940000-0000-7000-8000-00000000f001",
+        "referenceVersion": 1,
+        "source": "SYNTHETIC_REFERENCE",
+        "checksum": "2fe4135be2f8af6846273b55a151067789da59b613f97a79236d9d2203e6c7dc",
+        "approvalStatus": "TECHNICAL_DEMO_ONLY",
+        "captureView": "LEFT_SIDE",
+        "bodySide": "LEFT",
+        "angleMetric": "ELBOW_FLEXION_PROXY_DEG"
+      },
+      "status": "COMPARED",
+      "reasons": []
+    },
+    "timeSeries": {
+      "frameIndex": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31,
+        32,
+        33,
+        34
+      ],
+      "timestampMs": [
+        0.0,
+        100.0,
+        200.0,
+        300.0,
+        400.0,
+        500.0,
+        600.0,
+        700.0,
+        800.0,
+        900.0,
+        1000.0,
+        1100.0,
+        1200.0,
+        1300.0,
+        1400.0,
+        1500.0,
+        1600.0,
+        1700.0,
+        1800.0,
+        1900.0,
+        2000.0,
+        2100.0,
+        2200.0,
+        2300.0,
+        2400.0,
+        2500.0,
+        2600.0,
+        2700.0,
+        2800.0,
+        2900.0,
+        3000.0,
+        3100.0,
+        3200.0,
+        3300.0,
+        3400.0
+      ],
+      "segmentId": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "rawAngle": [
+        10.000000000000028,
+        10.000000000000028,
+        10.000000000000028,
+        10.000000000000028,
+        10.000000000000028,
+        10.000000000000028,
+        10.000000000000028,
+        10.000000000000028,
+        10.000000000000028,
+        14.186625711879202,
+        26.109127034739885,
+        43.95241121992004,
+        65.0,
+        86.04758878007992,
+        103.89087296526012,
+        115.81337428812076,
+        120.0,
+        120.0,
+        120.0,
+        120.0,
+        115.81337428812078,
+        103.89087296526012,
+        86.04758878007992,
+        65.0,
+        43.95241121992004,
+        26.109127034739885,
+        14.186625711879259,
+        10.000000000000028,
+        10.000000000000028,
+        10.000000000000028,
+        10.000000000000028,
+        10.000000000000028,
+        10.000000000000028,
+        10.000000000000028,
+        10.000000000000028
+      ],
+      "interpolatedAngle": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "smoothedAngle": [
+        10.000000000000025,
+        10.000000000000027,
+        10.000000000000014,
+        10.000000000000014,
+        10.000000000000014,
+        10.000000000000014,
+        10.000000000000014,
+        9.891662890210524,
+        10.405321560428513,
+        15.053803140090842,
+        26.699864724894507,
+        44.27609177195101,
+        64.99947036287678,
+        85.71650821833903,
+        103.27565597355556,
+        114.90412786243063,
+        119.5623974106943,
+        120.10210907154026,
+        120.10241662898464,
+        119.56547819722249,
+        114.91203519577851,
+        103.28471796748995,
+        85.72271211029881,
+        64.99923496859982,
+        44.266598986786896,
+        26.67992304138248,
+        15.027198474530424,
+        10.387893649954998,
+        9.888587315766534,
+        10.000000000000014,
+        10.000000000000014,
+        10.000000000000014,
+        10.000000000000014,
+        10.000000000000025,
+        10.000000000000018
+      ],
+      "angularVelocity": [
+        null,
+        1.7763568394002505e-14,
+        -1.2434497875801753e-13,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        -1.0833710978949007,
+        5.1365867021798906,
+        46.48481579662329,
+        116.46061584803664,
+        175.762270470565,
+        207.23378590925768,
+        207.17037855462252,
+        175.5914775521653,
+        116.28471888875069,
+        46.58269548263675,
+        5.397116608459527,
+        0.0030755744438693,
+        -5.369384317621524,
+        -46.53443001443975,
+        -116.27317228288561,
+        -175.6200585719114,
+        -207.23477141698993,
+        -207.32635981812925,
+        -175.86675945404414,
+        -116.52724566852055,
+        -46.39304824575426,
+        -4.993063341884643,
+        1.1141268423348016,
+        0.0,
+        0.0,
+        0.0,
+        1.0658141036401503e-13,
+        -7.105427357601002e-14
+      ],
+      "rawAngularVelocity": [
+        null,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        41.86625711879174,
+        119.22501322860683,
+        178.43284185180153,
+        210.47588780079963,
+        210.4758878007992,
+        178.43284185180195,
+        119.2250132286064,
+        41.86625711879245,
+        0.0,
+        0.0,
+        0.0,
+        -41.86625711879216,
+        -119.22501322860668,
+        -178.43284185180195,
+        -210.4758878007992,
+        -210.47588780079963,
+        -178.43284185180153,
+        -119.22501322860626,
+        -41.866257118792305,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "valid": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "interpolated": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "invalidReason": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "segments": [
+        {
+          "segmentId": 0,
+          "startedBy": "START",
+          "startMs": 0.0,
+          "endMs": 3400.0,
+          "frameCount": 35,
+          "interpolatedFrames": 0,
+          "analyzable": true,
+          "smoothingMethod": "SAVITZKY_GOLAY",
+          "fallbackReason": null,
+          "flags": []
+        }
+      ],
+      "stateTransitions": [
+        {
+          "tMs": 200.0,
+          "segmentId": 0,
+          "fromState": "UNINITIALIZED",
+          "toState": "READY",
+          "reason": "START_ZONE_DWELL"
+        },
+        {
+          "tMs": 1100.0,
+          "segmentId": 0,
+          "fromState": "READY",
+          "toState": "MOVING_UP",
+          "reason": "START_EXIT_CROSSED"
+        },
+        {
+          "tMs": 1600.0,
+          "segmentId": 0,
+          "fromState": "MOVING_UP",
+          "toState": "TOP_REACHED",
+          "reason": "TARGET_ZONE_DWELL"
+        },
+        {
+          "tMs": 2300.0,
+          "segmentId": 0,
+          "fromState": "TOP_REACHED",
+          "toState": "MOVING_DOWN",
+          "reason": "TARGET_EXIT_CROSSED"
+        },
+        {
+          "tMs": 2700.0,
+          "segmentId": 0,
+          "fromState": "MOVING_DOWN",
+          "toState": "COMPLETED",
+          "reason": "RETURN_ZONE_DWELL"
+        },
+        {
+          "tMs": 2700.0,
+          "segmentId": 0,
+          "fromState": "COMPLETED",
+          "toState": "READY",
+          "reason": "REP_FINALIZED"
+        }
+      ],
+      "stateTransitionsTruncated": false
+    },
+    "limitations": [
+      "CAPTURE_VIEW_NOT_FULLY_VERIFIABLE",
+      "NOT_A_DIAGNOSIS",
+      "NOT_A_GONIOMETER_MEASUREMENT",
+      "OCCLUSION_AFFECTS_LANDMARK_ESTIMATE",
+      "PERSPECTIVE_AND_CAMERA_ANGLE_AFFECT_VALUE",
+      "PROJECTED_2D_ANGLE_FROM_ESTIMATED_LANDMARKS",
+      "REPETITION_THRESHOLDS_ARE_ENGINEERING_SETTINGS"
+    ],
+    "processingTimeMs": 1.0,
+    "stageTimingsMs": {
+      "dtwMs": 0.1,
+      "jointAngleMs": 0.1,
+      "parseMs": 0.1,
+      "repetitionMs": 0.1,
+      "smoothingMs": 0.1,
+      "timeSeriesMs": 0.1,
+      "totalAnalysisMs": 0.1
+    }
+  }
+}
