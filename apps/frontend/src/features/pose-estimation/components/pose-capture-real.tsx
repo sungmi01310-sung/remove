@@ -64,7 +64,8 @@ function PoseCaptureInner({ patientId }: { patientId?: string }) {
       <PoseConsentPanel
         status={status}
         editable={!isTherapist}
-        busy={change.isPending || recordingActive}
+        // 기록 중에도 철회는 언제든 가능해야 한다(동의 버튼을 막지 않음)
+        busy={change.isPending}
         onGrant={(type) => change.mutate({ type, grant: true })}
         onRevoke={(type) => change.mutate({ type, grant: false })}
       />
