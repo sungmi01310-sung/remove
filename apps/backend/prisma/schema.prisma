@@ -723,53 +723,53 @@ model Organization {
   updatedAt   DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
   deletedAt   DateTime? @map("deleted_at") @db.Timestamptz(3)
 
-  memberships            Membership[]
-  patients               Patient[]
-  therapists             Therapist[]
-  careAssignments        CareAssignment[]
-  consents               Consent[]
-  mediaAssets            MediaAsset[]
-  assessments            Assessment[]
-  assessmentMetrics      AssessmentMetric[]
-  exerciseTemplates      ExerciseTemplate[]
-  rehabPlans             RehabPlan[]
-  rehabPlanItems         RehabPlanItem[]
-  motionSessions         MotionSession[]
-  motionMetrics          MotionMetric[]
-  motionRepetitions      MotionRepetition[]
-  motionSeriesArtifacts  MotionSeriesArtifact[]
-  gaitResults            GaitResult[]
-  consultations          Consultation[]
-  transcripts            Transcript[]
-  transcriptSegments     TranscriptSegment[]
-  therapyNotes           TherapyNote[]
-  knowledgeDocuments     KnowledgeDocument[]
-  knowledgeChunks        KnowledgeChunk[]
-  aiJobs                 AIJob[]
-  aiExecutions           AIExecution[]
-  analysisResults        AnalysisResult[]
-  pipelineCheckResults   PipelineCheckResult[]
-  serverPoseResults      ServerPoseResult[]
-  analysisResultReviews  AnalysisResultReview[]
+  memberships                Membership[]
+  patients                   Patient[]
+  therapists                 Therapist[]
+  careAssignments            CareAssignment[]
+  consents                   Consent[]
+  mediaAssets                MediaAsset[]
+  assessments                Assessment[]
+  assessmentMetrics          AssessmentMetric[]
+  exerciseTemplates          ExerciseTemplate[]
+  rehabPlans                 RehabPlan[]
+  rehabPlanItems             RehabPlanItem[]
+  motionSessions             MotionSession[]
+  motionMetrics              MotionMetric[]
+  motionRepetitions          MotionRepetition[]
+  motionSeriesArtifacts      MotionSeriesArtifact[]
+  gaitResults                GaitResult[]
+  consultations              Consultation[]
+  transcripts                Transcript[]
+  transcriptSegments         TranscriptSegment[]
+  therapyNotes               TherapyNote[]
+  knowledgeDocuments         KnowledgeDocument[]
+  knowledgeChunks            KnowledgeChunk[]
+  aiJobs                     AIJob[]
+  aiExecutions               AIExecution[]
+  analysisResults            AnalysisResult[]
+  pipelineCheckResults       PipelineCheckResult[]
+  serverPoseResults          ServerPoseResult[]
+  analysisResultReviews      AnalysisResultReview[]
   analysisResultPublications AnalysisResultPublication[]
-  outboxEvents           OutboxEvent[]
-  aiReports              AIReport[]
-  rehabSchedules         RehabSchedule[]
-  notifications          Notification[]
-  auditLogs              AuditLog[]
-  invitations            TherapistInvitation[]
+  outboxEvents               OutboxEvent[]
+  aiReports                  AIReport[]
+  rehabSchedules             RehabSchedule[]
+  notifications              Notification[]
+  auditLogs                  AuditLog[]
+  invitations                TherapistInvitation[]
   // ── STEP 06 ──
-  exercises              Exercise[]
-  rehabPlanVersions      RehabPlanVersion[]
-  exerciseSchedules      ExerciseSchedule[]
-  exerciseSessions       ExerciseSession[]
-  exercisePerformances   ExercisePerformance[]
-  patientCheckIns        PatientCheckIn[]
-  therapistFeedback      TherapistFeedback[]
-  clinicalAssessments    ClinicalAssessment[]
-  rehabGoals             RehabGoal[]
-  rehabPlanTemplates     RehabPlanTemplate[]
-  rehabPlanTemplateItems RehabPlanTemplateItem[]
+  exercises                  Exercise[]
+  rehabPlanVersions          RehabPlanVersion[]
+  exerciseSchedules          ExerciseSchedule[]
+  exerciseSessions           ExerciseSession[]
+  exercisePerformances       ExercisePerformance[]
+  patientCheckIns            PatientCheckIn[]
+  therapistFeedback          TherapistFeedback[]
+  clinicalAssessments        ClinicalAssessment[]
+  rehabGoals                 RehabGoal[]
+  rehabPlanTemplates         RehabPlanTemplate[]
+  rehabPlanTemplateItems     RehabPlanTemplateItem[]
 
   @@map("organizations")
 }
@@ -785,14 +785,14 @@ model Membership {
   createdAt      DateTime         @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt      DateTime         @updatedAt @map("updated_at") @db.Timestamptz(3)
 
-  organization            Organization     @relation(fields: [organizationId], references: [id], onDelete: Restrict)
-  user                    User             @relation(fields: [userId], references: [id], onDelete: Restrict)
-  patient                 Patient?
-  therapist               Therapist?
-  authSessions            AuthSession[]
-  assignedCareAssignments CareAssignment[] @relation("CareAssignmentAssignedBy")
-  endedCareAssignments    CareAssignment[] @relation("CareAssignmentEndedBy")
-  analysisResultReviews   AnalysisResultReview[]
+  organization               Organization                @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  user                       User                        @relation(fields: [userId], references: [id], onDelete: Restrict)
+  patient                    Patient?
+  therapist                  Therapist?
+  authSessions               AuthSession[]
+  assignedCareAssignments    CareAssignment[]            @relation("CareAssignmentAssignedBy")
+  endedCareAssignments       CareAssignment[]            @relation("CareAssignmentEndedBy")
+  analysisResultReviews      AnalysisResultReview[]
   analysisResultPublications AnalysisResultPublication[]
 
   @@unique([organizationId, userId])
@@ -1868,14 +1868,14 @@ model AnalysisResult {
   /// 엔진 결과 원문(PostureAnalysisOutput, camelCase)
   details                   Json?
 
-  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
-  motionSession  MotionSession? @relation(fields: [organizationId, motionSessionId], references: [organizationId, id], onDelete: Restrict)
+  organization   Organization               @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  motionSession  MotionSession?             @relation(fields: [organizationId, motionSessionId], references: [organizationId, id], onDelete: Restrict)
   reviews        AnalysisResultReview[]
   publication    AnalysisResultPublication?
-  aiJob          AIJob        @relation(fields: [organizationId, aiJobId], references: [organizationId, id], onDelete: Cascade)
-  execution      AIExecution  @relation(fields: [organizationId, executionId], references: [organizationId, id], onDelete: Restrict)
-  patient        Patient      @relation(fields: [organizationId, patientId], references: [organizationId, id], onDelete: Restrict)
-  resultArtifact MediaAsset?  @relation("AnalysisResultArtifact", fields: [organizationId, resultArtifactId], references: [organizationId, id], onDelete: Restrict)
+  aiJob          AIJob                      @relation(fields: [organizationId, aiJobId], references: [organizationId, id], onDelete: Cascade)
+  execution      AIExecution                @relation(fields: [organizationId, executionId], references: [organizationId, id], onDelete: Restrict)
+  patient        Patient                    @relation(fields: [organizationId, patientId], references: [organizationId, id], onDelete: Restrict)
+  resultArtifact MediaAsset?                @relation("AnalysisResultArtifact", fields: [organizationId, resultArtifactId], references: [organizationId, id], onDelete: Restrict)
 
   /// 작업당 결과 하나, 시도당 결과 하나 (중복 저장 방지)
   @@unique([organizationId, aiJobId])
