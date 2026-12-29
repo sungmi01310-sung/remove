@@ -129,7 +129,8 @@ export class ExerciseSessionsService {
     }
   }
 
-  async record(ctx: AuthContext, sessionId: string, dto: RecordPerformanceDto, requestId?: string): Promise<ExerciseSessionView> {
+  // 수행 기록은 세션 단위 감사(시작·완료·중단)로 추적하므로 개별 기록에는 감사 로그를 남기지 않는다(requestId 미사용)
+  async record(ctx: AuthContext, sessionId: string, dto: RecordPerformanceDto, _requestId?: string): Promise<ExerciseSessionView> {
     if (dto.completionStatus === 'COMPLETED' || dto.completionStatus === 'PARTIAL') {
       if (dto.completedSets == null && dto.completedRepetitions == null && dto.durationSeconds == null) {
         throw DomainErrors.validation('completedRepetitions', 'valueRequired', '완료·부분 완료는 세트·횟수·시간 중 하나 이상을 입력해야 합니다.');
@@ -168,7 +169,6 @@ export class ExerciseSessionsService {
             },
           });
         }
-        void requestId;
       });
     } catch (e) {
       if (isUniqueViolation(e)) throw DomainErrors.duplicateRequest();

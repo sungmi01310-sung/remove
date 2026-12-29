@@ -46,7 +46,7 @@ export function normalizePlanExerciseInputs(list: Array<PlanExerciseInputLike>):
     const targetType = x.targetType ?? (reps ? 'REPETITION' : duration ? 'DURATION' : 'MANUAL');
     if (targetType === 'REPETITION' && !reps) throw DomainErrors.validation(`exercises.${n}.targetRepetitions`, 'requiredForRepetition', '횟수 기반 운동은 목표 횟수가 필요합니다.');
     if (targetType === 'DURATION' && !duration) throw DomainErrors.validation(`exercises.${n}.targetDurationSeconds`, 'requiredForDuration', '시간 기반 운동은 목표 시간이 필요합니다.');
-    const days = x.scheduleDays && x.scheduleDays.length ? [...new Set(x.scheduleDays)].sort() : ALL_DAYS;
+    const days = x.scheduleDays && x.scheduleDays.length ? [...new Set(x.scheduleDays)].sort((a, b) => a - b) : ALL_DAYS;
     return {
       itemId: x.itemId,
       exerciseVersionId: x.exerciseVersionId,

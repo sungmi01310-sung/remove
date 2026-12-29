@@ -36,7 +36,7 @@ describe('담당 치료사 배정 · 변경 · 종료', () => {
     const p = await f.member(W.A.org.id, 'PATIENT');
     const admin = await as(t, W.A.admin.email);
     const results = await Promise.all([1, 2, 3].map(() => admin.post(`/patients/${p.patientId}/assignments`, { therapistId: W.A.t2.therapistId })));
-    expect(results.map((r) => r.status).sort()).toEqual([201, 409, 409]);
+    expect(results.map((r) => r.status).sort((x, y) => x - y)).toEqual([201, 409, 409]);
     expect(await t.prisma.careAssignment.count({ where: { patientId: p.patientId!, status: 'ACTIVE' } })).toBe(1);
   });
 

@@ -352,3 +352,30 @@ CI(`.github/workflows/ci.yml`)는 PR과 `main`/`develop` push에서 frontend·ba
 - E2E global-setup은 테스트 DB(`_test`)를 **비운 뒤** 마이그레이션·Seed를 실행하고, 백엔드·Seed에 `APP_FIXED_NOW=2027-01-13T03:00:00.000Z`를 넣어 실행일과 무관하게 같은 "오늘"로 테스트한다(개발 DB는 사용하지 않음).
 - E2E용 프론트엔드 빌드는 `NEXT_PUBLIC_API_BASE_URL=http://localhost:4100/api/v1`로 만든다. 이 빌드(`.next`)는 E2E 전용이며, 개발 서버(`yarn dev:frontend`, 4000 연결)와 운영 빌드는 각자 환경변수로 다시 빌드해야 한다.
 - 화면 캡처: `PLAYWRIGHT_CHANNEL=msedge npx playwright test --config playwright.screenshots.config.ts` → `docs/assets/step06/`.
+
+## STEP 07 — 비동기 AI 파이프라인 로컬 환경 (Windows)
+
+| 도구 | 확인 명령 | 비고 |
+|---|---|---|
+| Docker Desktop | `docker version` (Server 버전이 나와야 함) | 엔진은 WSL2 기반. Server 부분이 500 오류면 WSL 미설치 |
+| WSL2 | `wsl --status` | 관리자 PowerShell에서 `wsl --install --no-distribution` → 재부팅 → Docker Desktop 실행 |
+| Python 3.11 | `python --version` | AI 서버 호스트 직접 실행 시. Windows 애플리케이션 제어(Smart App Control)가 켜져 있으면 uvicorn 의존성(ctypes)이 차단될 수 있다 → Docker로 실행 |
+
+실행 순서:
+
+```powershell
+Copy-Item .env.example .env      # replace_* 값을 모두 무작위로 교체(AI_INTERNAL_SERVICE_TOKEN 포함)
+# 1) DB만 먼저 띄워 마이그레이션·Seed (이미지는 마이그레이션을 자동 실행하지 않는다)
+docker compose -f docker-compose.yml -f docker-compose.dev-ports.yml up -d postgres
+#    apps/backend/.env 의 DATABASE_URL을 compose postgres(127.0.0.1:5432, 루트 .env 계정)로 맞춘 뒤
+yarn db:migrate:deploy; yarn db:seed
+# 2) 전체 실행
+docker compose up -d --build     # postgres·redis·object-storage·ai-server·backend·worker·frontend
+docker compose ps                # 모두 healthy 확인
+```
+
+호스트에서 API·Worker를 띄우는 경우: `docker compose -f docker-compose.yml -f docker-compose.dev-ports.yml up -d postgres redis object-storage ai-server` 후 `yarn dev:backend`, `yarn dev:worker`. Worker와 API의 `AI_INTERNAL_SERVICE_TOKEN`은 ai-server와 같아야 한다.
+
+STEP 07 환경변수: `apps/backend/.env.example`(AI_INTERNAL_SERVICE_TOKEN, AI_* 재시도·동시성, ENABLE_DEV_PIPELINE_CHECK, OBJECT_STORAGE_*, METRICS_*), `apps/ai-server/.env.example`(AI_INTERNAL_SERVICE_TOKEN, AI_MAX_CONCURRENT_EXECUTIONS, AI_INFERENCE_TIMEOUT_SECONDS, AI_DEVICE, METRICS_ENABLED, OBJECT_STORAGE_*).
+
+> 이 PC처럼 Windows 서비스 PostgreSQL이 5432를 이미 쓰고 있으면 compose `postgres`를 띄우지 말고(포트 충돌), 호스트 PostgreSQL + compose `redis object-storage ai-server` + 호스트 `yarn dev:backend`·`yarn dev:worker` 조합을 사용한다.

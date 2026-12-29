@@ -45,7 +45,7 @@ export class PatientsController {
     description: 'THERAPIST: 활성 담당 환자만(PatientListEntry, 프로그램·최근 활동 포함). ADMIN: 기관 운영 목록(PatientOperationalEntry, 임상 정보 없음). PATIENT: 403. 검색·정렬·페이지네이션은 서버 처리(limit 최대 100).',
   })
   list(@CurrentUser() ctx: AuthContext, @Query() q: ListPatientsQuery) {
-    return ctx.role === 'THERAPIST' ? this.patients.listForTherapist(ctx, q) : this.patients.listForAdmin(ctx, { ...q, planStatus: undefined });
+    return ctx.role === 'THERAPIST' ? this.patients.listForTherapist(ctx, q) : this.patients.listForAdmin(ctx, q) /* planStatus는 치료사 범위에서만 적용 */;
   }
 
   @Post('patients')

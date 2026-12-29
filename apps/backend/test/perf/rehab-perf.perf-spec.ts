@@ -22,10 +22,10 @@ const RUNS = 30;
 const TODAY = '2027-01-13';
 
 let queries = 0;
-const original = pg.Client.prototype.query;
+const original = Reflect.get(pg.Client.prototype, 'query') as (...a: unknown[]) => unknown;
 (pg.Client.prototype as unknown as { query: (...a: unknown[]) => unknown }).query = function (this: pg.Client, ...args: unknown[]) {
   queries++;
-  return (original as (...a: unknown[]) => unknown).apply(this, args);
+  return original.apply(this, args);
 };
 
 describe('성능 측정(합성 데이터)', () => {
@@ -121,11 +121,10 @@ describe('성능 측정(합성 데이터)', () => {
 
   it('합성 데이터 생성 후 주요 API 응답 시간·쿼리 수 측정', async () => {
     const A = await seedOrg('a');
-    const B = await seedOrg('b');
+    await seedOrg('b'); // 다른 기관 데이터(격리·통계 규모용)
     for (const [k, model] of Object.entries({ organizations: t.prisma.organization, patients: t.prisma.patient, rehabPlans: t.prisma.rehabPlan, exerciseSchedules: t.prisma.exerciseSchedule, exerciseSessions: t.prisma.exerciseSession, exercisePerformances: t.prisma.exercisePerformance, patientCheckIns: t.prisma.patientCheckIn })) {
       counts[k] = await (model as { count: () => Promise<number> }).count();
     }
-    void B;
     const therapist = new Client(t.app);
     expect((await therapist.login(A.therapistEmail)).status).toBe(200);
     const admin = new Client(t.app);

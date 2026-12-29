@@ -149,7 +149,7 @@ describe('재활 프로그램: 생성 · 상태 전환 · 버전 · 일정', () 
       c1.patch(`/rehab-plans/${plan.id}`, { revision: plan.revision, title: '치료사 1 수정' }),
       c1.patch(`/rehab-plans/${plan.id}`, { revision: plan.revision, title: '치료사 2 수정' }),
     ]);
-    expect([a.status, b.status].sort()).toEqual([200, 409]);
+    expect([a.status, b.status].sort((x, y) => x - y)).toEqual([200, 409]);
     const loser = a.status === 409 ? a : b;
     expect(loser.body.error.code).toBe('REHAB_PLAN_VERSION_CONFLICT');
     expect((await t.prisma.rehabPlan.findUniqueOrThrow({ where: { id: plan.id } })).revision).toBe(plan.revision + 1);

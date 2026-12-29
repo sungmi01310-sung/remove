@@ -194,6 +194,11 @@ jobs:
           PIPELINE_STORAGE_SECRET_KEY: ${{ env.CI_STORAGE_PASSWORD }}
           PIPELINE_STORAGE_BUCKET: remove-test
         run: yarn workspace @remove/backend test:pipeline
+      - name: FastAPI 단독 HTTP 벤치마크 (합성 좌표, 실제 uvicorn)
+        working-directory: apps/ai-server
+        env:
+          AI_INTERNAL_SERVICE_TOKEN: ${{ env.CI_INTERNAL_TOKEN }}
+        run: python scripts/benchmark.py --url http://127.0.0.1:8000 --requests 200
       - name: AI 서버 로그 (실패 시)
         if: failure()
         run: tail -n 200 "$RUNNER_TEMP/ai-server.log" || true

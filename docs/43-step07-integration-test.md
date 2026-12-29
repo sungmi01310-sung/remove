@@ -64,9 +64,22 @@ yarn workspace @remove/backend test:pipeline
 | 파일: 업로드·크기 초과·형식 거부·미완료 접근·체크섬·magic bytes·삭제 후 차단·정리 | E2E | 인프라(⏳/CI) |
 | 내부 인증(누락·오류·사용자 JWT·Secret 누락) | Python 단위 + NestJS env 단위 | 단위 |
 
-## 4. CI 실행 결과
+## 4. CI 실행 결과 (GitHub Actions, ubuntu 러너)
 
-푸시 후 GitHub Actions 결과를 이 절에 기록한다(실행 전에는 비워 둔다).
+### Run 52477541077 (커밋 b568493, 2026-12-29)
+
+| 잡 | 결과 | 비고 |
+|---|---|---|
+| **AI Pipeline E2E** (실제 PostgreSQL 17 + Redis 7.4 + FastAPI/uvicorn + RustFS 1.1.0) | ✅ **16/16 passed** (20.1s) | 정상 파이프라인(90°)·Idempotency·재시도/백오프·영구 오류·HTTP timeout·실행 중 취소·Scenario 01(AI 서버 연결 불가 → 복구)·권한 404·동시 20건·파일 업로드 검증/다운로드/기관 간 차단/체크섬·형식 불일치/미업로드/형식·크기 거부/삭제 정리 |
+| AI Server (ruff · pytest · 계약 drift) | ✅ | |
+| Shared types (계약 테스트) | ✅ | |
+| Frontend (lint · typecheck · test · build) | ✅ | |
+| Docker (compose config · 이미지 빌드 · worker 진입점) | ✅ | frontend·backend·ai-server 이미지 빌드 성공 |
+| Backend | ❌ lint 단계 실패 | type-aware lint 경고 8건(STEP 06 코드의 `sort()` 비교 함수 누락·클래스 인스턴스 spread·불필요한 void 등). 로컬 Windows에서는 type-aware lint 실행 파일이 차단되어 발견하지 못했던 항목 → 수정 후 재실행(아래) |
+
+### 재실행
+
+수정 커밋 이후 결과를 아래에 기록한다.
 
 ## 5. 수동 검증 절차 (Docker 환경)
 

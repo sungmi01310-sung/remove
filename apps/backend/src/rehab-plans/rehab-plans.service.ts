@@ -273,7 +273,7 @@ export class RehabPlansService {
   }
 
   addItem(ctx: AuthContext, planId: string, revision: number, changeReason: string | null | undefined, input: PlanExerciseInputDto, requestId?: string) {
-    const [item] = this.normalizeInputs([{ ...input, itemId: undefined }]);
+    const [item] = this.normalizeInputs([Object.assign({}, input, { itemId: undefined })]);
     return this.mutateItems(ctx, planId, revision, changeReason, requestId, (items) => {
       const at = input.orderIndex === undefined ? items.length : Math.min(input.orderIndex, items.length);
       return [...items.slice(0, at), item!, ...items.slice(at)];

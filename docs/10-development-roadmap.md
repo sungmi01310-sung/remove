@@ -118,7 +118,10 @@ flowchart LR
 | 작업 | patients/consents/rehab 모듈 · 계획 버전 이력 · `/rehab/today` · 치료사 환자 목록·상세(계획 탭) · 환자 홈 · 동의 화면 |
 | 완료 기준 | AC-PAT-01~02, AC-PLAN-01~02 통과 · 미배정·타 기관 접근 404 E2E · 동의 철회 시 기능 차단 테스트 |
 
-### STEP 07. FastAPI AI 서버 구축
+### STEP 07. FastAPI AI 서버 구축 ✅(부분 검증)
+
+> **2026-12-29 구현.** FastAPI 내부 API(내부 서비스 인증·엔진/모델 레지스트리·PIPELINE_CHECK·동시 실행·timeout·지표), Transactional Outbox → BullMQ → 독립 Worker → FastAPI → PostgreSQL, Idempotency·재시도·취소·fencing·복구, S3 호환 파일 업로드 검증, AI 작업 상태 화면. 서비스 JWT 대신 Bearer 내부 Token(docs/38), `GET /ai-jobs/:id`는 `GET /analysis/jobs/:id`로 구현. 실제 Redis·저장소·FastAPI 프로세스 경로는 CI `pipeline-e2e`와 Docker 환경에서 검증(docs/36~44).
+
 | 항목 | 내용 |
 |---|---|
 | 선행 조건 | STEP 02 (병행 가능: STEP 05~06) |
