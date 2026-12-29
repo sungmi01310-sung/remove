@@ -120,7 +120,7 @@ flowchart LR
 
 ### STEP 07. FastAPI AI 서버 구축 ✅(부분 검증)
 
-> **2026-12-29 구현.** FastAPI 내부 API(내부 서비스 인증·엔진/모델 레지스트리·PIPELINE_CHECK·동시 실행·timeout·지표), Transactional Outbox → BullMQ → 독립 Worker → FastAPI → PostgreSQL, Idempotency·재시도·취소·fencing·복구, S3 호환 파일 업로드 검증, AI 작업 상태 화면. 서비스 JWT 대신 Bearer 내부 Token(docs/38), `GET /ai-jobs/:id`는 `GET /analysis/jobs/:id`로 구현. 실제 Redis·저장소·FastAPI 프로세스 경로는 CI `pipeline-e2e`와 Docker 환경에서 검증(docs/36~44).
+> **2026-12-29 구현.** FastAPI 내부 API(내부 서비스 인증·엔진/모델 레지스트리·PIPELINE_CHECK·동시 실행·timeout·지표), Transactional Outbox → BullMQ → 독립 Worker → FastAPI → PostgreSQL, Idempotency·재시도·취소·fencing·복구, S3 호환 파일 업로드 검증, AI 작업 상태 화면. 서비스 JWT 대신 Bearer 내부 Token(docs/38), `GET /ai-jobs/:id`는 `GET /analysis/jobs/:id`로 구현. 실제 Redis·저장소·FastAPI 프로세스 경로는 CI `pipeline-e2e`에서 16/16 통과·전 구간 벤치마크 측정(docs/43, benchmarks). 로컬 Docker 기동·프로세스 강제 종료 실험은 미실행.
 
 | 항목 | 내용 |
 |---|---|

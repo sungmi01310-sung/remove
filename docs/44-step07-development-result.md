@@ -36,7 +36,7 @@ docs/40 §3~4. 신규 테이블 3개(outbox_events, analysis_results, pipeline_c
 ## 4. 제한사항
 
 - 실제 AI 모델·환자 분석 엔진은 없다. `POST /analysis/jobs`는 권한·동의 확인 후 항상 `AI_ENGINE_UNAVAILABLE`.
-- 로컬 PC에서 Docker 엔진이 동작하지 않아(WSL 미설치) 실제 Redis·RustFS·FastAPI 프로세스 경로는 로컬 검증 전이다(CI·Docker로 검증, docs/43).
+- 로컬 PC에서 Docker 엔진이 동작하지 않아(WSL 미설치) 실제 Redis·RustFS·FastAPI 프로세스 경로는 **GitHub Actions에서만 검증**했다(pipeline-e2e 16/16, 벤치마크). 로컬 `docker compose up` 전체 기동, Worker 프로세스 강제 종료·Redis 중지 수동 실험은 아직 하지 않았다(docs/43 §5 절차).
 - FastAPI timeout은 이미 시작된 CPU 연산을 멈추지 않는다(밀리초 엔진이라 영향 없음, 장시간 추론은 격리 실행 필요).
 - 로컬 저장소는 관리자 계정을 앱이 사용한다(운영은 최소 권한 키). 바이러스 검사·트랜스코딩 없음.
 - 상태 갱신은 폴링(STEP 13에서 Socket.IO).
