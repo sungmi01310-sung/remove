@@ -1,3 +1,5 @@
+import { ModeSwitch } from "@/components/layout/shell-mode";
+import { RecentSessionsReal } from "@/features/rehab/history-real";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ChartFrame } from "@/components/charts/chart-frame";
@@ -11,7 +13,7 @@ import { formatDateTime } from "@/utils/format";
 
 export const metadata: Metadata = { title: "운동 수행 현황" };
 
-export default async function ExerciseRecordsPage() {
+async function DemoExerciseRecordsPage() {
   const patients = (await repositories.patients.list()).filter((p) => p.recentSessions.planned > 0);
   const data = patients.map((p) => ({ code: p.patientCode.replace("DEMO-P-", "P"), completed: p.recentSessions.completed, planned: p.recentSessions.planned }));
   return (
@@ -42,4 +44,9 @@ export default async function ExerciseRecordsPage() {
       </ul>
     </>
   );
+}
+
+/** 시연 모드: STEP 04 가상 화면 · 실제 인증 모드: 실제 API 화면 */
+export default function ExerciseRecordsPage() {
+  return <ModeSwitch demo={<DemoExerciseRecordsPage />} auth={<><PageHeader title="운동 수행 현황" /><RecentSessionsReal /></>} />;
 }

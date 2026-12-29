@@ -4,8 +4,6 @@ import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { Dialog } from "@/components/ui/dialog";
 import { Tabs } from "@/components/ui/tabs";
-import { LoginForm } from "@/features/auth/login-form";
-import { RegisterForm } from "@/features/auth/register-form";
 import { PatientTable } from "@/features/therapist/patient-table";
 import { demoPatients } from "@/mocks/patients";
 import { demoTherapists } from "@/mocks/therapists";
@@ -62,40 +60,6 @@ describe("Dialog", () => {
     expect(dialog).toHaveAccessibleDescription("설명");
     await userEvent.click(within(dialog).getByRole("button", { name: "닫기" }));
     expect(screen.queryByText("내용")).not.toBeInTheDocument();
-  });
-});
-
-describe("LoginForm", () => {
-  it("형식 오류를 표시하고, 통과해도 로그인 성공을 주장하지 않는다", async () => {
-    render(<LoginForm />);
-    await userEvent.click(screen.getByRole("button", { name: "로그인" }));
-    expect(await screen.findByText("이메일을 입력하세요.")).toBeInTheDocument();
-    expect(screen.getByLabelText(/이메일/)).toHaveAttribute("aria-invalid", "true");
-
-    await userEvent.type(screen.getByLabelText(/이메일/), "user@example.test");
-    await userEvent.type(screen.getByLabelText(/^비밀번호/, { selector: "input" }), "secret1");
-    await userEvent.click(screen.getByRole("button", { name: "로그인" }));
-    expect(await screen.findByText("실제 로그인은 아직 연결되지 않았습니다")).toBeInTheDocument();
-    expect(screen.queryByText(/로그인되었습니다|로그인 성공/)).not.toBeInTheDocument();
-  });
-
-  it("비밀번호 표시·숨기기 토글", async () => {
-    render(<LoginForm />);
-    const pw = screen.getByLabelText(/^비밀번호/, { selector: "input" });
-    expect(pw).toHaveAttribute("type", "password");
-    await userEvent.click(screen.getByRole("button", { name: "비밀번호 표시" }));
-    expect(pw).toHaveAttribute("type", "text");
-  });
-});
-
-describe("RegisterForm", () => {
-  it("가입 구분은 환자·치료사 두 가지뿐이며 필수 항목 오류를 표시한다", async () => {
-    render(<RegisterForm />);
-    const radios = screen.getAllByRole("radio");
-    expect(radios.map((r) => (r as HTMLInputElement).value)).toEqual(["PATIENT", "THERAPIST"]);
-    await userEvent.click(screen.getByRole("button", { name: "가입하기" }));
-    expect(await screen.findByText(/가입 구분을 선택하세요/)).toBeInTheDocument();
-    expect(screen.getByText(/이용 약관에 동의해야 가입할 수 있습니다/)).toBeInTheDocument();
   });
 });
 

@@ -2,6 +2,8 @@ import 'reflect-metadata';
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module.js';
 import { JsonLogger } from './common/logging/json-logger.js';
+import { startMetricsServer } from './metrics/metrics-server.js';
+import { MetricsService } from './metrics/metrics.service.js';
 import { setupApp } from './setup-app.js';
 
 async function bootstrap() {
@@ -13,6 +15,11 @@ async function bootstrap() {
   logger.setMinLevel(config.logLevel);
 
   await app.listen(config.port, '0.0.0.0');
+  if (config.metricsPort) {
+    const metrics = app.get(MetricsService);
+    metrics.enableDefaultMetrics('remove_backend_');
+    startMetricsServer(metrics, config.metricsHost, config.metricsPort);
+  }
   logger.log(
     { message: 'backend_started', port: config.port, env: config.nodeEnv, swagger: config.swaggerEnabled },
     'Bootstrap',

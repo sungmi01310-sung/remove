@@ -45,6 +45,9 @@ class RequestContextMiddleware:
                 status_code = message["status"]
                 raw = list(message.get("headers", []))
                 raw.append((REQUEST_ID_HEADER.encode(), request_id.encode()))
+                # 실행 시간(Server-Timing): 응답 헤더 전송 시점까지의 처리 시간
+                elapsed = (time.perf_counter() - started) * 1000
+                raw.append((b"server-timing", f"app;dur={elapsed:.1f}".encode()))
                 message["headers"] = raw
             await send(message)
 

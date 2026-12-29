@@ -1,3 +1,5 @@
+import { ModeSwitch } from "@/components/layout/shell-mode";
+import { PendingFeature } from "@/features/rehab/pending-feature";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { FigureIllustration } from "@/components/brand/figure-illustration";
@@ -15,7 +17,7 @@ export function generateStaticParams() {
   return demoRehabPlans.filter((p) => p.patientId === DEMO_PATIENT.id && p.status === "ACTIVE").flatMap((p) => p.items.map((i) => ({ id: i.id })));
 }
 
-export default async function ExerciseDetailPage({ params }: PageProps<"/patient/exercises/[id]">) {
+async function DemoExerciseDetailPage({ params }: PageProps<"/patient/exercises/[id]">) {
   const { id } = await params;
   const [plans, templates] = await Promise.all([repositories.plans.list({ patientId: DEMO_PATIENT.id }), repositories.plans.listTemplates()]);
   const item = plans.flatMap((p) => p.items).find((i) => i.id === id);
@@ -44,4 +46,9 @@ export default async function ExerciseDetailPage({ params }: PageProps<"/patient
       </div>
     </>
   );
+}
+
+/** 시연 모드: STEP 04 가상 화면 · 실제 인증 모드: 개발 예정 안내(가상 결과 미표시) */
+export default function ExerciseDetailPage(props: Parameters<typeof DemoExerciseDetailPage>[0]) {
+  return <ModeSwitch demo={<DemoExerciseDetailPage {...props} />} auth={<><PageHeader title="운동 상세(시연)" /><PendingFeature title="운동 상세(시연)" step="STEP 10" description="실제 모드에서는 오늘의 운동과 내 재활 프로그램에서 운동 안내를 확인합니다." links={[{"href":"/patient/exercises","label":"오늘의 운동"},{"href":"/patient/rehab-plans","label":"내 재활 프로그램"}]} /></>} />;
 }

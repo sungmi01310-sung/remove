@@ -1,0 +1,13 @@
+{
+  "model": "AnalysisExecuteRequest",
+  "description": "지원하지 않는 schemaVersion은 거부된다",
+  "schemaDetectable": true,
+  "payload": {
+    "schemaVersion": "2.0",
+    "jobId": "01940000-0000-7000-8000-00000000c001",
+    "attemptId": "01940000-0000-7000-8000-00000000c002",
+    "attemptNumber": 1,
+    "organizationId": "01940000-0000-7000-8000-00000000a001",
+    "analysisType": "PIPELINE_CHECK"
+  }
+}

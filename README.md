@@ -12,8 +12,8 @@
 
 | 항목 | 상태 |
 |---|---|
-| 진행 단계 | **STEP 04 — 프론트엔드 디자인 시스템·홈페이지·사용자별 UI** (STEP 01 기획, STEP 02 개발 환경, STEP 03 DB·데이터 구조 완료) |
-| 구현 코드 | 개발 환경 + DB 기반(Health Check, Prisma 32 모델·마이그레이션·Seed, AI 데이터 계약) + **프론트엔드: 디자인 시스템, 서비스 소개 홈페이지, 로그인·가입 UI, 환자·치료사·관리자 화면(51개 페이지)을 가상 데이터 시연 모드로 구현.** **업무 API·인증·실제 AI 추론은 미구현** — 분석 화면은 시연 데이터로만 동작 |
+| 진행 단계 | **STEP 07 — FastAPI AI Server · 비동기 추론 파이프라인** (STEP 01 기획, 02 개발 환경, 03 DB, 04 UI, 05 인증·권한, 06 환자 CRM·재활 완료) |
+| 구현 코드 | 개발 환경 + DB(Prisma 46 모델·마이그레이션 4개·Seed) + 프론트엔드 UI + 실제 인증(STEP 05) + **실제 환자 관리·재활: 환자 CRM·등록 초대·담당 배정, 치료사 평가·목표, 재활 프로그램(상태 전환·버전·낙관적 잠금)·템플릿, 운동 라이브러리(콘텐츠 버전), 날짜 단위 일정, 수동 운동 기록(멱등)·자기보고·피드백, 운동 이행률·대시보드, 동의 관리, AI 연동 계약.** + **STEP 07 비동기 AI 파이프라인: FastAPI 내부 API(내부 서비스 인증·엔진 레지스트리·동시 실행 제한·지표), Transactional Outbox → Redis/BullMQ → 독립 Worker → FastAPI → PostgreSQL, Idempotency·재시도·timeout·취소·fencing·장애 복구, S3 호환 파일 업로드 검증·서버 경유 다운로드, 작업 상태 폴링 화면.** 실행 엔진은 개발용 PIPELINE_CHECK(NumPy 수치 연산)뿐이며 실제 AI 모델 추론·상담 기록은 미구현(시연 데이터) |
 | 배포 | 없음 |
 | AI 성능 수치 | **아직 측정하지 않음** — 모든 수치는 실제 실험 후 [docs/09-ai-evaluation.md](docs/09-ai-evaluation.md)에 기록 |
 
@@ -130,10 +130,12 @@ flowchart TB
 | CORE AI 05 | AI 치료 상담 기록 자동화 (STT + SOAP 초안) | MVP | 🖥 |
 | CORE AI 06 | RAG 기반 재활 정보 어시스턴트 | 2차 | 🖥 |
 | CORE AI 07 | LangGraph AI Workflow | 2차 | ⬜ |
-| SERVICE 01 | 환자 관리 | MVP | 🖥 |
-| SERVICE 02 | 재활 계획 관리 | MVP | 🖥 |
-| SERVICE 03 | 치료사 통합 대시보드 | 2차 (MVP는 기본 목록) | 🖥 |
+| SERVICE 00 | 회원 인증·권한 관리 | MVP | ✅ (STEP 05, 실제 DB·API 연동 + 테스트) |
+| SERVICE 01 | 환자 관리 | MVP | ✅ (STEP 06, 실제 DB·API·화면 + 통합·E2E 테스트) |
+| SERVICE 02 | 재활 계획 관리 | MVP | ✅ (STEP 06, 버전·일정·수동 수행 기록·이행률) |
+| SERVICE 03 | 치료사 통합 대시보드 | 2차 (MVP는 기본 목록) | 🟨 (STEP 06 기본 대시보드 실제 집계, AI 지표는 이후) |
 | SERVICE 04 | 보고서 및 알림 | 2차 | 🖥 |
+| PLATFORM | 비동기 AI 파이프라인(Queue·Worker·Outbox·Object Storage) | MVP 기반 | ✅ (STEP 07, PIPELINE_CHECK로 전 구간 검증 — AI 모델 미탑재) |
 
 > 🖥 표시는 STEP 04에서 **화면과 상호작용만** 가상 데이터로 구현했다는 뜻이다. AI 추론·저장·인증은 연결되지 않았다. 화면별 상태: [docs/18](docs/18-ui-screen-specification.md).
 
@@ -238,12 +240,77 @@ yarn db:studio            # Prisma Studio — 127.0.0.1:5555 (로컬 전용)
 
 ```powershell
 yarn lint:frontend; yarn lint:backend; yarn typecheck
-yarn test:shared; yarn test:frontend; yarn test:backend; yarn test:database; yarn test:ai
+yarn test:shared; yarn test:frontend; yarn test:backend; yarn test:database; yarn test:auth; yarn test:ai
 yarn build:frontend; yarn build:backend
 
-# E2E (frontend 빌드 후, Windows는 설치된 Edge 사용)
+# E2E (backend 빌드 + frontend를 NEXT_PUBLIC_API_BASE_URL=http://localhost:4100/api/v1 로 빌드한 뒤, Windows는 설치된 Edge 사용)
+# → Playwright가 backend(4100, remove_test)·frontend(3100)를 띄우고 테스트 DB에 Seed한다
 $env:PLAYWRIGHT_CHANNEL="msedge"; yarn workspace @remove/frontend test:e2e
 ```
+
+### 인증 (STEP 05)
+
+```powershell
+# 1. apps/backend/.env 에 인증 설정 추가 (.env.example 참고) — 무작위 Secret 생성:
+node -e "console.log(require('crypto').randomBytes(48).toString('base64url'))"   # JWT_ACCESS_SECRET, CSRF_SECRET 각각
+#    SEED_DEMO_PASSWORD=<15자 이상 데모 비밀번호>   PUBLIC_SIGNUP_ORGANIZATION_SLUG=demo-personal
+# 2. 마이그레이션(비파괴) + 데모 Seed(멱등)
+yarn db:migrate:deploy; yarn db:seed
+# 3. 실행: backend(4000) + frontend(3000, NEXT_PUBLIC_API_BASE_URL=http://localhost:4000/api/v1)
+yarn dev:backend; yarn dev:frontend
+# 4. 테스트
+yarn test:auth          # 인증·권한 통합 테스트 (실제 PostgreSQL remove_test)
+```
+
+- 로그인: http://localhost:3000/login — 데모 계정(가상): `patient01.demo@example.test`(환자) · `therapist.demo@example.test`(치료사) · `admin.demo@example.test`(관리자) · `therapist02.demo@example.test`(기관 A·B 겸직, 기관 전환) — 비밀번호는 `SEED_DEMO_PASSWORD` 값
+- Swagger: http://localhost:4000/api/docs (Cookie 인증, 상태 변경 요청은 `X-CSRF-Token` 필요)
+- 권한 확인 예: 환자로 로그인 후 `/therapist`·`/admin` 접근 → "접근 권한이 없습니다", 치료사는 담당 환자만(`/therapist/patients` 상단 실제 데이터), 관리자는 `/admin/users`에서 구성원 관리·치료사 초대(개발 환경은 초대 링크 표시)
+- 문서: [21 아키텍처](docs/21-authentication-architecture.md) · [22 권한 매트릭스](docs/22-rbac-permission-matrix.md) · [23 세션](docs/23-session-management.md) · [24 API](docs/24-auth-api-specification.md) · [25 테스트 결과](docs/25-auth-security-test.md) · [26 위협 모델](docs/26-auth-threat-model.md)
+
+| 설정 | 개발(로컬) | 운영(production) |
+|---|---|---|
+| `JWT_ACCESS_SECRET` · `CSRF_SECRET` | 필수(무작위 32자+, 서로 다름) | 필수 — 누락·예시 값이면 **시작 실패** |
+| `AUTH_COOKIE_SECURE` | false(HTTP) | true 강제(false면 시작 실패) |
+| `RATE_LIMIT_STORE` | memory(단일 인스턴스) | redis 강제 |
+| `RATE_LIMIT_FAIL_MODE` | closed | closed 권장(Redis 장애 시 인증 요청 503) |
+| `EXPOSE_DEV_INVITATION_TOKEN` | true 가능(이메일 미연동) | 금지(시작 실패) |
+| `SWAGGER_ENABLED` | true | 기본 false |
+| `TRUST_PROXY` | 0 | 리버스 프록시 홉 수 |
+| `NEXT_PUBLIC_DEMO_MODE` | true(데모 체험 가능) | false 권장(실제 인증만) |
+| Docker Compose | 루트 `.env`에 `JWT_ACCESS_SECRET`·`CSRF_SECRET` 필요, 요청 제한은 Redis | |
+
+> 인증 구현은 합성 데이터 기반 포트폴리오 프로토타입 수준이며 실제 의료기관 운영 요건이나 의료기기 인증을 충족한다고 주장하지 않는다.
+
+### 환자 관리 · 재활 (STEP 06)
+
+```powershell
+yarn db:migrate:deploy; yarn db:seed   # STEP 06 마이그레이션(비파괴) + 합성 운동 라이브러리·프로그램·일정·기록(멱등)
+yarn dev:backend; yarn dev:frontend    # frontend: NEXT_PUBLIC_API_BASE_URL=http://localhost:4000/api/v1
+yarn test:rehab                        # 환자 관리·재활 통합 테스트(실제 PostgreSQL remove_test, 고정 시각)
+yarn workspace @remove/backend test:perf   # 합성 데이터 성능 측정(테스트 DB, 수동)
+```
+
+- 치료사 `therapist.demo`: `/therapist` 대시보드 → `/therapist/patients` → 환자 상세(평가·목표·프로그램·수행 기록·AI 분석·피드백·타임라인) → 프로그램 생성(4단계) · `/therapist/exercises` 운동 라이브러리
+- 환자 `patient01.demo`: `/patient` 홈 → `/patient/exercises` 오늘의 운동 → 세션 기록 → `/patient/progress` 이행률·피드백·자기보고 · `/patient/rehab-plans`
+- 관리자 `admin.demo`: `/admin/patients` 환자 등록(초대)·관리 상태·담당 배정 · `/admin/assignments` 배정 현황 (임상 기록 미노출)
+- 운동 이행률은 일정 수행 비율이며 의학적 회복률이 아니다. 모든 운동·수치는 합성 데이터이며 치료 처방이 아니다.
+- 문서: [27 아키텍처](docs/27-patient-management-architecture.md) · [28 도메인 모델](docs/28-rehabilitation-domain-model.md) · [29 업무 흐름](docs/29-rehabilitation-workflow.md) · [30 라이브러리·일정](docs/30-exercise-library-and-scheduling.md) · [31 API](docs/31-rehabilitation-api-specification.md) · [32 접근 정책](docs/32-patient-data-access-policy.md) · [33 AI 계약](docs/33-ai-integration-contract.md) · [34 테스트·성능](docs/34-rehabilitation-integration-test.md) · [35 결과](docs/35-step06-development-result.md)
+
+### 비동기 AI 파이프라인 (STEP 07)
+
+```powershell
+# 전체 실행(Docker Desktop + WSL2 필요): postgres·redis·object-storage(RustFS)·ai-server·backend·worker·frontend
+docker compose up -d --build
+# 호스트 직접 실행(Redis·저장소는 compose로): 
+docker compose -f docker-compose.yml -f docker-compose.dev-ports.yml up -d postgres redis object-storage ai-server
+yarn dev:backend; yarn dev:worker; yarn dev:frontend
+yarn workspace @remove/backend test:pipeline-db   # 실제 PostgreSQL: 작업 생성·Outbox·Worker 정합성·DB 제약
+yarn workspace @remove/backend test:pipeline      # 실제 Redis·FastAPI·저장소 E2E (PIPELINE_* 환경변수, docs/43)
+```
+
+- `ADMIN`·`THERAPIST`: `/admin/ai-jobs`, `/therapist/ai-jobs` — AI 엔진 상태, 파이프라인 점검 작업 요청(합성 좌표 `[1,0],[0,0],[0,1]` → 90°), 상태 폴링(접수→대기→처리 중→완료/재시도/실패/취소), 취소, 결과, 합성 파일 업로드
+- `PIPELINE_CHECK`는 개발·테스트 전용(`ENABLE_DEV_PIPELINE_CHECK`, production 비활성)이며 AI 추론·임상 결과가 아니다. 결과는 환자 분석 결과와 분리된 `pipeline_check_results`에 저장된다.
+- 문서: [36 아키텍처](docs/36-ai-server-architecture.md) · [37 추론 계약](docs/37-ai-inference-contract.md) · [38 내부 인증](docs/38-internal-service-authentication.md) · [39 백그라운드 작업](docs/39-background-job-architecture.md) · [40 상태 머신](docs/40-analysis-job-state-machine.md) · [41 Object Storage](docs/41-object-storage-architecture.md) · [42 관측성](docs/42-ai-observability.md) · [43 통합 테스트](docs/43-step07-integration-test.md) · [44 결과](docs/44-step07-development-result.md) · [벤치마크](docs/benchmarks/step07-pipeline-benchmark.md)
 
 ### 프론트엔드 (STEP 04)
 
@@ -277,6 +344,31 @@ $env:PLAYWRIGHT_CHANNEL="msedge"; yarn workspace @remove/frontend test:e2e
 | 18 | [UI 화면 명세](docs/18-ui-screen-specification.md) | 전체 페이지·구현 상태, 사용자별 내비게이션, 핵심 AI 화면 데이터 구조 |
 | 19 | [이미지 자산](docs/19-image-assets.md) | 사용 자산·라이선스, 필요한 실사 이미지 목록·규격 |
 | 20 | [프론트엔드 검증](docs/20-frontend-verification.md) | 테스트·빌드·반응형·대비 검수 결과, 발견·해결한 문제 |
+| 21 | [인증 아키텍처](docs/21-authentication-architecture.md) | 구조·시퀀스·세션 ERD·비밀번호·Cookie/CSRF·요청 제한·감사 로그·AI 연동 구조 |
+| 22 | [RBAC 권한 매트릭스](docs/22-rbac-permission-matrix.md) | 역할·API·화면 권한, 데모 계정 |
+| 23 | [세션 관리](docs/23-session-management.md) | 세션 검증·Refresh Rotation·종료 경로·프론트엔드 처리 |
+| 24 | [인증 API 명세](docs/24-auth-api-specification.md) | 엔드포인트·오류 코드·응답 형식 |
+| 25 | [인증 보안 테스트](docs/25-auth-security-test.md) | 테스트 케이스와 실제 실행 결과 |
+| 26 | [인증 위협 모델](docs/26-auth-threat-model.md) | Broken Access Control·IDOR·CSRF·Replay 등 대응과 남은 위험 |
+| 27 | [환자 관리 아키텍처](docs/27-patient-management-architecture.md) | 모듈·계층·관계 ERD·쓰기 흐름·프론트엔드 구조 |
+| 28 | [재활 도메인 모델](docs/28-rehabilitation-domain-model.md) | 모델 재사용 결정·ERD·무결성 장치·인덱스·마이그레이션 영향 |
+| 29 | [재활 업무 흐름](docs/29-rehabilitation-workflow.md) | 상태 전이·버전·세션·멱등성·낙관적 잠금·트랜잭션 경계 |
+| 30 | [운동 라이브러리·일정](docs/30-exercise-library-and-scheduling.md) | 콘텐츠 버전·일정 생성/갱신·시간대·이행률 공식 |
+| 31 | [재활 API 명세](docs/31-rehabilitation-api-specification.md) | 엔드포인트·권한·오류 코드 |
+| 32 | [환자 데이터 접근 정책](docs/32-patient-data-access-policy.md) | 역할별 범위·ID 변조 방어·동의·감사 로그 |
+| 33 | [AI 연동 계약](docs/33-ai-integration-contract.md) | AnalysisContext·결과 계약·검토 상태·STEP 07 요구사항 |
+| 34 | [재활 통합 테스트](docs/34-rehabilitation-integration-test.md) | 테스트 구성·실행 결과·성능 측정 |
+| 35 | [STEP 06 결과](docs/35-step06-development-result.md) | 구현 범위·실제 발견 문제·제한사항 |
+| 06.5 | [통합 점검](docs/step06-5-integration-audit.md) · [기능 매트릭스](docs/step06-5-feature-matrix.md) · [Backlog](docs/development-backlog.md) | STEP 01~06 점검·수정·STEP 07 준비 상태 |
+| 36 | [AI Server 아키텍처](docs/36-ai-server-architecture.md) | FastAPI 구조·엔진 인터페이스·레지스트리·책임 분리 |
+| 37 | [AI 추론 계약](docs/37-ai-inference-contract.md) | Worker↔FastAPI 요청·응답·오류·capabilities |
+| 38 | [내부 서비스 인증](docs/38-internal-service-authentication.md) | Bearer 내부 Token·fail-closed·검증 |
+| 39 | [백그라운드 작업 아키텍처](docs/39-background-job-architecture.md) | Outbox·BullMQ·Worker·Idempotency·재시도·취소·복구 |
+| 40 | [작업 상태 머신](docs/40-analysis-job-state-machine.md) | 상태·전이·데이터 모델·마이그레이션 |
+| 41 | [Object Storage](docs/41-object-storage-architecture.md) | 업로드 검증·접근 제어·정리·S3 전환 |
+| 42 | [관측성](docs/42-ai-observability.md) | 구조화 로그·Request ID·Prometheus 지표 |
+| 43 | [STEP 07 통합 테스트](docs/43-step07-integration-test.md) | 테스트 구성·실행 결과·장애 시나리오 |
+| 44 | [STEP 07 결과](docs/44-step07-development-result.md) | 구현 범위·발견 문제·제한사항·STEP 08 준비 |
 
 ---
 

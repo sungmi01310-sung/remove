@@ -94,7 +94,7 @@ describe('데이터 무결성 (Unique·FK·멱등)', () => {
 
   it('환자당 ACTIVE 재활 계획은 하나', async () => {
     const { org, patient, therapist } = await f.tenant();
-    const data = { organizationId: org.id, patientId: patient.id, therapistId: therapist.id, title: 'plan', status: 'ACTIVE' as const, startDate: new Date('2027-01-01') };
+    const data = { organizationId: org.id, patientId: patient.id, therapistId: therapist.id, title: 'plan', status: 'ACTIVE' as const, startDate: new Date('2027-01-01'), endDate: new Date('2027-01-31'), activatedAt: new Date() };
     await prisma.rehabPlan.create({ data });
     expect(await dbError(prisma.rehabPlan.create({ data }))).toMatch(/P2002|rehab_plans_one_active_per_patient_key/);
   });

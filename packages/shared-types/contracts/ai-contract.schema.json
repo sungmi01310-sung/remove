@@ -152,6 +152,443 @@
       "title": "AnalysisConfig",
       "type": "object"
     },
+    "AnalysisExecuteRequest": {
+      "additionalProperties": false,
+      "properties": {
+        "analysisType": {
+          "enum": [
+            "PIPELINE_CHECK",
+            "POSTURE_ANALYSIS",
+            "MOTION_ANALYSIS",
+            "GAIT_ANALYSIS",
+            "TRANSCRIPTION",
+            "NOTE_GENERATION",
+            "KNOWLEDGE_INDEXING",
+            "REPORT_GENERATION"
+          ],
+          "title": "Analysistype",
+          "type": "string"
+        },
+        "attemptId": {
+          "format": "uuid",
+          "title": "Attemptid",
+          "type": "string"
+        },
+        "attemptNumber": {
+          "maximum": 20,
+          "minimum": 1,
+          "title": "Attemptnumber",
+          "type": "integer"
+        },
+        "input": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PipelineCheckInput"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "inputFile": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/InputFileRef"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "jobId": {
+          "format": "uuid",
+          "title": "Jobid",
+          "type": "string"
+        },
+        "options": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ExecutionOptions"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "organizationId": {
+          "format": "uuid",
+          "title": "Organizationid",
+          "type": "string"
+        },
+        "requestId": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z0-9._:-]{8,128}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Requestid"
+        },
+        "schemaVersion": {
+          "const": "1.0",
+          "title": "Schemaversion",
+          "type": "string"
+        }
+      },
+      "required": [
+        "schemaVersion",
+        "jobId",
+        "attemptId",
+        "attemptNumber",
+        "organizationId",
+        "analysisType"
+      ],
+      "title": "AnalysisExecuteRequest",
+      "type": "object"
+    },
+    "AnalysisExecuteResponse": {
+      "additionalProperties": false,
+      "properties": {
+        "analysisType": {
+          "enum": [
+            "PIPELINE_CHECK",
+            "POSTURE_ANALYSIS",
+            "MOTION_ANALYSIS",
+            "GAIT_ANALYSIS",
+            "TRANSCRIPTION",
+            "NOTE_GENERATION",
+            "KNOWLEDGE_INDEXING",
+            "REPORT_GENERATION"
+          ],
+          "title": "Analysistype",
+          "type": "string"
+        },
+        "attemptId": {
+          "format": "uuid",
+          "title": "Attemptid",
+          "type": "string"
+        },
+        "engine": {
+          "$ref": "#/$defs/EngineDescriptor"
+        },
+        "execution": {
+          "$ref": "#/$defs/ExecutionInfo"
+        },
+        "jobId": {
+          "format": "uuid",
+          "title": "Jobid",
+          "type": "string"
+        },
+        "metrics": {
+          "items": {
+            "$ref": "#/$defs/AnalysisMetric"
+          },
+          "title": "Metrics",
+          "type": "array"
+        },
+        "qualityFlags": {
+          "items": {
+            "pattern": "^[A-Z][A-Z0-9_]{1,63}$",
+            "type": "string"
+          },
+          "title": "Qualityflags",
+          "type": "array"
+        },
+        "requestId": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z0-9._:-]{8,128}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Requestid"
+        },
+        "schemaVersion": {
+          "const": "1.0",
+          "default": "1.0",
+          "title": "Schemaversion",
+          "type": "string"
+        },
+        "source": {
+          "enum": [
+            "SYNTHETIC_TEST",
+            "PATIENT_DATA"
+          ],
+          "title": "Source",
+          "type": "string"
+        },
+        "status": {
+          "const": "COMPLETED",
+          "default": "COMPLETED",
+          "title": "Status",
+          "type": "string"
+        },
+        "warnings": {
+          "items": {
+            "pattern": "^[A-Z][A-Z0-9_]{1,63}$",
+            "type": "string"
+          },
+          "title": "Warnings",
+          "type": "array"
+        }
+      },
+      "required": [
+        "requestId",
+        "jobId",
+        "attemptId",
+        "analysisType",
+        "source",
+        "engine",
+        "metrics",
+        "qualityFlags",
+        "warnings",
+        "execution"
+      ],
+      "title": "AnalysisExecuteResponse",
+      "type": "object"
+    },
+    "AnalysisMetric": {
+      "additionalProperties": false,
+      "properties": {
+        "code": {
+          "pattern": "^[A-Z][A-Z0-9_]{1,63}$",
+          "title": "Code",
+          "type": "string"
+        },
+        "unit": {
+          "enum": [
+            "deg",
+            "count",
+            "normalized_coordinate",
+            "bytes",
+            "ms"
+          ],
+          "title": "Unit",
+          "type": "string"
+        },
+        "value": {
+          "title": "Value",
+          "type": "number"
+        }
+      },
+      "required": [
+        "code",
+        "value",
+        "unit"
+      ],
+      "title": "AnalysisMetric",
+      "type": "object"
+    },
+    "CapabilitiesResponse": {
+      "additionalProperties": false,
+      "properties": {
+        "capabilities": {
+          "items": {
+            "$ref": "#/$defs/Capability"
+          },
+          "title": "Capabilities",
+          "type": "array"
+        },
+        "device": {
+          "enum": [
+            "cpu",
+            "cuda",
+            "mps"
+          ],
+          "title": "Device",
+          "type": "string"
+        },
+        "maxConcurrentExecutions": {
+          "title": "Maxconcurrentexecutions",
+          "type": "integer"
+        },
+        "schemaVersion": {
+          "const": "1.0",
+          "default": "1.0",
+          "title": "Schemaversion",
+          "type": "string"
+        },
+        "service": {
+          "title": "Service",
+          "type": "string"
+        },
+        "version": {
+          "title": "Version",
+          "type": "string"
+        }
+      },
+      "required": [
+        "service",
+        "version",
+        "device",
+        "maxConcurrentExecutions",
+        "capabilities"
+      ],
+      "title": "CapabilitiesResponse",
+      "type": "object"
+    },
+    "Capability": {
+      "additionalProperties": false,
+      "properties": {
+        "available": {
+          "title": "Available",
+          "type": "boolean"
+        },
+        "engineKind": {
+          "anyOf": [
+            {
+              "enum": [
+                "NUMERIC_CHECK",
+                "AI_MODEL"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Enginekind"
+        },
+        "engineName": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Enginename"
+        },
+        "engineVersion": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Engineversion"
+        },
+        "requiresStorage": {
+          "title": "Requiresstorage",
+          "type": "boolean"
+        },
+        "type": {
+          "enum": [
+            "PIPELINE_CHECK",
+            "POSTURE_ANALYSIS",
+            "MOTION_ANALYSIS",
+            "GAIT_ANALYSIS",
+            "TRANSCRIPTION",
+            "NOTE_GENERATION",
+            "KNOWLEDGE_INDEXING",
+            "REPORT_GENERATION"
+          ],
+          "title": "Type",
+          "type": "string"
+        },
+        "unavailableReason": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Unavailablereason"
+        }
+      },
+      "required": [
+        "type",
+        "available",
+        "unavailableReason",
+        "engineName",
+        "engineVersion",
+        "engineKind",
+        "requiresStorage"
+      ],
+      "title": "Capability",
+      "type": "object"
+    },
+    "EngineDescriptor": {
+      "additionalProperties": false,
+      "properties": {
+        "device": {
+          "enum": [
+            "cpu",
+            "cuda",
+            "mps"
+          ],
+          "title": "Device",
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "NUMERIC_CHECK",
+            "AI_MODEL"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "modelName": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Modelname"
+        },
+        "modelVersion": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Modelversion"
+        },
+        "name": {
+          "maxLength": 80,
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        },
+        "version": {
+          "maxLength": 40,
+          "minLength": 1,
+          "title": "Version",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "version",
+        "kind",
+        "modelName",
+        "modelVersion",
+        "device"
+      ],
+      "title": "EngineDescriptor",
+      "type": "object"
+    },
     "EvidenceReference": {
       "additionalProperties": false,
       "properties": {
@@ -193,6 +630,57 @@
         "segmentId"
       ],
       "title": "EvidenceReference",
+      "type": "object"
+    },
+    "ExecutionInfo": {
+      "additionalProperties": false,
+      "properties": {
+        "durationMs": {
+          "minimum": 0,
+          "title": "Durationms",
+          "type": "number"
+        },
+        "finishedAt": {
+          "title": "Finishedat",
+          "type": "string"
+        },
+        "startedAt": {
+          "title": "Startedat",
+          "type": "string"
+        }
+      },
+      "required": [
+        "durationMs",
+        "startedAt",
+        "finishedAt"
+      ],
+      "title": "ExecutionInfo",
+      "type": "object"
+    },
+    "ExecutionOptions": {
+      "additionalProperties": false,
+      "description": "개발·테스트 전용 장애 시뮬레이션. production에서는 NONE 외 값을 거부한다.",
+      "properties": {
+        "delayMs": {
+          "default": 0,
+          "maximum": 120000,
+          "minimum": 0,
+          "title": "Delayms",
+          "type": "integer"
+        },
+        "simulation": {
+          "default": "NONE",
+          "enum": [
+            "NONE",
+            "DELAY",
+            "TRANSIENT_ERROR",
+            "PERMANENT_ERROR"
+          ],
+          "title": "Simulation",
+          "type": "string"
+        }
+      },
+      "title": "ExecutionOptions",
       "type": "object"
     },
     "GaitAnalysisResult": {
@@ -359,6 +847,47 @@
         "algorithmVersion"
       ],
       "title": "GaitAnalysisResult",
+      "type": "object"
+    },
+    "InputFileRef": {
+      "additionalProperties": false,
+      "properties": {
+        "bucket": {
+          "pattern": "^[a-z0-9][a-z0-9.-]{1,61}[a-z0-9]$",
+          "title": "Bucket",
+          "type": "string"
+        },
+        "key": {
+          "maxLength": 200,
+          "pattern": "^organizations/[0-9a-f-]{36}/files/[0-9a-f-]{36}$",
+          "title": "Key",
+          "type": "string"
+        },
+        "mimeType": {
+          "maxLength": 127,
+          "minLength": 3,
+          "title": "Mimetype",
+          "type": "string"
+        },
+        "sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Sha256",
+          "type": "string"
+        },
+        "sizeBytes": {
+          "minimum": 1,
+          "title": "Sizebytes",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "bucket",
+        "key",
+        "sizeBytes",
+        "sha256",
+        "mimeType"
+      ],
+      "title": "InputFileRef",
       "type": "object"
     },
     "Landmark": {
@@ -647,6 +1176,29 @@
         "algorithmVersion"
       ],
       "title": "MotionAnalysisResult",
+      "type": "object"
+    },
+    "PipelineCheckInput": {
+      "additionalProperties": false,
+      "description": "합성 좌표(정규화 이미지 좌표계). 실제 환자 Pose 데이터가 아니다.",
+      "properties": {
+        "points": {
+          "items": {
+            "items": {
+              "maximum": 10.0,
+              "minimum": -10.0,
+              "type": "number"
+            },
+            "maxItems": 3,
+            "minItems": 2,
+            "type": "array"
+          },
+          "maxItems": 64,
+          "title": "Points",
+          "type": "array"
+        }
+      },
+      "title": "PipelineCheckInput",
       "type": "object"
     },
     "PoseFrame": {
@@ -1251,10 +1803,14 @@
   },
   "$id": "https://remove.local/schemas/ai-contract.schema.json",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "description": "Generated from apps/ai-server/app/schemas/contracts.py — do not edit by hand.",
+  "description": "Generated from apps/ai-server/app/schemas/{contracts,internal}.py — do not edit by hand.",
   "title": "RE:MOVE AI data contract",
+  "x-analysis-schema-version": "1.0",
   "x-contract-version": "1.0",
   "x-models": [
+    "AnalysisExecuteRequest",
+    "AnalysisExecuteResponse",
+    "CapabilitiesResponse",
     "GaitAnalysisResult",
     "MotionAnalysisRequest",
     "MotionAnalysisResult",

@@ -1,9 +1,13 @@
 import { expect, test } from "@playwright/test";
+import { useDemoMode } from "./demo";
+
+// 시연 모드 시나리오: 보호 화면을 직접 여는 테스트는 데모 세션이 필요하다(실제 인증은 auth.spec.ts)
+test.beforeEach(async ({ page }) => useDemoMode(page, "PATIENT"));
 
 test.describe("환자 데모 시나리오", () => {
   test("홈페이지 → 환자 데모 → 운동 계획 → AI 운동 분석 데모 → 수행 기록", async ({ page }) => {
     await page.goto("/");
-    await expect(page.getByRole("heading", { level: 1 })).toContainText("다시 움직이는 일상");
+    await expect(page.getByRole("heading", { level: 1 })).toContainText("재활은 이어집니다");
     await page.getByRole("link", { name: "서비스 체험하기" }).click();
     await expect(page).toHaveURL(/\/login#demo/);
     await page.getByRole("button", { name: /환자 데모/ }).click();

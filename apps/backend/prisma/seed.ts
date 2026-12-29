@@ -7,14 +7,17 @@
  * - 모든 데이터는 가상이다: 기관 isDemo=true, 이메일 *.demo@example.test, 측정값 synthetic 표시.
  * - 실제 AI 추론 결과·모델 평가·정확도를 만들지 않는다(ModelVersion/ModelEvaluation/AIExecution 미생성).
  *   시연용 측정값은 algorithmVersion='synthetic-seed', measurementMethod='SYNTHETIC_SEED'로 식별한다.
- * - 비밀번호를 소스에 쓰지 않는다. SEED_DEMO_PASSWORD 가 있으면 bcrypt 해시로 저장, 없으면 null(로그인 불가).
+ * - 비밀번호를 소스에 쓰지 않는다. SEED_DEMO_PASSWORD(15자 이상)가 있으면 Argon2id 해시로 저장, 없으면 null(로그인 불가).
+ * - 인증 테스트 구성(STEP 05): 기관 A(ADMIN 1·THERAPIST 2·PATIENT 5), 기관 B(ADMIN 1·THERAPIST 1(+A2 겸직)·PATIENT 2),
+ *   공개 가입 기관 demo-personal. 담당: A1↔환자 01·02·03, A2↔04·05, B1↔B01 (B02는 비담당).
  * - 보호: NODE_ENV=production 이면 거부, 로컬이 아닌 DB 호스트는 SEED_ALLOW_REMOTE=true 일 때만 허용.
  */
 import path from 'node:path';
 import { PrismaPg } from '@prisma/adapter-pg';
-import bcrypt from 'bcryptjs';
 import { config as loadEnv } from 'dotenv';
+import { checkPasswordPolicy, hashPassword } from '../src/auth/services/password.service.js';
 import { PrismaClient, type Prisma } from '../src/generated/prisma/client.js';
+import { seedRehabilitation } from './seed-rehab.js';
 
 loadEnv({ path: path.join(import.meta.dirname, '..', '.env'), quiet: true });
 
@@ -38,6 +41,8 @@ const uid = (group: string, n: number) => `0de30000-0000-7000-8${group}-${n.toSt
 const ID = {
   orgA: uid('001', 1),
   orgB: uid('001', 2),
+  /** 공개 회원가입(PATIENT) 기관 — PUBLIC_SIGNUP_ORGANIZATION_SLUG=demo-personal */
+  orgPersonal: uid('001', 3),
   user: (n: number) => uid('002', n),
   membership: (n: number) => uid('003', n),
   patient: (n: number) => uid('004', n),
@@ -78,13 +83,18 @@ const USERS: UserSpec[] = [
   { n: 2, email: 'therapist.demo@example.test', name: '데모 치료사 A1', org: ID.orgA, role: 'THERAPIST' },
   { n: 3, email: 'therapist02.demo@example.test', name: '데모 치료사 A2', org: ID.orgA, role: 'THERAPIST' },
   { n: 4, email: 'therapist.b.demo@example.test', name: '데모 치료사 B1', org: ID.orgB, role: 'THERAPIST' },
+  { n: 5, email: 'admin.b.demo@example.test', name: '데모 관리자 B', org: ID.orgB, role: 'ADMIN' },
   { n: 11, email: 'patient01.demo@example.test', name: '가상 환자 01', org: ID.orgA, role: 'PATIENT' },
   { n: 12, email: 'patient02.demo@example.test', name: '가상 환자 02', org: ID.orgA, role: 'PATIENT' },
   { n: 13, email: 'patient03.demo@example.test', name: '가상 환자 03', org: ID.orgA, role: 'PATIENT' },
   { n: 14, email: 'patient04.demo@example.test', name: '가상 환자 04', org: ID.orgA, role: 'PATIENT' },
   { n: 15, email: 'patient05.demo@example.test', name: '가상 환자 05', org: ID.orgA, role: 'PATIENT' },
   { n: 21, email: 'patient.b01.demo@example.test', name: '가상 환자 B01', org: ID.orgB, role: 'PATIENT' },
+  { n: 22, email: 'patient.b02.demo@example.test', name: '가상 환자 B02', org: ID.orgB, role: 'PATIENT' },
 ];
+
+/** 복수 기관 Membership(기관 전환 시연): 데모 치료사 A2가 기관 B에도 THERAPIST로 소속 */
+const EXTRA_MEMBERSHIPS = [{ n: 103, user: 3, org: ID.orgB, role: 'THERAPIST' as const, code: 'DEMO-TH-B02', name: '데모 치료사 A2' }];
 
 const armConfig = {
   schemaVersion: '1',
@@ -123,12 +133,17 @@ const walkConfig = {
 } satisfies Prisma.InputJsonObject;
 
 export async function seed(prisma: PrismaClient): Promise<Record<string, number>> {
-  const passwordHash = process.env.SEED_DEMO_PASSWORD ? await bcrypt.hash(process.env.SEED_DEMO_PASSWORD, 12) : null;
+  const demoPassword = process.env.SEED_DEMO_PASSWORD;
+  if (demoPassword && !checkPasswordPolicy(demoPassword).ok) {
+    throw new Error('[seed] SEED_DEMO_PASSWORD가 비밀번호 정책(15자 이상, 128자 이하)을 충족하지 않습니다.');
+  }
+  const passwordHash = demoPassword ? await hashPassword(demoPassword) : null;
 
   // ── 기관 ──────────────────────────────────────────────────────────────────
   for (const [id, name, slug] of [
     [ID.orgA, 'RE:MOVE Demo Rehabilitation Center A', 'remove-demo-center-a'],
     [ID.orgB, 'RE:MOVE Demo Rehabilitation Center B', 'remove-demo-center-b'],
+    [ID.orgPersonal, 'RE:MOVE 개인 사용자 (데모)', 'demo-personal'],
   ] as const) {
     await prisma.organization.upsert({
       where: { id },
@@ -192,6 +207,21 @@ export async function seed(prisma: PrismaClient): Promise<Record<string, number>
     });
   }
 
+  for (const x of EXTRA_MEMBERSHIPS) {
+    await prisma.$transaction(async (tx) => {
+      await tx.membership.upsert({
+        where: { id: ID.membership(x.n) },
+        update: {},
+        create: { id: ID.membership(x.n), organizationId: x.org, userId: ID.user(x.user), role: x.role, status: 'ACTIVE', joinedAt: T('2026-12-10T00:00:00Z') },
+      });
+      await tx.therapist.upsert({
+        where: { id: ID.therapist(x.n) },
+        update: {},
+        create: { id: ID.therapist(x.n), organizationId: x.org, membershipId: ID.membership(x.n), therapistCode: x.code, displayName: x.name, specialization: '근골격계 재활(가상)' },
+      });
+    });
+  }
+
   // ── 담당 배정 (같은 기관끼리만) ───────────────────────────────────────────
   const assignments: Array<[number, number, number, string]> = [
     [1, 11, 2, ID.orgA],
@@ -250,12 +280,24 @@ export async function seed(prisma: PrismaClient): Promise<Record<string, number>
     { n: 3, org: ID.orgA, by: 2, code: 'DEMO_WALKING_SEQUENCE', name: '[DEMO] 보행 촬영 시퀀스', category: 'MOBILITY', type: 'GAIT_SEQUENCE', lm: [23, 24, 25, 26, 27, 28, 29, 30, 31, 32], cfg: walkConfig },
     { n: 4, org: ID.orgB, by: 4, code: 'DEMO_ARM_MOTION', name: '[DEMO] 팔꿈치 굽힘 동작', category: 'UPPER_BODY', type: 'REPETITION_COUNT', lm: [12, 14, 16], cfg: armConfig },
   ] as const;
+  const BODY_REGION: Record<string, 'ELBOW' | 'KNEE' | 'FULL_BODY'> = { DEMO_ARM_MOTION: 'ELBOW', DEMO_KNEE_MOTION: 'KNEE', DEMO_WALKING_SEQUENCE: 'FULL_BODY' };
   for (const t of templates) {
+    // STEP 06: 운동 버전은 헤드(Exercise)에 소속된다. 기존 DB는 마이그레이션이 (기관, 코드)별 헤드를 백필했으므로 코드로 찾는다.
+    const head = await prisma.exercise.upsert({
+      where: { organizationId_code: { organizationId: t.org, code: t.code } },
+      update: {},
+      create: { organizationId: t.org, code: t.code, title: t.name, category: t.category, bodyRegion: BODY_REGION[t.code]!, status: 'PUBLISHED', latestPublishedVersion: 1 },
+    });
+    // 마이그레이션 백필 시 카테고리 기준 기본값(SHOULDER)으로 분류된 팔 운동 헤드만 1회 보정
+    if (t.code === 'DEMO_ARM_MOTION' && head.bodyRegion === 'SHOULDER') await prisma.exercise.update({ where: { id: head.id }, data: { bodyRegion: 'ELBOW' } });
     await prisma.exerciseTemplate.upsert({
       where: { id: ID.template(t.n) },
       update: {},
       create: {
         id: ID.template(t.n),
+        exerciseId: head.id,
+        versionStatus: 'PUBLISHED',
+        publishedAt: T('2026-12-01T00:00:00Z'),
         organizationId: t.org,
         createdByUserId: ID.user(t.by),
         exerciseCode: t.code,
@@ -291,6 +333,7 @@ export async function seed(prisma: PrismaClient): Promise<Record<string, number>
           title: '[DEMO] 시연용 재활 계획',
           description: DEMO_NOTICE,
           status: plan.status,
+          activatedAt: plan.status === 'ACTIVE' ? T('2026-12-20T00:00:00Z') : null,
           startDate: plan.status === 'ACTIVE' ? T('2027-01-04T00:00:00Z') : null,
           endDate: plan.status === 'ACTIVE' ? T('2027-01-31T00:00:00Z') : null,
         },
@@ -309,6 +352,7 @@ export async function seed(prisma: PrismaClient): Promise<Record<string, number>
             targetSets: sets,
             therapistInstruction: '[DEMO] 시연용 지시사항',
             analysisConfigSnapshot: cfg,
+            scheduleDays: [1, 2, 3, 4, 5, 6, 7],
           },
         });
       }
@@ -576,7 +620,11 @@ export async function seed(prisma: PrismaClient): Promise<Record<string, number>
     },
   });
 
+  // ── STEP 06: 운동 라이브러리·재활 프로그램·일정·수행 기록 등(합성 데이터) ──
+  const rehab = await seedRehabilitation(prisma, { orgA: ID.orgA, orgB: ID.orgB, user: ID.user, patient: ID.patient, therapist: ID.therapist, membership: ID.membership, plan: ID.plan, planItem: ID.planItem, template: ID.template });
+
   return {
+    ...rehab,
     organizations: await prisma.organization.count({ where: { isDemo: true } }),
     users: await prisma.user.count({ where: { email: { endsWith: '.demo@example.test' } } }),
     memberships: await prisma.membership.count(),

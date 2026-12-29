@@ -1,4 +1,7 @@
 import type { Metadata } from "next";
+import { ModeSwitch } from "@/components/layout/shell-mode";
+import { PageHeader } from "@/components/layout/page-header";
+import { PatientHomeReal } from "@/features/rehab/patient/home-real";
 import { PatientHome } from "@/features/patient/patient-home";
 import { DEMO_TODAY } from "@/mocks/constants";
 import { DEMO_PATIENT } from "@/mocks/patients";
@@ -7,7 +10,7 @@ import { formatMonthDay } from "@/utils/format";
 
 export const metadata: Metadata = { title: "환자 홈" };
 
-export default async function PatientHomePage() {
+async function DemoPatientHome() {
   const r = repositories;
   const [patient, plans, templates, schedules, feedback, sessions, posture] = await Promise.all([
     r.patients.get(DEMO_PATIENT.id),
@@ -33,4 +36,8 @@ export default async function PatientHomePage() {
       todayLabel={`${formatMonthDay(DEMO_TODAY)} · 시연 기준일`}
     />
   );
+}
+
+export default function PatientHomePage() {
+  return <ModeSwitch demo={<DemoPatientHome />} auth={<><PageHeader title="홈" description="오늘의 운동과 재활 진행 상황입니다." /><PatientHomeReal /></>} />;
 }

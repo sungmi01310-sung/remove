@@ -1,0 +1,74 @@
+import { Injectable } from '@nestjs/common';
+import { CONSENT_TYPES, type ConsentType, type ConsentView } from '@remove/shared-types';
+import { AuditService, auditActor } from '../audit/audit.service.js';
+import type { AuthContext } from '../auth/interfaces/auth-context.interface.js';
+import { PatientAccessPolicy } from '../authorization/patient-access.policy.js';
+import { AuthErrors } from '../common/errors/auth-errors.js';
+import { isUniqueViolation } from '../common/errors/domain-errors.js';
+import { ClockService } from '../common/time/clock.service.js';
+import { PrismaService } from '../database/prisma.service.js';
+
+/** 동의 이력: 철회는 같은 행 REVOKED(grantedAt 보존, 트리거로 되돌림 금지), 재동의는 새 행. */
+@Injectable()
+export class ConsentsService {
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly policy: PatientAccessPolicy,
+    private readonly audit: AuditService,
+    private readonly clock: ClockService,
+  ) {}
+
+  async status(ctx: AuthContext, patientId: string): Promise<ConsentView[]> {
+    const rows = await this.prisma.consent.findMany({
+      where: { organizationId: ctx.organizationId, patientId },
+      orderBy: { grantedAt: 'desc' },
+      select: { consentType: true, status: true, policyVersion: true, grantedAt: true, revokedAt: true },
+    });
+    return CONSENT_TYPES.map((t) => {
+      const latest = rows.find((r) => r.consentType === t);
+      return latest
+        ? { consentType: t, status: latest.status, policyVersion: latest.policyVersion, grantedAt: latest.grantedAt.toISOString(), revokedAt: latest.revokedAt?.toISOString() ?? null }
+        : { consentType: t, status: 'NONE', policyVersion: null, grantedAt: null, revokedAt: null };
+    });
+  }
+
+  async mine(ctx: AuthContext) {
+    if (!ctx.patientId) throw AuthErrors.notFound();
+    return this.status(ctx, ctx.patientId);
+  }
+
+  async forPatient(ctx: AuthContext, patientId: string, requestId?: string) {
+    await this.policy.assert(ctx, patientId, 'VIEW_CLINICAL', requestId);
+    return this.status(ctx, patientId);
+  }
+
+  async grant(ctx: AuthContext, type: ConsentType, policyVersion: string, requestId?: string) {
+    if (!ctx.patientId) throw AuthErrors.roleForbidden();
+    const patientId = ctx.patientId;
+    try {
+      await this.prisma.$transaction(async (tx) => {
+        await this.policy.lockForWrite(tx, ctx, patientId, 'WRITE_OWN_RECORDS');
+        const active = await tx.consent.findFirst({ where: { patientId, consentType: type, status: 'GRANTED' }, select: { id: true } });
+        if (active) return;
+        const c = await tx.consent.create({ data: { organizationId: ctx.organizationId, patientId, consentType: type, policyVersion, grantedAt: this.clock.now() }, select: { id: true } });
+        await this.audit.write(tx, { ...auditActor(ctx, requestId), action: 'CONSENT_CHANGED', resourceType: 'Consent', resourceId: c.id, metadata: { consentType: type, change: 'GRANTED', policyVersion } });
+      });
+    } catch (e) {
+      if (!isUniqueViolation(e)) throw e; // 동시 동의: 이미 GRANTED
+    }
+    return this.status(ctx, patientId);
+  }
+
+  async revoke(ctx: AuthContext, type: ConsentType, requestId?: string) {
+    if (!ctx.patientId) throw AuthErrors.roleForbidden();
+    const patientId = ctx.patientId;
+    await this.prisma.$transaction(async (tx) => {
+      await this.policy.lockForWrite(tx, ctx, patientId, 'WRITE_OWN_RECORDS');
+      const active = await tx.consent.findFirst({ where: { patientId, consentType: type, status: 'GRANTED' }, select: { id: true } });
+      if (!active) return;
+      await tx.consent.update({ where: { id: active.id }, data: { status: 'REVOKED', revokedAt: this.clock.now() } });
+      await this.audit.write(tx, { ...auditActor(ctx, requestId), action: 'CONSENT_CHANGED', resourceType: 'Consent', resourceId: active.id, metadata: { consentType: type, change: 'REVOKED' } });
+    });
+    return this.status(ctx, patientId);
+  }
+}

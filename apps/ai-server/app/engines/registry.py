@@ -1,0 +1,76 @@
+"""분석 엔진 레지스트리.
+
+- 구현이 끝난 엔진만 등록한다. STEP 07 시점에는 PIPELINE_CHECK(개발·테스트 전용 수치 검증)뿐이다.
+- 나머지 분석 유형은 엔진 클래스 없이 capabilities에서 available=false(NOT_IMPLEMENTED)로 보고한다.
+- 같은 분석 유형의 중복 등록은 거부한다. 초기화에 실패한 엔진은 INIT_FAILED로 기록하고 실행하지 않는다.
+- 알 수 없는 분석 유형을 기본 Handler로 실행하지 않는다.
+"""
+
+from __future__ import annotations
+
+import logging
+from collections.abc import Callable
+
+from app.core.config import Settings
+from app.engines.base import AnalysisEngine
+from app.engines.pipeline_check import PipelineCheckEngine
+
+logger = logging.getLogger("app.engines")
+
+ANALYSIS_TYPES = (
+    "PIPELINE_CHECK",
+    "POSTURE_ANALYSIS",
+    "MOTION_ANALYSIS",
+    "GAIT_ANALYSIS",
+    "TRANSCRIPTION",
+    "NOTE_GENERATION",
+    "KNOWLEDGE_INDEXING",
+    "REPORT_GENERATION",
+)
+
+
+class DuplicateEngineError(ValueError):
+    pass
+
+
+class EngineRegistry:
+    def __init__(self) -> None:
+        self._engines: dict[str, AnalysisEngine] = {}
+        self._failed: dict[str, str] = {}
+
+    def register(self, engine: AnalysisEngine) -> None:
+        t = engine.info.analysis_type
+        if t not in ANALYSIS_TYPES:
+            raise ValueError(f"unknown analysis type: {t}")
+        if t in self._engines:
+            raise DuplicateEngineError(f"engine already registered: {t}")
+        self._engines[t] = engine
+
+    def register_factory(self, analysis_type: str, factory: Callable[[], AnalysisEngine]) -> None:
+        """엔진 생성 실패를 서버 기동 실패로 만들지 않고 해당 유형만 비활성화한다."""
+        try:
+            self.register(factory())
+        except DuplicateEngineError:
+            raise
+        except Exception as exc:  # noqa: BLE001 - 초기화 실패는 유형별로 격리한다
+            self._failed[analysis_type] = "INIT_FAILED"
+            logger.error(
+                "engine_init_failed",
+                extra={"event": "engine_init_failed", "analysisType": analysis_type, "errorType": type(exc).__name__},
+            )
+
+    def get(self, analysis_type: str) -> AnalysisEngine | None:
+        return self._engines.get(analysis_type)
+
+    def status(self, analysis_type: str) -> tuple[AnalysisEngine | None, bool, str | None]:
+        engine = self._engines.get(analysis_type)
+        if engine is None:
+            return None, False, self._failed.get(analysis_type, "NOT_IMPLEMENTED")
+        ok, reason = engine.health_check()
+        return engine, ok, reason
+
+
+def build_registry(settings: Settings) -> EngineRegistry:
+    registry = EngineRegistry()
+    registry.register_factory("PIPELINE_CHECK", lambda: PipelineCheckEngine(settings))
+    return registry

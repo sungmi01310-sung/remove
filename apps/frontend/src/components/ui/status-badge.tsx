@@ -21,6 +21,7 @@ const maps = {
     COMPLETED: { label: "종료", tone: "neutral", mark: "✓" },
     CANCELLED: { label: "취소", tone: "neutral", mark: "×" },
     SUPERSEDED: { label: "이전 버전", tone: "neutral", mark: "↺" },
+    PAUSED: { label: "일시 중지", tone: "warning", mark: "Ⅱ" },
   } satisfies Record<RehabPlanStatus, Entry>,
   note: {
     DRAFT: { label: "AI 초안 · 검토 전", tone: "ai", mark: "◇" },
@@ -35,6 +36,9 @@ const maps = {
     SUCCEEDED: { label: "완료", tone: "success", mark: "✓" },
     FAILED: { label: "실패", tone: "danger", mark: "×" },
     CANCELLED: { label: "취소", tone: "neutral", mark: "–" },
+    PENDING: { label: "접수", tone: "neutral", mark: "○" },
+    RETRYING: { label: "재시도 대기", tone: "warning", mark: "↻" },
+    CANCEL_REQUESTED: { label: "취소 요청됨", tone: "warning", mark: "…" },
   } satisfies Record<AIJobStatus, Entry>,
   session: {
     CREATED: { label: "준비", tone: "neutral", mark: "○" },

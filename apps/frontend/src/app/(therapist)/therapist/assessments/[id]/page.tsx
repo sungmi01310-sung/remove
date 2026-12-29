@@ -1,3 +1,5 @@
+import { ModeSwitch } from "@/components/layout/shell-mode";
+import { PendingFeature } from "@/features/rehab/pending-feature";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { PageHeader } from "@/components/layout/page-header";
@@ -12,7 +14,7 @@ export function generateStaticParams() {
   return demoPostureAssessments.map((a) => ({ id: a.id }));
 }
 
-export default async function TherapistAssessmentDetail({ params }: PageProps<"/therapist/assessments/[id]">) {
+async function DemoTherapistAssessmentDetail({ params }: PageProps<"/therapist/assessments/[id]">) {
   const { id } = await params;
   const a = await repositories.assessments.getPosture(id);
   if (!a) notFound();
@@ -24,4 +26,9 @@ export default async function TherapistAssessmentDetail({ params }: PageProps<"/
       <PostureResultView assessment={a} previous={prev} />
     </>
   );
+}
+
+/** 시연 모드: STEP 04 가상 화면 · 실제 인증 모드: 개발 예정 안내(가상 결과 미표시) */
+export default function TherapistAssessmentDetail(props: Parameters<typeof DemoTherapistAssessmentDetail>[0]) {
+  return <ModeSwitch demo={<DemoTherapistAssessmentDetail {...props} />} auth={<><PageHeader title="AI 자세 측정 결과" /><PendingFeature title="AI 자세 측정 결과" step="STEP 08~09" description="AI 측정 결과는 분석 연동 이후 표시됩니다." /></>} />;
 }

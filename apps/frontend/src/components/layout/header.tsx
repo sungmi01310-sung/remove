@@ -1,6 +1,6 @@
 "use client";
 
-import { Menu } from "lucide-react";
+import { ArrowUpRight, Menu } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -17,11 +17,10 @@ const menu = [
 ];
 
 /**
- * 공개 페이지 헤더. 홈 상단(Hero 위)에서는 투명·흰 글자, 스크롤하거나 다른 페이지에서는 흰 배경으로 전환한다.
+ * 공개 페이지 헤더. 가운데 캡슐형 메뉴 + 알약형 버튼. 상단에서는 투명, 스크롤하면 반투명 종이 톤 배경으로 전환한다.
  */
 export function Header() {
   const pathname = usePathname();
-  const overHero = pathname === "/";
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
 
@@ -32,14 +31,13 @@ export function Header() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  const solid = !overHero || scrolled;
-
   return (
-    <header className={cn("fixed inset-x-0 top-0 z-50 transition-[background-color,box-shadow] duration-200", solid ? "bg-white/95 shadow-[0_1px_0_#E2E8F0] backdrop-blur" : "bg-transparent")}>
-      <div className="container-page flex h-[72px] items-center gap-6">
-        <Logo href="/" tone={solid ? "dark" : "light"} size="md" />
-        <nav aria-label="주요 메뉴" className="mx-auto hidden md:block">
-          <ul className="flex items-center gap-1">
+    <header className={cn("fixed inset-x-0 top-0 z-50 transition-[background-color,backdrop-filter] duration-200", scrolled ? "bg-[#f2f2ef]/75 backdrop-blur-md" : "bg-transparent")}>
+      <div className="container-page flex h-[72px] items-center gap-4">
+        <Logo href="/" tone="dark" size="md" />
+        {/* 가운데 캡슐형 메뉴 */}
+        <nav aria-label="주요 메뉴" className="absolute left-1/2 hidden -translate-x-1/2 md:block">
+          <ul className="flex items-center gap-0.5 rounded-full border border-black/10 bg-white/85 p-1 shadow-[0_8px_24px_-16px_rgba(0,0,0,0.35)] backdrop-blur">
             {menu.map((m) => {
               const active = pathname === m.href;
               return (
@@ -48,8 +46,8 @@ export function Header() {
                     href={m.href}
                     aria-current={active ? "page" : undefined}
                     className={cn(
-                      "inline-flex h-10 items-center rounded-md px-4 text-[15px] font-semibold transition-colors",
-                      solid ? (active ? "text-primary" : "text-ink hover:text-primary") : active ? "text-white underline underline-offset-8" : "text-white/85 hover:text-white",
+                      "inline-flex h-9 items-center rounded-full px-4 text-[14px] font-semibold transition-colors",
+                      active ? "bg-[#0b0b0b] text-white" : "text-[#3a3a3a] hover:bg-black/5 hover:text-[#0b0b0b]",
                     )}
                   >
                     {m.label}
@@ -59,22 +57,23 @@ export function Header() {
             })}
           </ul>
         </nav>
-        <div className="ml-auto hidden items-center gap-2 md:flex">
-          <Link href="/login" className={cn("inline-flex h-10 items-center rounded-md px-3 text-[15px] font-semibold", solid ? "text-ink hover:text-primary" : "text-white/90 hover:text-white")}>
+        <div className="ml-auto hidden items-center gap-1.5 md:flex">
+          <Link href="/login" className="inline-flex h-10 items-center rounded-full px-4 text-[14px] font-semibold text-[#3a3a3a] hover:bg-black/5 hover:text-[#0b0b0b]">
             로그인
           </Link>
-          <ButtonLink href="/login#demo" variant={solid ? "primary" : "inverse"} size="sm" className="h-10 px-4">
+          <Link href="/login#demo" className="inline-flex h-10 items-center gap-1 rounded-full bg-primary px-4 text-[14px] font-bold text-white transition-colors hover:bg-primary-hover">
             체험하기
-          </ButtonLink>
+            <ArrowUpRight aria-hidden className="size-4" />
+          </Link>
         </div>
         <button
           type="button"
           onClick={() => setOpen(true)}
           aria-label="메뉴 열기"
           aria-expanded={open}
-          className={cn("ml-auto inline-flex size-11 items-center justify-center rounded-md md:hidden", solid ? "text-ink" : "text-white")}
+          className="ml-auto inline-flex size-11 items-center justify-center rounded-full border border-black/10 bg-white/85 text-[#0b0b0b] md:hidden"
         >
-          <Menu aria-hidden className="size-6" />
+          <Menu aria-hidden className="size-5" />
         </button>
       </div>
       <Drawer open={open} onClose={() => setOpen(false)} title="RE:MOVE 메뉴">
@@ -82,17 +81,17 @@ export function Header() {
           <ul className="flex flex-col">
             {menu.map((m) => (
               <li key={m.href}>
-                <Link href={m.href} onClick={() => setOpen(false)} className="flex min-h-12 items-center border-b border-line text-[17px] font-semibold text-ink">
+                <Link href={m.href} onClick={() => setOpen(false)} className="flex min-h-12 items-center justify-between border-b border-black/10 text-[17px] font-semibold text-[#0b0b0b]">
                   {m.label}
                 </Link>
               </li>
             ))}
           </ul>
           <div className="mt-6 flex flex-col gap-2">
-            <ButtonLink href="/login#demo" size="lg" onClick={() => setOpen(false)}>
+            <ButtonLink href="/login#demo" size="lg" className="rounded-full" onClick={() => setOpen(false)}>
               체험하기
             </ButtonLink>
-            <ButtonLink href="/login" variant="secondary" size="lg" onClick={() => setOpen(false)}>
+            <ButtonLink href="/login" variant="secondary" size="lg" className="rounded-full" onClick={() => setOpen(false)}>
               로그인
             </ButtonLink>
           </div>

@@ -1,13 +1,14 @@
 # RE:MOVE — 로컬 통합 개발 환경
 #
 #   기본 서비스      : docker compose up -d --build
-#                     (frontend, backend, ai-server, postgres, redis)
-#   선택 AI 인프라   : docker compose --profile ai-infra up -d qdrant object-storage
+#                     (frontend, backend, worker, ai-server, postgres, redis, object-storage)
+#   선택 AI 인프라   : docker compose --profile ai-infra up -d qdrant
+#   지표 수집(선택)  : docker compose --profile observability up -d prometheus
 #   DB/Redis만 실행  : docker compose up -d postgres redis   (= yarn infra:up)
 #
 # 호스트 포트 정책
-#   - frontend(3000), backend(4000)만 127.0.0.1 에 바인딩한다.
-#   - ai-server, postgres, redis, qdrant, object-storage 는 내부 네트워크 전용이다.
+#   - frontend(3000), backend(4000), object-storage(9000: 브라우저 서명 URL 업로드)만 127.0.0.1 에 바인딩한다.
+#   - ai-server, worker, postgres, redis, qdrant, 지표 포트(9464)는 내부 네트워크 전용이다.
 #     로컬 디버깅이 필요하면 docker-compose.dev-ports.yml 을 추가로 지정한다(127.0.0.1 바인딩).
 #
 # 비밀 값은 루트 .env 에서 읽는다(.env.example 참고). 이 파일에 실제 비밀번호를 쓰지 않는다.
@@ -16,6 +17,23 @@ name: remove-platform
 
 x-restart: &restart
   restart: unless-stopped
+
+# STEP 07: backend(API)와 worker가 공유하는 비동기 파이프라인 설정
+# 내부 서비스 Token·저장소 키는 루트 .env에서만 주입한다(기본값 없음 → 누락 시 compose 오류).
+x-pipeline-env: &pipeline-env
+  AI_SERVER_URL: http://ai-server:8000
+  AI_INTERNAL_SERVICE_TOKEN: ${AI_INTERNAL_SERVICE_TOKEN:?AI_INTERNAL_SERVICE_TOKEN을 루트 .env에 설정하세요}
+  AI_QUEUE_NAME: ${AI_QUEUE_NAME:-remove-analysis}
+  AI_JOB_MAX_ATTEMPTS: ${AI_JOB_MAX_ATTEMPTS:-3}
+  AI_JOB_BACKOFF_MS: ${AI_JOB_BACKOFF_MS:-2000}
+  ENABLE_DEV_PIPELINE_CHECK: ${ENABLE_DEV_PIPELINE_CHECK:-false}
+  OBJECT_STORAGE_ENDPOINT: http://object-storage:9000
+  OBJECT_STORAGE_PUBLIC_ENDPOINT: ${OBJECT_STORAGE_PUBLIC_ENDPOINT:-http://localhost:9000}
+  OBJECT_STORAGE_BUCKET: ${OBJECT_STORAGE_BUCKET:-remove-private}
+  OBJECT_STORAGE_ACCESS_KEY: ${OBJECT_STORAGE_ROOT_USER:?OBJECT_STORAGE_ROOT_USER를 루트 .env에 설정하세요}
+  OBJECT_STORAGE_SECRET_KEY: ${OBJECT_STORAGE_ROOT_PASSWORD:?OBJECT_STORAGE_ROOT_PASSWORD를 루트 .env에 설정하세요}
+  METRICS_PORT: 9464
+  METRICS_HOST: 0.0.0.0
 
 services:
   # ── Data ───────────────────────────────────────────────
@@ -61,6 +79,14 @@ services:
       APP_ENV: ${APP_ENV:-development}
       APP_VERSION: ${APP_VERSION:-0.1.0}
       LOG_LEVEL: ${AI_LOG_LEVEL:-INFO}
+      # STEP 07: 내부 API(/internal/*)는 이 Token이 있어야만 열린다
+      AI_INTERNAL_SERVICE_TOKEN: ${AI_INTERNAL_SERVICE_TOKEN:?AI_INTERNAL_SERVICE_TOKEN을 루트 .env에 설정하세요}
+      AI_MAX_CONCURRENT_INFERENCES: ${AI_MAX_CONCURRENT_INFERENCES:-2}
+      AI_PIPELINE_CHECK_ENABLED: ${ENABLE_DEV_PIPELINE_CHECK:-false}
+      OBJECT_STORAGE_ENDPOINT: http://object-storage:9000
+      OBJECT_STORAGE_BUCKET: ${OBJECT_STORAGE_BUCKET:-remove-private}
+      OBJECT_STORAGE_ACCESS_KEY: ${OBJECT_STORAGE_ROOT_USER:?OBJECT_STORAGE_ROOT_USER를 루트 .env에 설정하세요}
+      OBJECT_STORAGE_SECRET_KEY: ${OBJECT_STORAGE_ROOT_PASSWORD:?OBJECT_STORAGE_ROOT_PASSWORD를 루트 .env에 설정하세요}
     networks: [remove-net]
 
   backend:
@@ -76,9 +102,19 @@ services:
       LOG_LEVEL: ${LOG_LEVEL:-info}
       SWAGGER_ENABLED: ${SWAGGER_ENABLED:-true}
       FRONTEND_URL: ${FRONTEND_URL:-http://localhost:3000}
-      AI_SERVER_URL: http://ai-server:8000
+      <<: *pipeline-env
       DATABASE_URL: postgresql://${POSTGRES_USER:-remove_dev}:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD를 루트 .env에 설정하세요}@postgres:5432/${POSTGRES_DB:-remove_db}?schema=public
       REDIS_URL: redis://redis:6379
+      # ── 인증 (STEP 05): 비밀 값은 루트 .env에서만 주입(기본값 없음 → 누락 시 compose 오류) ──
+      JWT_ACCESS_SECRET: ${JWT_ACCESS_SECRET:?JWT_ACCESS_SECRET를 루트 .env에 설정하세요}
+      CSRF_SECRET: ${CSRF_SECRET:?CSRF_SECRET를 루트 .env에 설정하세요}
+      # Docker 실행은 Redis 공유 요청 제한을 사용한다
+      RATE_LIMIT_STORE: redis
+      RATE_LIMIT_FAIL_MODE: ${RATE_LIMIT_FAIL_MODE:-closed}
+      # 로컬 http://localhost 접속이므로 Secure Cookie 미사용(NODE_ENV=production이면 env 검증이 거부)
+      AUTH_COOKIE_SECURE: ${AUTH_COOKIE_SECURE:-false}
+      PUBLIC_SIGNUP_ORGANIZATION_SLUG: ${PUBLIC_SIGNUP_ORGANIZATION_SLUG:-}
+      EXPOSE_DEV_INVITATION_TOKEN: ${EXPOSE_DEV_INVITATION_TOKEN:-false}
     ports:
       - "127.0.0.1:4000:4000"
     depends_on:
@@ -88,6 +124,42 @@ services:
         condition: service_healthy
       # AI 서버는 선택 의존성: 준비되지 않아도 backend는 기동한다(/health/ai 로 상태 확인).
       ai-server:
+        condition: service_started
+    networks: [remove-net]
+
+  # STEP 07: AI Worker — Outbox 발행, BullMQ 소비, FastAPI 호출, 결과 저장. 공개 포트 없음.
+  worker:
+    image: remove/backend:dev
+    <<: *restart
+    command: ["node", "dist/worker.main.js"]
+    environment:
+      NODE_ENV: ${NODE_ENV:-development}
+      APP_VERSION: ${APP_VERSION:-0.1.0}
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+      FRONTEND_URL: ${FRONTEND_URL:-http://localhost:3000}
+      <<: *pipeline-env
+      AI_WORKER_CONCURRENCY: ${AI_WORKER_CONCURRENCY:-2}
+      DATABASE_URL: postgresql://${POSTGRES_USER:-remove_dev}:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD를 루트 .env에 설정하세요}@postgres:5432/${POSTGRES_DB:-remove_db}?schema=public
+      REDIS_URL: redis://redis:6379
+      JWT_ACCESS_SECRET: ${JWT_ACCESS_SECRET:?JWT_ACCESS_SECRET를 루트 .env에 설정하세요}
+      CSRF_SECRET: ${CSRF_SECRET:?CSRF_SECRET를 루트 .env에 설정하세요}
+      RATE_LIMIT_STORE: redis
+      AUTH_COOKIE_SECURE: ${AUTH_COOKIE_SECURE:-false}
+    healthcheck:
+      # Worker는 HTTP API가 없으므로 내부 지표 리스너로 프로세스 응답을 확인한다
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:9464/metrics').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 15s
+      timeout: 3s
+      retries: 3
+      start_period: 20s
+    # SIGTERM 후 진행 중 작업을 마칠 시간
+    stop_grace_period: 40s
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      backend:
         condition: service_started
     networks: [remove-net]
 
@@ -131,9 +203,9 @@ services:
   # MinIO 커뮤니티 배포 중단(저장소 archived, Docker Hub 이미지 제거)으로
   # S3 호환 오픈소스 RustFS(Apache-2.0)를 로컬 개발용 Object Storage로 사용한다. (docs/12 참고)
   # 버킷은 기본 비공개이며, 원본 환자 영상 저장은 기본 활성화하지 않는다.
+  # STEP 07부터 기본 서비스(파일 업로드·분석 입력). 9000만 127.0.0.1에 바인딩(브라우저 서명 URL 업로드용).
   object-storage:
     image: rustfs/rustfs:1.1.0
-    profiles: ["ai-infra"]
     <<: *restart
     environment:
       RUSTFS_ADDRESS: 0.0.0.0:9000
@@ -143,11 +215,27 @@ services:
       RUSTFS_SECRET_KEY: ${OBJECT_STORAGE_ROOT_PASSWORD:?OBJECT_STORAGE_ROOT_PASSWORD를 루트 .env에 설정하세요}
     volumes:
       - object-storage-data:/data
+    ports:
+      - "127.0.0.1:9000:9000"
     healthcheck:
       test: ["CMD", "curl", "-fsS", "http://127.0.0.1:9000/health"]
       interval: 10s
       timeout: 5s
       retries: 10
+    networks: [remove-net]
+
+  # ── Observability (profile: observability) ─────────────
+  # backend·worker의 내부 지표(9464)를 수집한다. 웹 UI는 127.0.0.1:9090에만 바인딩한다.
+  prometheus:
+    image: prom/prometheus:v3.5.0
+    profiles: ["observability"]
+    <<: *restart
+    command: ["--config.file=/etc/prometheus/prometheus.yml", "--storage.tsdb.retention.time=3d"]
+    volumes:
+      - ./infra/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus-data:/prometheus
+    ports:
+      - "127.0.0.1:9090:9090"
     networks: [remove-net]
 
 networks:
@@ -159,3 +247,4 @@ volumes:
   redis-data:
   qdrant-data:
   object-storage-data:
+  prometheus-data:

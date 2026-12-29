@@ -1,0 +1,150 @@
+"""분석 실행 서비스.
+
+- 레지스트리에서 분석 유형의 엔진을 찾는다. 없는(미구현) 유형·비활성 엔진은 ENGINE_UNAVAILABLE(재시도 불가).
+- 동시 실행 수를 asyncio.Semaphore로 제한하고, 슬롯을 일정 시간 안에 얻지 못하면 503(재시도 가능).
+- 엔진 실행은 worker thread에서 수행하며 전체 실행에 timeout을 적용한다(초과 시 504, 재시도 가능).
+  주의: timeout이 나도 이미 시작된 CPU 연산 thread는 즉시 멈추지 않는다(docs/39 — 장시간 추론은 격리 프로세스로 확장).
+- 장애 시뮬레이션은 production이 아닌 환경에서만 허용한다.
+- 로그에는 jobId·attemptId·analysisType·소요 시간만 남기고 입력 좌표·파일 내용은 남기지 않는다.
+"""
+
+from __future__ import annotations
+
+import asyncio
+import logging
+import time
+from datetime import UTC, datetime
+
+from app.core.config import Settings
+from app.core.exceptions import AppError
+from app.core.metrics import AiMetrics
+from app.engines.base import AnalysisEngine, EngineInputError, EngineOutput
+from app.engines.registry import EngineRegistry
+from app.schemas.internal import (
+    AnalysisExecuteRequest,
+    AnalysisExecuteResponse,
+    AnalysisMetric,
+    EngineDescriptor,
+    ExecutionInfo,
+)
+from app.services.storage import StorageReader
+
+logger = logging.getLogger("app.inference")
+
+
+def _iso(ts: float) -> str:
+    return datetime.fromtimestamp(ts, UTC).isoformat(timespec="milliseconds").replace("+00:00", "Z")
+
+
+class InferenceService:
+    def __init__(
+        self, settings: Settings, registry: EngineRegistry, metrics: AiMetrics, storage: StorageReader
+    ) -> None:
+        self._settings = settings
+        self._registry = registry
+        self._metrics = metrics
+        self._storage = storage
+        self._semaphore = asyncio.Semaphore(settings.max_concurrent_executions)
+
+    def _fail(self, analysis_type: str, code: str) -> None:
+        self._metrics.execution_errors.labels(analysis_type, code).inc()
+
+    async def execute(self, req: AnalysisExecuteRequest) -> AnalysisExecuteResponse:
+        analysis_type = req.analysis_type
+        engine, available, _reason = self._registry.status(analysis_type)
+        if engine is None or not available:
+            self._metrics.execution_total.labels(analysis_type, "engine_unavailable").inc()
+            self._fail(analysis_type, "ENGINE_UNAVAILABLE")
+            raise AppError("ENGINE_UNAVAILABLE", status_code=422, retryable=False)
+
+        options = req.options
+        if options and options.simulation != "NONE" and not self._settings.failure_simulation_allowed:
+            raise AppError("INPUT_INVALID", status_code=422, retryable=False)
+
+        try:
+            await asyncio.wait_for(self._semaphore.acquire(), timeout=self._settings.concurrency_wait_seconds)
+        except TimeoutError as exc:
+            self._metrics.capacity_rejections.inc()
+            self._metrics.execution_total.labels(analysis_type, "capacity_exceeded").inc()
+            self._fail(analysis_type, "CAPACITY_EXCEEDED")
+            raise AppError("CAPACITY_EXCEEDED", status_code=503, retryable=True) from exc
+
+        started = time.time()
+        perf = time.perf_counter()
+        self._metrics.in_flight.inc()
+        outcome = "error"
+        error_code: str | None = None
+        try:
+            output = await asyncio.wait_for(self._run(req, engine), timeout=self._settings.inference_timeout_seconds)
+            outcome = "success"
+        except TimeoutError as exc:
+            outcome, error_code = "timeout", "INFERENCE_TIMEOUT"
+            raise AppError("INFERENCE_TIMEOUT", status_code=504, retryable=True) from exc
+        except EngineInputError as exc:
+            outcome, error_code = "input_invalid", "INPUT_INVALID"
+            raise AppError("INPUT_INVALID", status_code=422, retryable=False) from exc
+        except AppError as exc:
+            outcome, error_code = exc.code.lower(), exc.code
+            raise
+        finally:
+            elapsed = time.perf_counter() - perf
+            self._metrics.in_flight.dec()
+            self._metrics.execution_duration.labels(analysis_type).observe(elapsed)
+            self._metrics.execution_total.labels(analysis_type, outcome).inc()
+            if error_code:
+                self._fail(analysis_type, error_code)
+            self._semaphore.release()
+            logger.info(
+                "analysis_executed",
+                extra={
+                    "event": "ANALYSIS_EXECUTED" if outcome == "success" else "ANALYSIS_EXECUTION_FAILED",
+                    "requestId": req.request_id,
+                    "jobId": str(req.job_id),
+                    "attemptId": str(req.attempt_id),
+                    "analysisType": analysis_type,
+                    "status": outcome.upper(),
+                    "durationMs": round(elapsed * 1000, 3),
+                    "errorCode": error_code,
+                },
+            )
+
+        finished = time.time()
+        info = engine.info
+        return AnalysisExecuteResponse(
+            request_id=req.request_id,
+            job_id=req.job_id,
+            attempt_id=req.attempt_id,
+            analysis_type=analysis_type,
+            source=info.result_source,
+            engine=EngineDescriptor(
+                name=info.engine_name,
+                version=info.engine_version,
+                kind=info.kind,
+                model_name=info.model_name,
+                model_version=info.model_version,
+                device=self._settings.device,
+            ),
+            metrics=[AnalysisMetric(code=m.code, value=m.value, unit=m.unit) for m in output.metrics],  # type: ignore[arg-type]
+            quality_flags=output.quality_flags,
+            warnings=output.warnings,
+            execution=ExecutionInfo(
+                duration_ms=round((time.perf_counter() - perf) * 1000, 3),
+                started_at=_iso(started),
+                finished_at=_iso(finished),
+            ),
+        )
+
+    async def _run(self, req: AnalysisExecuteRequest, engine: AnalysisEngine) -> EngineOutput:
+        options = req.options
+        if options and options.simulation != "NONE":
+            if options.delay_ms:
+                await asyncio.sleep(options.delay_ms / 1000)
+            if options.simulation == "TRANSIENT_ERROR":
+                raise AppError("SIMULATED_TRANSIENT_FAILURE", status_code=503, retryable=True)
+            if options.simulation == "PERMANENT_ERROR":
+                raise AppError("SIMULATED_PERMANENT_FAILURE", status_code=422, retryable=False)
+
+        file_bytes: bytes | None = None
+        if req.input_file is not None:
+            file_bytes = await asyncio.to_thread(self._storage.read_verified, req.input_file, str(req.organization_id))
+        return await asyncio.to_thread(engine.run, req.input, file_bytes)

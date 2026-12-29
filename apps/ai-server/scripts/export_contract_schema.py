@@ -18,21 +18,24 @@ ROOT = Path(__file__).resolve().parents[3]
 OUTPUT = ROOT / "packages" / "shared-types" / "contracts" / "ai-contract.schema.json"
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from app.schemas.contracts import CONTRACT_MODELS, CONTRACT_VERSION  # noqa: E402
+from app.schemas.contracts import CONTRACT_VERSION  # noqa: E402
+from app.schemas.internal import ANALYSIS_SCHEMA_VERSION  # noqa: E402
+from app.schemas.registry import ALL_CONTRACT_MODELS  # noqa: E402
 
 
 def build_schema() -> dict:
     _, top = models_json_schema(
-        [(model, "validation") for model in CONTRACT_MODELS.values()],
+        [(model, "validation") for model in ALL_CONTRACT_MODELS.values()],
         ref_template="#/$defs/{model}",
     )
     return {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "$id": "https://remove.local/schemas/ai-contract.schema.json",
         "title": "RE:MOVE AI data contract",
-        "description": "Generated from apps/ai-server/app/schemas/contracts.py — do not edit by hand.",
+        "description": "Generated from apps/ai-server/app/schemas/{contracts,internal}.py — do not edit by hand.",
         "x-contract-version": CONTRACT_VERSION,
-        "x-models": sorted(CONTRACT_MODELS),
+        "x-analysis-schema-version": ANALYSIS_SCHEMA_VERSION,
+        "x-models": sorted(ALL_CONTRACT_MODELS),
         "$defs": top["$defs"],
     }
 

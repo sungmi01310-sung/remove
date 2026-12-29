@@ -1,4 +1,8 @@
 import { expect, test } from "@playwright/test";
+import { useDemoMode } from "./demo";
+
+// 시연 모드 시나리오: 보호 화면을 직접 여는 테스트는 데모 세션이 필요하다(실제 인증은 auth.spec.ts)
+test.beforeEach(async ({ page }) => useDemoMode(page, "PATIENT"));
 
 test.describe("모바일 (390px)", () => {
   test("공개 헤더 메뉴 버튼과 Drawer 접근성", async ({ page }) => {

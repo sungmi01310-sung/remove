@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
 import { PageHeader } from "@/components/layout/page-header";
+import { ModeSwitch } from "@/components/layout/shell-mode";
 import { ButtonLink } from "@/components/ui/button";
 import { DemoBadge } from "@/components/ui/demo-notice";
+import { EmptyState } from "@/components/ui/empty-state";
 import { StatusBadge } from "@/components/ui/status-badge";
+import { PatientDetailRoute } from "@/features/rehab/routes";
 import { PatientDemoNotice, PatientDetailTabs } from "@/features/therapist/patient-detail-tabs";
 import { demoPatients } from "@/mocks/patients";
 import { repositories } from "@/repositories";
@@ -15,11 +17,26 @@ export function generateStaticParams() {
   return demoPatients.map((p) => ({ id: p.id }));
 }
 
+/** 시연 모드: 가상 환자 상세(STEP 04). 실제 모드: 경로의 환자 ID로 실제 API 조회(PatientDetailRoute). */
 export default async function PatientDetailPage({ params }: PageProps<"/therapist/patients/[id]">) {
   const { id } = await params;
+  return (
+    <ModeSwitch
+      demo={<DemoPatientDetail id={id} />}
+      auth={
+        <>
+          <PageHeader title="환자 상세" breadcrumb={[{ label: "담당 환자", href: "/therapist/patients" }, { label: "상세" }]} />
+          <PatientDetailRoute />
+        </>
+      }
+    />
+  );
+}
+
+async function DemoPatientDetail({ id }: { id: string }) {
   const r = repositories;
   const patient = await r.patients.get(id);
-  if (!patient) notFound();
+  if (!patient) return <EmptyState title="시연 데이터에 없는 환자입니다" description="시연 모드에서는 가상 환자만 볼 수 있습니다." action={<ButtonLink href="/therapist/patients" size="sm">환자 목록</ButtonLink>} />;
   const [posture, sessions, gait, consultations, notes, plans, reports, schedules, feedback, templates] = await Promise.all([
     r.assessments.listPosture(id), r.motion.listSessions(id), r.gait.list(id), r.consultations.list(), r.consultations.listNotes(), r.plans.list({ patientId: id }), r.reports.list(id), r.schedules.list({ patientId: id }), r.schedules.feedback(id), r.plans.listTemplates(),
   ]);

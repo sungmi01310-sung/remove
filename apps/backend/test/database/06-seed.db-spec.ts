@@ -17,7 +17,7 @@ describe('Seed (가상 데모 데이터)', () => {
     const first = await seed(prisma);
     const second = await seed(prisma);
     expect(second).toEqual(first);
-    expect(first.organizations).toBe(2);
+    expect(first.organizations).toBe(3); // 기관 A·B + 공개 가입 기관(demo-personal)
     expect(first.patients).toBeGreaterThanOrEqual(5);
     expect(first.therapists).toBeGreaterThanOrEqual(2);
   });

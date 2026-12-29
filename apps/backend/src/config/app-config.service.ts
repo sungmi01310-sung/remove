@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import type { EnvironmentVariables } from './env.validation.js';
+import { parseDurationSeconds, type EnvironmentVariables } from './env.validation.js';
 
 /** 타입이 보장된 설정 접근자. 비밀 값은 필요한 모듈에서만 직접 읽는다. */
 @Injectable()
@@ -49,5 +49,139 @@ export class AppConfigService {
   }
   get redisUrl(): string {
     return this.config.get('REDIS_URL', { infer: true });
+  }
+  // ── 인증 (STEP 05) ──
+  get jwtAccessSecret(): string {
+    return this.config.get('JWT_ACCESS_SECRET', { infer: true });
+  }
+  get csrfSecret(): string {
+    return this.config.get('CSRF_SECRET', { infer: true });
+  }
+  get accessTokenTtlSeconds(): number {
+    return parseDurationSeconds(this.config.get('JWT_ACCESS_TTL', { infer: true }));
+  }
+  get jwtIssuer(): string {
+    return this.config.get('JWT_ISSUER', { infer: true });
+  }
+  get jwtAudience(): string {
+    return this.config.get('JWT_AUDIENCE', { infer: true });
+  }
+  get sessionTtlMs(): number {
+    return this.config.get('SESSION_TTL_DAYS', { infer: true }) * 86_400_000;
+  }
+  get cookieSecure(): boolean {
+    return this.config.get('AUTH_COOKIE_SECURE', { infer: true }) === true;
+  }
+  get cookieSameSite(): 'lax' | 'strict' | 'none' {
+    return this.config.get('AUTH_COOKIE_SAME_SITE', { infer: true });
+  }
+  get cookieDomain(): string | undefined {
+    return this.config.get('AUTH_COOKIE_DOMAIN', { infer: true }) || undefined;
+  }
+  get rateLimitStore(): 'redis' | 'memory' {
+    return this.config.get('RATE_LIMIT_STORE', { infer: true }) ?? 'memory';
+  }
+  get rateLimitFailMode(): 'closed' | 'open' {
+    return this.config.get('RATE_LIMIT_FAIL_MODE', { infer: true });
+  }
+  get rateLimitTtlSeconds(): number {
+    return this.config.get('RATE_LIMIT_TTL', { infer: true });
+  }
+  get rateLimitMax(): number {
+    return this.config.get('RATE_LIMIT_MAX', { infer: true });
+  }
+  get loginMaxFailures(): number {
+    return this.config.get('LOGIN_MAX_FAILURES', { infer: true });
+  }
+  get loginFailureWindowSeconds(): number {
+    return this.config.get('LOGIN_FAILURE_WINDOW', { infer: true });
+  }
+  get trustProxy(): number {
+    return this.config.get('TRUST_PROXY', { infer: true });
+  }
+  get publicSignupOrganizationSlug(): string | undefined {
+    return this.config.get('PUBLIC_SIGNUP_ORGANIZATION_SLUG', { infer: true }) || undefined;
+  }
+  get invitationTtlMs(): number {
+    return this.config.get('INVITATION_TTL_HOURS', { infer: true }) * 3_600_000;
+  }
+  /** 테스트용 고정 시각(production에서는 env 검증 단계에서 거부) */
+  get fixedNow(): Date | null {
+    const v = this.config.get('APP_FIXED_NOW', { infer: true });
+    return v && !this.isProduction ? new Date(v) : null;
+  }
+
+  // ── STEP 07 비동기 AI 파이프라인 ──
+  /** 내부 서비스 Token. Worker의 FastAPI 호출에서만 사용한다(로그·응답 출력 금지) */
+  get aiInternalServiceToken(): string | undefined {
+    return this.config.get('AI_INTERNAL_SERVICE_TOKEN', { infer: true }) || undefined;
+  }
+  get aiInferenceTimeoutMs(): number {
+    return this.config.get('AI_INFERENCE_TIMEOUT_MS', { infer: true });
+  }
+  get aiQueueName(): string {
+    return this.config.get('AI_QUEUE_NAME', { infer: true });
+  }
+  get aiJobMaxAttempts(): number {
+    return this.config.get('AI_JOB_MAX_ATTEMPTS', { infer: true });
+  }
+  get aiJobBackoffMs(): number {
+    return this.config.get('AI_JOB_BACKOFF_MS', { infer: true });
+  }
+  get aiWorkerConcurrency(): number {
+    return this.config.get('AI_WORKER_CONCURRENCY', { infer: true });
+  }
+  get aiJobLeaseMs(): number {
+    return this.config.get('AI_JOB_LEASE_MS', { infer: true });
+  }
+  get aiJobRequeueAfterMs(): number {
+    return this.config.get('AI_JOB_REQUEUE_AFTER_MS', { infer: true });
+  }
+  get outboxPollIntervalMs(): number {
+    return this.config.get('OUTBOX_POLL_INTERVAL_MS', { infer: true });
+  }
+  /** 개발·테스트 전용 PIPELINE_CHECK (production에서는 env 검증이 true를 거부) */
+  get devPipelineCheckEnabled(): boolean {
+    return this.config.get('ENABLE_DEV_PIPELINE_CHECK', { infer: true }) === true && !this.isProduction;
+  }
+  get metricsPort(): number | undefined {
+    return this.config.get('METRICS_PORT', { infer: true }) ?? undefined;
+  }
+  get metricsHost(): string {
+    return this.config.get('METRICS_HOST', { infer: true });
+  }
+  get storage(): {
+    endpoint: string;
+    publicEndpoint: string;
+    region: string;
+    bucket: string;
+    accessKeyId: string;
+    secretAccessKey: string;
+  } | null {
+    const endpoint = this.config.get('OBJECT_STORAGE_ENDPOINT', { infer: true });
+    const accessKeyId = this.config.get('OBJECT_STORAGE_ACCESS_KEY', { infer: true });
+    const secretAccessKey = this.config.get('OBJECT_STORAGE_SECRET_KEY', { infer: true });
+    if (!endpoint || !accessKeyId || !secretAccessKey) return null;
+    return {
+      endpoint: endpoint.replace(/\/+$/, ''),
+      publicEndpoint: (this.config.get('OBJECT_STORAGE_PUBLIC_ENDPOINT', { infer: true }) || endpoint).replace(/\/+$/, ''),
+      region: this.config.get('OBJECT_STORAGE_REGION', { infer: true }),
+      bucket: this.config.get('OBJECT_STORAGE_BUCKET', { infer: true }),
+      accessKeyId,
+      secretAccessKey,
+    };
+  }
+  get storageBucket(): string {
+    return this.config.get('OBJECT_STORAGE_BUCKET', { infer: true });
+  }
+  get fileUploadUrlTtlSeconds(): number {
+    return this.config.get('FILE_UPLOAD_URL_TTL_SECONDS', { infer: true });
+  }
+  get fileMaxAnalysisInputBytes(): number {
+    return this.config.get('FILE_MAX_ANALYSIS_INPUT_BYTES', { infer: true });
+  }
+
+  get exposeDevInvitationToken(): boolean {
+    return this.config.get('EXPOSE_DEV_INVITATION_TOKEN', { infer: true }) === true && !this.isProduction;
   }
 }

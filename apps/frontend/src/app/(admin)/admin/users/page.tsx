@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import { PageHeader } from "@/components/layout/page-header";
 import { Badge } from "@/components/ui/badge";
 import { DemoBadge } from "@/components/ui/demo-notice";
+import { ModeSwitch } from "@/components/layout/shell-mode";
 import { IntegrationPending } from "@/components/ui/integration-pending";
+import { AdminMembers } from "@/features/admin/admin-members";
 import { repositories } from "@/repositories";
 import { formatDateTime } from "@/utils/format";
 
@@ -13,6 +15,14 @@ const ST = { ACTIVE: { l: "활성", t: "success" }, INACTIVE: { l: "비활성", 
 export default async function UsersPage() {
   const users = await repositories.admin.users();
   return (
+    <ModeSwitch
+      auth={
+        <>
+          <PageHeader title="사용자 관리" description="소속 기관의 구성원과 치료사 초대를 관리합니다(실제 데이터)." />
+          <AdminMembers />
+        </>
+      }
+      demo={
     <>
       <PageHeader title="사용자 관리" description="계정 메타데이터만 표시합니다. 이메일은 예약 도메인(example.test)의 시연 주소입니다." badges={<DemoBadge />} />
       <div role="region" aria-label="사용자 표" tabIndex={0} className="overflow-x-auto rounded-lg border border-line bg-surface">
@@ -33,7 +43,9 @@ export default async function UsersPage() {
           </tbody>
         </table>
       </div>
-      <IntegrationPending className="mt-5" title="초대·역할 변경·비활성화" step="STEP 05">파괴적 작업은 사유 입력과 확인 대화상자를 거치며 감사 로그에 남도록 설계되어 있습니다.</IntegrationPending>
+      <IntegrationPending className="mt-5" title="초대·비활성화" step="실제 로그인">관리자 계정으로 로그인하면 실제 구성원 관리와 치료사 초대를 사용할 수 있습니다.</IntegrationPending>
     </>
+      }
+    />
   );
 }

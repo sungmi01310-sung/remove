@@ -33,12 +33,20 @@ export function createFactory(prisma: PrismaClient) {
     });
   }
 
+  /** 운동 헤드(STEP 06) + 발행된 버전 1개 */
   async function template(organizationId: string, createdByUserId: string) {
+    const code = `TEST_${tag().toUpperCase().replace(/[^A-Z0-9]/g, 'X')}`;
+    const head = await prisma.exercise.create({
+      data: { organizationId, code, title: 'Test template', category: 'UPPER_BODY', bodyRegion: 'ELBOW', status: 'PUBLISHED', latestPublishedVersion: 1 },
+    });
     return prisma.exerciseTemplate.create({
       data: {
         organizationId,
+        exerciseId: head.id,
+        versionStatus: 'PUBLISHED',
+        publishedAt: new Date(),
         createdByUserId,
-        exerciseCode: `TEST_${tag().toUpperCase().replace(/[^A-Z0-9]/g, 'X')}`,
+        exerciseCode: code,
         name: 'Test template',
         category: 'UPPER_BODY',
         analysisType: 'REPETITION_COUNT',

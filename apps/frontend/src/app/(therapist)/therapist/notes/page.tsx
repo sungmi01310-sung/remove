@@ -1,3 +1,5 @@
+import { ModeSwitch } from "@/components/layout/shell-mode";
+import { PendingFeature } from "@/features/rehab/pending-feature";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PageHeader } from "@/components/layout/page-header";
@@ -8,7 +10,7 @@ import { formatDateTime } from "@/utils/format";
 
 export const metadata: Metadata = { title: "AI 치료 일지" };
 
-export default async function NotesPage() {
+async function DemoNotesPage() {
   const notes = await repositories.consultations.listNotes();
   return (
     <>
@@ -27,4 +29,9 @@ export default async function NotesPage() {
       </ul>
     </>
   );
+}
+
+/** 시연 모드: STEP 04 가상 화면 · 실제 인증 모드: 개발 예정 안내(가상 결과 미표시) */
+export default function NotesPage() {
+  return <ModeSwitch demo={<DemoNotesPage />} auth={<><PageHeader title="AI 치료 일지" /><PendingFeature title="AI 치료 일지" step="STEP 15" description="LLM 기반 치료 기록 초안 생성은 아직 연결되지 않았습니다." /></>} />;
 }

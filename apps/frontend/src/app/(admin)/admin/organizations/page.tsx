@@ -1,3 +1,5 @@
+import { ModeSwitch } from "@/components/layout/shell-mode";
+import { PendingFeature } from "@/features/rehab/pending-feature";
 import type { Metadata } from "next";
 import { PageHeader } from "@/components/layout/page-header";
 import { Badge } from "@/components/ui/badge";
@@ -7,7 +9,7 @@ import { formatDate } from "@/utils/format";
 
 export const metadata: Metadata = { title: "기관 관리" };
 
-export default async function OrganizationsPage() {
+async function DemoOrganizationsPage() {
   const orgs = await repositories.admin.organizations();
   return (
     <>
@@ -31,4 +33,9 @@ export default async function OrganizationsPage() {
       </div>
     </>
   );
+}
+
+/** 시연 모드: STEP 04 가상 화면 · 실제 인증 모드: 개발 예정 안내(가상 결과 미표시) */
+export default function OrganizationsPage() {
+  return <ModeSwitch demo={<DemoOrganizationsPage />} auth={<><PageHeader title="기관 관리" /><PendingFeature title="기관 관리" step="향후 단계" description="플랫폼 수준의 기관 등록·관리는 아직 구현되지 않았습니다. 현재 기관 정보·구성원은 운영 요약과 사용자 관리에서 확인합니다." links={[{"href":"/admin","label":"운영 요약"},{"href":"/admin/users","label":"사용자 관리"}]} /></>} />;
 }

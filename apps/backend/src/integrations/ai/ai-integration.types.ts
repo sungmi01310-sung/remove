@@ -6,11 +6,12 @@ export interface AiLivenessPayload {
   timestamp: string;
 }
 
-export type AiFailureReason = 'TIMEOUT' | 'CONNECTION_FAILED' | 'UNEXPECTED_RESPONSE';
+/** CANCELLED: 호출자가 AbortSignal로 중단(작업 취소). INVALID_OUTPUT: 응답이 계약과 다름(STEP 07) */
+export type AiFailureReason = 'TIMEOUT' | 'CONNECTION_FAILED' | 'UNEXPECTED_RESPONSE' | 'CANCELLED' | 'INVALID_OUTPUT';
 
 export type AiHealthResult =
   | { ok: true; version: string; latencyMs: number }
-  | { ok: false; reason: AiFailureReason; latencyMs: number };
+  | { ok: false; reason: 'TIMEOUT' | 'CONNECTION_FAILED' | 'UNEXPECTED_RESPONSE'; latencyMs: number };
 
 export interface AiRequestOptions {
   method?: 'GET' | 'POST';
@@ -18,6 +19,10 @@ export interface AiRequestOptions {
   /** 요청 추적용 ID. FastAPI로 X-Request-Id 헤더로 전달한다. */
   requestId: string;
   timeoutMs?: number;
+  /** true면 내부 서비스 Token(Bearer)을 붙인다 — /internal/* 경로 전용 */
+  internal?: boolean;
+  /** 호출자 취소 신호(작업 취소 시 진행 중 HTTP 요청을 중단) */
+  signal?: AbortSignal;
 }
 
 /** AI 서버 호출 실패. 외부 응답에는 사용하지 않고 내부 분기·로그용으로만 사용한다. */
@@ -25,8 +30,12 @@ export class AiServerError extends Error {
   constructor(
     readonly reason: AiFailureReason,
     readonly httpStatus?: number,
+    /** FastAPI 오류 본문의 error.code (예: INFERENCE_TIMEOUT, ENGINE_UNAVAILABLE) */
+    readonly code?: string,
+    /** FastAPI 오류 본문의 error.retryable (AI 실행 오류에만 존재) */
+    readonly retryable?: boolean,
   ) {
-    super(`AI server request failed: ${reason}`);
+    super(`AI server request failed: ${reason}${code ? ` (${code})` : ''}`);
     this.name = 'AiServerError';
   }
 }

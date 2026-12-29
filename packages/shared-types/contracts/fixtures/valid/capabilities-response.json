@@ -1,0 +1,31 @@
+{
+  "model": "CapabilitiesResponse",
+  "description": "미구현 분석 유형은 엔진 없이 available=false로 보고한다",
+  "payload": {
+    "schemaVersion": "1.0",
+    "service": "remove-ai-server",
+    "version": "0.1.0",
+    "device": "cpu",
+    "maxConcurrentExecutions": 2,
+    "capabilities": [
+      {
+        "type": "PIPELINE_CHECK",
+        "available": true,
+        "unavailableReason": null,
+        "engineName": "numpy-geometry-check",
+        "engineVersion": "1.0.0",
+        "engineKind": "NUMERIC_CHECK",
+        "requiresStorage": false
+      },
+      {
+        "type": "POSTURE_ANALYSIS",
+        "available": false,
+        "unavailableReason": "NOT_IMPLEMENTED",
+        "engineName": null,
+        "engineVersion": null,
+        "engineKind": null,
+        "requiresStorage": false
+      }
+    ]
+  }
+}

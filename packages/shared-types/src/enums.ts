@@ -17,9 +17,9 @@ export const CONSENT_STATUSES = e(['GRANTED', 'REVOKED']);
 export const ASSESSMENT_TYPES = e(['POSTURE', 'GAIT', 'MOTION']);
 export const ASSESSMENT_STATUSES = e(['PENDING', 'PROCESSING', 'COMPLETED', 'FAILED', 'CANCELLED']);
 export const CAPTURE_DIRECTIONS = e(['FRONT', 'SIDE', 'BACK']);
-export const REHAB_PLAN_STATUSES = e(['DRAFT', 'ACTIVE', 'COMPLETED', 'CANCELLED', 'SUPERSEDED']);
+export const REHAB_PLAN_STATUSES = e(['DRAFT', 'ACTIVE', 'COMPLETED', 'CANCELLED', 'SUPERSEDED', 'PAUSED']);
 export const MOTION_SESSION_STATUSES = e(['CREATED', 'IN_PROGRESS', 'COMPLETED', 'FAILED', 'CANCELLED']);
-export const EXERCISE_CATEGORIES = e(['UPPER_BODY', 'LOWER_BODY', 'BALANCE', 'MOBILITY', 'OTHER']);
+export const EXERCISE_CATEGORIES = e(['UPPER_BODY', 'LOWER_BODY', 'BALANCE', 'MOBILITY', 'OTHER', 'STRETCHING', 'STRENGTHENING', 'GAIT', 'POSTURE']);
 export const EXERCISE_ANALYSIS_TYPES = e(['REPETITION_COUNT', 'HOLD_DURATION', 'GAIT_SEQUENCE']);
 export const THERAPY_NOTE_STATUSES = e(['DRAFT', 'PENDING_REVIEW', 'APPROVED', 'REJECTED', 'SUPERSEDED']);
 export const AI_JOB_TYPES = e([
@@ -30,8 +30,16 @@ export const AI_JOB_TYPES = e([
   'NOTE_GENERATION',
   'KNOWLEDGE_INDEXING',
   'REPORT_GENERATION',
+  /** STEP 07: 비동기 파이프라인 연결 검증(개발·테스트 전용, 환자 데이터 없음) */
+  'PIPELINE_CHECK',
 ]);
-export const AI_JOB_STATUSES = e(['QUEUED', 'RUNNING', 'SUCCEEDED', 'FAILED', 'CANCELLED']);
+/** STEP 07: RUNNING = 문서상 PROCESSING, SUCCEEDED = 문서상 COMPLETED */
+export const AI_JOB_STATUSES = e(['QUEUED', 'RUNNING', 'SUCCEEDED', 'FAILED', 'CANCELLED', 'PENDING', 'RETRYING', 'CANCEL_REQUESTED']);
+export const MEDIA_PURPOSES = e(['EXERCISE_MEDIA', 'ANALYSIS_INPUT', 'ANALYSIS_ARTIFACT', 'AUDIO_RECORDING', 'RAG_DOCUMENT', 'REPORT', 'DIAGNOSTIC_TEST']);
+export const MEDIA_ASSET_STATUSES = e(['PENDING_UPLOAD', 'READY', 'REJECTED', 'DELETE_PENDING', 'DELETED', 'VERIFYING']);
+/** API 응답용 결과 출처(DB enum 아님): SYNTHETIC_TEST = pipeline_check_results, PATIENT_DATA = analysis_results */
+export const ANALYSIS_RESULT_SOURCES = e(['SYNTHETIC_TEST', 'PATIENT_DATA']);
+export const OUTBOX_STATUSES = e(['PENDING', 'PUBLISHED', 'FAILED']);
 export const MODEL_TYPES = e(['POSE_ESTIMATION', 'MOTION_CLASSIFICATION', 'SPEECH_RECOGNITION', 'EMBEDDING', 'LLM', 'RERANKER']);
 /** VALIDATED = 내부 테스트 통과만 의미(임상 검증·인증 아님) */
 export const MODEL_STATUSES = e(['EXPERIMENTAL', 'VALIDATED', 'RETIRED']);
@@ -68,7 +76,79 @@ export const AUDIT_ACTIONS = e([
   'CONSENT_REVOKE',
   'DELETION_REQUEST',
   'ROLE_CHANGE',
+  // STEP 05 인증 이벤트 (LOGIN = 로그인 성공)
+  'USER_REGISTERED',
+  'LOGOUT',
+  'LOGOUT_ALL',
+  'TOKEN_REFRESHED',
+  'REFRESH_TOKEN_REUSE_DETECTED',
+  'SESSION_REVOKED',
+  'PASSWORD_CHANGED',
+  'PROFILE_UPDATED',
+  'MEMBERSHIP_CHANGED',
+  'ORGANIZATION_SWITCHED',
+  'INVITATION_CREATED',
+  'INVITATION_ACCEPTED',
+  // STEP 06 환자 관리·재활 이벤트
+  'PATIENT_REGISTERED',
+  'PATIENT_UPDATED',
+  'PATIENT_STATUS_CHANGED',
+  'CARE_ASSIGNMENT_CREATED',
+  'CARE_ASSIGNMENT_ENDED',
+  'ASSESSMENT_CREATED',
+  'ASSESSMENT_UPDATED',
+  'ASSESSMENT_FINALIZED',
+  'REHAB_GOAL_CREATED',
+  'REHAB_GOAL_UPDATED',
+  'REHAB_PLAN_CREATED',
+  'REHAB_PLAN_UPDATED',
+  'REHAB_PLAN_ACTIVATED',
+  'REHAB_PLAN_PAUSED',
+  'REHAB_PLAN_RESUMED',
+  'REHAB_PLAN_COMPLETED',
+  'REHAB_PLAN_CANCELLED',
+  'REHAB_TEMPLATE_CHANGED',
+  'EXERCISE_CREATED',
+  'EXERCISE_UPDATED',
+  'EXERCISE_PUBLISHED',
+  'EXERCISE_ARCHIVED',
+  'EXERCISE_SESSION_STARTED',
+  'EXERCISE_SESSION_COMPLETED',
+  'EXERCISE_SESSION_ABORTED',
+  'EXERCISE_SCHEDULE_SKIPPED',
+  'CHECK_IN_RECORDED',
+  'FEEDBACK_CREATED',
+  'FEEDBACK_PUBLISHED',
+  'CONSENT_CHANGED',
+  // STEP 07 AI 작업·파일
+  'AI_JOB_REQUESTED',
+  'AI_JOB_CANCEL_REQUESTED',
+  'AI_RESULT_VIEWED',
+  'FILE_UPLOAD_REQUESTED',
+  'FILE_UPLOAD_COMPLETED',
+  'FILE_UPLOAD_REJECTED',
+  'FILE_DOWNLOADED',
+  'FILE_DELETE_REQUESTED',
 ]);
+export const AUDIT_RESULTS = e(['SUCCESS', 'FAILURE']);
+
+// ── STEP 06 ──
+export const PATIENT_STATUSES = e(['ACTIVE', 'ON_HOLD', 'DISCHARGED', 'ARCHIVED']);
+export const BODY_REGIONS = e(['NECK', 'SHOULDER', 'ELBOW', 'WRIST', 'BACK', 'HIP', 'KNEE', 'ANKLE', 'FULL_BODY']);
+export const EXERCISE_STATUSES = e(['DRAFT', 'PUBLISHED', 'ARCHIVED']);
+export const EXERCISE_VERSION_STATUSES = e(['DRAFT', 'PUBLISHED']);
+export const EXERCISE_TARGET_TYPES = e(['REPETITION', 'DURATION', 'MANUAL']);
+export const CLINICAL_ASSESSMENT_TYPES = e(['INITIAL', 'FOLLOW_UP', 'FINAL']);
+export const CLINICAL_ASSESSMENT_STATUSES = e(['DRAFT', 'FINALIZED', 'SUPERSEDED']);
+export const RECORD_VISIBILITIES = e(['INTERNAL', 'PATIENT_VISIBLE']);
+export const REHAB_GOAL_STATUSES = e(['NOT_STARTED', 'IN_PROGRESS', 'ACHIEVED', 'ON_HOLD', 'CANCELLED']);
+export const EXERCISE_SCHEDULE_STATUSES = e(['SCHEDULED', 'IN_PROGRESS', 'COMPLETED', 'PARTIALLY_COMPLETED', 'SKIPPED', 'CANCELLED']);
+export const EXERCISE_SESSION_STATUSES = e(['IN_PROGRESS', 'COMPLETED', 'ABORTED']);
+export const RECORD_SOURCES = e(['MANUAL', 'AI']);
+export const PERFORMANCE_STATUSES = e(['COMPLETED', 'PARTIAL', 'SKIPPED', 'ABORTED']);
+export const FEEDBACK_STATUSES = e(['DRAFT', 'PUBLISHED']);
+export const TEMPLATE_STATUSES = e(['ACTIVE', 'ARCHIVED']);
+export const ANALYSIS_REVIEW_STATUSES = e(['NOT_REVIEWED', 'REVIEWED', 'REJECTED']);
 
 export type UserRole = (typeof USER_ROLES)[number];
 export type UserStatus = (typeof USER_STATUSES)[number];
@@ -86,6 +166,10 @@ export type ExerciseAnalysisType = (typeof EXERCISE_ANALYSIS_TYPES)[number];
 export type TherapyNoteStatus = (typeof THERAPY_NOTE_STATUSES)[number];
 export type AIJobType = (typeof AI_JOB_TYPES)[number];
 export type AIJobStatus = (typeof AI_JOB_STATUSES)[number];
+export type MediaPurpose = (typeof MEDIA_PURPOSES)[number];
+export type MediaAssetStatus = (typeof MEDIA_ASSET_STATUSES)[number];
+export type AnalysisResultSource = (typeof ANALYSIS_RESULT_SOURCES)[number];
+export type OutboxStatus = (typeof OUTBOX_STATUSES)[number];
 export type ModelType = (typeof MODEL_TYPES)[number];
 export type ModelStatus = (typeof MODEL_STATUSES)[number];
 export type ModelOrigin = (typeof MODEL_ORIGINS)[number];
@@ -108,6 +192,23 @@ export type ProcessingStatus = (typeof PROCESSING_STATUSES)[number];
 export type TranscriptOrigin = (typeof TRANSCRIPT_ORIGINS)[number];
 export type ScheduleStatus = (typeof SCHEDULE_STATUSES)[number];
 export type AuditAction = (typeof AUDIT_ACTIONS)[number];
+export type AuditResult = (typeof AUDIT_RESULTS)[number];
+export type PatientStatus = (typeof PATIENT_STATUSES)[number];
+export type BodyRegion = (typeof BODY_REGIONS)[number];
+export type ExerciseStatus = (typeof EXERCISE_STATUSES)[number];
+export type ExerciseVersionStatus = (typeof EXERCISE_VERSION_STATUSES)[number];
+export type ExerciseTargetType = (typeof EXERCISE_TARGET_TYPES)[number];
+export type ClinicalAssessmentType = (typeof CLINICAL_ASSESSMENT_TYPES)[number];
+export type ClinicalAssessmentStatus = (typeof CLINICAL_ASSESSMENT_STATUSES)[number];
+export type RecordVisibility = (typeof RECORD_VISIBILITIES)[number];
+export type RehabGoalStatus = (typeof REHAB_GOAL_STATUSES)[number];
+export type ExerciseScheduleStatus = (typeof EXERCISE_SCHEDULE_STATUSES)[number];
+export type ExerciseSessionStatus = (typeof EXERCISE_SESSION_STATUSES)[number];
+export type RecordSource = (typeof RECORD_SOURCES)[number];
+export type PerformanceStatus = (typeof PERFORMANCE_STATUSES)[number];
+export type FeedbackStatus = (typeof FEEDBACK_STATUSES)[number];
+export type TemplateStatus = (typeof TEMPLATE_STATUSES)[number];
+export type AnalysisReviewStatus = (typeof ANALYSIS_REVIEW_STATUSES)[number];
 
 /** Prisma enum 이름 ↔ API 단위 표기 */
 export const MEASUREMENT_UNIT_FROM_PRISMA = {

@@ -1,3 +1,5 @@
+import { ModeSwitch } from "@/components/layout/shell-mode";
+import { PendingFeature } from "@/features/rehab/pending-feature";
 import type { Metadata } from "next";
 import { PageHeader } from "@/components/layout/page-header";
 import { Badge } from "@/components/ui/badge";
@@ -11,7 +13,7 @@ import { formatDate } from "@/utils/format";
 export const metadata: Metadata = { title: "지식 자료" };
 const AUD = { THERAPIST: "치료사", PATIENT: "환자", ALL: "전체" } as const;
 
-export default async function KnowledgePage() {
+async function DemoKnowledgePage() {
   const [threads, documents] = await Promise.all([repositories.knowledge.threads(), repositories.knowledge.documents()]);
   return (
     <>
@@ -38,4 +40,9 @@ export default async function KnowledgePage() {
       </Panel>
     </>
   );
+}
+
+/** 시연 모드: STEP 04 가상 화면 · 실제 인증 모드: 개발 예정 안내(가상 결과 미표시) */
+export default function KnowledgePage() {
+  return <ModeSwitch demo={<DemoKnowledgePage />} auth={<><PageHeader title="지식 자료(RAG)" /><PendingFeature title="지식 자료(RAG)" step="STEP 16" description="지식 문서 업로드·색인·검색은 아직 연결되지 않았습니다." /></>} />;
 }

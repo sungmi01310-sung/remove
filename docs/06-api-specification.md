@@ -679,3 +679,7 @@ stateDiagram-v2
         CREATED --> FAILED
     }
 ```
+
+---
+
+> **STEP 05 구현 반영**: 인증·세션·권한 API의 실제 명세는 [24-auth-api-specification.md](24-auth-api-specification.md)를 따른다(Cookie 기반 인증 — Bearer 미사용, CSRF 헤더 필요, 오류 코드 AUTH_*). 이 문서의 인증 관련 초안과 다른 부분은 24번 문서가 우선한다.

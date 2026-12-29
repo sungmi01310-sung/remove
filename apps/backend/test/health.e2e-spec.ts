@@ -3,6 +3,7 @@ import { Test } from '@nestjs/testing';
 import { IsInt, IsString, Min } from 'class-validator';
 import request from 'supertest';
 import { AppModule } from '../src/app.module.js';
+import { Public } from '../src/auth/decorators/public.decorator.js';
 import { AppException } from '../src/common/errors/app-exception.js';
 import { JsonLogger } from '../src/common/logging/json-logger.js';
 import { PrismaService } from '../src/database/prisma.service.js';
@@ -22,6 +23,7 @@ class SampleDto {
 }
 
 /** 공통 응답 봉투·검증·오류 처리를 확인하기 위한 테스트 전용 컨트롤러(애플리케이션 코드에는 없음) */
+@Public()
 @Controller('__test__')
 class TestOnlyController {
   @Get('ok')
@@ -55,6 +57,9 @@ describe('Backend HTTP (e2e, 외부 의존성 대체)', () => {
       AI_SERVER_URL: 'http://ai-server:8000',
       DATABASE_URL: `postgresql://remove_dev:${SECRET_PASSWORD}@postgres:5432/remove_db`,
       REDIS_URL: 'redis://redis:6379',
+      JWT_ACCESS_SECRET: 'e2e-only-jwt-signing-key-0123456789abcdefgh',
+      CSRF_SECRET: 'e2e-only-csrf-hmac-key-0123456789abcdefghij',
+      RATE_LIMIT_STORE: 'memory',
     });
     const moduleRef = await Test.createTestingModule({ imports: [AppModule], controllers: [TestOnlyController] })
       .overrideProvider(DependencyChecks)
@@ -150,8 +155,14 @@ describe('Backend HTTP (e2e, 외부 의존성 대체)', () => {
   });
 
   it('검증 실패 → 400 VALIDATION_ERROR, 허용되지 않은 필드 거부, 입력값 미노출', async () => {
+    // STEP 05: 상태 변경 요청은 Origin + CSRF 토큰이 필요하다
+    const csrf = await request(app.getHttpServer()).get('/api/v1/auth/csrf').expect(200);
+    const token = csrf.body.data.csrfToken as string;
     const res = await request(app.getHttpServer())
       .post('/api/v1/__test__/validate')
+      .set('Origin', 'http://localhost:3000')
+      .set('Cookie', `remove_csrf=${encodeURIComponent(token)}`)
+      .set('X-CSRF-Token', token)
       .send({ name: 'a', count: 0, extra: 'hack-value' })
       .expect(400);
     expect(res.body.success).toBe(false);

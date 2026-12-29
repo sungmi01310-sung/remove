@@ -34,7 +34,7 @@ describe('기관 간 데이터 격리 (DB 제약)', () => {
     const b = await f.tenant();
     const plan = await prisma.rehabPlan.create({ data: { organizationId: b.org.id, patientId: b.patient.id, therapistId: b.therapist.id, title: 'x' } });
     expect(
-      await dbError(prisma.rehabPlanItem.create({ data: { organizationId: b.org.id, rehabPlanId: plan.id, exerciseTemplateId: a.template.id, analysisConfigSnapshot: {} } })),
+      await dbError(prisma.rehabPlanItem.create({ data: { organizationId: b.org.id, rehabPlanId: plan.id, exerciseTemplateId: a.template.id, analysisConfigSnapshot: {}, targetType: 'MANUAL', scheduleDays: [1] } })),
     ).toMatch(/rehab_plan_items_organization_id_exercise_template_id_fkey/);
   });
 

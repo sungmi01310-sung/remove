@@ -9,7 +9,8 @@ from pathlib import Path
 import pytest
 from pydantic import ValidationError
 
-from app.schemas.contracts import CONTRACT_MODELS, PoseFrame
+from app.schemas.contracts import PoseFrame
+from app.schemas.registry import ALL_CONTRACT_MODELS as CONTRACT_MODELS
 
 ROOT = Path(__file__).resolve().parents[3]
 FIXTURES = ROOT / "packages" / "shared-types" / "contracts" / "fixtures"

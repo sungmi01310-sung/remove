@@ -1,5 +1,5 @@
 import { Inject, Injectable, Logger, Optional } from '@nestjs/common';
-import { REQUEST_ID_HEADER } from '@remove/shared-types';
+import { REQUEST_ID_HEADER, type AnalysisExecuteRequest, type AnalysisExecuteResponse, type CapabilitiesResponse } from '@remove/shared-types';
 import { AppConfigService } from '../../config/app-config.service.js';
 import {
   AiServerError,
@@ -14,6 +14,8 @@ export const FETCH_IMPL = Symbol('FETCH_IMPL');
  * NestJS → FastAPI 내부 HTTP 클라이언트.
  * - 주소는 AI_SERVER_URL 환경변수로만 결정한다(하드코딩 금지).
  * - 모든 요청에 타임아웃을 적용하고 재시도하지 않는다(재시도 정책은 STEP 07 BullMQ에서 작업 단위로 관리).
+ * - /internal/* 호출에는 내부 서비스 Token(Bearer)만 붙인다. 사용자 JWT·Cookie는 절대 전달하지 않는다.
+ * - Token 미설정 상태에서 내부 API를 호출하면 요청을 보내지 않고 실패한다.
  * - 실패 시 예외를 호출자에게 전달할 뿐 프로세스를 종료시키지 않는다.
  * - 로그에는 실패 사유 코드만 남기고 내부 주소·응답 본문은 남기지 않는다.
  */
@@ -36,16 +38,24 @@ export class AiIntegrationService {
       [REQUEST_ID_HEADER]: options.requestId,
     };
     if (options.body !== undefined) headers['Content-Type'] = 'application/json';
+    if (options.internal) {
+      const token = this.config.aiInternalServiceToken;
+      if (!token) throw new AiServerError('CONNECTION_FAILED', undefined, 'INTERNAL_TOKEN_NOT_CONFIGURED', false);
+      headers.Authorization = `Bearer ${token}`;
+    }
 
+    const timeoutSignal = AbortSignal.timeout(timeoutMs);
+    const signal = options.signal ? AbortSignal.any([timeoutSignal, options.signal]) : timeoutSignal;
     let response: Response;
     try {
       response = await this.fetchImpl(`${this.config.aiServerUrl}${path}`, {
         method: options.method ?? 'GET',
         headers,
         body: options.body === undefined ? undefined : JSON.stringify(options.body),
-        signal: AbortSignal.timeout(timeoutMs),
+        signal,
       });
     } catch (error) {
+      if (options.signal?.aborted && !timeoutSignal.aborted) throw new AiServerError('CANCELLED');
       const reason =
         error instanceof DOMException && (error.name === 'TimeoutError' || error.name === 'AbortError')
           ? 'TIMEOUT'
@@ -54,7 +64,17 @@ export class AiIntegrationService {
     }
 
     if (!response.ok) {
-      throw new AiServerError('UNEXPECTED_RESPONSE', response.status);
+      // FastAPI 공통 오류 본문에서 code·retryable만 읽는다(메시지·상세는 사용하지 않음).
+      let code: string | undefined;
+      let retryable: boolean | undefined;
+      try {
+        const body = (await response.json()) as { error?: { code?: unknown; retryable?: unknown } };
+        if (typeof body?.error?.code === 'string' && /^[A-Z][A-Z0-9_]{1,63}$/.test(body.error.code)) code = body.error.code;
+        if (typeof body?.error?.retryable === 'boolean') retryable = body.error.retryable;
+      } catch {
+        // 본문이 JSON이 아니면 상태 코드만 사용한다
+      }
+      throw new AiServerError('UNEXPECTED_RESPONSE', response.status, code, retryable);
     }
 
     try {
@@ -62,6 +82,25 @@ export class AiIntegrationService {
     } catch {
       throw new AiServerError('UNEXPECTED_RESPONSE', response.status);
     }
+  }
+
+  /** 분석 실행 (Worker 전용). 응답 계약 검증은 호출자가 validateExecuteResponse로 수행한다. */
+  async executeAnalysis(body: AnalysisExecuteRequest, requestId: string, signal?: AbortSignal): Promise<AnalysisExecuteResponse> {
+    const { data } = await this.request<AnalysisExecuteResponse>('/internal/v1/analysis/execute', {
+      method: 'POST',
+      body,
+      requestId,
+      internal: true,
+      signal,
+      timeoutMs: this.config.aiInferenceTimeoutMs,
+    });
+    return data;
+  }
+
+  async getCapabilities(requestId: string): Promise<CapabilitiesResponse> {
+    const { data } = await this.request<CapabilitiesResponse>('/internal/v1/capabilities', { requestId, internal: true });
+    if (!data || !Array.isArray(data.capabilities)) throw new AiServerError('INVALID_OUTPUT');
+    return data;
   }
 
   /** FastAPI /health/live 호출 결과를 검증한다. 실패해도 예외를 던지지 않는다. */
@@ -75,7 +114,7 @@ export class AiIntegrationService {
       }
       return { ok: true, version: data.version, latencyMs: elapsed() };
     } catch (error) {
-      const reason = error instanceof AiServerError ? error.reason : 'UNEXPECTED_RESPONSE';
+      const reason = error instanceof AiServerError && (error.reason === 'TIMEOUT' || error.reason === 'CONNECTION_FAILED') ? error.reason : 'UNEXPECTED_RESPONSE';
       this.logger.warn({ message: 'ai_server_health_failed', requestId, reason });
       return { ok: false, reason, latencyMs: elapsed() };
     }

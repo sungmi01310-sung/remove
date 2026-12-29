@@ -115,6 +115,8 @@ enum RehabPlanStatus {
   COMPLETED
   CANCELLED
   SUPERSEDED
+  /// STEP 06: 일시 중지(재개 가능). 전이 규칙은 RehabPlanStatePolicy + DB 트리거
+  PAUSED
 
   @@map("rehab_plan_status")
 }
@@ -135,6 +137,11 @@ enum ExerciseCategory {
   BALANCE
   MOBILITY
   OTHER
+  // ── STEP 06 콘텐츠 분류(치료 추천·질환 매칭에 사용하지 않음) ──
+  STRETCHING
+  STRENGTHENING
+  GAIT
+  POSTURE
 
   @@map("exercise_category")
 }
@@ -165,16 +172,23 @@ enum AIJobType {
   NOTE_GENERATION
   KNOWLEDGE_INDEXING
   REPORT_GENERATION
+  /// STEP 07: 비동기 파이프라인 연결 검증(개발·테스트 전용, 환자 데이터 없음)
+  PIPELINE_CHECK
 
   @@map("ai_job_type")
 }
 
+/// STEP 07 상태: PENDING(Outbox 기록) → QUEUED(Queue 발행) → RUNNING(처리 중, 문서상 PROCESSING)
+/// → SUCCEEDED(문서상 COMPLETED) | RETRYING → … | FAILED, 취소: CANCEL_REQUESTED → CANCELLED
 enum AIJobStatus {
   QUEUED
   RUNNING
   SUCCEEDED
   FAILED
   CANCELLED
+  PENDING
+  RETRYING
+  CANCEL_REQUESTED
 
   @@map("ai_job_status")
 }
@@ -279,6 +293,43 @@ enum MediaType {
   REPORT_PDF
 
   @@map("media_type")
+}
+
+/// STEP 07: 파일 용도 (업로드 허용 MIME·크기 정책의 기준)
+enum MediaPurpose {
+  EXERCISE_MEDIA
+  ANALYSIS_INPUT
+  ANALYSIS_ARTIFACT
+  AUDIO_RECORDING
+  RAG_DOCUMENT
+  REPORT
+  /// 파이프라인 검증용 합성 파일(개발·테스트 전용)
+  DIAGNOSTIC_TEST
+
+  @@map("media_purpose")
+}
+
+/// STEP 07: 파일 수명주기. PENDING_UPLOAD(서명 URL 발급, staging 키) → VERIFYING(서버 검증 중) → READY(최종 키)
+/// | REJECTED(검증 실패) → DELETE_PENDING(삭제 요청, 정리 배치 대기) → DELETED
+enum MediaAssetStatus {
+  PENDING_UPLOAD
+  READY
+  REJECTED
+  DELETE_PENDING
+  DELETED
+  /// 서버 검증 진행 중(동시 complete 요청 직렬화)
+  VERIFYING
+
+  @@map("media_asset_status")
+}
+
+/// STEP 07: Transactional Outbox 발행 상태
+enum OutboxStatus {
+  PENDING
+  PUBLISHED
+  FAILED
+
+  @@map("outbox_status")
 }
 
 enum BodySide {
@@ -387,8 +438,219 @@ enum AuditAction {
   CONSENT_REVOKE
   DELETION_REQUEST
   ROLE_CHANGE
+  // ── STEP 05 인증 이벤트 (LOGIN = 로그인 성공) ──
+  USER_REGISTERED
+  LOGOUT
+  LOGOUT_ALL
+  TOKEN_REFRESHED
+  REFRESH_TOKEN_REUSE_DETECTED
+  SESSION_REVOKED
+  PASSWORD_CHANGED
+  PROFILE_UPDATED
+  MEMBERSHIP_CHANGED
+  ORGANIZATION_SWITCHED
+  INVITATION_CREATED
+  INVITATION_ACCEPTED
+  // ── STEP 06 환자 관리·재활 이벤트 (임상 원문은 metadata에 넣지 않는다) ──
+  PATIENT_REGISTERED
+  PATIENT_UPDATED
+  PATIENT_STATUS_CHANGED
+  CARE_ASSIGNMENT_CREATED
+  CARE_ASSIGNMENT_ENDED
+  ASSESSMENT_CREATED
+  ASSESSMENT_UPDATED
+  ASSESSMENT_FINALIZED
+  REHAB_GOAL_CREATED
+  REHAB_GOAL_UPDATED
+  REHAB_PLAN_CREATED
+  REHAB_PLAN_UPDATED
+  REHAB_PLAN_ACTIVATED
+  REHAB_PLAN_PAUSED
+  REHAB_PLAN_RESUMED
+  REHAB_PLAN_COMPLETED
+  REHAB_PLAN_CANCELLED
+  REHAB_TEMPLATE_CHANGED
+  EXERCISE_CREATED
+  EXERCISE_UPDATED
+  EXERCISE_PUBLISHED
+  EXERCISE_ARCHIVED
+  EXERCISE_SESSION_STARTED
+  EXERCISE_SESSION_COMPLETED
+  EXERCISE_SESSION_ABORTED
+  EXERCISE_SCHEDULE_SKIPPED
+  CHECK_IN_RECORDED
+  FEEDBACK_CREATED
+  FEEDBACK_PUBLISHED
+  CONSENT_CHANGED
+  // ── STEP 07 AI 작업·파일 이벤트 (Token·서명 URL·파일 내용은 metadata에 넣지 않는다) ──
+  AI_JOB_REQUESTED
+  AI_JOB_CANCEL_REQUESTED
+  AI_RESULT_VIEWED
+  FILE_UPLOAD_REQUESTED
+  FILE_UPLOAD_COMPLETED
+  FILE_UPLOAD_REJECTED
+  FILE_DOWNLOADED
+  FILE_DELETE_REQUESTED
 
   @@map("audit_action")
+}
+
+/// 감사 로그 결과. 거부·실패도 기록한다.
+enum AuditResult {
+  SUCCESS
+  FAILURE
+
+  @@map("audit_result")
+}
+
+// ── STEP 06 Enums ────────────────────────────────────────────────────────────
+
+/// 환자 관리 상태(기관 내 재활 관리 단위). User/Membership 계정 상태와 별개다.
+/// ARCHIVED여도 기존 기록은 삭제하지 않는다.
+enum PatientStatus {
+  ACTIVE
+  ON_HOLD
+  DISCHARGED
+  ARCHIVED
+
+  @@map("patient_status")
+}
+
+enum BodyRegion {
+  NECK
+  SHOULDER
+  ELBOW
+  WRIST
+  BACK
+  HIP
+  KNEE
+  ANKLE
+  FULL_BODY
+
+  @@map("body_region")
+}
+
+/// 운동 콘텐츠(헤드) 상태. ARCHIVED는 신규 배정만 막고 기존 계획·기록은 유지한다.
+enum ExerciseStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+
+  @@map("exercise_status")
+}
+
+/// 운동 콘텐츠 버전 상태. PUBLISHED 버전은 수정할 수 없다(트리거) — 수정은 새 버전.
+enum ExerciseVersionStatus {
+  DRAFT
+  PUBLISHED
+
+  @@map("exercise_version_status")
+}
+
+/// 계획 항목의 목표 유형(치료사 입력값). 시스템이 의학적 적정값을 정하지 않는다.
+enum ExerciseTargetType {
+  REPETITION
+  DURATION
+  MANUAL
+
+  @@map("exercise_target_type")
+}
+
+/// 치료사가 직접 작성하는 평가 기록 유형(AI 측정 Assessment와 별개)
+enum ClinicalAssessmentType {
+  INITIAL
+  FOLLOW_UP
+  FINAL
+
+  @@map("clinical_assessment_type")
+}
+
+/// FINALIZED는 수정 불가(트리거). 수정은 새 버전(supersedesId) → 완료 시 원본 SUPERSEDED.
+enum ClinicalAssessmentStatus {
+  DRAFT
+  FINALIZED
+  SUPERSEDED
+
+  @@map("clinical_assessment_status")
+}
+
+/// INTERNAL: 치료사 내부 기록(환자·관리자 API에 반환하지 않음) / PATIENT_VISIBLE: 환자에게 공개
+enum RecordVisibility {
+  INTERNAL
+  PATIENT_VISIBLE
+
+  @@map("record_visibility")
+}
+
+/// 목표 달성 여부는 치료사가 검토해 변경한다(운동 횟수로 자동 판정하지 않음).
+enum RehabGoalStatus {
+  NOT_STARTED
+  IN_PROGRESS
+  ACHIEVED
+  ON_HOLD
+  CANCELLED
+
+  @@map("rehab_goal_status")
+}
+
+/// 날짜 단위 운동 일정 상태. 미수행(기한 경과 SCHEDULED)은 저장하지 않고 조회 시 계산한다.
+enum ExerciseScheduleStatus {
+  SCHEDULED
+  IN_PROGRESS
+  COMPLETED
+  PARTIALLY_COMPLETED
+  SKIPPED
+  CANCELLED
+
+  @@map("exercise_schedule_status")
+}
+
+enum ExerciseSessionStatus {
+  IN_PROGRESS
+  COMPLETED
+  ABORTED
+
+  @@map("exercise_session_status")
+}
+
+/// MANUAL: 사용자 수동 기록 / AI: 서버 내부의 검증된 AI 처리 흐름 전용(API 입력으로 지정 불가)
+enum RecordSource {
+  MANUAL
+  AI
+
+  @@map("record_source")
+}
+
+enum PerformanceStatus {
+  COMPLETED
+  PARTIAL
+  SKIPPED
+  ABORTED
+
+  @@map("performance_status")
+}
+
+enum FeedbackStatus {
+  DRAFT
+  PUBLISHED
+
+  @@map("feedback_status")
+}
+
+enum TemplateStatus {
+  ACTIVE
+  ARCHIVED
+
+  @@map("template_status")
+}
+
+/// AI 분석 결과의 치료사 검토 상태(처리 상태와 분리)
+enum AnalysisReviewStatus {
+  NOT_REVIEWED
+  REVIEWED
+  REJECTED
+
+  @@map("analysis_review_status")
 }
 
 // ═════════════════════════════════════════════════════════════════════════════
@@ -398,28 +660,35 @@ enum AuditAction {
 /// 공통 계정. 기관별 역할은 Membership에서만 관리한다(전역 role 컬럼 없음).
 /// email은 소문자·공백 제거로 정규화해 저장한다(CHECK). passwordHash는 API 응답에 포함하지 않는다.
 model User {
-  id              String     @id @default(uuid(7)) @db.Uuid
-  email           String     @unique @db.VarChar(254)
+  id                String     @id @default(uuid(7)) @db.Uuid
+  email             String     @unique @db.VarChar(254)
   /// bcrypt 해시. 초대 수락 전·데모 비밀번호 미설정 시 null(로그인 불가)
-  passwordHash    String?    @map("password_hash") @db.VarChar(255)
-  displayName     String     @map("display_name") @db.VarChar(100)
-  status          UserStatus @default(ACTIVE)
+  passwordHash      String?    @map("password_hash") @db.VarChar(255)
+  displayName       String     @map("display_name") @db.VarChar(100)
+  status            UserStatus @default(ACTIVE)
   /// 기관 등록 권한(시스템 운영자). 기관 내부 역할과 별개이며 임상 데이터 접근 권한이 아니다.
-  isPlatformAdmin Boolean    @default(false) @map("is_platform_admin")
-  createdAt       DateTime   @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt       DateTime   @updatedAt @map("updated_at") @db.Timestamptz(3)
-  deletedAt       DateTime?  @map("deleted_at") @db.Timestamptz(3)
+  isPlatformAdmin   Boolean    @default(false) @map("is_platform_admin")
+  /// 마지막 로그인 성공 시각(STEP 05)
+  lastLoginAt       DateTime?  @map("last_login_at") @db.Timestamptz(3)
+  /// 마지막 비밀번호 변경 시각(STEP 05). 변경 시 모든 세션을 폐기한다.
+  passwordChangedAt DateTime?  @map("password_changed_at") @db.Timestamptz(3)
+  createdAt         DateTime   @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt         DateTime   @updatedAt @map("updated_at") @db.Timestamptz(3)
+  deletedAt         DateTime?  @map("deleted_at") @db.Timestamptz(3)
 
   memberships                Membership[]
-  ownedMediaAssets           MediaAsset[]        @relation("MediaAssetOwner")
-  createdExerciseTemplates   ExerciseTemplate[]  @relation("ExerciseTemplateCreator")
-  approvedTherapyNotes       TherapyNote[]       @relation("TherapyNoteApprover")
-  uploadedKnowledgeDocuments KnowledgeDocument[] @relation("KnowledgeDocumentUploader")
-  approvedKnowledgeDocuments KnowledgeDocument[] @relation("KnowledgeDocumentApprover")
-  requestedAiJobs            AIJob[]             @relation("AIJobRequester")
-  approvedReports            AIReport[]          @relation("AIReportApprover")
+  ownedMediaAssets           MediaAsset[]          @relation("MediaAssetOwner")
+  createdExerciseTemplates   ExerciseTemplate[]    @relation("ExerciseTemplateCreator")
+  approvedTherapyNotes       TherapyNote[]         @relation("TherapyNoteApprover")
+  uploadedKnowledgeDocuments KnowledgeDocument[]   @relation("KnowledgeDocumentUploader")
+  approvedKnowledgeDocuments KnowledgeDocument[]   @relation("KnowledgeDocumentApprover")
+  requestedAiJobs            AIJob[]               @relation("AIJobRequester")
+  approvedReports            AIReport[]            @relation("AIReportApprover")
   notifications              Notification[]
   auditLogs                  AuditLog[]
+  authSessions               AuthSession[]
+  sentInvitations            TherapistInvitation[] @relation("InvitationInviter")
+  acceptedInvitations        TherapistInvitation[] @relation("InvitationAcceptor")
 
   @@index([status])
   @@map("users")
@@ -433,38 +702,56 @@ model Organization {
   isActive    Boolean   @default(true) @map("is_active")
   /// 가상 데모 기관 여부(Seed). 실제 의료기관 데이터가 아님을 식별한다.
   isDemo      Boolean   @default(false) @map("is_demo")
+  /// 기관 기본 시간대(IANA). 날짜 단위 운동 일정·'오늘' 계산 기준(STEP 06)
+  timezone    String    @default("Asia/Seoul") @db.VarChar(64)
   createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt   DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
   deletedAt   DateTime? @map("deleted_at") @db.Timestamptz(3)
 
-  memberships           Membership[]
-  patients              Patient[]
-  therapists            Therapist[]
-  careAssignments       CareAssignment[]
-  consents              Consent[]
-  mediaAssets           MediaAsset[]
-  assessments           Assessment[]
-  assessmentMetrics     AssessmentMetric[]
-  exerciseTemplates     ExerciseTemplate[]
-  rehabPlans            RehabPlan[]
-  rehabPlanItems        RehabPlanItem[]
-  motionSessions        MotionSession[]
-  motionMetrics         MotionMetric[]
-  motionRepetitions     MotionRepetition[]
-  motionSeriesArtifacts MotionSeriesArtifact[]
-  gaitResults           GaitResult[]
-  consultations         Consultation[]
-  transcripts           Transcript[]
-  transcriptSegments    TranscriptSegment[]
-  therapyNotes          TherapyNote[]
-  knowledgeDocuments    KnowledgeDocument[]
-  knowledgeChunks       KnowledgeChunk[]
-  aiJobs                AIJob[]
-  aiExecutions          AIExecution[]
-  aiReports             AIReport[]
-  rehabSchedules        RehabSchedule[]
-  notifications         Notification[]
-  auditLogs             AuditLog[]
+  memberships            Membership[]
+  patients               Patient[]
+  therapists             Therapist[]
+  careAssignments        CareAssignment[]
+  consents               Consent[]
+  mediaAssets            MediaAsset[]
+  assessments            Assessment[]
+  assessmentMetrics      AssessmentMetric[]
+  exerciseTemplates      ExerciseTemplate[]
+  rehabPlans             RehabPlan[]
+  rehabPlanItems         RehabPlanItem[]
+  motionSessions         MotionSession[]
+  motionMetrics          MotionMetric[]
+  motionRepetitions      MotionRepetition[]
+  motionSeriesArtifacts  MotionSeriesArtifact[]
+  gaitResults            GaitResult[]
+  consultations          Consultation[]
+  transcripts            Transcript[]
+  transcriptSegments     TranscriptSegment[]
+  therapyNotes           TherapyNote[]
+  knowledgeDocuments     KnowledgeDocument[]
+  knowledgeChunks        KnowledgeChunk[]
+  aiJobs                 AIJob[]
+  aiExecutions           AIExecution[]
+  analysisResults        AnalysisResult[]
+  pipelineCheckResults   PipelineCheckResult[]
+  outboxEvents           OutboxEvent[]
+  aiReports              AIReport[]
+  rehabSchedules         RehabSchedule[]
+  notifications          Notification[]
+  auditLogs              AuditLog[]
+  invitations            TherapistInvitation[]
+  // ── STEP 06 ──
+  exercises              Exercise[]
+  rehabPlanVersions      RehabPlanVersion[]
+  exerciseSchedules      ExerciseSchedule[]
+  exerciseSessions       ExerciseSession[]
+  exercisePerformances   ExercisePerformance[]
+  patientCheckIns        PatientCheckIn[]
+  therapistFeedback      TherapistFeedback[]
+  clinicalAssessments    ClinicalAssessment[]
+  rehabGoals             RehabGoal[]
+  rehabPlanTemplates     RehabPlanTemplate[]
+  rehabPlanTemplateItems RehabPlanTemplateItem[]
 
   @@map("organizations")
 }
@@ -480,12 +767,17 @@ model Membership {
   createdAt      DateTime         @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt      DateTime         @updatedAt @map("updated_at") @db.Timestamptz(3)
 
-  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
-  user         User         @relation(fields: [userId], references: [id], onDelete: Restrict)
-  patient      Patient?
-  therapist    Therapist?
+  organization            Organization     @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  user                    User             @relation(fields: [userId], references: [id], onDelete: Restrict)
+  patient                 Patient?
+  therapist               Therapist?
+  authSessions            AuthSession[]
+  assignedCareAssignments CareAssignment[] @relation("CareAssignmentAssignedBy")
+  endedCareAssignments    CareAssignment[] @relation("CareAssignmentEndedBy")
 
   @@unique([organizationId, userId])
+  /// AuthSession이 (membership, user)를 함께 참조해 다른 사용자의 Membership으로 세션을 만들 수 없게 한다.
+  @@unique([id, userId], map: "memberships_id_user_key")
   /// Patient/Therapist가 (membership, 기관, 역할)을 함께 참조해 역할 불일치를 DB에서 차단한다.
   @@unique([id, organizationId, role], map: "memberships_id_org_role_key")
   @@index([userId])
@@ -495,35 +787,48 @@ model Membership {
 
 /// 기관별 환자 프로필. 실명·주민번호·주소·연락처는 수집하지 않는다(가명 displayName, 출생연도만 선택).
 model Patient {
-  id             String    @id @default(uuid(7)) @db.Uuid
-  organizationId String    @map("organization_id") @db.Uuid
-  membershipId   String    @unique @map("membership_id") @db.Uuid
+  id              String        @id @default(uuid(7)) @db.Uuid
+  organizationId  String        @map("organization_id") @db.Uuid
+  membershipId    String        @unique @map("membership_id") @db.Uuid
   /// 항상 PATIENT (CHECK). Membership과의 복합 FK로 역할을 검증하기 위한 고정 컬럼
-  membershipRole UserRole  @default(PATIENT) @map("membership_role")
-  patientCode    String    @map("patient_code") @db.VarChar(40)
-  displayName    String    @map("display_name") @db.VarChar(100)
-  birthYear      Int?      @map("birth_year") @db.SmallInt
-  createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt      DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
-  deletedAt      DateTime? @map("deleted_at") @db.Timestamptz(3)
+  membershipRole  UserRole      @default(PATIENT) @map("membership_role")
+  patientCode     String        @map("patient_code") @db.VarChar(40)
+  displayName     String        @map("display_name") @db.VarChar(100)
+  birthYear       Int?          @map("birth_year") @db.SmallInt
+  /// 재활 관리 상태(STEP 06). 계정(User/Membership) 상태와 별개
+  status          PatientStatus @default(ACTIVE)
+  registeredAt    DateTime      @default(now()) @map("registered_at") @db.Timestamptz(3)
+  statusChangedAt DateTime?     @map("status_changed_at") @db.Timestamptz(3)
+  archivedAt      DateTime?     @map("archived_at") @db.Timestamptz(3)
+  createdAt       DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt       DateTime      @updatedAt @map("updated_at") @db.Timestamptz(3)
+  deletedAt       DateTime?     @map("deleted_at") @db.Timestamptz(3)
 
-  organization    Organization     @relation(fields: [organizationId], references: [id], onDelete: Restrict)
-  membership      Membership       @relation(fields: [membershipId, organizationId, membershipRole], references: [id, organizationId, role], onDelete: Restrict, onUpdate: Restrict)
-  careAssignments CareAssignment[]
-  consents        Consent[]
-  mediaAssets     MediaAsset[]
-  assessments     Assessment[]
-  rehabPlans      RehabPlan[]
-  motionSessions  MotionSession[]
-  consultations   Consultation[]
-  therapyNotes    TherapyNote[]
-  aiJobs          AIJob[]
-  aiReports       AIReport[]
-  rehabSchedules  RehabSchedule[]
+  organization        Organization         @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  membership          Membership           @relation(fields: [membershipId, organizationId, membershipRole], references: [id, organizationId, role], onDelete: Restrict, onUpdate: Restrict)
+  careAssignments     CareAssignment[]
+  clinicalAssessments ClinicalAssessment[]
+  rehabGoals          RehabGoal[]
+  exerciseSchedules   ExerciseSchedule[]
+  exerciseSessions    ExerciseSession[]
+  checkIns            PatientCheckIn[]
+  feedback            TherapistFeedback[]
+  consents            Consent[]
+  mediaAssets         MediaAsset[]
+  assessments         Assessment[]
+  rehabPlans          RehabPlan[]
+  motionSessions      MotionSession[]
+  consultations       Consultation[]
+  therapyNotes        TherapyNote[]
+  aiJobs              AIJob[]
+  aiReports           AIReport[]
+  rehabSchedules      RehabSchedule[]
+  analysisResults     AnalysisResult[]
 
   @@unique([organizationId, id])
   @@unique([organizationId, patientCode])
   @@unique([membershipId, organizationId, membershipRole], map: "patients_membership_org_role_key")
+  @@index([organizationId, status, registeredAt(sort: Desc)])
   @@map("patients")
 }
 
@@ -541,15 +846,24 @@ model Therapist {
   updatedAt      DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
   deletedAt      DateTime? @map("deleted_at") @db.Timestamptz(3)
 
-  organization    Organization     @relation(fields: [organizationId], references: [id], onDelete: Restrict)
-  membership      Membership       @relation(fields: [membershipId, organizationId, membershipRole], references: [id, organizationId, role], onDelete: Restrict, onUpdate: Restrict)
-  careAssignments CareAssignment[]
-  assessments     Assessment[]
-  rehabPlans      RehabPlan[]
-  consultations   Consultation[]
-  therapyNotes    TherapyNote[]
-  aiReports       AIReport[]
-  rehabSchedules  RehabSchedule[]
+  organization              Organization         @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  membership                Membership           @relation(fields: [membershipId, organizationId, membershipRole], references: [id, organizationId, role], onDelete: Restrict, onUpdate: Restrict)
+  careAssignments           CareAssignment[]
+  assessments               Assessment[]
+  rehabPlans                RehabPlan[]
+  consultations             Consultation[]
+  therapyNotes              TherapyNote[]
+  aiReports                 AIReport[]
+  rehabSchedules            RehabSchedule[]
+  clinicalAssessments       ClinicalAssessment[]
+  rehabGoals                RehabGoal[]
+  feedback                  TherapistFeedback[]
+  createdExercises          Exercise[]           @relation("ExerciseCreator")
+  publishedExerciseVersions ExerciseTemplate[]   @relation("ExerciseVersionPublisher")
+  rehabPlanTemplates        RehabPlanTemplate[]
+  acknowledgedCheckIns      PatientCheckIn[]     @relation("CheckInAcknowledger")
+  reviewedMotionSessions    MotionSession[]      @relation("MotionSessionReviewer")
+  reviewedAssessments       Assessment[]         @relation("AssessmentReviewer")
 
   @@unique([organizationId, id])
   @@unique([organizationId, therapistCode])
@@ -559,23 +873,31 @@ model Therapist {
 
 /// 환자-담당 치료사. 같은 기관끼리만 연결(복합 FK), 활성 중복 연결 금지(부분 유니크), 종료 이력 보존.
 model CareAssignment {
-  id             String           @id @default(uuid(7)) @db.Uuid
-  organizationId String           @map("organization_id") @db.Uuid
-  patientId      String           @map("patient_id") @db.Uuid
-  therapistId    String           @map("therapist_id") @db.Uuid
-  status         AssignmentStatus @default(ACTIVE)
-  assignedAt     DateTime         @default(now()) @map("assigned_at") @db.Timestamptz(3)
-  endedAt        DateTime?        @map("ended_at") @db.Timestamptz(3)
-  createdAt      DateTime         @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt      DateTime         @updatedAt @map("updated_at") @db.Timestamptz(3)
+  id                     String           @id @default(uuid(7)) @db.Uuid
+  organizationId         String           @map("organization_id") @db.Uuid
+  patientId              String           @map("patient_id") @db.Uuid
+  therapistId            String           @map("therapist_id") @db.Uuid
+  status                 AssignmentStatus @default(ACTIVE)
+  assignedAt             DateTime         @default(now()) @map("assigned_at") @db.Timestamptz(3)
+  endedAt                DateTime?        @map("ended_at") @db.Timestamptz(3)
+  /// 배정·종료를 수행한 관리자 Membership(STEP 06). Seed·이전 데이터는 null
+  assignedByMembershipId String?          @map("assigned_by_membership_id") @db.Uuid
+  endedByMembershipId    String?          @map("ended_by_membership_id") @db.Uuid
+  /// 종료 사유 코드(예: REASSIGNED, PATIENT_ARCHIVED, ADMIN_ENDED) — 자유 서술 임상 내용 금지
+  endReason              String?          @map("end_reason") @db.VarChar(40)
+  createdAt              DateTime         @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt              DateTime         @updatedAt @map("updated_at") @db.Timestamptz(3)
 
   organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
   patient      Patient      @relation(fields: [organizationId, patientId], references: [organizationId, id], onDelete: Restrict)
   therapist    Therapist    @relation(fields: [organizationId, therapistId], references: [organizationId, id], onDelete: Restrict)
+  assignedBy   Membership?  @relation("CareAssignmentAssignedBy", fields: [assignedByMembershipId], references: [id], onDelete: Restrict)
+  endedBy      Membership?  @relation("CareAssignmentEndedBy", fields: [endedByMembershipId], references: [id], onDelete: Restrict)
 
   @@unique([patientId, therapistId], where: raw("status = 'ACTIVE'"), map: "care_assignments_active_pair_key")
   @@index([organizationId, therapistId, status])
   @@index([organizationId, patientId, status])
+  @@index([patientId, assignedAt(sort: Desc)])
   @@map("care_assignments")
 }
 
@@ -610,35 +932,51 @@ model Consent {
 
 /// 파일 메타데이터. 파일 원문(Base64 등)은 DB에 저장하지 않고 Object Storage 키만 저장한다.
 model MediaAsset {
-  id             String    @id @default(uuid(7)) @db.Uuid
-  organizationId String    @map("organization_id") @db.Uuid
-  ownerUserId    String    @map("owner_user_id") @db.Uuid
-  patientId      String?   @map("patient_id") @db.Uuid
-  mediaType      MediaType @map("media_type")
-  bucket         String    @db.VarChar(63)
-  storageKey     String    @map("storage_key") @db.VarChar(1024)
-  mimeType       String    @map("mime_type") @db.VarChar(127)
-  sizeBytes      BigInt    @map("size_bytes")
+  id                     String           @id @default(uuid(7)) @db.Uuid
+  organizationId         String           @map("organization_id") @db.Uuid
+  ownerUserId            String           @map("owner_user_id") @db.Uuid
+  patientId              String?          @map("patient_id") @db.Uuid
+  mediaType              MediaType        @map("media_type")
+  bucket                 String           @db.VarChar(63)
+  storageKey             String           @map("storage_key") @db.VarChar(1024)
+  mimeType               String           @map("mime_type") @db.VarChar(127)
+  sizeBytes              BigInt           @map("size_bytes")
   /// sha256 hex
-  checksum       String?   @db.VarChar(128)
-  durationMs     Int?      @map("duration_ms")
-  createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  checksum               String?          @db.VarChar(128)
+  durationMs             Int?             @map("duration_ms")
+  createdAt              DateTime         @default(now()) @map("created_at") @db.Timestamptz(3)
   /// 보관 만료 시각. 만료 배치가 저장소 객체를 삭제하고 deletedAt을 기록한다.
-  expiresAt      DateTime? @map("expires_at") @db.Timestamptz(3)
-  deletedAt      DateTime? @map("deleted_at") @db.Timestamptz(3)
+  expiresAt              DateTime?        @map("expires_at") @db.Timestamptz(3)
+  deletedAt              DateTime?        @map("deleted_at") @db.Timestamptz(3)
+  // ── STEP 07 업로드 수명주기 ──
+  purpose                MediaPurpose     @default(EXERCISE_MEDIA)
+  status                 MediaAssetStatus @default(READY)
+  uploadedByMembershipId String?          @map("uploaded_by_membership_id") @db.Uuid
+  /// 표시용 원본 파일명(경로 제거·길이 제한). 저장 키에는 사용하지 않는다.
+  originalFileName       String?          @map("original_file_name") @db.VarChar(255)
+  storageProvider        String           @default("s3") @map("storage_provider") @db.VarChar(20)
+  /// 업로드 대기 중 임시 키(staging/...). READY가 되면 storageKey(최종 키)로 복사 후 삭제한다.
+  stagingKey             String?          @map("staging_key") @db.VarChar(1024)
+  uploadExpiresAt        DateTime?        @map("upload_expires_at") @db.Timestamptz(3)
+  verifiedAt             DateTime?        @map("verified_at") @db.Timestamptz(3)
+  rejectionReason        String?          @map("rejection_reason") @db.VarChar(64)
+  updatedAt              DateTime         @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
 
-  organization          Organization        @relation(fields: [organizationId], references: [id], onDelete: Restrict)
-  owner                 User                @relation("MediaAssetOwner", fields: [ownerUserId], references: [id], onDelete: Restrict)
-  patient               Patient?            @relation(fields: [organizationId, patientId], references: [organizationId, id], onDelete: Restrict)
-  referencedByTemplates ExerciseTemplate[]
-  consultations         Consultation[]
-  knowledgeDocuments    KnowledgeDocument[]
-  aiReports             AIReport[]
+  organization            Organization        @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  owner                   User                @relation("MediaAssetOwner", fields: [ownerUserId], references: [id], onDelete: Restrict)
+  patient                 Patient?            @relation(fields: [organizationId, patientId], references: [organizationId, id], onDelete: Restrict)
+  referencedByTemplates   ExerciseTemplate[]
+  consultations           Consultation[]
+  knowledgeDocuments      KnowledgeDocument[]
+  aiReports               AIReport[]
+  analysisInputJobs       AIJob[]             @relation("AIJobInputFile")
+  analysisResultArtifacts AnalysisResult[]    @relation("AnalysisResultArtifact")
 
   @@unique([organizationId, id])
   @@unique([bucket, storageKey])
   @@index([organizationId, patientId])
   @@index([expiresAt])
+  @@index([status, uploadExpiresAt])
   @@map("media_assets")
 }
 
@@ -648,30 +986,37 @@ model MediaAsset {
 
 /// 측정 세션. 측정값은 AssessmentMetric(자세) / GaitResult(보행)에 분리한다.
 model Assessment {
-  id               String            @id @default(uuid(7)) @db.Uuid
-  organizationId   String            @map("organization_id") @db.Uuid
-  patientId        String            @map("patient_id") @db.Uuid
-  therapistId      String?           @map("therapist_id") @db.Uuid
-  assessmentType   AssessmentType    @map("assessment_type")
-  captureDirection CaptureDirection? @map("capture_direction")
-  status           AssessmentStatus  @default(PENDING)
+  id                    String               @id @default(uuid(7)) @db.Uuid
+  organizationId        String               @map("organization_id") @db.Uuid
+  patientId             String               @map("patient_id") @db.Uuid
+  therapistId           String?              @map("therapist_id") @db.Uuid
+  assessmentType        AssessmentType       @map("assessment_type")
+  captureDirection      CaptureDirection?    @map("capture_direction")
+  status                AssessmentStatus     @default(PENDING)
   /// 촬영 시각(UTC) — 서버 저장 시각(createdAt)과 구분
-  capturedAt       DateTime          @map("captured_at") @db.Timestamptz(3)
-  completedAt      DateTime?         @map("completed_at") @db.Timestamptz(3)
-  modelVersionId   String?           @map("model_version_id") @db.Uuid
-  algorithmVersion String?           @map("algorithm_version") @db.VarChar(40)
-  processingTimeMs Int?              @map("processing_time_ms")
+  capturedAt            DateTime             @map("captured_at") @db.Timestamptz(3)
+  completedAt           DateTime?            @map("completed_at") @db.Timestamptz(3)
+  modelVersionId        String?              @map("model_version_id") @db.Uuid
+  algorithmVersion      String?              @map("algorithm_version") @db.VarChar(40)
+  processingTimeMs      Int?                 @map("processing_time_ms")
   /// 0~1 (유효 프레임 비율 등으로 산출한 품질 점수)
-  qualityScore     Float?            @map("quality_score")
+  qualityScore          Float?               @map("quality_score")
   /// 해상도·fps·좌표계·장비 유형·유효 프레임 비율·synthetic 여부 (docs/15 §captureMetadata)
-  captureMetadata  Json?             @map("capture_metadata")
-  errorCode        String?           @map("error_code") @db.VarChar(64)
-  createdAt        DateTime          @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt        DateTime          @updatedAt @map("updated_at") @db.Timestamptz(3)
+  captureMetadata       Json?                @map("capture_metadata")
+  errorCode             String?              @map("error_code") @db.VarChar(64)
+  /// 치료사 검토 상태(처리 상태 status와 분리, STEP 06). 검토 전 결과는 환자에게 공개하지 않는다.
+  reviewStatus          AnalysisReviewStatus @default(NOT_REVIEWED) @map("review_status")
+  reviewedAt            DateTime?            @map("reviewed_at") @db.Timestamptz(3)
+  reviewedByTherapistId String?              @map("reviewed_by_therapist_id") @db.Uuid
+  /// 치료사가 환자 공개를 결정한 시각(null이면 비공개)
+  sharedWithPatientAt   DateTime?            @map("shared_with_patient_at") @db.Timestamptz(3)
+  createdAt             DateTime             @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt             DateTime             @updatedAt @map("updated_at") @db.Timestamptz(3)
 
   organization Organization       @relation(fields: [organizationId], references: [id], onDelete: Restrict)
   patient      Patient            @relation(fields: [organizationId, patientId], references: [organizationId, id], onDelete: Restrict)
   therapist    Therapist?         @relation(fields: [organizationId, therapistId], references: [organizationId, id], onDelete: Restrict)
+  reviewedBy   Therapist?         @relation("AssessmentReviewer", fields: [organizationId, reviewedByTherapistId], references: [organizationId, id], onDelete: Restrict)
   modelVersion ModelVersion?      @relation(fields: [modelVersionId], references: [id], onDelete: Restrict)
   metrics      AssessmentMetric[]
   gaitResult   GaitResult?
@@ -716,90 +1061,142 @@ model AssessmentMetric {
 // 4. Rehabilitation
 // ═════════════════════════════════════════════════════════════════════════════
 
-/// 치료사가 지정하는 운동 템플릿. analysisConfig는 버전별 분석 설정(치료사 입력).
-/// AI는 치료 목적의 각도·횟수·강도를 자동 처방하지 않는다. isDemo=true는 시연용 값(치료 기준 아님).
+/// 운동 콘텐츠의 버전 행(STEP 03 설계: (exerciseCode, version)별 1행). STEP 06부터 Exercise(헤드)에 소속된다.
+/// API·문서에서는 ExerciseVersion으로 부른다. PUBLISHED 버전은 내용 수정 불가(트리거) — 계획 항목이 버전을 참조하므로
+/// 운동 설명을 고쳐도 과거에 배정된 계획의 내용은 바뀌지 않는다.
+/// analysisConfig는 버전별 분석 설정(치료사 입력). AI는 치료 목적의 각도·횟수·강도를 자동 처방하지 않는다.
 model ExerciseTemplate {
-  id                String               @id @default(uuid(7)) @db.Uuid
-  organizationId    String               @map("organization_id") @db.Uuid
-  createdByUserId   String               @map("created_by_user_id") @db.Uuid
-  exerciseCode      String               @map("exercise_code") @db.VarChar(64)
-  version           Int                  @default(1)
-  name              String               @db.VarChar(120)
-  description       String?              @db.VarChar(2000)
-  category          ExerciseCategory
-  referenceMediaId  String?              @map("reference_media_id") @db.Uuid
-  analysisType      ExerciseAnalysisType @map("analysis_type")
+  id                     String                @id @default(uuid(7)) @db.Uuid
+  organizationId         String                @map("organization_id") @db.Uuid
+  /// 소속 운동(헤드) — STEP 06에서 추가, 기존 행은 마이그레이션에서 (기관, exerciseCode)별 헤드로 백필
+  exerciseId             String                @map("exercise_id") @db.Uuid
+  createdByUserId        String                @map("created_by_user_id") @db.Uuid
+  exerciseCode           String                @map("exercise_code") @db.VarChar(64)
+  version                Int                   @default(1)
+  name                   String                @db.VarChar(120)
+  description            String?               @db.VarChar(2000)
+  category               ExerciseCategory
+  referenceMediaId       String?               @map("reference_media_id") @db.Uuid
+  analysisType           ExerciseAnalysisType  @map("analysis_type")
   /// MediaPipe landmark index (0~32)
-  requiredLandmarks Int[]                @map("required_landmarks") @db.SmallInt
-  analysisConfig    Json                 @map("analysis_config")
-  isDemo            Boolean              @default(false) @map("is_demo")
-  isActive          Boolean              @default(true) @map("is_active")
-  createdAt         DateTime             @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt         DateTime             @updatedAt @map("updated_at") @db.Timestamptz(3)
+  requiredLandmarks      Int[]                 @map("required_landmarks") @db.SmallInt
+  analysisConfig         Json                  @map("analysis_config")
+  isDemo                 Boolean               @default(false) @map("is_demo")
+  isActive               Boolean               @default(true) @map("is_active")
+  // ── STEP 06 콘텐츠 버전 필드 ──
+  versionStatus          ExerciseVersionStatus @default(DRAFT) @map("version_status")
+  instructions           String?               @db.VarChar(4000)
+  precautions            String?               @db.VarChar(2000)
+  /// 내부 미디어 식별자 또는 null(미디어 없음). 외부 URL을 수집·요청하지 않는다.
+  mediaReference         String?               @map("media_reference") @db.VarChar(300)
+  publishedAt            DateTime?             @map("published_at") @db.Timestamptz(3)
+  publishedByTherapistId String?               @map("published_by_therapist_id") @db.Uuid
+  createdAt              DateTime              @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt              DateTime              @updatedAt @map("updated_at") @db.Timestamptz(3)
 
-  organization   Organization    @relation(fields: [organizationId], references: [id], onDelete: Restrict)
-  createdBy      User            @relation("ExerciseTemplateCreator", fields: [createdByUserId], references: [id], onDelete: Restrict)
-  referenceMedia MediaAsset?     @relation(fields: [organizationId, referenceMediaId], references: [organizationId, id], onDelete: Restrict)
+  organization   Organization            @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  exercise       Exercise                @relation(fields: [organizationId, exerciseId], references: [organizationId, id], onDelete: Restrict)
+  createdBy      User                    @relation("ExerciseTemplateCreator", fields: [createdByUserId], references: [id], onDelete: Restrict)
+  publishedBy    Therapist?              @relation("ExerciseVersionPublisher", fields: [organizationId, publishedByTherapistId], references: [organizationId, id], onDelete: Restrict)
+  referenceMedia MediaAsset?             @relation(fields: [organizationId, referenceMediaId], references: [organizationId, id], onDelete: Restrict)
   planItems      RehabPlanItem[]
   motionSessions MotionSession[]
+  performances   ExercisePerformance[]
+  templateItems  RehabPlanTemplateItem[]
 
   @@unique([organizationId, id])
   @@unique([organizationId, exerciseCode, version])
+  @@unique([exerciseId, version])
+  /// 한 운동에 편집 중인 DRAFT 버전은 하나만
+  @@unique([exerciseId], where: raw("version_status = 'DRAFT'"), map: "exercise_templates_one_draft_per_exercise_key")
   @@map("exercise_templates")
 }
 
-/// 환자별 재활 계획. ACTIVE 계획 수정 시 새 버전 행 생성(parentPlanId 연결), 이전 버전은 SUPERSEDED.
+/// 환자별 재활 계획.
+/// STEP 06: 계획 ID는 수정해도 바뀌지 않고, 활성화·활성 중 변경마다 RehabPlanVersion 스냅샷(version 증가)을 남긴다.
+///   - version: 마지막 RehabPlanVersion 번호(활성화 전 DRAFT는 1, 스냅샷 없음)
+///   - revision: 낙관적 동시성 제어용 수정 카운터(모든 변경마다 +1, 요청의 revision과 일치할 때만 갱신 → 불일치 409)
+///   - parentPlanId/SUPERSEDED: STEP 03의 행 단위 버전 방식(이력 호환용으로 유지). STEP 06에서는 종료된 계획을 이어
+///     새 계획을 만들 때 parentPlanId로 연결한다.
 model RehabPlan {
-  id             String          @id @default(uuid(7)) @db.Uuid
-  organizationId String          @map("organization_id") @db.Uuid
-  patientId      String          @map("patient_id") @db.Uuid
-  therapistId    String          @map("therapist_id") @db.Uuid
-  parentPlanId   String?         @map("parent_plan_id") @db.Uuid
-  title          String          @db.VarChar(200)
-  description    String?         @db.VarChar(2000)
-  status         RehabPlanStatus @default(DRAFT)
-  startDate      DateTime?       @map("start_date") @db.Date
-  endDate        DateTime?       @map("end_date") @db.Date
-  version        Int             @default(1)
-  createdAt      DateTime        @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt      DateTime        @updatedAt @map("updated_at") @db.Timestamptz(3)
+  id               String          @id @default(uuid(7)) @db.Uuid
+  organizationId   String          @map("organization_id") @db.Uuid
+  patientId        String          @map("patient_id") @db.Uuid
+  therapistId      String          @map("therapist_id") @db.Uuid
+  parentPlanId     String?         @map("parent_plan_id") @db.Uuid
+  title            String          @db.VarChar(200)
+  description      String?         @db.VarChar(2000)
+  status           RehabPlanStatus @default(DRAFT)
+  startDate        DateTime?       @map("start_date") @db.Date
+  endDate          DateTime?       @map("end_date") @db.Date
+  version          Int             @default(1)
+  revision         Int             @default(0)
+  activatedAt      DateTime?       @map("activated_at") @db.Timestamptz(3)
+  pausedAt         DateTime?       @map("paused_at") @db.Timestamptz(3)
+  completedAt      DateTime?       @map("completed_at") @db.Timestamptz(3)
+  cancelledAt      DateTime?       @map("cancelled_at") @db.Timestamptz(3)
+  /// 템플릿에서 만든 경우 원본 템플릿(복사 후 독립 — 템플릿 변경이 계획을 바꾸지 않음)
+  sourceTemplateId String?         @map("source_template_id") @db.Uuid
+  createdAt        DateTime        @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt        DateTime        @updatedAt @map("updated_at") @db.Timestamptz(3)
 
-  organization Organization    @relation(fields: [organizationId], references: [id], onDelete: Restrict)
-  patient      Patient         @relation(fields: [organizationId, patientId], references: [organizationId, id], onDelete: Restrict)
-  therapist    Therapist       @relation(fields: [organizationId, therapistId], references: [organizationId, id], onDelete: Restrict)
-  parentPlan   RehabPlan?      @relation("RehabPlanVersions", fields: [organizationId, parentPlanId], references: [organizationId, id], onDelete: Restrict)
-  childPlans   RehabPlan[]     @relation("RehabPlanVersions")
-  items        RehabPlanItem[]
+  organization   Organization        @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  patient        Patient             @relation(fields: [organizationId, patientId], references: [organizationId, id], onDelete: Restrict)
+  therapist      Therapist           @relation(fields: [organizationId, therapistId], references: [organizationId, id], onDelete: Restrict)
+  parentPlan     RehabPlan?          @relation("RehabPlanVersions", fields: [organizationId, parentPlanId], references: [organizationId, id], onDelete: Restrict)
+  childPlans     RehabPlan[]         @relation("RehabPlanVersions")
+  sourceTemplate RehabPlanTemplate?  @relation(fields: [organizationId, sourceTemplateId], references: [organizationId, id], onDelete: Restrict)
+  items          RehabPlanItem[]
+  versions       RehabPlanVersion[]
+  schedules      ExerciseSchedule[]
+  sessions       ExerciseSession[]
+  goals          RehabGoal[]
+  feedback       TherapistFeedback[]
 
   @@unique([organizationId, id])
+  /// 일정이 (계획, 환자)를 함께 참조해 다른 환자의 계획에 일정이 붙지 않게 한다.
+  @@unique([organizationId, id, patientId], map: "rehab_plans_org_id_patient_key")
   @@unique([organizationId, patientId], where: raw("status = 'ACTIVE'"), map: "rehab_plans_one_active_per_patient_key")
   @@index([organizationId, patientId, status])
   @@map("rehab_plans")
 }
 
-/// 계획 내 개별 운동. 목표값은 치료사 입력(불필요하면 null). 템플릿 설정은 Snapshot으로 고정.
+/// 계획 내 개별 운동(현재 구성). 목표값은 치료사 입력(불필요하면 null). 템플릿 설정은 Snapshot으로 고정.
+/// STEP 06: 수행 기록이 참조하는 항목은 물리 삭제하지 않고 removedAt으로 현재 계획에서만 제외한다.
+/// 순서(sortOrder) 유일성은 제거되지 않은 항목끼리만 적용한다(부분 유니크).
 model RehabPlanItem {
-  id                     String   @id @default(uuid(7)) @db.Uuid
-  organizationId         String   @map("organization_id") @db.Uuid
-  rehabPlanId            String   @map("rehab_plan_id") @db.Uuid
-  exerciseTemplateId     String   @map("exercise_template_id") @db.Uuid
-  sortOrder              Int      @default(0) @map("sort_order")
-  targetRepetitions      Int?     @map("target_repetitions")
-  targetSets             Int?     @map("target_sets")
-  targetDurationSeconds  Int?     @map("target_duration_seconds")
-  therapistInstruction   String?  @map("therapist_instruction") @db.VarChar(1000)
-  analysisConfigSnapshot Json     @map("analysis_config_snapshot")
-  createdAt              DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt              DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+  id                     String             @id @default(uuid(7)) @db.Uuid
+  organizationId         String             @map("organization_id") @db.Uuid
+  rehabPlanId            String             @map("rehab_plan_id") @db.Uuid
+  exerciseTemplateId     String             @map("exercise_template_id") @db.Uuid
+  sortOrder              Int                @default(0) @map("sort_order")
+  targetRepetitions      Int?               @map("target_repetitions")
+  targetSets             Int?               @map("target_sets")
+  targetDurationSeconds  Int?               @map("target_duration_seconds")
+  therapistInstruction   String?            @map("therapist_instruction") @db.VarChar(1000)
+  analysisConfigSnapshot Json               @map("analysis_config_snapshot")
+  // ── STEP 06 ──
+  targetType             ExerciseTargetType @default(REPETITION) @map("target_type")
+  restDurationSeconds    Int?               @map("rest_duration_seconds")
+  /// 수행 요일(ISO 8601: 1=월 … 7=일). 일정 생성 규칙
+  scheduleDays           Int[]              @map("schedule_days") @db.SmallInt
+  removedAt              DateTime?          @map("removed_at") @db.Timestamptz(3)
+  createdAt              DateTime           @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt              DateTime           @updatedAt @map("updated_at") @db.Timestamptz(3)
 
-  organization     Organization     @relation(fields: [organizationId], references: [id], onDelete: Restrict)
-  rehabPlan        RehabPlan        @relation(fields: [organizationId, rehabPlanId], references: [organizationId, id], onDelete: Cascade)
-  exerciseTemplate ExerciseTemplate @relation(fields: [organizationId, exerciseTemplateId], references: [organizationId, id], onDelete: Restrict)
-  motionSessions   MotionSession[]
-  schedules        RehabSchedule[]
+  organization        Organization          @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  rehabPlan           RehabPlan             @relation(fields: [organizationId, rehabPlanId], references: [organizationId, id], onDelete: Cascade)
+  exerciseTemplate    ExerciseTemplate      @relation(fields: [organizationId, exerciseTemplateId], references: [organizationId, id], onDelete: Restrict)
+  motionSessions      MotionSession[]
+  schedules           RehabSchedule[]
+  performances        ExercisePerformance[]
+  versionPerformances ExercisePerformance[] @relation("PerformanceItemVersion")
 
   @@unique([organizationId, id])
-  @@unique([rehabPlanId, sortOrder])
+  /// 수행 기록이 (항목, 계획) / (항목, 운동 버전)을 함께 참조하기 위한 대상
+  @@unique([id, rehabPlanId], map: "rehab_plan_items_id_plan_key")
+  @@unique([id, exerciseTemplateId], map: "rehab_plan_items_id_template_key")
+  @@unique([rehabPlanId, sortOrder], where: raw("removed_at IS NULL"), map: "rehab_plan_items_active_sort_order_key")
   @@map("rehab_plan_items")
 }
 
@@ -831,29 +1228,39 @@ model RehabSchedule {
 /// 운동 세션. (organizationId, idempotencyKey) 유니크로 재연결·중복 완료 요청에 의한 중복 저장 방지.
 /// 상태 전이: CREATED → IN_PROGRESS → COMPLETED|FAILED|CANCELLED (종료 상태 변경 금지: 트리거)
 model MotionSession {
-  id                        String              @id @default(uuid(7)) @db.Uuid
-  organizationId            String              @map("organization_id") @db.Uuid
-  patientId                 String              @map("patient_id") @db.Uuid
-  rehabPlanItemId           String?             @map("rehab_plan_item_id") @db.Uuid
-  exerciseTemplateId        String              @map("exercise_template_id") @db.Uuid
-  modelVersionId            String?             @map("model_version_id") @db.Uuid
-  algorithmVersion          String?             @map("algorithm_version") @db.VarChar(40)
-  status                    MotionSessionStatus @default(CREATED)
-  startedAt                 DateTime?           @map("started_at") @db.Timestamptz(3)
-  endedAt                   DateTime?           @map("ended_at") @db.Timestamptz(3)
-  durationMs                Int?                @map("duration_ms")
+  id                        String               @id @default(uuid(7)) @db.Uuid
+  organizationId            String               @map("organization_id") @db.Uuid
+  patientId                 String               @map("patient_id") @db.Uuid
+  rehabPlanItemId           String?              @map("rehab_plan_item_id") @db.Uuid
+  exerciseTemplateId        String               @map("exercise_template_id") @db.Uuid
+  modelVersionId            String?              @map("model_version_id") @db.Uuid
+  algorithmVersion          String?              @map("algorithm_version") @db.VarChar(40)
+  status                    MotionSessionStatus  @default(CREATED)
+  startedAt                 DateTime?            @map("started_at") @db.Timestamptz(3)
+  endedAt                   DateTime?            @map("ended_at") @db.Timestamptz(3)
+  durationMs                Int?                 @map("duration_ms")
   /// 측정 실패 시 null (0과 구분)
-  detectedRepetitions       Int?                @map("detected_repetitions")
-  targetRepetitionsSnapshot Int?                @map("target_repetitions_snapshot")
+  detectedRepetitions       Int?                 @map("detected_repetitions")
+  targetRepetitionsSnapshot Int?                 @map("target_repetitions_snapshot")
   /// 수행 당시 계획 버전(RehabPlan.version) 스냅샷
-  rehabPlanVersionSnapshot  Int?                @map("rehab_plan_version_snapshot")
-  validFrameCount           Int?                @map("valid_frame_count")
-  totalFrameCount           Int?                @map("total_frame_count")
-  analysisConfigSnapshot    Json                @map("analysis_config_snapshot")
-  idempotencyKey            String              @map("idempotency_key") @db.VarChar(100)
-  createdAt                 DateTime            @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt                 DateTime            @updatedAt @map("updated_at") @db.Timestamptz(3)
+  rehabPlanVersionSnapshot  Int?                 @map("rehab_plan_version_snapshot")
+  validFrameCount           Int?                 @map("valid_frame_count")
+  totalFrameCount           Int?                 @map("total_frame_count")
+  analysisConfigSnapshot    Json                 @map("analysis_config_snapshot")
+  idempotencyKey            String               @map("idempotency_key") @db.VarChar(100)
+  // ── STEP 06 AI 연동 기반: 수동 운동 세션·계획 버전과 연결, 치료사 검토 상태 ──
+  exerciseSessionId         String?              @map("exercise_session_id") @db.Uuid
+  rehabPlanVersionId        String?              @map("rehab_plan_version_id") @db.Uuid
+  reviewStatus              AnalysisReviewStatus @default(NOT_REVIEWED) @map("review_status")
+  reviewedAt                DateTime?            @map("reviewed_at") @db.Timestamptz(3)
+  reviewedByTherapistId     String?              @map("reviewed_by_therapist_id") @db.Uuid
+  sharedWithPatientAt       DateTime?            @map("shared_with_patient_at") @db.Timestamptz(3)
+  createdAt                 DateTime             @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt                 DateTime             @updatedAt @map("updated_at") @db.Timestamptz(3)
 
+  exerciseSession  ExerciseSession?       @relation(fields: [organizationId, exerciseSessionId], references: [organizationId, id], onDelete: Restrict)
+  rehabPlanVersion RehabPlanVersion?      @relation(fields: [organizationId, rehabPlanVersionId], references: [organizationId, id], onDelete: Restrict)
+  reviewedBy       Therapist?             @relation("MotionSessionReviewer", fields: [organizationId, reviewedByTherapistId], references: [organizationId, id], onDelete: Restrict)
   organization     Organization           @relation(fields: [organizationId], references: [id], onDelete: Restrict)
   patient          Patient                @relation(fields: [organizationId, patientId], references: [organizationId, id], onDelete: Restrict)
   rehabPlanItem    RehabPlanItem?         @relation(fields: [organizationId, rehabPlanItemId], references: [organizationId, id], onDelete: Restrict)
@@ -1221,57 +1628,77 @@ model ModelEvaluation {
 /// 비동기 AI 작업의 영속 상태. 대상은 jobType에 맞는 명시적 FK 하나(CHECK로 강제).
 /// payload·오류에 환자 식별정보·상담 원문을 복제하지 않는다.
 model AIJob {
-  id                  String      @id @default(uuid(7)) @db.Uuid
-  organizationId      String      @map("organization_id") @db.Uuid
-  requestedByUserId   String      @map("requested_by_user_id") @db.Uuid
-  patientId           String?     @map("patient_id") @db.Uuid
-  jobType             AIJobType   @map("job_type")
-  status              AIJobStatus @default(QUEUED)
-  assessmentId        String?     @map("assessment_id") @db.Uuid
-  motionSessionId     String?     @map("motion_session_id") @db.Uuid
-  consultationId      String?     @map("consultation_id") @db.Uuid
-  knowledgeDocumentId String?     @map("knowledge_document_id") @db.Uuid
-  reportId            String?     @map("report_id") @db.Uuid
-  idempotencyKey      String      @map("idempotency_key") @db.VarChar(100)
+  id                      String      @id @default(uuid(7)) @db.Uuid
+  organizationId          String      @map("organization_id") @db.Uuid
+  requestedByUserId       String      @map("requested_by_user_id") @db.Uuid
+  patientId               String?     @map("patient_id") @db.Uuid
+  jobType                 AIJobType   @map("job_type")
+  status                  AIJobStatus @default(QUEUED)
+  assessmentId            String?     @map("assessment_id") @db.Uuid
+  motionSessionId         String?     @map("motion_session_id") @db.Uuid
+  consultationId          String?     @map("consultation_id") @db.Uuid
+  knowledgeDocumentId     String?     @map("knowledge_document_id") @db.Uuid
+  reportId                String?     @map("report_id") @db.Uuid
+  idempotencyKey          String      @map("idempotency_key") @db.VarChar(100)
   /// BullMQ job id
-  externalJobId       String?     @map("external_job_id") @db.VarChar(100)
-  attempts            Int         @default(0)
+  externalJobId           String?     @map("external_job_id") @db.VarChar(100)
+  attempts                Int         @default(0)
   /// 0~100
-  progress            Int         @default(0)
-  startedAt           DateTime?   @map("started_at") @db.Timestamptz(3)
-  finishedAt          DateTime?   @map("finished_at") @db.Timestamptz(3)
-  errorCode           String?     @map("error_code") @db.VarChar(64)
+  progress                Int         @default(0)
+  startedAt               DateTime?   @map("started_at") @db.Timestamptz(3)
+  finishedAt              DateTime?   @map("finished_at") @db.Timestamptz(3)
+  errorCode               String?     @map("error_code") @db.VarChar(64)
   /// 마스킹된 짧은 메시지만(원문·스택 금지)
-  errorMessage        String?     @map("error_message") @db.VarChar(500)
-  requestId           String?     @map("request_id") @db.VarChar(128)
-  configVersion       String?     @map("config_version") @db.VarChar(40)
-  createdAt           DateTime    @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt           DateTime    @updatedAt @map("updated_at") @db.Timestamptz(3)
+  errorMessage            String?     @map("error_message") @db.VarChar(500)
+  requestId               String?     @map("request_id") @db.VarChar(128)
+  configVersion           String?     @map("config_version") @db.VarChar(40)
+  createdAt               DateTime    @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt               DateTime    @updatedAt @map("updated_at") @db.Timestamptz(3)
+  // ── STEP 07 비동기 파이프라인 ──
+  requestedByMembershipId String?     @map("requested_by_membership_id") @db.Uuid
+  maxAttempts             Int         @default(3) @map("max_attempts")
+  /// Fencing token: 현재 유효한 실행 시도(ai_executions.id). 다른 시도의 결과·상태 변경은 거부된다.
+  currentAttemptId        String?     @map("current_attempt_id") @db.Uuid
+  /// RUNNING 시도의 임대 만료 시각. 지나면 복구 배치가 재시도/실패로 전환한다.
+  leaseExpiresAt          DateTime?   @map("lease_expires_at") @db.Timestamptz(3)
+  /// 요청 입력의 SHA-256 (같은 Idempotency-Key에 다른 입력 재사용 감지)
+  payloadHash             String?     @map("payload_hash") @db.Char(64)
+  /// 최소 입력(합성 좌표·옵션·파일 ID). 환자 이름·연락처·Token·원본 미디어는 넣지 않는다.
+  inputPayload            Json?       @map("input_payload")
+  inputFileId             String?     @map("input_file_id") @db.Uuid
+  queuedAt                DateTime?   @map("queued_at") @db.Timestamptz(3)
+  cancelRequestedAt       DateTime?   @map("cancel_requested_at") @db.Timestamptz(3)
+  cancelledAt             DateTime?   @map("cancelled_at") @db.Timestamptz(3)
 
-  organization      Organization       @relation(fields: [organizationId], references: [id], onDelete: Restrict)
-  requestedBy       User               @relation("AIJobRequester", fields: [requestedByUserId], references: [id], onDelete: Restrict)
-  patient           Patient?           @relation(fields: [organizationId, patientId], references: [organizationId, id], onDelete: Restrict)
-  assessment        Assessment?        @relation(fields: [organizationId, assessmentId], references: [organizationId, id], onDelete: Restrict)
-  motionSession     MotionSession?     @relation(fields: [organizationId, motionSessionId], references: [organizationId, id], onDelete: Restrict)
-  consultation      Consultation?      @relation(fields: [organizationId, consultationId], references: [organizationId, id], onDelete: Restrict)
-  knowledgeDocument KnowledgeDocument? @relation(fields: [organizationId, knowledgeDocumentId], references: [organizationId, id], onDelete: Restrict)
-  report            AIReport?          @relation(fields: [organizationId, reportId], references: [organizationId, id], onDelete: Restrict)
-  executions        AIExecution[]
+  organization        Organization         @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  requestedBy         User                 @relation("AIJobRequester", fields: [requestedByUserId], references: [id], onDelete: Restrict)
+  patient             Patient?             @relation(fields: [organizationId, patientId], references: [organizationId, id], onDelete: Restrict)
+  assessment          Assessment?          @relation(fields: [organizationId, assessmentId], references: [organizationId, id], onDelete: Restrict)
+  motionSession       MotionSession?       @relation(fields: [organizationId, motionSessionId], references: [organizationId, id], onDelete: Restrict)
+  consultation        Consultation?        @relation(fields: [organizationId, consultationId], references: [organizationId, id], onDelete: Restrict)
+  knowledgeDocument   KnowledgeDocument?   @relation(fields: [organizationId, knowledgeDocumentId], references: [organizationId, id], onDelete: Restrict)
+  report              AIReport?            @relation(fields: [organizationId, reportId], references: [organizationId, id], onDelete: Restrict)
+  inputFile           MediaAsset?          @relation("AIJobInputFile", fields: [organizationId, inputFileId], references: [organizationId, id], onDelete: Restrict)
+  executions          AIExecution[]
+  result              AnalysisResult?
+  pipelineCheckResult PipelineCheckResult?
 
   @@unique([organizationId, id])
   @@unique([organizationId, idempotencyKey])
-  /// 같은 대상·유형에 진행 중(QUEUED/RUNNING) 작업은 하나만
-  @@unique([jobType, assessmentId], where: raw("status = ANY (ARRAY['QUEUED'::ai_job_status, 'RUNNING'::ai_job_status])"), map: "ai_jobs_one_active_per_assessment_key")
-  /// 같은 대상·유형에 진행 중(QUEUED/RUNNING) 작업은 하나만
-  @@unique([jobType, motionSessionId], where: raw("status = ANY (ARRAY['QUEUED'::ai_job_status, 'RUNNING'::ai_job_status])"), map: "ai_jobs_one_active_per_motion_session_key")
-  /// 같은 대상·유형에 진행 중(QUEUED/RUNNING) 작업은 하나만
-  @@unique([jobType, consultationId], where: raw("status = ANY (ARRAY['QUEUED'::ai_job_status, 'RUNNING'::ai_job_status])"), map: "ai_jobs_one_active_per_consultation_key")
-  /// 같은 대상·유형에 진행 중(QUEUED/RUNNING) 작업은 하나만
-  @@unique([jobType, knowledgeDocumentId], where: raw("status = ANY (ARRAY['QUEUED'::ai_job_status, 'RUNNING'::ai_job_status])"), map: "ai_jobs_one_active_per_knowledge_document_key")
-  /// 같은 대상·유형에 진행 중(QUEUED/RUNNING) 작업은 하나만
-  @@unique([jobType, reportId], where: raw("status = ANY (ARRAY['QUEUED'::ai_job_status, 'RUNNING'::ai_job_status])"), map: "ai_jobs_one_active_per_report_key")
+  /// 같은 대상·유형에 진행 중(PENDING/QUEUED/RUNNING/RETRYING/CANCEL_REQUESTED) 작업은 하나만
+  @@unique([jobType, assessmentId], where: raw("status = ANY (ARRAY['QUEUED'::ai_job_status, 'RUNNING'::ai_job_status, 'PENDING'::ai_job_status, 'RETRYING'::ai_job_status, 'CANCEL_REQUESTED'::ai_job_status])"), map: "ai_jobs_one_active_per_assessment_key")
+  /// 같은 대상·유형에 진행 중(PENDING/QUEUED/RUNNING/RETRYING/CANCEL_REQUESTED) 작업은 하나만
+  @@unique([jobType, motionSessionId], where: raw("status = ANY (ARRAY['QUEUED'::ai_job_status, 'RUNNING'::ai_job_status, 'PENDING'::ai_job_status, 'RETRYING'::ai_job_status, 'CANCEL_REQUESTED'::ai_job_status])"), map: "ai_jobs_one_active_per_motion_session_key")
+  /// 같은 대상·유형에 진행 중(PENDING/QUEUED/RUNNING/RETRYING/CANCEL_REQUESTED) 작업은 하나만
+  @@unique([jobType, consultationId], where: raw("status = ANY (ARRAY['QUEUED'::ai_job_status, 'RUNNING'::ai_job_status, 'PENDING'::ai_job_status, 'RETRYING'::ai_job_status, 'CANCEL_REQUESTED'::ai_job_status])"), map: "ai_jobs_one_active_per_consultation_key")
+  /// 같은 대상·유형에 진행 중(PENDING/QUEUED/RUNNING/RETRYING/CANCEL_REQUESTED) 작업은 하나만
+  @@unique([jobType, knowledgeDocumentId], where: raw("status = ANY (ARRAY['QUEUED'::ai_job_status, 'RUNNING'::ai_job_status, 'PENDING'::ai_job_status, 'RETRYING'::ai_job_status, 'CANCEL_REQUESTED'::ai_job_status])"), map: "ai_jobs_one_active_per_knowledge_document_key")
+  /// 같은 대상·유형에 진행 중(PENDING/QUEUED/RUNNING/RETRYING/CANCEL_REQUESTED) 작업은 하나만
+  @@unique([jobType, reportId], where: raw("status = ANY (ARRAY['QUEUED'::ai_job_status, 'RUNNING'::ai_job_status, 'PENDING'::ai_job_status, 'RETRYING'::ai_job_status, 'CANCEL_REQUESTED'::ai_job_status])"), map: "ai_jobs_one_active_per_report_key")
   @@index([organizationId, status, createdAt])
   @@index([organizationId, jobType, status])
+  @@index([status, leaseExpiresAt])
+  @@index([organizationId, requestedByUserId, createdAt])
   @@map("ai_jobs")
 }
 
@@ -1297,14 +1724,117 @@ model AIExecution {
   promptVersion  String?     @map("prompt_version") @db.VarChar(40)
   errorCode      String?     @map("error_code") @db.VarChar(64)
   createdAt      DateTime    @default(now()) @map("created_at") @db.Timestamptz(3)
+  // ── STEP 07 ──
+  startedAt      DateTime?   @map("started_at") @db.Timestamptz(3)
+  finishedAt     DateTime?   @map("finished_at") @db.Timestamptz(3)
+  /// 재시도 가능 오류 여부(최종 판단 기록)
+  retryable      Boolean?
 
-  organization Organization  @relation(fields: [organizationId], references: [id], onDelete: Restrict)
-  aiJob        AIJob         @relation(fields: [organizationId, aiJobId], references: [organizationId, id], onDelete: Cascade)
-  modelVersion ModelVersion? @relation(fields: [modelVersionId], references: [id], onDelete: Restrict)
+  organization        Organization         @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  aiJob               AIJob                @relation(fields: [organizationId, aiJobId], references: [organizationId, id], onDelete: Cascade)
+  modelVersion        ModelVersion?        @relation(fields: [modelVersionId], references: [id], onDelete: Restrict)
+  result              AnalysisResult?
+  pipelineCheckResult PipelineCheckResult?
 
   @@unique([aiJobId, operation, attemptNumber])
+  @@unique([organizationId, id])
   @@index([organizationId, createdAt])
   @@map("ai_executions")
+}
+
+/// STEP 07: 환자 분석 결과 (작업당 하나, 저장 후 변경 불가). 실제 AI 엔진이 연결되는 STEP 08+에서 채워진다.
+/// 분석 처리 완료(행 생성)와 치료사 검토(reviewStatus)를 구분한다 — 완료가 임상적 정확성·승인을 의미하지 않는다.
+/// 개발용 PIPELINE_CHECK 결과는 이 테이블에 저장하지 않는다(PipelineCheckResult).
+/// 학습 모델을 실행하지 않은 결과(engineKind=NUMERIC_CHECK)는 modelName/modelVersion이 null이다(CHECK로 강제).
+model AnalysisResult {
+  id                        String               @id @default(uuid(7)) @db.Uuid
+  organizationId            String               @map("organization_id") @db.Uuid
+  aiJobId                   String               @map("ai_job_id") @db.Uuid
+  executionId               String               @map("execution_id") @db.Uuid
+  patientId                 String               @map("patient_id") @db.Uuid
+  analysisType              AIJobType            @map("analysis_type")
+  schemaVersion             String               @map("schema_version") @db.VarChar(10)
+  engineName                String               @map("engine_name") @db.VarChar(80)
+  engineVersion             String               @map("engine_version") @db.VarChar(40)
+  /// NUMERIC_CHECK | AI_MODEL
+  engineKind                String               @map("engine_kind") @db.VarChar(20)
+  modelName                 String?              @map("model_name") @db.VarChar(120)
+  modelVersion              String?              @map("model_version") @db.VarChar(60)
+  /// [{code, value, unit}]
+  metrics                   Json
+  qualityFlags              Json                 @map("quality_flags")
+  warnings                  Json
+  resultArtifactId          String?              @map("result_artifact_id") @db.Uuid
+  /// AI 서버 내부 실행 시간
+  inferenceDurationMs       Int                  @map("inference_duration_ms")
+  /// Worker 기준 전체 처리 시간(HTTP 왕복 포함)
+  totalProcessingDurationMs Int                  @map("total_processing_duration_ms")
+  reviewStatus              AnalysisReviewStatus @default(NOT_REVIEWED) @map("review_status")
+  createdAt                 DateTime             @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  aiJob          AIJob        @relation(fields: [organizationId, aiJobId], references: [organizationId, id], onDelete: Cascade)
+  execution      AIExecution  @relation(fields: [organizationId, executionId], references: [organizationId, id], onDelete: Restrict)
+  patient        Patient      @relation(fields: [organizationId, patientId], references: [organizationId, id], onDelete: Restrict)
+  resultArtifact MediaAsset?  @relation("AnalysisResultArtifact", fields: [organizationId, resultArtifactId], references: [organizationId, id], onDelete: Restrict)
+
+  /// 작업당 결과 하나, 시도당 결과 하나 (중복 저장 방지)
+  @@unique([organizationId, aiJobId])
+  @@unique([organizationId, executionId])
+  @@index([organizationId, patientId, createdAt])
+  @@map("analysis_results")
+}
+
+/// STEP 07: 개발·테스트 전용 파이프라인 점검(PIPELINE_CHECK) 결과. 환자와 연결되지 않으며 환자 분석 결과·재활 경과에 포함하지 않는다.
+/// 학습 모델이 아니므로 모델 이름·버전 컬럼이 없다. 저장 후 변경 불가.
+model PipelineCheckResult {
+  id                        String   @id @default(uuid(7)) @db.Uuid
+  organizationId            String   @map("organization_id") @db.Uuid
+  aiJobId                   String   @map("ai_job_id") @db.Uuid
+  executionId               String   @map("execution_id") @db.Uuid
+  schemaVersion             String   @map("schema_version") @db.VarChar(10)
+  engineName                String   @map("engine_name") @db.VarChar(80)
+  engineVersion             String   @map("engine_version") @db.VarChar(40)
+  device                    String   @db.VarChar(20)
+  /// [{code, value, unit}] — 합성 좌표의 결정적 수치 연산 결과
+  metrics                   Json
+  qualityFlags              Json     @map("quality_flags")
+  warnings                  Json
+  inferenceDurationMs       Int      @map("inference_duration_ms")
+  totalProcessingDurationMs Int      @map("total_processing_duration_ms")
+  createdAt                 DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  aiJob        AIJob        @relation(fields: [organizationId, aiJobId], references: [organizationId, id], onDelete: Cascade)
+  execution    AIExecution  @relation(fields: [organizationId, executionId], references: [organizationId, id], onDelete: Restrict)
+
+  @@unique([organizationId, aiJobId])
+  @@unique([organizationId, executionId])
+  @@index([organizationId, createdAt])
+  @@map("pipeline_check_results")
+}
+
+/// STEP 07: Transactional Outbox. 도메인 변경과 같은 트랜잭션에 기록하고 Worker 프로세스가 Queue로 발행한다.
+/// payload에는 식별자만 둔다(환자 정보·Token 금지).
+model OutboxEvent {
+  id             String       @id @default(uuid(7)) @db.Uuid
+  organizationId String       @map("organization_id") @db.Uuid
+  aggregateType  String       @map("aggregate_type") @db.VarChar(40)
+  aggregateId    String       @map("aggregate_id") @db.Uuid
+  eventType      String       @map("event_type") @db.VarChar(60)
+  payload        Json
+  status         OutboxStatus @default(PENDING)
+  attempts       Int          @default(0)
+  availableAt    DateTime     @default(now()) @map("available_at") @db.Timestamptz(3)
+  lastErrorCode  String?      @map("last_error_code") @db.VarChar(64)
+  publishedAt    DateTime?    @map("published_at") @db.Timestamptz(3)
+  createdAt      DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+
+  @@index([status, availableAt])
+  @@index([aggregateType, aggregateId])
+  @@map("outbox_events")
 }
 
 /// 통합 리포트. 정량 수치는 저장된 측정 기록에서 결정적으로 생성하고, LLM은 수치를 만들지 않는다.
@@ -1366,21 +1896,457 @@ model Notification {
 /// 감사 로그(append-only: UPDATE 금지·DELETE는 보관 배치만 — 트리거). 원문·Request Body 저장 금지.
 /// 리소스 삭제 후에도 남아야 하므로 resourceId에는 FK를 두지 않는다.
 model AuditLog {
-  id             String      @id @default(uuid(7)) @db.Uuid
-  organizationId String?     @map("organization_id") @db.Uuid
-  actorUserId    String?     @map("actor_user_id") @db.Uuid
-  action         AuditAction
-  resourceType   String      @map("resource_type") @db.VarChar(60)
-  resourceId     String?     @map("resource_id") @db.VarChar(64)
-  requestId      String?     @map("request_id") @db.VarChar(128)
+  id                String      @id @default(uuid(7)) @db.Uuid
+  organizationId    String?     @map("organization_id") @db.Uuid
+  actorUserId       String?     @map("actor_user_id") @db.Uuid
+  /// 행위 당시 Membership(STEP 06). 기록 보존을 위해 FK를 두지 않는다.
+  actorMembershipId String?     @map("actor_membership_id") @db.Uuid
+  action            AuditAction
+  result            AuditResult @default(SUCCESS)
+  resourceType      String      @map("resource_type") @db.VarChar(60)
+  resourceId        String?     @map("resource_id") @db.VarChar(64)
+  requestId         String?     @map("request_id") @db.VarChar(128)
   /// 민감 값 미포함 메타데이터(필드명·건수 등)
-  metadata       Json?
-  createdAt      DateTime    @default(now()) @map("created_at") @db.Timestamptz(3)
+  metadata          Json?
+  createdAt         DateTime    @default(now()) @map("created_at") @db.Timestamptz(3)
 
   organization Organization? @relation(fields: [organizationId], references: [id], onDelete: Restrict)
   actor        User?         @relation(fields: [actorUserId], references: [id], onDelete: Restrict)
 
   @@index([organizationId, createdAt(sort: Desc)])
   @@index([actorUserId, createdAt(sort: Desc)])
+  @@index([action, createdAt(sort: Desc)])
+  @@index([organizationId, resourceType, resourceId])
   @@map("audit_logs")
+}
+
+// ═════════════════════════════════════════════════════════════════════════════
+// 10. Authentication (STEP 05)
+//   - PostgreSQL이 세션의 권위 있는 원본이다(Redis는 요청 제한 카운터만 저장).
+//   - Refresh Token·초대 토큰은 원문을 저장하지 않고 SHA-256 해시만 저장한다.
+//   - IP 주소는 저장하지 않는다(요청 제한 키에만 일시적으로 사용, docs/23).
+// ═════════════════════════════════════════════════════════════════════════════
+
+/// 로그인 세션(기기별). Access Token의 sid가 가리키며, 모든 보호 요청에서 상태를 확인한다.
+model AuthSession {
+  id           String    @id @default(uuid(7)) @db.Uuid
+  userId       String    @map("user_id") @db.Uuid
+  /// 현재 활성 기관 컨텍스트. 기관 전환 시 갱신되며 이전 컨텍스트의 Access Token은 즉시 거부된다.
+  membershipId String    @map("membership_id") @db.Uuid
+  /// 기기 표시용 User-Agent(최대 256자). 인증 판단에 사용하지 않는다.
+  userAgent    String?   @map("user_agent") @db.VarChar(256)
+  createdAt    DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt    DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+  lastSeenAt   DateTime  @default(now()) @map("last_seen_at") @db.Timestamptz(3)
+  /// 절대 만료 시각(로그인 시점 + SESSION_TTL_DAYS). Refresh로 연장되지 않는다.
+  expiresAt    DateTime  @map("expires_at") @db.Timestamptz(3)
+  revokedAt    DateTime? @map("revoked_at") @db.Timestamptz(3)
+  revokeReason String?   @map("revoke_reason") @db.VarChar(40)
+
+  user        User                @relation(fields: [userId], references: [id], onDelete: Restrict)
+  membership  Membership          @relation(fields: [membershipId, userId], references: [id, userId], onDelete: Restrict)
+  credentials RefreshCredential[]
+
+  @@index([userId, revokedAt])
+  @@index([expiresAt])
+  @@map("auth_sessions")
+}
+
+/// Refresh Token(불투명 난수)의 해시. 사용 즉시 usedAt을 기록하고 새 Credential로 교체(rotation)한다.
+/// 이미 사용된 Credential이 다시 제시되면 재사용(탈취)으로 보고 세션 전체를 폐기한다.
+model RefreshCredential {
+  id           String    @id @default(uuid(7)) @db.Uuid
+  sessionId    String    @map("session_id") @db.Uuid
+  /// SHA-256(hex) — 토큰 원문은 저장하지 않는다
+  tokenHash    String    @unique @map("token_hash") @db.Char(64)
+  createdAt    DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  expiresAt    DateTime  @map("expires_at") @db.Timestamptz(3)
+  usedAt       DateTime? @map("used_at") @db.Timestamptz(3)
+  revokedAt    DateTime? @map("revoked_at") @db.Timestamptz(3)
+  replacedById String?   @unique @map("replaced_by_id") @db.Uuid
+
+  session    AuthSession        @relation(fields: [sessionId], references: [id], onDelete: Restrict)
+  replacedBy RefreshCredential? @relation("RefreshRotation", fields: [replacedById], references: [id], onDelete: Restrict)
+  replaces   RefreshCredential? @relation("RefreshRotation")
+
+  @@index([sessionId])
+  @@map("refresh_credentials")
+}
+
+/// 기관 초대(일회성). 기관 ADMIN만 자기 기관에 발급할 수 있다. 토큰 원문은 저장하지 않는다.
+/// STEP 05: THERAPIST 초대 / STEP 06: PATIENT 초대 추가(환자 코드·표시 이름을 함께 예약). 테이블 이름은 호환을 위해 유지.
+model TherapistInvitation {
+  id                 String    @id @default(uuid(7)) @db.Uuid
+  organizationId     String    @map("organization_id") @db.Uuid
+  /// 정규화(소문자·trim)된 초대 대상 이메일. 수락 시 계정 이메일과 일치해야 한다.
+  email              String    @db.VarChar(254)
+  /// THERAPIST 또는 PATIENT(CHECK). ADMIN 초대는 지원하지 않는다.
+  role               UserRole  @default(THERAPIST)
+  /// PATIENT 초대 전용: 수락 시 생성될 환자 프로필 값(CHECK: PATIENT면 필수, THERAPIST면 null)
+  patientCode        String?   @map("patient_code") @db.VarChar(40)
+  patientDisplayName String?   @map("patient_display_name") @db.VarChar(100)
+  patientBirthYear   Int?      @map("patient_birth_year") @db.SmallInt
+  tokenHash          String    @unique @map("token_hash") @db.Char(64)
+  invitedByUserId    String    @map("invited_by_user_id") @db.Uuid
+  expiresAt          DateTime  @map("expires_at") @db.Timestamptz(3)
+  acceptedAt         DateTime? @map("accepted_at") @db.Timestamptz(3)
+  acceptedByUserId   String?   @map("accepted_by_user_id") @db.Uuid
+  revokedAt          DateTime? @map("revoked_at") @db.Timestamptz(3)
+  createdAt          DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  invitedBy    User         @relation("InvitationInviter", fields: [invitedByUserId], references: [id], onDelete: Restrict)
+  acceptedBy   User?        @relation("InvitationAcceptor", fields: [acceptedByUserId], references: [id], onDelete: Restrict)
+
+  /// 대기 중인 환자 초대끼리 환자 코드 중복 금지(환자 테이블과의 중복은 서비스에서 확인)
+  @@unique([organizationId, patientCode], where: raw("accepted_at IS NULL AND revoked_at IS NULL AND patient_code IS NOT NULL"), map: "therapist_invitations_pending_patient_code_key")
+  @@index([organizationId, email])
+  @@map("therapist_invitations")
+}
+
+// ═════════════════════════════════════════════════════════════════════════════
+// 11. Patient CRM & Rehabilitation (STEP 06)
+//   - 모든 엔티티는 organizationId를 갖고, 부모를 (organizationId, parentId) 복합 FK로 참조한다.
+//   - 치료사가 작성한 기록은 therapistId(같은 기관 복합 FK)로 작성자를 남긴다.
+//   - 시스템은 운동 횟수·시간·강도를 의학적으로 결정하지 않는다(치료사 입력값). Seed 값은 합성 데이터다.
+// ═════════════════════════════════════════════════════════════════════════════
+
+/// 운동 콘텐츠(헤드). 검색·분류 필드와 현재 상태를 갖고, 내용은 버전(ExerciseTemplate)에 둔다.
+/// 카테고리·신체 부위는 콘텐츠 분류용이며 질환-운동 자동 매칭·치료 추천에 사용하지 않는다.
+model Exercise {
+  id                     String           @id @default(uuid(7)) @db.Uuid
+  organizationId         String           @map("organization_id") @db.Uuid
+  code                   String           @db.VarChar(64)
+  /// 검색용 현재 제목(최신 발행 버전 또는 첫 DRAFT의 이름)
+  title                  String           @db.VarChar(120)
+  category               ExerciseCategory
+  bodyRegion             BodyRegion       @map("body_region")
+  equipment              String?          @db.VarChar(120)
+  status                 ExerciseStatus   @default(DRAFT)
+  /// 최신 PUBLISHED 버전 번호(없으면 null)
+  latestPublishedVersion Int?             @map("latest_published_version")
+  createdByTherapistId   String?          @map("created_by_therapist_id") @db.Uuid
+  archivedAt             DateTime?        @map("archived_at") @db.Timestamptz(3)
+  createdAt              DateTime         @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt              DateTime         @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  organization Organization       @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  createdBy    Therapist?         @relation("ExerciseCreator", fields: [organizationId, createdByTherapistId], references: [organizationId, id], onDelete: Restrict)
+  versions     ExerciseTemplate[]
+
+  @@unique([organizationId, id])
+  @@unique([organizationId, code])
+  @@index([organizationId, status, category])
+  @@index([organizationId, bodyRegion])
+  @@map("exercises")
+}
+
+/// 재활 계획 버전 스냅샷(append-only: UPDATE·DELETE 금지 트리거).
+/// 활성화 시 v1, 활성/일시중지 중 변경마다 v+1. 일정·운동 세션이 당시 버전을 참조한다.
+model RehabPlanVersion {
+  id                    String   @id @default(uuid(7)) @db.Uuid
+  organizationId        String   @map("organization_id") @db.Uuid
+  rehabPlanId           String   @map("rehab_plan_id") @db.Uuid
+  version               Int
+  /// 계획 기본 정보 + 항목(운동 버전 ID·목표값·요일·순서) 스냅샷. 임상 원문(평가·메모)은 넣지 않는다.
+  snapshot              Json
+  changeReason          String?  @map("change_reason") @db.VarChar(500)
+  createdByMembershipId String   @map("created_by_membership_id") @db.Uuid
+  createdAt             DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  organization   Organization       @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  rehabPlan      RehabPlan          @relation(fields: [organizationId, rehabPlanId], references: [organizationId, id], onDelete: Restrict)
+  schedules      ExerciseSchedule[]
+  sessions       ExerciseSession[]
+  motionSessions MotionSession[]
+
+  @@unique([organizationId, id])
+  @@unique([rehabPlanId, version])
+  @@unique([id, rehabPlanId], map: "rehab_plan_versions_id_plan_key")
+  @@map("rehab_plan_versions")
+}
+
+/// 날짜 단위 운동 일정(STEP 06). 계획당 날짜 하나(유니크) → 일정 생성을 다시 실행해도 중복되지 않는다.
+/// scheduledDate는 기관 시간대 기준 달력 날짜(date), 실제 수행 시각(startedAt 등)은 UTC timestamptz로 구분해 저장.
+/// STEP 03의 RehabSchedule(항목·시각 단위 예약)은 알림용 설계로 유지하며 STEP 06 API는 이 모델을 사용한다.
+model ExerciseSchedule {
+  id                 String                 @id @default(uuid(7)) @db.Uuid
+  organizationId     String                 @map("organization_id") @db.Uuid
+  patientId          String                 @map("patient_id") @db.Uuid
+  rehabPlanId        String                 @map("rehab_plan_id") @db.Uuid
+  rehabPlanVersionId String                 @map("rehab_plan_version_id") @db.Uuid
+  scheduledDate      DateTime               @map("scheduled_date") @db.Date
+  timezone           String                 @db.VarChar(64)
+  status             ExerciseScheduleStatus @default(SCHEDULED)
+  startedAt          DateTime?              @map("started_at") @db.Timestamptz(3)
+  completedAt        DateTime?              @map("completed_at") @db.Timestamptz(3)
+  skippedAt          DateTime?              @map("skipped_at") @db.Timestamptz(3)
+  /// 환자가 선택적으로 남긴 건너뛰기 사유(의학적 해석을 자동 표시하지 않음)
+  skipReason         String?                @map("skip_reason") @db.VarChar(300)
+  cancelledAt        DateTime?              @map("cancelled_at") @db.Timestamptz(3)
+  /// PLAN_PAUSED / PLAN_CHANGED / PLAN_COMPLETED / PLAN_CANCELLED
+  cancelReason       String?                @map("cancel_reason") @db.VarChar(40)
+  createdAt          DateTime               @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt          DateTime               @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  organization     Organization      @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  patient          Patient           @relation(fields: [organizationId, patientId], references: [organizationId, id], onDelete: Restrict)
+  rehabPlan        RehabPlan         @relation(fields: [organizationId, rehabPlanId, patientId], references: [organizationId, id, patientId], onDelete: Restrict)
+  rehabPlanVersion RehabPlanVersion  @relation(fields: [rehabPlanVersionId, rehabPlanId], references: [id, rehabPlanId], onDelete: Restrict, onUpdate: Restrict)
+  sessions         ExerciseSession[]
+
+  @@unique([organizationId, id])
+  @@unique([rehabPlanId, scheduledDate])
+  /// 운동 세션이 (일정, 환자, 계획 버전)을 함께 참조하기 위한 대상
+  @@unique([id, patientId, rehabPlanVersionId], map: "exercise_schedules_id_patient_version_key")
+  @@index([organizationId, patientId, scheduledDate])
+  @@map("exercise_schedules")
+}
+
+/// 실제 운동 수행 세션. 이번 단계는 MANUAL(사용자 수동 기록)만 API로 생성한다.
+/// (patientId, clientRequestId) 유니크 → 네트워크 재시도로 같은 시작 요청이 와도 세션은 하나.
+/// 같은 일정에 진행 중(IN_PROGRESS) 세션은 하나만(부분 유니크). 종료 상태는 변경 불가(트리거).
+model ExerciseSession {
+  id                 String                @id @default(uuid(7)) @db.Uuid
+  organizationId     String                @map("organization_id") @db.Uuid
+  patientId          String                @map("patient_id") @db.Uuid
+  rehabPlanId        String                @map("rehab_plan_id") @db.Uuid
+  rehabPlanVersionId String                @map("rehab_plan_version_id") @db.Uuid
+  exerciseScheduleId String                @map("exercise_schedule_id") @db.Uuid
+  status             ExerciseSessionStatus @default(IN_PROGRESS)
+  source             RecordSource          @default(MANUAL)
+  startedAt          DateTime              @default(now()) @map("started_at") @db.Timestamptz(3)
+  endedAt            DateTime?             @map("ended_at") @db.Timestamptz(3)
+  abortReason        String?               @map("abort_reason") @db.VarChar(300)
+  clientRequestId    String                @map("client_request_id") @db.VarChar(100)
+  createdAt          DateTime              @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt          DateTime              @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  organization     Organization          @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  patient          Patient               @relation(fields: [organizationId, patientId], references: [organizationId, id], onDelete: Restrict)
+  rehabPlan        RehabPlan             @relation(fields: [organizationId, rehabPlanId], references: [organizationId, id], onDelete: Restrict)
+  rehabPlanVersion RehabPlanVersion      @relation(fields: [rehabPlanVersionId, rehabPlanId], references: [id, rehabPlanId], onDelete: Restrict)
+  schedule         ExerciseSchedule      @relation(fields: [exerciseScheduleId, patientId, rehabPlanVersionId], references: [id, patientId, rehabPlanVersionId], onDelete: Restrict, onUpdate: Restrict)
+  performances     ExercisePerformance[]
+  checkIns         PatientCheckIn[]
+  feedback         TherapistFeedback[]
+  motionSessions   MotionSession[]
+
+  @@unique([organizationId, id])
+  @@unique([patientId, clientRequestId])
+  @@unique([id, rehabPlanId], map: "exercise_sessions_id_plan_key")
+  @@unique([id, patientId], map: "exercise_sessions_id_patient_key")
+  @@unique([exerciseScheduleId], where: raw("status = 'IN_PROGRESS'"), map: "exercise_sessions_one_in_progress_per_schedule_key")
+  @@index([organizationId, patientId, startedAt(sort: Desc)])
+  @@map("exercise_sessions")
+}
+
+/// 운동 항목별 수행 기록. 목표값은 수행 당시 값을 Snapshot으로 저장 → 계획이 바뀌어도 과거 기록의 목표는 그대로.
+/// (세션, 항목) 유니크: 같은 항목을 다시 기록하면 진행 중 세션에서만 갱신(중복 행 없음). 종료된 세션의 기록은 수정 불가(트리거).
+model ExercisePerformance {
+  id                            String             @id @default(uuid(7)) @db.Uuid
+  organizationId                String             @map("organization_id") @db.Uuid
+  exerciseSessionId             String             @map("exercise_session_id") @db.Uuid
+  rehabPlanId                   String             @map("rehab_plan_id") @db.Uuid
+  rehabPlanItemId               String             @map("rehab_plan_item_id") @db.Uuid
+  exerciseVersionId             String             @map("exercise_version_id") @db.Uuid
+  targetTypeSnapshot            ExerciseTargetType @map("target_type_snapshot")
+  targetSetsSnapshot            Int?               @map("target_sets_snapshot")
+  targetRepetitionsSnapshot     Int?               @map("target_repetitions_snapshot")
+  targetDurationSecondsSnapshot Int?               @map("target_duration_seconds_snapshot")
+  completedSets                 Int?               @map("completed_sets")
+  completedRepetitions          Int?               @map("completed_repetitions")
+  durationSeconds               Int?               @map("duration_seconds")
+  completionStatus              PerformanceStatus  @map("completion_status")
+  source                        RecordSource       @default(MANUAL)
+  recordedAt                    DateTime           @default(now()) @map("recorded_at") @db.Timestamptz(3)
+  clientRequestId               String             @map("client_request_id") @db.VarChar(100)
+  createdAt                     DateTime           @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt                     DateTime           @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  organization    Organization     @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  session         ExerciseSession  @relation(fields: [exerciseSessionId, rehabPlanId], references: [id, rehabPlanId], onDelete: Restrict)
+  rehabPlanItem   RehabPlanItem    @relation(fields: [rehabPlanItemId, rehabPlanId], references: [id, rehabPlanId], onDelete: Restrict, onUpdate: Restrict)
+  exerciseVersion ExerciseTemplate @relation(fields: [organizationId, exerciseVersionId], references: [organizationId, id], onDelete: Restrict)
+  /// 기록의 운동 버전 = 항목의 운동 버전(DB 보장). 수행 기록이 있는 항목의 운동 버전은 바꿀 수 없다(ON UPDATE RESTRICT).
+  itemVersion     RehabPlanItem    @relation("PerformanceItemVersion", fields: [rehabPlanItemId, exerciseVersionId], references: [id, exerciseTemplateId], onDelete: Restrict, onUpdate: Restrict)
+
+  @@unique([exerciseSessionId, rehabPlanItemId])
+  @@index([organizationId, rehabPlanItemId])
+  @@map("exercise_performances")
+}
+
+/// 환자 자기보고(불편감 0~10, 체감 난이도 1~5, 메모). 진단·회복 지표로 사용하지 않는다.
+model PatientCheckIn {
+  id                        String    @id @default(uuid(7)) @db.Uuid
+  organizationId            String    @map("organization_id") @db.Uuid
+  patientId                 String    @map("patient_id") @db.Uuid
+  exerciseSessionId         String?   @map("exercise_session_id") @db.Uuid
+  discomfortScore           Int?      @map("discomfort_score") @db.SmallInt
+  perceivedDifficulty       Int?      @map("perceived_difficulty") @db.SmallInt
+  /// 민감 원문(S2). 감사 로그·애플리케이션 로그에 복제하지 않는다.
+  conditionNote             String?   @map("condition_note") @db.VarChar(1000)
+  /// 환자가 담당 치료사의 확인을 요청했는지
+  requestsTherapistReview   Boolean   @default(false) @map("requests_therapist_review")
+  acknowledgedAt            DateTime? @map("acknowledged_at") @db.Timestamptz(3)
+  acknowledgedByTherapistId String?   @map("acknowledged_by_therapist_id") @db.Uuid
+  recordedAt                DateTime  @default(now()) @map("recorded_at") @db.Timestamptz(3)
+  clientRequestId           String    @map("client_request_id") @db.VarChar(100)
+  createdAt                 DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  organization   Organization        @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  patient        Patient             @relation(fields: [organizationId, patientId], references: [organizationId, id], onDelete: Restrict)
+  session        ExerciseSession?    @relation(fields: [exerciseSessionId, patientId], references: [id, patientId], onDelete: Restrict)
+  acknowledgedBy Therapist?          @relation("CheckInAcknowledger", fields: [organizationId, acknowledgedByTherapistId], references: [organizationId, id], onDelete: Restrict)
+  feedback       TherapistFeedback[]
+
+  @@unique([organizationId, id])
+  @@unique([patientId, clientRequestId])
+  @@index([organizationId, patientId, recordedAt(sort: Desc)])
+  @@map("patient_check_ins")
+}
+
+/// 치료사 피드백. INTERNAL은 내부 기록(공개 불가), PATIENT_VISIBLE은 PUBLISHED 이후에만 환자에게 반환.
+/// PUBLISHED 행은 수정 불가(트리거).
+model TherapistFeedback {
+  id                String           @id @default(uuid(7)) @db.Uuid
+  organizationId    String           @map("organization_id") @db.Uuid
+  patientId         String           @map("patient_id") @db.Uuid
+  therapistId       String           @map("therapist_id") @db.Uuid
+  rehabPlanId       String?          @map("rehab_plan_id") @db.Uuid
+  exerciseSessionId String?          @map("exercise_session_id") @db.Uuid
+  checkInId         String?          @map("check_in_id") @db.Uuid
+  content           String           @db.VarChar(2000)
+  visibility        RecordVisibility @default(PATIENT_VISIBLE)
+  status            FeedbackStatus   @default(DRAFT)
+  publishedAt       DateTime?        @map("published_at") @db.Timestamptz(3)
+  revision          Int              @default(0)
+  createdAt         DateTime         @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt         DateTime         @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  organization Organization     @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  patient      Patient          @relation(fields: [organizationId, patientId], references: [organizationId, id], onDelete: Restrict)
+  therapist    Therapist        @relation(fields: [organizationId, therapistId], references: [organizationId, id], onDelete: Restrict)
+  rehabPlan    RehabPlan?       @relation(fields: [organizationId, rehabPlanId], references: [organizationId, id], onDelete: Restrict)
+  session      ExerciseSession? @relation(fields: [organizationId, exerciseSessionId], references: [organizationId, id], onDelete: Restrict)
+  checkIn      PatientCheckIn?  @relation(fields: [organizationId, checkInId], references: [organizationId, id], onDelete: Restrict)
+
+  @@unique([organizationId, id])
+  @@index([organizationId, patientId, createdAt(sort: Desc)])
+  @@index([organizationId, therapistId, createdAt(sort: Desc)])
+  @@map("therapist_feedback")
+}
+
+/// 치료사가 직접 작성하는 평가 기록(초기·경과·최종). AI 측정 세션(Assessment)과 다른 책임이다.
+/// patientReportedComplaint(환자 자기보고)와 observedMovement(치료사 관찰)를 분리 저장한다. 자동 진단·판독 없음.
+/// FINALIZED는 수정 불가(트리거) — 수정은 supersedesId로 연결된 새 DRAFT, 그 버전을 완료하면 원본이 SUPERSEDED.
+model ClinicalAssessment {
+  id                       String                   @id @default(uuid(7)) @db.Uuid
+  organizationId           String                   @map("organization_id") @db.Uuid
+  patientId                String                   @map("patient_id") @db.Uuid
+  therapistId              String                   @map("therapist_id") @db.Uuid
+  assessmentType           ClinicalAssessmentType   @map("assessment_type")
+  status                   ClinicalAssessmentStatus @default(DRAFT)
+  assessedAt               DateTime                 @map("assessed_at") @db.Date
+  patientReportedComplaint String?                  @map("patient_reported_complaint") @db.VarChar(2000)
+  observedMovement         String?                  @map("observed_movement") @db.VarChar(4000)
+  functionalGoal           String?                  @map("functional_goal") @db.VarChar(2000)
+  /// 치료사 내부 메모 — 환자·관리자 API에 절대 반환하지 않는다.
+  therapistNote            String?                  @map("therapist_note") @db.VarChar(4000)
+  /// PATIENT_VISIBLE이어도 therapistNote는 제외하고 공개한다.
+  visibility               RecordVisibility         @default(INTERNAL)
+  version                  Int                      @default(1)
+  supersedesId             String?                  @map("supersedes_id") @db.Uuid
+  finalizedAt              DateTime?                @map("finalized_at") @db.Timestamptz(3)
+  revision                 Int                      @default(0)
+  createdAt                DateTime                 @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt                DateTime                 @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  organization Organization         @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  patient      Patient              @relation(fields: [organizationId, patientId], references: [organizationId, id], onDelete: Restrict)
+  therapist    Therapist            @relation(fields: [organizationId, therapistId], references: [organizationId, id], onDelete: Restrict)
+  supersedes   ClinicalAssessment?  @relation("ClinicalAssessmentRevisions", fields: [organizationId, supersedesId], references: [organizationId, id], onDelete: Restrict)
+  revisions    ClinicalAssessment[] @relation("ClinicalAssessmentRevisions")
+
+  @@unique([organizationId, id])
+  /// 한 기록에 대한 수정본은 하나만(동시 수정본 생성 방지)
+  @@unique([supersedesId], where: raw("supersedes_id IS NOT NULL"), map: "clinical_assessments_one_revision_key")
+  @@index([organizationId, patientId, assessedAt(sort: Desc)])
+  @@map("clinical_assessments")
+}
+
+/// 환자별 재활 목표. 달성 여부는 치료사가 검토해 변경한다(자동 판정 없음).
+model RehabGoal {
+  id             String           @id @default(uuid(7)) @db.Uuid
+  organizationId String           @map("organization_id") @db.Uuid
+  patientId      String           @map("patient_id") @db.Uuid
+  rehabPlanId    String?          @map("rehab_plan_id") @db.Uuid
+  therapistId    String           @map("therapist_id") @db.Uuid
+  title          String           @db.VarChar(200)
+  description    String?          @db.VarChar(2000)
+  targetDate     DateTime?        @map("target_date") @db.Date
+  status         RehabGoalStatus  @default(NOT_STARTED)
+  achievedAt     DateTime?        @map("achieved_at") @db.Timestamptz(3)
+  visibility     RecordVisibility @default(PATIENT_VISIBLE)
+  revision       Int              @default(0)
+  createdAt      DateTime         @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime         @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  patient      Patient      @relation(fields: [organizationId, patientId], references: [organizationId, id], onDelete: Restrict)
+  rehabPlan    RehabPlan?   @relation(fields: [organizationId, rehabPlanId], references: [organizationId, id], onDelete: Restrict)
+  therapist    Therapist    @relation(fields: [organizationId, therapistId], references: [organizationId, id], onDelete: Restrict)
+
+  @@unique([organizationId, id])
+  @@index([organizationId, patientId, status])
+  @@map("rehab_goals")
+}
+
+/// 재활 프로그램 템플릿(치료사 편의용 초안). 환자 질환·분석 결과로 자동 적용하지 않는다.
+/// 적용 시 항목을 계획으로 복사하므로 템플릿을 바꿔도 기존 계획은 바뀌지 않는다.
+model RehabPlanTemplate {
+  id                   String         @id @default(uuid(7)) @db.Uuid
+  organizationId       String         @map("organization_id") @db.Uuid
+  createdByTherapistId String         @map("created_by_therapist_id") @db.Uuid
+  title                String         @db.VarChar(200)
+  description          String?        @db.VarChar(2000)
+  /// 적용 시 기본 기간(일). 실제 기간은 치료사가 계획에서 정한다.
+  defaultDurationDays  Int?           @map("default_duration_days") @db.SmallInt
+  status               TemplateStatus @default(ACTIVE)
+  revision             Int            @default(0)
+  archivedAt           DateTime?      @map("archived_at") @db.Timestamptz(3)
+  createdAt            DateTime       @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt            DateTime       @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  organization Organization            @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  createdBy    Therapist               @relation(fields: [organizationId, createdByTherapistId], references: [organizationId, id], onDelete: Restrict)
+  items        RehabPlanTemplateItem[]
+  plans        RehabPlan[]
+
+  @@unique([organizationId, id])
+  @@index([organizationId, status])
+  @@map("rehab_plan_templates")
+}
+
+model RehabPlanTemplateItem {
+  id                    String             @id @default(uuid(7)) @db.Uuid
+  organizationId        String             @map("organization_id") @db.Uuid
+  templateId            String             @map("template_id") @db.Uuid
+  exerciseVersionId     String             @map("exercise_version_id") @db.Uuid
+  sortOrder             Int                @map("sort_order")
+  targetType            ExerciseTargetType @default(REPETITION) @map("target_type")
+  targetSets            Int?               @map("target_sets")
+  targetRepetitions     Int?               @map("target_repetitions")
+  targetDurationSeconds Int?               @map("target_duration_seconds")
+  restDurationSeconds   Int?               @map("rest_duration_seconds")
+  scheduleDays          Int[]              @map("schedule_days") @db.SmallInt
+  therapistInstruction  String?            @map("therapist_instruction") @db.VarChar(1000)
+  createdAt             DateTime           @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  organization    Organization      @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  template        RehabPlanTemplate @relation(fields: [organizationId, templateId], references: [organizationId, id], onDelete: Cascade)
+  exerciseVersion ExerciseTemplate  @relation(fields: [organizationId, exerciseVersionId], references: [organizationId, id], onDelete: Restrict)
+
+  @@unique([templateId, sortOrder])
+  @@map("rehab_plan_template_items")
 }

@@ -3,6 +3,7 @@ from pydantic import ValidationError
 
 from app.core.config import Settings
 from app.main import create_app
+from tests.conftest import TEST_INTERNAL_TOKEN
 
 
 def test_defaults_without_any_env() -> None:
@@ -14,6 +15,7 @@ def test_defaults_without_any_env() -> None:
 
 def test_env_overrides(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("APP_ENV", "production")
+    monkeypatch.setenv("AI_INTERNAL_SERVICE_TOKEN", TEST_INTERNAL_TOKEN)  # STEP 07: production 필수
     monkeypatch.setenv("LOG_LEVEL", "WARNING")
     settings = Settings()
     assert settings.environment == "production"
@@ -32,6 +34,7 @@ def test_docs_disabled_in_production(monkeypatch: pytest.MonkeyPatch) -> None:
     from fastapi.testclient import TestClient
 
     monkeypatch.setenv("APP_ENV", "production")
+    monkeypatch.setenv("AI_INTERNAL_SERVICE_TOKEN", TEST_INTERNAL_TOKEN)  # STEP 07: production 필수
     with TestClient(create_app(Settings())) as client:
         assert client.get("/docs").status_code == 404
         assert client.get("/openapi.json").status_code == 404

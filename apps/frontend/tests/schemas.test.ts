@@ -1,45 +1,53 @@
 import { describe, expect, it } from "vitest";
-import { loginSchema, registerSchema } from "@/features/auth/schemas";
+import { changePasswordSchema, loginSchema, registerSchema } from "@/features/auth/schemas";
 import { emptyItem, planSchema } from "@/features/rehabilitation/plan-schema";
 
 const validRegister = {
   name: "가상 사용자",
   email: "user@example.test",
-  password: "abc12345",
-  passwordConfirm: "abc12345",
-  role: "PATIENT",
-  inviteCode: "AB12-CD34",
+  password: "correct horse battery",
+  passwordConfirm: "correct horse battery",
   agreeTerms: true,
   agreePrivacy: true,
-  agreeSensitive: true,
 };
 
-describe("auth schemas", () => {
-  it("로그인: 이메일 형식과 필수값을 검사한다", () => {
-    expect(loginSchema.safeParse({ email: "x@example.test", password: "a", remember: false }).success).toBe(true);
-    const bad = loginSchema.safeParse({ email: "not-an-email", password: "", remember: false });
-    expect(bad.success).toBe(false);
+describe("auth schemas (STEP 05 정책과 동일)", () => {
+  it("로그인: 이메일 형식과 필수값", () => {
+    expect(loginSchema.safeParse({ email: "x@example.test", password: "a" }).success).toBe(true);
+    const bad = loginSchema.safeParse({ email: "not-an-email", password: "" });
     expect(bad.error?.issues.map((i) => i.path[0])).toEqual(expect.arrayContaining(["email", "password"]));
   });
 
-  it("회원가입: 정상 입력을 통과시킨다", () => {
-    expect(registerSchema.safeParse(validRegister).success).toBe(true);
+  it("회원가입: 정상 입력 통과(역할·기관 필드 없음)", () => {
+    const r = registerSchema.safeParse(validRegister);
+    expect(r.success).toBe(true);
+    expect(Object.keys(r.data!)).not.toContain("role");
   });
 
-  it("회원가입: ADMIN 역할은 선택할 수 없다", () => {
-    expect(registerSchema.safeParse({ ...validRegister, role: "ADMIN" }).success).toBe(false);
+  it.each([
+    ["14자", "a".repeat(14), false],
+    ["15자", "a".repeat(15), true],
+    ["한글 15자", "가".repeat(15), true],
+    ["129자", "a".repeat(129), false],
+    ["조합 강제 없음", "onlylowercaseletters", true],
+  ])("비밀번호 %s → %s", (_n, pw, ok) => {
+    expect(registerSchema.safeParse({ ...validRegister, password: pw, passwordConfirm: pw }).success).toBe(ok);
   });
 
-  it("회원가입: 비밀번호 불일치·정책 위반·필수 동의 누락을 거부한다", () => {
-    const r = registerSchema.safeParse({ ...validRegister, password: "abcdefgh", passwordConfirm: "zzz", agreeSensitive: false });
-    expect(r.success).toBe(false);
-    const paths = r.error!.issues.map((i) => i.path.join("."));
-    expect(paths).toEqual(expect.arrayContaining(["password", "agreeSensitive"]));
-  });
-
-  it("회원가입: 비밀번호 확인 불일치는 passwordConfirm 오류로 표시된다", () => {
-    const r = registerSchema.safeParse({ ...validRegister, passwordConfirm: "abc99999" });
+  it("비밀번호 앞뒤 공백을 제거하지 않는다(확인 값과 공백까지 일치해야 함)", () => {
+    const r = registerSchema.safeParse({ ...validRegister, password: " correct horse battery ", passwordConfirm: "correct horse battery" });
     expect(r.error?.issues[0]?.path).toEqual(["passwordConfirm"]);
+  });
+
+  it("필수 동의 누락 거부", () => {
+    const r = registerSchema.safeParse({ ...validRegister, agreePrivacy: false });
+    expect(r.error?.issues.map((i) => i.path.join("."))).toContain("agreePrivacy");
+  });
+
+  it("비밀번호 변경: 새 비밀번호는 현재와 달라야 하고 확인 값과 일치해야 한다", () => {
+    expect(changePasswordSchema.safeParse({ currentPassword: "a", newPassword: "b".repeat(15), newPasswordConfirm: "b".repeat(15) }).success).toBe(true);
+    expect(changePasswordSchema.safeParse({ currentPassword: "b".repeat(15), newPassword: "b".repeat(15), newPasswordConfirm: "b".repeat(15) }).success).toBe(false);
+    expect(changePasswordSchema.safeParse({ currentPassword: "a", newPassword: "b".repeat(15), newPasswordConfirm: "c".repeat(15) }).success).toBe(false);
   });
 });
 

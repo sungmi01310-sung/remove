@@ -1,0 +1,20 @@
+{
+  "model": "AnalysisExecuteRequest",
+  "description": "NestJS가 발급한 형식이 아닌 Object Storage 키(경로 이동 등)는 거부된다",
+  "schemaDetectable": true,
+  "payload": {
+    "schemaVersion": "1.0",
+    "jobId": "01940000-0000-7000-8000-00000000c001",
+    "attemptId": "01940000-0000-7000-8000-00000000c002",
+    "attemptNumber": 1,
+    "organizationId": "01940000-0000-7000-8000-00000000a001",
+    "analysisType": "PIPELINE_CHECK",
+    "inputFile": {
+      "bucket": "remove-private",
+      "key": "organizations/../../secrets",
+      "sizeBytes": 10,
+      "sha256": "8f434346648f6b96df89dda901c5176b10a6d83961dd3c1ac88b59b2dc327aa4",
+      "mimeType": "text/plain"
+    }
+  }
+}

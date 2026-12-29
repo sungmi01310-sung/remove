@@ -316,3 +316,39 @@ CI(`.github/workflows/ci.yml`)는 PR과 `main`/`develop` push에서 frontend·ba
 | Backend 단위·e2e / shared-types / frontend / ai-server 테스트 | ✅ | 71 / 38 / 11 / 53 tests |
 | CI DB job (postgres 17 서비스 컨테이너) | ✅ | migrate deploy · drift · DB 통합 테스트 · AI 계약 테스트 통과(Linux) |
 | Docker 이미지에서 prisma generate 포함 빌드 | ✅ | CI docker job 통과. 첫 실행은 빈 `apps/frontend/public`이 Git에 없어 실패 → `.gitkeep` 추가로 해결 |
+
+
+---
+
+## 14. STEP 05 추가 환경변수 (backend)
+
+| 변수 | 필수 | 기본값 | 설명 |
+|---|---|---|---|
+| JWT_ACCESS_SECRET | ✅ | — | HS256 서명 키, 32자 이상 무작위, 예시 값 거부 |
+| CSRF_SECRET | ✅ | — | CSRF HMAC 키, 32자 이상, JWT 키와 달라야 함 |
+| JWT_ACCESS_TTL | | 15m | 1분~1시간 |
+| JWT_ISSUER / JWT_AUDIENCE | | remove-api / remove-web | |
+| SESSION_TTL_DAYS | | 7 | 세션 절대 만료(1~30) |
+| AUTH_COOKIE_SECURE | | production=true, 그 외 false | production에서 false면 시작 실패 |
+| AUTH_COOKIE_SAME_SITE | | lax | none은 Secure 필요 |
+| AUTH_COOKIE_DOMAIN | | (host-only) | |
+| RATE_LIMIT_STORE | | production=redis, 그 외 memory | production에서 memory면 시작 실패 |
+| RATE_LIMIT_FAIL_MODE | | closed | Redis 장애 시 closed=503, open=허용+경고 |
+| RATE_LIMIT_TTL / RATE_LIMIT_MAX | | 60 / 20 | 인증 라우트 IP별 |
+| LOGIN_MAX_FAILURES / LOGIN_FAILURE_WINDOW | | 5 / 900 | 이메일+IP별 로그인 실패 제한 |
+| TRUST_PROXY | | 0 | 신뢰할 프록시 홉 수 |
+| PUBLIC_SIGNUP_ORGANIZATION_SLUG | | (비활성) | 공개 환자 가입 기관(Seed: demo-personal) |
+| INVITATION_TTL_HOURS | | 72 | 치료사 초대 만료 |
+| EXPOSE_DEV_INVITATION_TOKEN | | false | 개발 전용, production 금지 |
+| SEED_DEMO_PASSWORD | | (없음 → 데모 계정 로그인 불가) | 15자 이상 |
+| REDIS_TEST_URL | | (없음) | Redis 저장소 테스트(CI) |
+| APP_FIXED_NOW | | (없음) | STEP 06 테스트·E2E 전용 고정 시각(ISO 8601). production에서 설정 시 시작 실패 |
+
+테스트 명령: `yarn test:auth`(인증·권한 통합), `yarn test:rehab`(STEP 06 환자 관리·재활 통합, 고정 시각), `yarn workspace @remove/backend test:perf`(합성 데이터 성능, 수동) — 모두 `remove_test`. E2E 실제 인증 시나리오는 backend(4100)·frontend(3100)를 Playwright가 띄운다(README 참고).
+
+
+### STEP 06 E2E 메모
+
+- E2E global-setup은 테스트 DB(`_test`)를 **비운 뒤** 마이그레이션·Seed를 실행하고, 백엔드·Seed에 `APP_FIXED_NOW=2027-01-13T03:00:00.000Z`를 넣어 실행일과 무관하게 같은 "오늘"로 테스트한다(개발 DB는 사용하지 않음).
+- E2E용 프론트엔드 빌드는 `NEXT_PUBLIC_API_BASE_URL=http://localhost:4100/api/v1`로 만든다. 이 빌드(`.next`)는 E2E 전용이며, 개발 서버(`yarn dev:frontend`, 4000 연결)와 운영 빌드는 각자 환경변수로 다시 빌드해야 한다.
+- 화면 캡처: `PLAYWRIGHT_CHANNEL=msedge npx playwright test --config playwright.screenshots.config.ts` → `docs/assets/step06/`.

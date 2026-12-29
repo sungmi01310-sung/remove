@@ -1,0 +1,143 @@
+/**
+ * NestJS Worker ↔ FastAPI 내부 분석 실행 계약 (analysis contract version 1.0) — STEP 07.
+ *
+ * 기준: apps/ai-server/app/schemas/internal.py (Pydantic) → contracts/ai-contract.schema.json
+ * - 요청에는 식별자·합성 입력·Object Storage 참조만 존재한다(환자 이름·JWT·원본 영상 없음).
+ * - 학습 모델을 실행하지 않은 결과는 modelName/modelVersion이 null이고 confidence 필드가 없다.
+ */
+import type { Uuid } from './common.js';
+import type { AnalysisResultSource } from './enums.js';
+
+export const ANALYSIS_SCHEMA_VERSION = '1.0';
+
+export const AI_ENGINE_ANALYSIS_TYPES = [
+  'PIPELINE_CHECK',
+  'POSTURE_ANALYSIS',
+  'MOTION_ANALYSIS',
+  'GAIT_ANALYSIS',
+  'TRANSCRIPTION',
+  'NOTE_GENERATION',
+  'KNOWLEDGE_INDEXING',
+  'REPORT_GENERATION',
+] as const;
+export type AiEngineAnalysisType = (typeof AI_ENGINE_ANALYSIS_TYPES)[number];
+export type AnalysisEngineKind = 'NUMERIC_CHECK' | 'AI_MODEL';
+export type PipelineMetricUnit = 'deg' | 'count' | 'normalized_coordinate' | 'bytes' | 'ms';
+export type SimulationMode = 'NONE' | 'DELAY' | 'TRANSIENT_ERROR' | 'PERMANENT_ERROR';
+
+export type AiDevice = 'cpu' | 'cuda' | 'mps';
+
+export interface PipelineCheckInput {
+  /** 합성 좌표 [x, y] 또는 [x, y, z], 각 값 -10~10, 최대 64개 */
+  points?: number[][];
+}
+
+export interface InputFileRef {
+  bucket: string;
+  /** organizations/{orgId}/files/{fileId} */
+  key: string;
+  sizeBytes: number;
+  sha256: string;
+  mimeType: string;
+}
+
+export interface ExecutionOptions {
+  simulation?: SimulationMode;
+  delayMs?: number;
+}
+
+export interface AnalysisExecuteRequest {
+  schemaVersion: '1.0';
+  requestId?: string | null;
+  jobId: Uuid;
+  attemptId: Uuid;
+  attemptNumber: number;
+  organizationId: Uuid;
+  analysisType: AiEngineAnalysisType;
+  input?: PipelineCheckInput | null;
+  inputFile?: InputFileRef | null;
+  /** 개발·테스트 전용. production에서는 NONE 외 값 거부 */
+  options?: ExecutionOptions | null;
+}
+
+export interface AnalysisMetric {
+  code: string;
+  value: number;
+  unit: PipelineMetricUnit;
+}
+
+export interface EngineDescriptor {
+  name: string;
+  version: string;
+  kind: AnalysisEngineKind;
+  /** 학습 모델을 실행하지 않았으면 null */
+  modelName: string | null;
+  modelVersion: string | null;
+  device: AiDevice;
+}
+
+export interface ExecutionInfo {
+  durationMs: number;
+  startedAt: string;
+  finishedAt: string;
+}
+
+export interface AnalysisExecuteResponse {
+  schemaVersion?: '1.0';
+  requestId: string | null;
+  jobId: Uuid;
+  attemptId: Uuid;
+  analysisType: AiEngineAnalysisType;
+  status?: 'COMPLETED';
+  source: AnalysisResultSource;
+  engine: EngineDescriptor;
+  metrics: AnalysisMetric[];
+  qualityFlags: string[];
+  warnings: string[];
+  execution: ExecutionInfo;
+}
+
+export interface Capability {
+  type: AiEngineAnalysisType;
+  available: boolean;
+  unavailableReason: string | null;
+  engineName: string | null;
+  engineVersion: string | null;
+  engineKind: AnalysisEngineKind | null;
+  requiresStorage: boolean;
+}
+
+export interface CapabilitiesResponse {
+  schemaVersion?: '1.0';
+  service: string;
+  version: string;
+  device: AiDevice;
+  maxConcurrentExecutions: number;
+  capabilities: Capability[];
+}
+
+/** FastAPI 오류 본문 — retryable은 AI 실행 오류에만 존재 */
+export interface AiServerErrorBody {
+  success: false;
+  error: { code: string; message: string; retryable?: boolean; details?: unknown[] };
+  requestId: string;
+}
+
+type Keys<T> = readonly (keyof T)[];
+/** 스키마 properties 와의 일치 검사용 키 목록 (tests/ai-contract.test.ts) */
+export const ANALYSIS_CONTRACT_KEYS = {
+  AnalysisExecuteRequest: [
+    'schemaVersion', 'requestId', 'jobId', 'attemptId', 'attemptNumber', 'organizationId', 'analysisType', 'input', 'inputFile', 'options',
+  ] satisfies Keys<AnalysisExecuteRequest>,
+  AnalysisExecuteResponse: [
+    'schemaVersion', 'requestId', 'jobId', 'attemptId', 'analysisType', 'status', 'source', 'engine', 'metrics', 'qualityFlags', 'warnings', 'execution',
+  ] satisfies Keys<AnalysisExecuteResponse>,
+  CapabilitiesResponse: ['schemaVersion', 'service', 'version', 'device', 'maxConcurrentExecutions', 'capabilities'] satisfies Keys<CapabilitiesResponse>,
+  PipelineCheckInput: ['points'] satisfies Keys<PipelineCheckInput>,
+  InputFileRef: ['bucket', 'key', 'sizeBytes', 'sha256', 'mimeType'] satisfies Keys<InputFileRef>,
+  ExecutionOptions: ['simulation', 'delayMs'] satisfies Keys<ExecutionOptions>,
+  AnalysisMetric: ['code', 'value', 'unit'] satisfies Keys<AnalysisMetric>,
+  EngineDescriptor: ['name', 'version', 'kind', 'modelName', 'modelVersion', 'device'] satisfies Keys<EngineDescriptor>,
+  ExecutionInfo: ['durationMs', 'startedAt', 'finishedAt'] satisfies Keys<ExecutionInfo>,
+  Capability: ['type', 'available', 'unavailableReason', 'engineName', 'engineVersion', 'engineKind', 'requiresStorage'] satisfies Keys<Capability>,
+} as const;

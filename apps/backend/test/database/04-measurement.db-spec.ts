@@ -112,10 +112,11 @@ describe('측정 데이터 제약', () => {
 
   it('랜드마크 인덱스 범위(0~32) 밖 템플릿 거부', async () => {
     const a = await f.tenant();
+    const head = await prisma.exercise.create({ data: { organizationId: a.org.id, code: 'BAD_LM', title: 'x', category: 'OTHER', bodyRegion: 'FULL_BODY' } });
     expect(
       await dbError(
         prisma.exerciseTemplate.create({
-          data: { organizationId: a.org.id, createdByUserId: a.creator.id, exerciseCode: 'BAD_LM', name: 'x', category: 'OTHER', analysisType: 'REPETITION_COUNT', requiredLandmarks: [40], analysisConfig: {} },
+          data: { organizationId: a.org.id, exerciseId: head.id, createdByUserId: a.creator.id, exerciseCode: 'BAD_LM', name: 'x', category: 'OTHER', analysisType: 'REPETITION_COUNT', requiredLandmarks: [40], analysisConfig: {} },
         }),
       ),
     ).toMatch(/exercise_templates_landmarks_chk/);

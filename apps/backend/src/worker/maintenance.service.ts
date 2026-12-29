@@ -1,0 +1,125 @@
+import { Injectable, Logger } from '@nestjs/common';
+import { AppConfigService } from '../config/app-config.service.js';
+import { PrismaService } from '../database/prisma.service.js';
+import type { Prisma } from '../generated/prisma/client.js';
+import { MetricsService } from '../metrics/metrics.service.js';
+import { OUTBOX_EVENT_AI_JOB_REQUEUED, type AnalysisQueuePayload } from '../queue/queue.constants.js';
+import { StorageService } from '../storage/storage.service.js';
+
+/** 임대 만료 후 BullMQ 자체 stalled 복구가 먼저 동작하도록 두는 여유 시간 */
+const LEASE_GRACE_MS = 60_000;
+const BATCH = 50;
+
+/**
+ * Worker 정기 작업.
+ * 1) 복구: RUNNING인데 임대가 (여유 시간 포함) 만료된 작업, 오래 처리되지 않은 QUEUED/RETRYING 작업을
+ *    재발행(Outbox) 또는 최종 실패로 정리한다. CANCEL_REQUESTED + 임대 만료는 CANCELLED로 마무리한다.
+ * 2) 저장소 정리: 만료된 업로드(PENDING_UPLOAD)의 staging 객체 삭제 → REJECTED(UPLOAD_EXPIRED),
+ *    DELETE_PENDING 파일의 객체 삭제 → DELETED.
+ */
+@Injectable()
+export class MaintenanceService {
+  private readonly logger = new Logger('Maintenance');
+
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly config: AppConfigService,
+    private readonly metrics: MetricsService,
+    private readonly storage: StorageService,
+  ) {}
+
+  async recoverStaleJobs(): Promise<{ requeued: number; failed: number; cancelled: number }> {
+    const now = Date.now();
+    const leaseCutoff = new Date(now - LEASE_GRACE_MS);
+    const queueCutoff = new Date(now - this.config.aiJobRequeueAfterMs);
+    let requeued = 0;
+    let failed = 0;
+    let cancelled = 0;
+
+    // 취소 요청 후 Worker가 사라진 작업
+    const cancelledRes = await this.prisma.aIJob.updateMany({
+      where: { status: 'CANCEL_REQUESTED', OR: [{ leaseExpiresAt: { lt: leaseCutoff } }, { leaseExpiresAt: null }] },
+      data: { status: 'CANCELLED', cancelledAt: new Date(), finishedAt: new Date(), leaseExpiresAt: null },
+    });
+    cancelled += cancelledRes.count;
+
+    const candidates = await this.prisma.aIJob.findMany({
+      where: {
+        OR: [
+          { status: 'RUNNING', leaseExpiresAt: { lt: leaseCutoff } },
+          { status: 'QUEUED', queuedAt: { lt: queueCutoff } },
+          { status: 'RETRYING', updatedAt: { lt: queueCutoff } },
+        ],
+      },
+      take: BATCH,
+      select: { id: true, organizationId: true, status: true, attempts: true, maxAttempts: true, currentAttemptId: true, updatedAt: true, requestId: true },
+    });
+
+    for (const job of candidates) {
+      await this.prisma.$transaction(async (tx) => {
+        const now2 = new Date();
+        if (job.status === 'RUNNING') {
+          const moved = await tx.aIJob.updateMany({
+            where: { id: job.id, status: 'RUNNING', currentAttemptId: job.currentAttemptId, leaseExpiresAt: { lt: leaseCutoff } },
+            data: job.attempts < job.maxAttempts
+              ? { status: 'RETRYING', leaseExpiresAt: null, errorCode: 'WORKER_LEASE_EXPIRED' }
+              : { status: 'FAILED', leaseExpiresAt: null, finishedAt: now2, errorCode: 'WORKER_LEASE_EXPIRED', errorMessage: '작업 처리 중 Worker 응답이 끊겼습니다.' },
+          });
+          if (moved.count === 0) return;
+          if (job.currentAttemptId) {
+            await tx.aIExecution.updateMany({ where: { id: job.currentAttemptId, status: 'RUNNING' }, data: { status: 'FAILED', errorCode: 'WORKER_LOST', retryable: true, finishedAt: now2 } });
+          }
+          if (job.attempts >= job.maxAttempts) {
+            failed += 1;
+            this.metrics.staleRecovered.inc({ action: 'failed' });
+            return;
+          }
+        } else {
+          // QUEUED/RETRYING 장기 정체: 조건부로 updatedAt을 갱신해 중복 재발행을 막는다
+          const touched = await tx.aIJob.updateMany({ where: { id: job.id, status: job.status, updatedAt: job.updatedAt }, data: { errorCode: 'REQUEUED_AFTER_STALL' } });
+          if (touched.count === 0) return;
+        }
+        const payload: AnalysisQueuePayload = { aiJobId: job.id, organizationId: job.organizationId, requestId: job.requestId, schemaVersion: '1.0' };
+        await tx.outboxEvent.create({
+          data: { organizationId: job.organizationId, aggregateType: 'AIJob', aggregateId: job.id, eventType: OUTBOX_EVENT_AI_JOB_REQUEUED, payload: payload as unknown as Prisma.InputJsonValue },
+        });
+        requeued += 1;
+        this.metrics.staleRecovered.inc({ action: 'requeued' });
+      });
+    }
+    if (requeued + failed + cancelled > 0) this.logger.warn({ message: 'stale_jobs_recovered', requeued, failed, cancelled });
+    return { requeued, failed, cancelled };
+  }
+
+  async cleanupStorage(): Promise<{ expired: number; deleted: number }> {
+    if (!this.storage.configured) return { expired: 0, deleted: 0 };
+    let expired = 0;
+    let deleted = 0;
+    const stale = await this.prisma.mediaAsset.findMany({
+      where: { status: 'PENDING_UPLOAD', uploadExpiresAt: { lt: new Date() } },
+      take: BATCH,
+      select: { id: true, stagingKey: true },
+    });
+    for (const f of stale) {
+      try {
+        if (f.stagingKey) await this.storage.delete(f.stagingKey);
+        const r = await this.prisma.mediaAsset.updateMany({ where: { id: f.id, status: 'PENDING_UPLOAD' }, data: { status: 'REJECTED', rejectionReason: 'UPLOAD_EXPIRED', stagingKey: null } });
+        expired += r.count;
+      } catch {
+        this.logger.warn({ message: 'storage_cleanup_deferred', fileId: f.id, phase: 'expired_upload' });
+      }
+    }
+    const toDelete = await this.prisma.mediaAsset.findMany({ where: { status: 'DELETE_PENDING' }, take: BATCH, select: { id: true, storageKey: true, stagingKey: true } });
+    for (const f of toDelete) {
+      try {
+        await this.storage.delete(f.storageKey);
+        if (f.stagingKey) await this.storage.delete(f.stagingKey);
+        const r = await this.prisma.mediaAsset.updateMany({ where: { id: f.id, status: 'DELETE_PENDING' }, data: { status: 'DELETED', deletedAt: new Date(), stagingKey: null } });
+        deleted += r.count;
+      } catch {
+        this.logger.warn({ message: 'storage_cleanup_deferred', fileId: f.id, phase: 'delete' });
+      }
+    }
+    return { expired, deleted };
+  }
+}

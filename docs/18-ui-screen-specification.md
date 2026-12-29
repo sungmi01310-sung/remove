@@ -155,3 +155,22 @@
 | Disabled | 비활성 사유를 텍스트로 표시(예: PDF "비활성: PDF 생성 미연동(STEP 19)") |
 | Pending Review | `StatusBadge` 검토 대기, 대시보드 검토 대기 목록 |
 | Not Implemented | `PendingBadge`/`IntegrationPending` — "STEP NN 연동 예정" |
+
+---
+
+## 5. STEP 05 구현 상태 변경
+
+| 경로 | 이전 | STEP 05 |
+|---|---|---|
+| `/login` | IMPLEMENTED(검증만) | **VERIFIED** — 실제 로그인, 역할별 이동, 실패·요청 제한·비활성 계정 메시지(E2E) |
+| `/register` | IMPLEMENTED(검증만) | **VERIFIED** — 실제 환자 가입(역할 선택 제거, 초대 코드 필드 제거 → 치료사는 `/invite`), 시연용 임시 약관 표시 |
+| `/invite` (신규) | — | **VERIFIED** — 치료사 초대 미리보기·수락(E2E) |
+| `/patient/**`, `/therapist/**`, `/admin/**` 접근 | 시연 모드만 | **VERIFIED** — AuthGate(로그인 필요·권한 없음·세션 만료·서버 오류), 데모 진입 시 시연 모드 |
+| `/patient/settings`, `/therapist/settings`, `/admin/settings`(신규) | DEMO_READY | **VERIFIED**(실제 모드) — 프로필·비밀번호·세션 |
+| `/admin/users` | DEMO_READY | **VERIFIED**(실제 모드) — 구성원·소속 활성/비활성·치료사 초대 |
+| `/admin/audit-logs`, `/admin` 통계 | DEMO_READY | **IMPLEMENTED**(실제 모드, 자기 기관 데이터) |
+| `/therapist/patients` 상단 담당 환자 | — | **VERIFIED**(실제 모드, E2E) — 하단 표는 시연 데이터 |
+| `/patient/profile` | DEMO_READY | **VERIFIED**(실제 모드, `GET /patients/me`) |
+| 그 밖의 임상 화면 | DEMO_READY | DEMO_READY 유지(INTEGRATION_PENDING: STEP 06~) |
+
+사용자 메뉴(실제 모드): 내 계정 설정 · 다른 기관으로 전환(복수 소속 시) · 로그아웃(서버 확인 후 상태·캐시 정리, 실패 시 재시도 안내).

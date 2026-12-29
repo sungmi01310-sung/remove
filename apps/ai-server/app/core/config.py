@@ -1,16 +1,20 @@
 """환경변수 기반 설정 (pydantic-settings).
 
-- 현재 단계에는 필수 비밀 값이 없다. 외부 LLM/STT 키는 해당 STEP에서 추가한다.
 - 형식이 잘못된 값은 기동 시 ValidationError로 실패하며, 오류 메시지에는 값이 아닌 변수명이 표시된다.
+- STEP 07: 내부 서비스 인증 Token(AI_INTERNAL_SERVICE_TOKEN)은 production에서 필수이며 32자 이상이어야 한다.
+  Token 값은 SecretStr로 보관하여 repr·로그에 노출되지 않는다.
+- PIPELINE_CHECK 엔진과 장애 시뮬레이션 옵션은 production에서 항상 비활성이다.
 """
 
 from functools import lru_cache
-from typing import Literal
+from typing import Literal, Self
 
-from pydantic import Field
+from pydantic import Field, SecretStr, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 from app import __version__
+
+MIN_INTERNAL_TOKEN_LENGTH = 32
 
 
 class Settings(BaseSettings):
@@ -21,7 +25,7 @@ class Settings(BaseSettings):
         case_sensitive=False,
     )
 
-    # ── Optional (기본값 있음) ─────────────────
+    # ── 기본 ───────────────────────────────────
     service_name: str = Field(default="remove-ai-server", alias="AI_SERVICE_NAME")
     app_version: str = Field(default=__version__, alias="APP_VERSION")
     environment: Literal["development", "test", "production"] = Field(default="development", alias="APP_ENV")
@@ -29,11 +33,56 @@ class Settings(BaseSettings):
     # None이면 production에서 비활성, 그 외 활성
     docs_enabled: bool | None = Field(default=None, alias="AI_DOCS_ENABLED")
 
+    # ── 내부 서비스 인증 (STEP 07) ─────────────
+    internal_service_token: SecretStr | None = Field(default=None, alias="AI_INTERNAL_SERVICE_TOKEN")
+
+    # ── 추론 실행 제한 ─────────────────────────
+    max_concurrent_executions: int = Field(default=2, ge=1, le=64, alias="AI_MAX_CONCURRENT_EXECUTIONS")
+    # STEP 07은 CPU 전용(GPU 필수 아님). 다른 장치는 해당 엔진이 구현되는 단계에서 허용한다.
+    device: Literal["cpu"] = Field(default="cpu", alias="AI_DEVICE")
+    metrics_enabled: bool = Field(default=True, alias="METRICS_ENABLED")
+    # 동시 실행 슬롯을 기다리는 최대 시간. 초과하면 503(재시도 가능)으로 응답한다.
+    concurrency_wait_seconds: float = Field(default=2.0, ge=0, le=60, alias="AI_CONCURRENCY_WAIT_SECONDS")
+    inference_timeout_seconds: float = Field(default=30.0, gt=0, le=600, alias="AI_INFERENCE_TIMEOUT_SECONDS")
+    max_request_bytes: int = Field(default=256 * 1024, ge=1024, le=16 * 1024 * 1024, alias="AI_MAX_REQUEST_BYTES")
+    # PIPELINE_CHECK 엔진(개발·테스트 전용). production에서는 값과 관계없이 비활성.
+    pipeline_check_enabled: bool = Field(default=True, alias="AI_PIPELINE_CHECK_ENABLED")
+
+    # ── Object Storage (S3 호환: MinIO/RustFS) ─
+    storage_endpoint: str | None = Field(default=None, alias="OBJECT_STORAGE_ENDPOINT")
+    storage_region: str = Field(default="us-east-1", alias="OBJECT_STORAGE_REGION")
+    storage_bucket: str = Field(default="remove-private", alias="OBJECT_STORAGE_BUCKET")
+    storage_access_key: SecretStr | None = Field(default=None, alias="OBJECT_STORAGE_ACCESS_KEY")
+    storage_secret_key: SecretStr | None = Field(default=None, alias="OBJECT_STORAGE_SECRET_KEY")
+    storage_max_read_bytes: int = Field(default=20 * 1024 * 1024, ge=1, alias="AI_STORAGE_MAX_READ_BYTES")
+
+    @model_validator(mode="after")
+    def _production_requirements(self) -> Self:
+        token = self.internal_service_token.get_secret_value() if self.internal_service_token else ""
+        if token and len(token) < MIN_INTERNAL_TOKEN_LENGTH:
+            raise ValueError(f"AI_INTERNAL_SERVICE_TOKEN must be at least {MIN_INTERNAL_TOKEN_LENGTH} characters")
+        if self.environment == "production" and not token:
+            raise ValueError("AI_INTERNAL_SERVICE_TOKEN is required in production")
+        return self
+
     @property
     def show_docs(self) -> bool:
         if self.docs_enabled is not None:
             return self.docs_enabled
         return self.environment != "production"
+
+    @property
+    def pipeline_check_available(self) -> bool:
+        return self.pipeline_check_enabled and self.environment != "production"
+
+    @property
+    def failure_simulation_allowed(self) -> bool:
+        """장애 시뮬레이션(지연·일시 오류)은 개발·테스트 환경에서만 허용한다."""
+        return self.environment != "production"
+
+    @property
+    def storage_configured(self) -> bool:
+        return bool(self.storage_endpoint and self.storage_access_key and self.storage_secret_key)
 
 
 @lru_cache

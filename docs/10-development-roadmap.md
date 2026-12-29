@@ -96,7 +96,10 @@ flowchart LR
 | 작업 | Tailwind 토큰(07 문서) · Pretendard self-host · Button/Input/Table/Panel/Tabs/Badge/Toast/Dialog/MetricDisplay/AIDraftBlock/Disclaimer · 역할별 레이아웃 셸 · 랜딩 페이지 정적 버전 · 대비 검증 |
 | 완료 기준 | 컴포넌트 예시 페이지(또는 Storybook — 도입 여부 STEP 04 결정) · 대비 4.5:1 자동 검사 통과 · 반응형 4개 브레이크포인트 확인 |
 
-### STEP 05. 회원 인증 및 역할별 권한 관리
+### STEP 05. 회원 인증 및 역할별 권한 관리 ✅
+
+> **2026-12-29 완료.** 이메일 가입(환자)·로그인·로그아웃, JWT(HttpOnly Cookie, 15분)·Refresh Token Rotation(재사용 감지), PostgreSQL 서버 세션, RBAC·기관 격리·PatientAccessPolicy, 세션 결합 CSRF, Redis 요청 제한(fail closed), 감사 로그, 치료사 초대, 기관 전환, 프론트엔드 실제 연동. 인증 통합 테스트 94·E2E 16(실제 인증 6) 통과(docs/21~26).
+
 | 항목 | 내용 |
 |---|---|
 | 선행 조건 | STEP 03, 04 |
@@ -104,7 +107,10 @@ flowchart LR
 | 작업 | auth 모듈 · RefreshToken/Invitation · JwtAuthGuard/RolesGuard/ScopeService · AuditInterceptor · Rate limit · Prisma 테넌트 확장 · 로그인/가입 화면 · ADMIN 사용자·배정 관리 API/화면(기본) |
 | 완료 기준 | AC-AUTH-01~03 통과 · 권한 매트릭스 E2E 초기 세트(역할 × 인증·사용자 API) 통과 · 토큰 재사용 탐지 테스트 · 로그에 비밀번호·토큰 미기록 확인 |
 
-### STEP 06. 환자 및 재활 계획 관리
+### STEP 06. 환자 및 재활 계획 관리 ✅
+
+> **2026-12-29 완료.** 환자 CRM(목록·검색·등록 초대·상태·타임라인), 담당 배정·변경·종료, 치료사 평가·목표, 재활 프로그램(상태 정책·버전 스냅샷·낙관적 잠금·템플릿), 운동 라이브러리(콘텐츠 버전), 날짜 단위 일정, 수동 운동 기록(멱등)·자기보고·피드백, 운동 이행률·대시보드, 동의 관리, AI 연동 계약. 통합 69·E2E 22(신규 6) 통과(docs/27~35). 계획 문서의 `/rehab/today`는 `/patients/me/schedules/today`로 구현했다.
+
 | 항목 | 내용 |
 |---|---|
 | 선행 조건 | STEP 05 |

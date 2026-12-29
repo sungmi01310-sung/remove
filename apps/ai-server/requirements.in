@@ -1,6 +1,10 @@
-# 런타임 직접 의존성 (STEP 02). AI 라이브러리는 해당 STEP에서 추가한다.
+# 런타임 직접 의존성. AI 라이브러리는 해당 STEP에서 추가한다.
 fastapi
 uvicorn[standard]
 pydantic
 pydantic-settings
 httpx
+# STEP 07: 비동기 파이프라인 — 기하 연산(NumPy), Prometheus 지표, S3 호환 Object Storage 클라이언트
+numpy
+prometheus-client
+boto3

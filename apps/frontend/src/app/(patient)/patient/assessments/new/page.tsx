@@ -1,3 +1,5 @@
+import { ModeSwitch } from "@/components/layout/shell-mode";
+import { PendingFeature } from "@/features/rehab/pending-feature";
 import type { Metadata } from "next";
 import { PageHeader } from "@/components/layout/page-header";
 import { DemoBadge } from "@/components/ui/demo-notice";
@@ -7,7 +9,7 @@ import { repositories } from "@/repositories";
 
 export const metadata: Metadata = { title: "AI 자세 분석" };
 
-export default async function NewAssessmentPage() {
+async function DemoNewAssessmentPage() {
   const list = await repositories.assessments.listPosture(DEMO_PATIENT.id);
   const sorted = [...list].sort((a, b) => b.capturedAt.localeCompare(a.capturedAt));
   const latest = (dir: "FRONT" | "SIDE" | "BACK") => sorted.find((a) => a.captureDirection === dir);
@@ -18,4 +20,9 @@ export default async function NewAssessmentPage() {
       <PostureWorkspace results={{ FRONT: latest("FRONT"), SIDE: latest("SIDE"), BACK: latest("BACK") }} previous={fronts[1]} />
     </>
   );
+}
+
+/** 시연 모드: STEP 04 가상 화면 · 실제 인증 모드: 개발 예정 안내(가상 결과 미표시) */
+export default function NewAssessmentPage() {
+  return <ModeSwitch demo={<DemoNewAssessmentPage />} auth={<><PageHeader title="AI 자세 분석" /><PendingFeature title="AI 자세 분석" step="STEP 08~09" description="MediaPipe 자세 추정과 자세 지표 계산은 아직 연결되지 않았습니다. 카메라를 사용하지 않습니다." /></>} />;
 }

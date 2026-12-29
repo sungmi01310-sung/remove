@@ -27,6 +27,16 @@ ErrorCode = Literal[
     "INTERNAL_SERVER_ERROR",
     "SERVICE_UNAVAILABLE",
     "REQUEST_TIMEOUT",
+    "PAYLOAD_TOO_LARGE",
+    # STEP 07 AI 실행 오류 (NestJS Worker가 retryable 플래그로 재시도 여부를 결정한다)
+    "ENGINE_UNAVAILABLE",
+    "INFERENCE_TIMEOUT",
+    "CAPACITY_EXCEEDED",
+    "INPUT_INVALID",
+    "INPUT_FILE_INVALID",
+    "STORAGE_UNAVAILABLE",
+    "SIMULATED_TRANSIENT_FAILURE",
+    "SIMULATED_PERMANENT_FAILURE",
 ]
 # 향후 AI 단계 예약 코드(현재 미사용): POSE_DETECTION_FAILED, LOW_CONFIDENCE, INVALID_MOTION_SEQUENCE,
 # MODEL_NOT_READY, TRANSCRIPTION_FAILED, RAG_RETRIEVAL_FAILED, AI_OUTPUT_VALIDATION_FAILED
@@ -38,6 +48,7 @@ _STATUS_TO_CODE: dict[int, ErrorCode] = {
     404: "NOT_FOUND",
     405: "METHOD_NOT_ALLOWED",
     408: "REQUEST_TIMEOUT",
+    413: "PAYLOAD_TOO_LARGE",
     422: "VALIDATION_ERROR",
     503: "SERVICE_UNAVAILABLE",
 }
@@ -51,30 +62,55 @@ _MESSAGES: dict[ErrorCode, str] = {
     "INTERNAL_SERVER_ERROR": "서버 내부 오류가 발생했습니다.",
     "SERVICE_UNAVAILABLE": "서비스를 일시적으로 사용할 수 없습니다.",
     "REQUEST_TIMEOUT": "요청 처리 시간이 초과되었습니다.",
+    "PAYLOAD_TOO_LARGE": "요청 크기가 허용 범위를 초과했습니다.",
+    "ENGINE_UNAVAILABLE": "요청한 분석 엔진을 사용할 수 없습니다.",
+    "INFERENCE_TIMEOUT": "분석 실행 시간이 초과되었습니다.",
+    "CAPACITY_EXCEEDED": "AI 서버의 동시 처리 한도를 초과했습니다.",
+    "INPUT_INVALID": "분석 입력 값이 올바르지 않습니다.",
+    "INPUT_FILE_INVALID": "분석 입력 파일을 검증할 수 없습니다.",
+    "STORAGE_UNAVAILABLE": "파일 저장소에 일시적으로 접근할 수 없습니다.",
+    "SIMULATED_TRANSIENT_FAILURE": "개발용 일시 장애 시뮬레이션입니다.",
+    "SIMULATED_PERMANENT_FAILURE": "개발용 영구 장애 시뮬레이션입니다.",
 }
 
 
 class AppError(Exception):
     """애플리케이션 표준 예외."""
 
-    def __init__(self, code: ErrorCode, message: str | None = None, status_code: int = 400) -> None:
+    def __init__(
+        self,
+        code: ErrorCode,
+        message: str | None = None,
+        status_code: int = 400,
+        *,
+        retryable: bool | None = None,
+    ) -> None:
         super().__init__(message or _MESSAGES[code])
         self.code = code
         self.message = message or _MESSAGES[code]
         self.status_code = status_code
+        # None이면 응답에 포함하지 않는다(일반 API 오류). AI 실행 오류는 명시한다.
+        self.retryable = retryable
 
 
-def _body(code: ErrorCode, message: str, details: list[dict[str, Any]] | None = None) -> dict[str, Any]:
+def _body(
+    code: ErrorCode,
+    message: str,
+    details: list[dict[str, Any]] | None = None,
+    retryable: bool | None = None,
+) -> dict[str, Any]:
     error: dict[str, Any] = {"code": code, "message": message}
     if details:
         error["details"] = details
+    if retryable is not None:
+        error["retryable"] = retryable
     return {"success": False, "error": error, "requestId": request_id_ctx.get() or "unknown"}
 
 
 def register_exception_handlers(app: FastAPI) -> None:
     @app.exception_handler(AppError)
     async def _app_error(_: Request, exc: AppError) -> JSONResponse:
-        return JSONResponse(_body(exc.code, exc.message), status_code=exc.status_code)
+        return JSONResponse(_body(exc.code, exc.message, retryable=exc.retryable), status_code=exc.status_code)
 
     @app.exception_handler(StarletteHTTPException)
     async def _http_error(_: Request, exc: StarletteHTTPException) -> JSONResponse:

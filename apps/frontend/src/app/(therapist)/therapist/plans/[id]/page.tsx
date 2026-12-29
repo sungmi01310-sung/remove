@@ -1,15 +1,18 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { PageHeader } from "@/components/layout/page-header";
+import { ModeSwitch } from "@/components/layout/shell-mode";
+import { ButtonLink } from "@/components/ui/button";
 import { DemoBadge } from "@/components/ui/demo-notice";
+import { EmptyState } from "@/components/ui/empty-state";
 import { Skeleton } from "@/components/ui/skeleton";
 import { StatusBadge } from "@/components/ui/status-badge";
+import { PlanDetailRoute } from "@/features/rehab/routes";
 import { PlanForm } from "@/features/rehabilitation/plan-form";
 import { demoRehabPlans } from "@/mocks/rehab-plans";
 import { repositories } from "@/repositories";
 
-export const metadata: Metadata = { title: "재활 계획 수정" };
+export const metadata: Metadata = { title: "재활 프로그램" };
 
 export function generateStaticParams() {
   return demoRehabPlans.map((p) => ({ id: p.id }));
@@ -17,8 +20,22 @@ export function generateStaticParams() {
 
 export default async function PlanDetailPage({ params }: PageProps<"/therapist/plans/[id]">) {
   const { id } = await params;
+  return (
+    <ModeSwitch
+      demo={<DemoPlan id={id} />}
+      auth={
+        <>
+          <PageHeader title="재활 프로그램 상세" breadcrumb={[{ label: "담당 환자", href: "/therapist/patients" }, { label: "프로그램" }]} />
+          <PlanDetailRoute />
+        </>
+      }
+    />
+  );
+}
+
+async function DemoPlan({ id }: { id: string }) {
   const plan = await repositories.plans.get(id);
-  if (!plan) notFound();
+  if (!plan) return <EmptyState title="시연 데이터에 없는 계획입니다" action={<ButtonLink href="/therapist/plans" size="sm">계획 목록</ButtonLink>} />;
   const [patients, templates] = await Promise.all([repositories.patients.list(), repositories.plans.listTemplates()]);
   return (
     <>

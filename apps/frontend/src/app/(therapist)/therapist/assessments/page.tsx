@@ -1,3 +1,5 @@
+import { ModeSwitch } from "@/components/layout/shell-mode";
+import { PendingFeature } from "@/features/rehab/pending-feature";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PageHeader } from "@/components/layout/page-header";
@@ -10,7 +12,7 @@ import { formatDateTime, formatPercent } from "@/utils/format";
 export const metadata: Metadata = { title: "초기 측정" };
 const DIR = { FRONT: "정면", SIDE: "측면", BACK: "후면" } as const;
 
-export default async function TherapistAssessmentsPage() {
+async function DemoTherapistAssessmentsPage() {
   const [list, patients] = await Promise.all([repositories.assessments.listAllPosture(), repositories.patients.list()]);
   const rows = [...list].sort((a, b) => b.capturedAt.localeCompare(a.capturedAt));
   return (
@@ -39,4 +41,9 @@ export default async function TherapistAssessmentsPage() {
       </div>
     </>
   );
+}
+
+/** 시연 모드: STEP 04 가상 화면 · 실제 인증 모드: 개발 예정 안내(가상 결과 미표시) */
+export default function TherapistAssessmentsPage() {
+  return <ModeSwitch demo={<DemoTherapistAssessmentsPage />} auth={<><PageHeader title="AI 초기 측정" /><PendingFeature title="AI 초기 측정" step="STEP 08~09" description="치료사 평가 기록(실제)은 환자 상세의 '초기 평가' 탭에서 작성합니다. AI 자세 측정은 아직 연결되지 않았습니다." links={[{"href":"/therapist/patients","label":"담당 환자"}]} /></>} />;
 }

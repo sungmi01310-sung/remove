@@ -16,6 +16,7 @@
     "build:shared": "yarn workspace @remove/shared-types build",
     "dev:frontend": "yarn build:shared && yarn workspace @remove/frontend dev",
     "dev:backend": "yarn build:shared && yarn db:generate && yarn workspace @remove/backend start:dev",
+    "dev:worker": "yarn build:shared && yarn db:generate && yarn workspace @remove/backend start:worker:dev",
     "dev:ai": "node infrastructure/scripts/ai-server.mjs dev",
     "dev:all": "yarn build:shared && yarn db:generate && concurrently -n frontend,backend,ai -c blue,green,magenta \"yarn workspace @remove/frontend dev\" \"yarn workspace @remove/backend start:dev\" \"node infrastructure/scripts/ai-server.mjs dev\"",
     "build:frontend": "yarn build:shared && yarn workspace @remove/frontend build",
@@ -33,6 +34,7 @@
     "db:generate": "yarn workspace @remove/backend db:generate",
     "test:shared": "yarn workspace @remove/shared-types test",
     "test:database": "yarn build:shared && yarn db:generate && yarn workspace @remove/backend test:database",
+    "test:auth": "yarn workspace @remove/backend test:auth",
     "db:format": "yarn workspace @remove/backend db:format",
     "db:validate": "yarn workspace @remove/backend db:validate",
     "db:migrate": "yarn workspace @remove/backend db:migrate",
@@ -41,7 +43,8 @@
     "db:migrate:status": "yarn workspace @remove/backend db:migrate:status",
     "db:drift": "yarn workspace @remove/backend db:drift",
     "db:seed": "yarn workspace @remove/backend db:seed",
-    "db:studio": "yarn workspace @remove/backend db:studio"
+    "db:studio": "yarn workspace @remove/backend db:studio",
+    "test:rehab": "yarn workspace @remove/backend test:rehab"
   },
   "devDependencies": {
     "concurrently": "10.1.0"

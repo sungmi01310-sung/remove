@@ -1,0 +1,83 @@
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { Type } from 'class-transformer';
+import { ArrayMaxSize, IsArray, IsIn, IsInt, IsOptional, IsUUID, Max, Min, ValidateNested } from 'class-validator';
+import { AI_JOB_TYPES } from '@remove/shared-types';
+import type { AIJobType, CreateAnalysisJobRequest, CreatePipelineCheckRequest, SimulationMode } from '@remove/shared-types';
+
+const SIMULATION_MODES = ['NONE', 'DELAY', 'TRANSIENT_ERROR', 'PERMANENT_ERROR'] as const;
+
+export class SimulationDto {
+  @ApiProperty({ enum: SIMULATION_MODES, description: '개발·테스트 전용 장애 시뮬레이션' })
+  @IsIn(SIMULATION_MODES)
+  mode!: SimulationMode;
+
+  @ApiPropertyOptional({ minimum: 0, maximum: 120000, description: 'FastAPI에서 지연할 시간(ms)' })
+  @IsOptional()
+  @IsInt()
+  @Min(0)
+  @Max(120000)
+  delayMs?: number;
+}
+
+export class CreatePipelineCheckDto implements CreatePipelineCheckRequest {
+  @ApiPropertyOptional({
+    description: '합성 좌표 [[x,y] 또는 [x,y,z], …] — 각 값 -10~10, 최대 64개. 실제 환자 Pose 데이터가 아니다. [[1,0],[0,0],[0,1]] → 90°',
+    example: [
+      [1, 0],
+      [0, 0],
+      [0, 1],
+    ],
+  })
+  @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(64)
+  points?: number[][];
+
+  @ApiPropertyOptional({ description: 'READY 상태의 DIAGNOSTIC_TEST 파일 ID' })
+  @IsOptional()
+  @IsUUID()
+  inputFileId?: string;
+
+  @ApiPropertyOptional({ type: SimulationDto })
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => SimulationDto)
+  simulation?: SimulationDto;
+}
+
+const PATIENT_JOB_TYPES = AI_JOB_TYPES.filter((t) => t !== 'PIPELINE_CHECK');
+
+export class CreateAnalysisJobDto implements CreateAnalysisJobRequest {
+  @ApiProperty({ enum: PATIENT_JOB_TYPES })
+  @IsIn(PATIENT_JOB_TYPES)
+  analysisType!: Exclude<AIJobType, 'PIPELINE_CHECK'>;
+
+  @ApiProperty()
+  @IsUUID()
+  patientId!: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsUUID()
+  assessmentId?: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsUUID()
+  motionSessionId?: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsUUID()
+  inputFileId?: string;
+}
+
+export class ListAiJobsQueryDto {
+  @ApiPropertyOptional({ minimum: 1, maximum: 50, default: 20 })
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  @Max(50)
+  limit?: number;
+}

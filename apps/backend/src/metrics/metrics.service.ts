@@ -1,0 +1,120 @@
+import { Injectable } from '@nestjs/common';
+import { Counter, Gauge, Histogram, Registry, collectDefaultMetrics } from 'prom-client';
+
+/**
+ * Prometheus 지표 (프로세스별 Registry).
+ * Label에는 환자·사용자·요청·작업 ID를 넣지 않는다 — job_type·outcome·route 템플릿처럼 값의 종류가 정해진 항목만 사용한다.
+ */
+@Injectable()
+export class MetricsService {
+  readonly registry = new Registry();
+
+  readonly httpRequests = new Counter({
+    name: 'remove_http_requests_total',
+    help: 'HTTP 요청 수',
+    labelNames: ['method', 'route', 'status_class'] as const,
+    registers: [this.registry],
+  });
+  readonly httpDuration = new Histogram({
+    name: 'remove_http_request_duration_seconds',
+    help: 'HTTP 요청 처리 시간(초)',
+    labelNames: ['method', 'route'] as const,
+    buckets: [0.005, 0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1, 2.5, 5],
+    registers: [this.registry],
+  });
+  readonly aiJobsCreated = new Counter({
+    name: 'remove_analysis_jobs_created_total',
+    help: '생성된 분석 작업 수',
+    labelNames: ['job_type'] as const,
+    registers: [this.registry],
+  });
+  readonly jobsCompleted = new Counter({
+    name: 'remove_analysis_jobs_completed_total',
+    help: '완료된 분석 작업 수',
+    labelNames: ['job_type'] as const,
+    registers: [this.registry],
+  });
+  readonly jobsFailed = new Counter({
+    name: 'remove_analysis_jobs_failed_total',
+    help: '최종 실패한 분석 작업 수',
+    labelNames: ['job_type'] as const,
+    registers: [this.registry],
+  });
+  readonly jobsRetried = new Counter({
+    name: 'remove_analysis_retry_total',
+    help: '재시도로 전환된 시도 수',
+    labelNames: ['job_type'] as const,
+    registers: [this.registry],
+  });
+  readonly jobsCancelled = new Counter({
+    name: 'remove_analysis_jobs_cancelled_total',
+    help: '취소된 분석 작업 수',
+    labelNames: ['job_type'] as const,
+    registers: [this.registry],
+  });
+  readonly lateResultsDiscarded = new Counter({
+    name: 'remove_analysis_late_results_discarded_total',
+    help: 'fencing으로 폐기된 늦은 결과 수',
+    labelNames: ['job_type'] as const,
+    registers: [this.registry],
+  });
+  readonly storageErrors = new Counter({
+    name: 'remove_storage_errors_total',
+    help: 'Object Storage 오류 수',
+    labelNames: ['operation'] as const,
+    registers: [this.registry],
+  });
+  readonly aiJobDuration = new Histogram({
+    name: 'remove_analysis_job_execution_seconds',
+    help: 'Worker의 AI 작업 실행 시간(초, 시도 단위)',
+    labelNames: ['job_type', 'outcome'] as const,
+    buckets: [0.01, 0.05, 0.1, 0.25, 0.5, 1, 2.5, 5, 10, 30, 60],
+    registers: [this.registry],
+  });
+  readonly aiJobQueueWait = new Histogram({
+    name: 'remove_analysis_queue_wait_seconds',
+    help: '작업 생성부터 처리 시작까지 대기 시간(초)',
+    labelNames: ['job_type'] as const,
+    buckets: [0.01, 0.05, 0.1, 0.25, 0.5, 1, 2.5, 5, 10, 30, 60, 300],
+    registers: [this.registry],
+  });
+  readonly outboxPublished = new Counter({
+    name: 'remove_outbox_publish_total',
+    help: 'Outbox 발행 시도 결과',
+    labelNames: ['outcome'] as const,
+    registers: [this.registry],
+  });
+  readonly outboxPending = new Gauge({
+    name: 'remove_outbox_pending_events',
+    help: '발행 대기 중인 Outbox 이벤트 수(마지막 폴링 기준)',
+    registers: [this.registry],
+  });
+  readonly staleRecovered = new Counter({
+    name: 'remove_analysis_jobs_recovered_total',
+    help: '임대 만료·Queue 유실로 복구된 작업 수',
+    labelNames: ['action'] as const,
+    registers: [this.registry],
+  });
+  readonly queueWaiting = new Gauge({ name: 'remove_analysis_queue_waiting', help: 'BullMQ 대기 작업 수(수집 시점)', registers: [this.registry] });
+  readonly queueActive = new Gauge({ name: 'remove_analysis_queue_active', help: 'BullMQ 실행 중 작업 수(수집 시점)', registers: [this.registry] });
+  readonly queueDelayed = new Gauge({ name: 'remove_analysis_queue_delayed', help: 'BullMQ 지연(백오프) 작업 수(수집 시점)', registers: [this.registry] });
+  readonly queueFailed = new Gauge({ name: 'remove_analysis_queue_failed', help: 'BullMQ 실패 보관 작업 수(수집 시점)', registers: [this.registry] });
+
+  /** 시도 결과를 종류별 카운터로 기록 */
+  recordOutcome(jobType: string, outcome: string): void {
+    const labels = { job_type: jobType };
+    if (outcome === 'succeeded') this.jobsCompleted.inc(labels);
+    else if (outcome === 'failed') this.jobsFailed.inc(labels);
+    else if (outcome === 'retry') this.jobsRetried.inc(labels);
+    else if (outcome === 'cancelled') this.jobsCancelled.inc(labels);
+    else if (outcome === 'late_discarded') this.lateResultsDiscarded.inc(labels);
+  }
+
+  private defaultsCollected = false;
+
+  enableDefaultMetrics(prefix: string): void {
+    if (this.defaultsCollected) return;
+    collectDefaultMetrics({ register: this.registry, prefix });
+    this.defaultsCollected = true;
+  }
+}

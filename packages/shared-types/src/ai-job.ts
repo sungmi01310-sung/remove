@@ -19,11 +19,19 @@ export interface AIJobView {
   error: { code: string; retryable: boolean } | null;
 }
 
-/** 허용되는 상태 전이 (DB 트리거 ai_jobs_transition_guard 와 동일) */
+/** 허용되는 상태 전이 (DB 트리거 ai_jobs_transition_guard 와 동일 — STEP 07 확장) */
 export const AI_JOB_TRANSITIONS: Record<AIJobStatus, readonly AIJobStatus[]> = {
-  QUEUED: ['RUNNING', 'CANCELLED'],
-  RUNNING: ['SUCCEEDED', 'FAILED'],
+  PENDING: ['QUEUED', 'CANCELLED', 'FAILED'],
+  QUEUED: ['RUNNING', 'CANCELLED', 'FAILED'],
+  RUNNING: ['SUCCEEDED', 'FAILED', 'RETRYING', 'CANCEL_REQUESTED'],
+  RETRYING: ['RUNNING', 'CANCELLED', 'FAILED'],
+  CANCEL_REQUESTED: ['CANCELLED'],
   FAILED: ['QUEUED'],
   SUCCEEDED: [],
   CANCELLED: [],
 };
+
+/** 종료 상태: 더 이상 변경되지 않으며 Frontend 폴링을 멈춘다 */
+export const AI_JOB_TERMINAL_STATUSES: readonly AIJobStatus[] = ['SUCCEEDED', 'FAILED', 'CANCELLED'];
+/** 진행 중 상태(취소 요청 가능) */
+export const AI_JOB_ACTIVE_STATUSES: readonly AIJobStatus[] = ['PENDING', 'QUEUED', 'RUNNING', 'RETRYING', 'CANCEL_REQUESTED'];

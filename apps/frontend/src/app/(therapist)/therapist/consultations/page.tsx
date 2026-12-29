@@ -1,3 +1,5 @@
+import { ModeSwitch } from "@/components/layout/shell-mode";
+import { PendingFeature } from "@/features/rehab/pending-feature";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PageHeader } from "@/components/layout/page-header";
@@ -11,7 +13,7 @@ export const metadata: Metadata = { title: "상담 관리" };
 const STT = { PENDING: "대기", PROCESSING: "처리 중", COMPLETED: "완료", FAILED: "실패" } as const;
 const CS = { SCHEDULED: "예정", IN_PROGRESS: "진행 중", COMPLETED: "완료", CANCELLED: "취소" } as const;
 
-export default async function ConsultationsPage() {
+async function DemoConsultationsPage() {
   const list = await repositories.consultations.list();
   return (
     <>
@@ -37,4 +39,9 @@ export default async function ConsultationsPage() {
       </div>
     </>
   );
+}
+
+/** 시연 모드: STEP 04 가상 화면 · 실제 인증 모드: 개발 예정 안내(가상 결과 미표시) */
+export default function ConsultationsPage() {
+  return <ModeSwitch demo={<DemoConsultationsPage />} auth={<><PageHeader title="상담 관리" /><PendingFeature title="상담 관리" step="STEP 14~15" description="상담 녹음·음성 인식(Whisper)·상담 기록은 아직 연결되지 않았습니다. 녹음을 수집하지 않습니다." /></>} />;
 }

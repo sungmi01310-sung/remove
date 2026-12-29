@@ -284,3 +284,7 @@ flowchart LR
 - [ ] Prompt Injection·권한 위반 RAG 테스트 세트 결과 기록
 - [ ] 원본 영상 미전송 네트워크 검사
 - [ ] 삭제 요청 후 데이터 잔존 검사 스크립트
+
+---
+
+> **STEP 05 구현 반영**: 실제 구현된 인증·인가 구조는 [21 인증 아키텍처](21-authentication-architecture.md), [22 권한 매트릭스](22-rbac-permission-matrix.md), [23 세션 관리](23-session-management.md), [26 위협 모델](26-auth-threat-model.md)에 정리했다. 비밀번호 해시는 초안의 bcrypt 대신 Argon2id(hash-wasm)를 사용하며, STEP 03 bcrypt 해시는 검증 후 재해싱한다.

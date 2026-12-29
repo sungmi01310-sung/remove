@@ -1,3 +1,5 @@
+import { ModeSwitch } from "@/components/layout/shell-mode";
+import { PendingFeature } from "@/features/rehab/pending-feature";
 import type { Metadata } from "next";
 import { PageHeader } from "@/components/layout/page-header";
 import { Alert } from "@/components/ui/alert";
@@ -9,7 +11,7 @@ import { repositories } from "@/repositories";
 export const metadata: Metadata = { title: "모델 버전 관리" };
 const ORIGIN = { THIRD_PARTY_PRETRAINED: "외부 사전학습", EXTERNAL_API: "외부 API", SELF_TRAINED: "자체 학습" } as const;
 
-export default async function ModelsPage() {
+async function DemoModelsPage() {
   const models = await repositories.admin.models();
   return (
     <>
@@ -36,4 +38,9 @@ export default async function ModelsPage() {
       </div>
     </>
   );
+}
+
+/** 시연 모드: STEP 04 가상 화면 · 실제 인증 모드: 개발 예정 안내(가상 결과 미표시) */
+export default function ModelsPage() {
+  return <ModeSwitch demo={<DemoModelsPage />} auth={<><PageHeader title="모델 버전 관리" /><PendingFeature title="모델 버전 관리" step="STEP 11·20" description="모델 등록·평가 기록은 실제 학습·평가 이후에만 기록합니다(현재 없음)." /></>} />;
 }

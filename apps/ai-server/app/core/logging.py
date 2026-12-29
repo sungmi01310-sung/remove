@@ -40,6 +40,11 @@ ALLOWED_EXTRA_FIELDS = {
     "inferenceTimeMs",
     "taskId",
     "phase",
+    "jobId",
+    "attemptId",
+    "analysisType",
+    "status",
+    "device",
 }
 
 

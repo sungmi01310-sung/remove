@@ -1,0 +1,125 @@
+import { Injectable, Logger } from '@nestjs/common';
+import type { Queue } from 'bullmq';
+import { logAnalysisEvent } from '../common/logging/analysis-events.js';
+import { AppConfigService } from '../config/app-config.service.js';
+import { PrismaService } from '../database/prisma.service.js';
+import { MetricsService } from '../metrics/metrics.service.js';
+import { ANALYSIS_JOB_NAME, type AnalysisQueuePayload } from '../queue/queue.constants.js';
+
+interface ClaimedEvent {
+  id: string;
+  aggregate_id: string;
+  organization_id: string;
+  attempts: number;
+}
+
+interface JobForPublish {
+  status: string;
+  attempts: number;
+  maxAttempts: number;
+  jobType: string;
+  requestId: string | null;
+}
+
+const BATCH = 20;
+const MAX_PUBLISH_ATTEMPTS = 20;
+const QUEUE_ADD_TIMEOUT_MS = 3000;
+
+async function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
+  let timer: NodeJS.Timeout | undefined;
+  try {
+    return await Promise.race([promise, new Promise<never>((_, reject) => (timer = setTimeout(() => reject(new Error('timeout')), ms)))]);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+/**
+ * Transactional Outbox Publisher (Worker 프로세스).
+ * - PENDING 이벤트를 FOR UPDATE SKIP LOCKED로 가져와(여러 Worker 동시 실행 안전) BullMQ에 발행한다.
+ * - BullMQ jobId = Outbox 이벤트 ID → 발행 후 커밋 전에 프로세스가 죽어 같은 이벤트를 다시 발행해도 Queue에 중복이 생기지 않는다.
+ * - 발행 성공: 이벤트 PUBLISHED, 작업 PENDING → QUEUED (같은 트랜잭션)
+ * - Redis 장애: 이벤트는 PENDING으로 남고 지수 백오프(availableAt) 후 재시도. 한도 초과 시 이벤트 FAILED, 작업 FAILED.
+ * - payload에는 식별자만 있다(queue.constants.ts).
+ */
+@Injectable()
+export class OutboxPublisher {
+  private readonly logger = new Logger('OutboxPublisher');
+
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly config: AppConfigService,
+    private readonly metrics: MetricsService,
+  ) {}
+
+  /** 한 번의 폴링. 발행한 이벤트 수를 반환한다. */
+  async publishBatch(queue: Queue): Promise<number> {
+    let published = 0;
+    await this.prisma.$transaction(
+      async (tx) => {
+        const events = await tx.$queryRaw<ClaimedEvent[]>`
+          SELECT id, aggregate_id, organization_id, attempts
+          FROM outbox_events
+          WHERE status = 'PENDING' AND available_at <= now() AND aggregate_type = 'AIJob'
+          ORDER BY available_at, id
+          LIMIT ${BATCH}
+          FOR UPDATE SKIP LOCKED`;
+        for (const event of events) {
+          const job: JobForPublish | null = await tx.aIJob.findUnique({
+            where: { id: event.aggregate_id },
+            select: { status: true, attempts: true, maxAttempts: true, jobType: true, requestId: true },
+          });
+          if (!job || job.status === 'CANCELLED' || job.status === 'SUCCEEDED' || job.status === 'FAILED') {
+            // 발행 전에 종료(취소 등)된 작업: Queue에 넣지 않는다
+            await tx.outboxEvent.update({ where: { id: event.id }, data: { status: 'PUBLISHED', publishedAt: new Date(), lastErrorCode: 'SKIPPED_TERMINAL' } });
+            this.metrics.outboxPublished.inc({ outcome: 'skipped' });
+            continue;
+          }
+          const payload: AnalysisQueuePayload = { aiJobId: event.aggregate_id, organizationId: event.organization_id, requestId: job.requestId, schemaVersion: '1.0' };
+          try {
+            await withTimeout(
+              queue.add(ANALYSIS_JOB_NAME, payload, {
+                jobId: event.id,
+                attempts: Math.max(1, job.maxAttempts - job.attempts),
+                backoff: { type: 'exponential', delay: this.config.aiJobBackoffMs },
+                removeOnComplete: { age: 3600, count: 1000 },
+                removeOnFail: { age: 86_400, count: 5000 },
+              }),
+              QUEUE_ADD_TIMEOUT_MS,
+            );
+          } catch (error) {
+            const attempts = event.attempts + 1;
+            const exhausted = attempts >= MAX_PUBLISH_ATTEMPTS;
+            const delayMs = Math.min(60_000, 500 * 2 ** Math.min(attempts, 7));
+            await tx.outboxEvent.update({
+              where: { id: event.id },
+              data: { attempts, lastErrorCode: 'QUEUE_UNAVAILABLE', status: exhausted ? 'FAILED' : 'PENDING', availableAt: new Date(Date.now() + delayMs) },
+            });
+            if (exhausted) {
+              await tx.aIJob.updateMany({
+                where: { id: event.aggregate_id, status: { in: ['PENDING', 'RETRYING'] } },
+                data: { status: 'FAILED', errorCode: 'QUEUE_PUBLISH_FAILED', errorMessage: 'Queue 발행에 반복 실패했습니다.', finishedAt: new Date() },
+              });
+            }
+            this.metrics.outboxPublished.inc({ outcome: exhausted ? 'failed' : 'retry' });
+            this.logger.warn({ message: 'outbox_publish_failed', outboxEventId: event.id, attempts, errorName: error instanceof Error ? error.name : 'unknown' });
+            continue;
+          }
+          await tx.outboxEvent.update({ where: { id: event.id }, data: { status: 'PUBLISHED', publishedAt: new Date(), attempts: event.attempts + 1 } });
+          await tx.aIJob.updateMany({ where: { id: event.aggregate_id, status: 'PENDING' }, data: { status: 'QUEUED', queuedAt: new Date(), externalJobId: event.id } });
+          await tx.aIJob.updateMany({ where: { id: event.aggregate_id, status: 'RETRYING' }, data: { externalJobId: event.id } });
+          this.metrics.outboxPublished.inc({ outcome: 'published' });
+          logAnalysisEvent(this.logger, 'log', 'ANALYSIS_ENQUEUED', { requestId: job.requestId, jobId: event.aggregate_id, outboxEventId: event.id, analysisType: job.jobType, status: 'QUEUED' });
+          published += 1;
+        }
+      },
+      { timeout: 30_000, maxWait: 5_000 },
+    );
+    return published;
+  }
+
+  async refreshPendingGauge(): Promise<void> {
+    const pending = await this.prisma.outboxEvent.count({ where: { status: 'PENDING' } });
+    this.metrics.outboxPending.set(pending);
+  }
+}

@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { PageHeader } from "@/components/layout/page-header";
+import { ModeSwitch } from "@/components/layout/shell-mode";
 import { DemoBadge } from "@/components/ui/demo-notice";
+import { AdminAuditLogs } from "@/features/admin/admin-members";
 import { repositories } from "@/repositories";
 import { formatDateTime } from "@/utils/format";
 
@@ -9,6 +11,14 @@ export const metadata: Metadata = { title: "감사 로그" };
 export default async function AuditLogsPage() {
   const logs = await repositories.admin.auditLogs();
   return (
+    <ModeSwitch
+      auth={
+        <>
+          <PageHeader title="감사 로그" description="소속 기관의 최근 100건(실제 데이터). 비밀번호·토큰·임상 정보는 기록하지 않습니다." />
+          <AdminAuditLogs />
+        </>
+      }
+      demo={
     <>
       <PageHeader title="감사 로그" description="추가 전용(append-only) 로그입니다. DB 트리거가 수정·삭제를 막습니다(docs/05)." badges={<DemoBadge />} />
       <div role="region" aria-label="감사 로그 표" tabIndex={0} className="overflow-x-auto rounded-lg border border-line bg-surface">
@@ -30,5 +40,7 @@ export default async function AuditLogsPage() {
         </table>
       </div>
     </>
+      }
+    />
   );
 }

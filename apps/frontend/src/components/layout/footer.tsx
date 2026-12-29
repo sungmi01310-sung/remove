@@ -10,7 +10,7 @@ const cols = [
 /** 실제 사업자 정보·연락처를 표시하지 않는다(포트폴리오 시연 프로젝트). */
 export function Footer() {
   return (
-    <footer className="bg-navy text-[#c7d3e3]">
+    <footer className="bg-[#0b0b0b] text-white/70">
       <div className="container-page grid gap-10 py-14 md:grid-cols-[1.4fr_repeat(3,1fr)]">
         <div className="flex flex-col gap-4">
           <Logo tone="light" size="md" />

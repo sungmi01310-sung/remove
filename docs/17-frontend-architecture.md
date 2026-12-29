@@ -193,3 +193,20 @@ flowchart LR
 | @playwright/test (dev) | 1.66.1 | E2E. 로컬은 설치된 Edge 채널 사용 |
 
 UI 라이브러리(Radix, shadcn, MUI 등)는 도입하지 않았다. Dialog·Tabs·Dropdown 등은 네이티브 요소 + ARIA 패턴으로 직접 구현했다. Yarn 격리 정책(7일 미만 패키지 차단)에 맞춰 7일 이상 지난 버전으로 고정했다.
+
+---
+
+## 9. STEP 05 변경: 실제 인증 연동
+
+| 항목 | 변경 |
+|---|---|
+| API 클라이언트 | `lib/backend-api.ts`의 `api` — credentials:include, CSRF 자동, 401 → Refresh 1회(Single Flight + Web Locks) → 재시도 1회, 복구 불가 401은 세션 만료 처리. `backendApi`(health)는 그대로 |
+| 인증 상태 | `stores/auth-store.ts`(Zustand, persist 없음) — 토큰 미저장 |
+| 인증 기능 | `features/auth/` — `api/auth.api.ts`(인증·계정·기관·담당 환자 API), `hooks.ts`(로그인·로그아웃·기관 전환·상태 복원·safeNext), `auth-gate.tsx`(인증 확인 중·로그인 필요·권한 없음·세션 만료·서버 오류 화면), `login-form.tsx`·`register-form.tsx`(실제 API), `invite-accept.tsx`(`/invite#token=`) |
+| 계정 설정 | `features/account/account-settings.tsx` — 프로필·비밀번호 변경·세션 목록/종료·모든 기기 로그아웃 |
+| 셸 모드 | `components/layout/shell-frame.tsx`·`shell-mode.tsx` — **시연 모드**(데모 진입, API 미호출)와 **실제 인증 모드**(AuthGate) 분리. `ModeSwitch`로 화면별 실제/시연 콘텐츠 선택 |
+| 실제 데이터 화면 | 계정 설정(환자·치료사·관리자), `/admin` 기관 통계, `/admin/users` 구성원·초대, `/admin/audit-logs`, `/therapist/patients` 상단 담당 환자, `/patient/profile` |
+| 시연 유지 화면 | 운동·측정·보행·상담·리포트·지식 검색 등 임상 화면(STEP 06 이후 API 연결) — 실제 로그인 상태에서도 "STEP 06 연결 전 시연 데이터" 배너 표시 |
+| Demo Repository | 변경 없음(임상 화면은 계속 `repositories`의 Demo 구현 사용) |
+
+라우팅·보호 흐름은 [21 §12](21-authentication-architecture.md), 세션 처리는 [23 §6](23-session-management.md) 참고.

@@ -1,0 +1,20 @@
+{
+  "model": "AnalysisExecuteResponse",
+  "description": "계약에 없는 confidence 필드는 거부된다(임의 신뢰도 생성 금지)",
+  "schemaDetectable": true,
+  "payload": {
+    "schemaVersion": "1.0",
+    "requestId": null,
+    "jobId": "01940000-0000-7000-8000-00000000c001",
+    "attemptId": "01940000-0000-7000-8000-00000000c002",
+    "analysisType": "PIPELINE_CHECK",
+    "status": "COMPLETED",
+    "source": "SYNTHETIC_TEST",
+    "engine": { "name": "numpy-geometry-check", "version": "1.0.0", "kind": "NUMERIC_CHECK", "modelName": null, "modelVersion": null, "device": "cpu" },
+    "metrics": [],
+    "qualityFlags": [],
+    "warnings": [],
+    "execution": { "durationMs": 1, "startedAt": "2027-01-13T03:00:00.000Z", "finishedAt": "2027-01-13T03:00:00.001Z" },
+    "confidence": 0.97
+  }
+}

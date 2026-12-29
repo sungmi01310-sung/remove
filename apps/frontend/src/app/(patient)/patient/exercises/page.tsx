@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { ModeSwitch } from "@/components/layout/shell-mode";
+import { TodayReal } from "@/features/rehab/patient/today-real";
 import Link from "next/link";
 import { FigureIllustration } from "@/components/brand/figure-illustration";
 import { PageHeader } from "@/components/layout/page-header";
@@ -12,7 +14,7 @@ import { formatDate } from "@/utils/format";
 export const metadata: Metadata = { title: "나의 재활 운동" };
 const WD = ["일", "월", "화", "수", "목", "금", "토"];
 
-export default async function ExercisesPage() {
+async function DemoExercises() {
   const [plans, templates] = await Promise.all([repositories.plans.list({ patientId: DEMO_PATIENT.id }), repositories.plans.listTemplates()]);
   const plan = plans.find((p) => p.status === "ACTIVE");
   return (
@@ -51,4 +53,8 @@ export default async function ExercisesPage() {
       )}
     </>
   );
+}
+
+export default function ExercisesPage() {
+  return <ModeSwitch demo={<DemoExercises />} auth={<><PageHeader title="오늘의 운동" description="담당 치료사가 정한 오늘의 운동입니다. 불편감이 있으면 언제든 멈추세요." actions={<ButtonLink href="/patient/rehab-plans" variant="secondary" size="sm">내 재활 프로그램</ButtonLink>} /><TodayReal /></>} />;
 }

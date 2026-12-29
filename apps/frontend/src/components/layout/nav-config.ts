@@ -5,6 +5,9 @@ import {
   BookOpenText,
   Building2,
   CalendarDays,
+  Dumbbell,
+  Network,
+  UserRoundCog,
   ClipboardList,
   Cpu,
   FileText,
@@ -50,6 +53,8 @@ export const navConfig: Record<AppRole, NavGroup[]> = {
       items: [
         { href: "/patient", label: "홈", icon: Home, mobile: true, short: "홈" },
         { href: "/patient/exercises", label: "나의 재활 운동", icon: ListChecks, matchPrefix: true, mobile: true, short: "운동" },
+        { href: "/patient/rehab-plans", label: "내 재활 프로그램", icon: ClipboardList, matchPrefix: true },
+        { href: "/patient/progress", label: "재활 활동 기록", icon: BarChart3, matchPrefix: true },
         { href: "/patient/assessments/new", label: "AI 자세 분석", icon: ScanLine, matchPrefix: true, mobile: true, short: "자세 측정" },
         { href: "/patient/gait", label: "AI 보행 분석", icon: Footprints, matchPrefix: true },
         { href: "/patient/schedule", label: "재활 일정", icon: CalendarDays, matchPrefix: true },
@@ -74,6 +79,7 @@ export const navConfig: Record<AppRole, NavGroup[]> = {
         { href: "/therapist/patients", label: "환자 관리", icon: Users, matchPrefix: true },
         { href: "/therapist/assessments", label: "초기 측정", icon: ScanLine, matchPrefix: true },
         { href: "/therapist/plans", label: "재활 계획", icon: ClipboardList, matchPrefix: true },
+        { href: "/therapist/exercises", label: "운동 라이브러리", icon: Dumbbell, matchPrefix: true },
         { href: "/therapist/exercise-records", label: "운동 수행 현황", icon: Activity, matchPrefix: true },
         { href: "/therapist/gait", label: "보행 분석", icon: Footprints, matchPrefix: true },
       ],
@@ -85,6 +91,7 @@ export const navConfig: Record<AppRole, NavGroup[]> = {
         { href: "/therapist/notes", label: "AI 치료 일지", icon: NotebookPen, matchPrefix: true },
         { href: "/therapist/reports", label: "분석 리포트", icon: BarChart3, matchPrefix: true },
         { href: "/therapist/knowledge", label: "지식 자료", icon: BookOpenText, matchPrefix: true },
+        { href: "/therapist/ai-jobs", label: "AI 작업 상태", icon: Cpu, matchPrefix: true },
       ],
     },
     {
@@ -102,6 +109,8 @@ export const navConfig: Record<AppRole, NavGroup[]> = {
         { href: "/admin", label: "운영 요약", icon: LayoutDashboard },
         { href: "/admin/organizations", label: "기관 관리", icon: Building2, matchPrefix: true },
         { href: "/admin/users", label: "사용자 관리", icon: Users, matchPrefix: true },
+        { href: "/admin/patients", label: "환자 운영", icon: UserRoundCog, matchPrefix: true },
+        { href: "/admin/assignments", label: "담당 배정 현황", icon: Network, matchPrefix: true },
       ],
     },
     {
@@ -113,6 +122,7 @@ export const navConfig: Record<AppRole, NavGroup[]> = {
         { href: "/admin/audit-logs", label: "감사 로그", icon: ScrollText, matchPrefix: true },
       ],
     },
+    { label: "계정", items: [{ href: "/admin/settings", label: "내 계정 설정", icon: Settings, matchPrefix: true }] },
   ],
 };
 

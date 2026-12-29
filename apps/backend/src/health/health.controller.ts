@@ -10,6 +10,7 @@ import type {
 import { RawResponse } from '../common/decorators/raw-response.decorator.js';
 import { RequestId } from '../common/decorators/request-id.decorator.js';
 import { HealthService } from './health.service.js';
+import { Public } from '../auth/decorators/public.decorator.js';
 
 /**
  * Health Check는 모니터링 도구 호환을 위해 공통 응답 봉투를 적용하지 않는다(@RawResponse).
@@ -17,6 +18,8 @@ import { HealthService } from './health.service.js';
  */
 @ApiTags('health')
 @RawResponse()
+/** Health API는 인증 없이 최소 상태 정보만 제공한다(@Public) */
+@Public()
 @Controller('health')
 export class HealthController {
   constructor(private readonly health: HealthService) {}
