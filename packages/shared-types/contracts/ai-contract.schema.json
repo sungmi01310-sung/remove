@@ -164,7 +164,8 @@
             "TRANSCRIPTION",
             "NOTE_GENERATION",
             "KNOWLEDGE_INDEXING",
-            "REPORT_GENERATION"
+            "REPORT_GENERATION",
+            "POSE_ESTIMATION"
           ],
           "title": "Analysistype",
           "type": "string"
@@ -265,7 +266,8 @@
             "TRANSCRIPTION",
             "NOTE_GENERATION",
             "KNOWLEDGE_INDEXING",
-            "REPORT_GENERATION"
+            "REPORT_GENERATION",
+            "POSE_ESTIMATION"
           ],
           "title": "Analysistype",
           "type": "string"
@@ -292,6 +294,17 @@
           },
           "title": "Metrics",
           "type": "array"
+        },
+        "pose": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PoseEstimationOutput"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
         },
         "qualityFlags": {
           "items": {
@@ -494,7 +507,8 @@
             "TRANSCRIPTION",
             "NOTE_GENERATION",
             "KNOWLEDGE_INDEXING",
-            "REPORT_GENERATION"
+            "REPORT_GENERATION",
+            "POSE_ESTIMATION"
           ],
           "title": "Type",
           "type": "string"
@@ -1201,6 +1215,225 @@
       "title": "PipelineCheckInput",
       "type": "object"
     },
+    "PoseEstimationOutput": {
+      "additionalProperties": false,
+      "description": "서버 MediaPipe Pose Landmarker(IMAGE 모드)가 실제로 계산한 좌표.\n\n미검출이면 좌표는 null(이전 값으로 채우지 않음).",
+      "properties": {
+        "detectedPoseCount": {
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Detectedposecount",
+          "type": "integer"
+        },
+        "frameHeight": {
+          "maximum": 16384,
+          "minimum": 1,
+          "title": "Frameheight",
+          "type": "integer"
+        },
+        "frameWidth": {
+          "maximum": 16384,
+          "minimum": 1,
+          "title": "Framewidth",
+          "type": "integer"
+        },
+        "inferenceDurationMs": {
+          "minimum": 0,
+          "title": "Inferencedurationms",
+          "type": "number"
+        },
+        "inferenceSource": {
+          "const": "SERVER_MODEL",
+          "default": "SERVER_MODEL",
+          "title": "Inferencesource",
+          "type": "string"
+        },
+        "modelChecksum": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Modelchecksum",
+          "type": "string"
+        },
+        "modelFileVersion": {
+          "maxLength": 40,
+          "minLength": 1,
+          "title": "Modelfileversion",
+          "type": "string"
+        },
+        "modelName": {
+          "maxLength": 80,
+          "minLength": 1,
+          "title": "Modelname",
+          "type": "string"
+        },
+        "modelVariant": {
+          "enum": [
+            "LITE",
+            "FULL",
+            "HEAVY"
+          ],
+          "title": "Modelvariant",
+          "type": "string"
+        },
+        "normalized": {
+          "anyOf": [
+            {
+              "items": {
+                "maxItems": 5,
+                "minItems": 5,
+                "prefixItems": [
+                  {
+                    "maximum": 10.0,
+                    "minimum": -10.0,
+                    "type": "number"
+                  },
+                  {
+                    "maximum": 10.0,
+                    "minimum": -10.0,
+                    "type": "number"
+                  },
+                  {
+                    "maximum": 10.0,
+                    "minimum": -10.0,
+                    "type": "number"
+                  },
+                  {
+                    "anyOf": [
+                      {
+                        "maximum": 1.0,
+                        "minimum": 0.0,
+                        "type": "number"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  {
+                    "anyOf": [
+                      {
+                        "maximum": 1.0,
+                        "minimum": 0.0,
+                        "type": "number"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                ],
+                "type": "array"
+              },
+              "maxItems": 33,
+              "minItems": 33,
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Normalized"
+        },
+        "qualityFlags": {
+          "items": {
+            "enum": [
+              "NO_POSE",
+              "LOW_VISIBILITY",
+              "MISSING_LANDMARKS",
+              "OUT_OF_FRAME",
+              "PARTIAL_BODY",
+              "MULTIPLE_POSES_DETECTED",
+              "INVALID_COORDINATES",
+              "FRAME_GAP",
+              "STALE_RESULT"
+            ],
+            "type": "string"
+          },
+          "title": "Qualityflags",
+          "type": "array"
+        },
+        "sdkVersion": {
+          "maxLength": 40,
+          "minLength": 1,
+          "title": "Sdkversion",
+          "type": "string"
+        },
+        "world": {
+          "anyOf": [
+            {
+              "items": {
+                "maxItems": 5,
+                "minItems": 5,
+                "prefixItems": [
+                  {
+                    "maximum": 10.0,
+                    "minimum": -10.0,
+                    "type": "number"
+                  },
+                  {
+                    "maximum": 10.0,
+                    "minimum": -10.0,
+                    "type": "number"
+                  },
+                  {
+                    "maximum": 10.0,
+                    "minimum": -10.0,
+                    "type": "number"
+                  },
+                  {
+                    "anyOf": [
+                      {
+                        "maximum": 1.0,
+                        "minimum": 0.0,
+                        "type": "number"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  {
+                    "anyOf": [
+                      {
+                        "maximum": 1.0,
+                        "minimum": 0.0,
+                        "type": "number"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                ],
+                "type": "array"
+              },
+              "maxItems": 33,
+              "minItems": 33,
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "World"
+        }
+      },
+      "required": [
+        "modelName",
+        "modelVariant",
+        "modelFileVersion",
+        "modelChecksum",
+        "sdkVersion",
+        "frameWidth",
+        "frameHeight",
+        "detectedPoseCount",
+        "normalized",
+        "world",
+        "qualityFlags",
+        "inferenceDurationMs"
+      ],
+      "title": "PoseEstimationOutput",
+      "type": "object"
+    },
     "PoseFrame": {
       "additionalProperties": false,
       "description": "한 프레임의 포즈 랜드마크.\n\n- timestampOffsetMs: 세션 시작 기준 상대 시간(ms). 서버 저장 시각과 별개다.\n- coordinateSystem:\n    IMAGE_NORMALIZED — x,y는 이미지 폭·높이로 나눈 0~1 값(프레임 밖 랜드마크는 약간 벗어날 수 있어 -1~2 허용),\n                       z는 MediaPipe 상대 깊이(단위 없음)\n    WORLD_ESTIMATED  — MediaPipe 추정 3D 좌표(미터, 엉덩이 중심 원점), 각 축 |v| ≤ 3\n  한 프레임 안에서 두 좌표계를 섞지 않는다.",
@@ -1814,6 +2047,7 @@
     "GaitAnalysisResult",
     "MotionAnalysisRequest",
     "MotionAnalysisResult",
+    "PoseEstimationOutput",
     "PoseFrame",
     "PostureAnalysisRequest",
     "PostureAnalysisResult",

@@ -1,0 +1,46 @@
+{
+  "$comment": "STEP 08 MediaPipe Pose Landmarker 자산 목록. scripts/setup-pose-models.mjs 가 이 목록의 공식 경로에서 내려받고 SHA-256을 검증한다. 체크섬이 다르면 설치하지 않는다.",
+  "sdk": { "npm": "@mediapipe/tasks-vision", "version": "1.5.0", "python": "mediapipe", "pythonVersion": "1.5.0", "license": "Apache-2.0" },
+  "models": {
+    "lite": {
+      "file": "pose_landmarker_lite.task",
+      "url": "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task",
+      "sha256": "59929e1d1ee95287735ddd833b19cf4ac46d29bc7afddbbf6753c459690d574a",
+      "bytes": 5777746
+    },
+    "full": {
+      "file": "pose_landmarker_full.task",
+      "url": "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_full/float16/1/pose_landmarker_full.task",
+      "sha256": "5134a3aad27a58b93da0088d431f366da362b44e3ccfbe3462b3827a839011b1",
+      "bytes": 9398198
+    },
+    "heavy": {
+      "file": "pose_landmarker_heavy.task",
+      "url": "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_heavy/float16/1/pose_landmarker_heavy.task",
+      "sha256": "64437af838a65d18e5ba7a0d39b465540069bc8aae8308de3e318aad31fcbc7b",
+      "bytes": 30664242
+    }
+  },
+  "modelInfo": {
+    "name": "mediapipe-pose-landmarker",
+    "architecture": "BlazePose GHUM 3D (pose detector + pose landmarker)",
+    "modelVersion": "float16/1",
+    "license": "Apache-2.0 (Hugging Face litert-community 모델 카드 기준, Lite 카드 확인)",
+    "modelCard": "https://huggingface.co/litert-community/MediaPipe-PoseLandmarker-Full",
+    "docs": "https://developers.google.com/edge/mediapipe/solutions/vision/pose_landmarker"
+  },
+  "wasm": {
+    "source": "node_modules/@mediapipe/tasks-vision/wasm",
+    "files": {
+      "vision_wasm_internal.js": "67b4ad679449712b3711f2979a580f893980e05e6ccec74c89149094387ed8b4",
+      "vision_wasm_internal.wasm": "19a52123f13011bc106556d5c40f5deda922e01220ebb9acca9b2c7292bd0122",
+      "vision_wasm_module_internal.js": "359a23ccd39f2f4184bc5938d5788c859eff7f0760c36dc29b5facc3522210c8",
+      "vision_wasm_module_internal.wasm": "9551169cf8ba633aef26ce709ec4fc9084540b119706440f66ce8f967418cf1a"
+    }
+  },
+  "fixtures": {
+    "$comment": "MediaPipe 공식 저장소(google-ai-edge/mediapipe, Apache-2.0)의 포즈 테스트 자산. mediapipe/tasks/testdata/vision/BUILD 에 등록된 파일이며 공식 기대 좌표를 함께 제공한다.",
+    "pose.jpg": { "url": "https://storage.googleapis.com/mediapipe-assets/pose.jpg", "sha256": "c8a830ed683c0276d713dd5aeda28f415f10cd6291972084a40d0d8b934ed62b" },
+    "pose_landmarks.pbtxt": { "url": "https://storage.googleapis.com/mediapipe-assets/pose_landmarks.pbtxt", "sha256": "69c79cdf3964d7819776eab1172e47e70684139d72a6d7edcbdd62dbb2ca5527" }
+  }
+}

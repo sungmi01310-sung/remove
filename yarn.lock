@@ -1666,6 +1666,13 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@mediapipe/tasks-vision@npm:1.5.0":
+  version: 1.5.0
+  resolution: "@mediapipe/tasks-vision@npm:1.5.0"
+  checksum: 10c0/eed63231be22a982b5354a00804ef88ad2e1102262d126f1a45ca958531b3457db1fee642e89bcaed791051476d0df7068477b4c449e70442eb89a65a0b6b4c6
+  languageName: node
+  linkType: hard
+
 "@microsoft/tsdoc@npm:0.17.1":
   version: 0.17.1
   resolution: "@microsoft/tsdoc@npm:0.17.1"
@@ -2799,6 +2806,7 @@ __metadata:
     class-validator: "npm:0.15.1"
     cookie-parser: "npm:1.4.7"
     dotenv: "npm:18.0.10"
+    express: "npm:5.3.0"
     hash-wasm: "npm:4.13.0"
     helmet: "npm:9.0.0"
     ioredis: "npm:6.2.0"
@@ -2825,6 +2833,7 @@ __metadata:
   resolution: "@remove/frontend@workspace:apps/frontend"
   dependencies:
     "@hookform/resolvers": "npm:7.0.24"
+    "@mediapipe/tasks-vision": "npm:1.5.0"
     "@playwright/test": "npm:1.66.1"
     "@remove/shared-types": "workspace:*"
     "@tailwindcss/turbopack": "npm:4.3.3"

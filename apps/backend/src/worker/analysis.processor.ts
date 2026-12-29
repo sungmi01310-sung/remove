@@ -288,7 +288,7 @@ export class AnalysisProcessor {
       select: { role: true, therapist: { select: { id: true } } },
     });
     if (!m) return 'REQUESTER_NOT_AUTHORIZED';
-    if (row.jobType === 'PIPELINE_CHECK' && m.role !== 'ADMIN' && m.role !== 'THERAPIST') return 'REQUESTER_NOT_AUTHORIZED';
+    if ((row.jobType === 'PIPELINE_CHECK' || row.jobType === 'POSE_ESTIMATION') && m.role !== 'ADMIN' && m.role !== 'THERAPIST') return 'REQUESTER_NOT_AUTHORIZED';
     if (row.patientId) {
       const patient = await this.prisma.patient.findFirst({
         where: { id: row.patientId, organizationId: row.organizationId, deletedAt: null, status: { in: ['ACTIVE', 'ON_HOLD'] } },
@@ -410,6 +410,31 @@ export class AnalysisProcessor {
         if (row.jobType === 'PIPELINE_CHECK') {
           // 개발용 진단 결과는 환자 분석 결과 테이블과 분리 저장한다
           await tx.pipelineCheckResult.create({ data: { ...common, device: res.engine.device } });
+        } else if (row.jobType === 'POSE_ESTIMATION') {
+          // STEP 08 서버 Pose 진단(허가된 테스트 이미지). 좌표는 서버 모델이 실제 계산한 값(validateExecuteResponse가 형식·모델 체크섬 검증)
+          const pose = res.pose!;
+          await tx.serverPoseResult.create({
+            data: {
+              organizationId: row.organizationId,
+              aiJobId: row.id,
+              executionId: attemptId,
+              schemaVersion: res.schemaVersion ?? '1.0',
+              modelName: pose.modelName,
+              modelVariant: pose.modelVariant,
+              modelFileVersion: pose.modelFileVersion,
+              modelChecksum: pose.modelChecksum,
+              sdkVersion: pose.sdkVersion,
+              device: res.engine.device,
+              frameWidth: pose.frameWidth,
+              frameHeight: pose.frameHeight,
+              detectedPoseCount: pose.detectedPoseCount,
+              normalizedLandmarks: pose.normalized === null ? Prisma.DbNull : (pose.normalized as unknown as Prisma.InputJsonValue),
+              worldLandmarks: pose.world === null ? Prisma.DbNull : (pose.world as unknown as Prisma.InputJsonValue),
+              qualityFlags: pose.qualityFlags,
+              inferenceDurationMs: Math.round(pose.inferenceDurationMs),
+              totalProcessingDurationMs: latencyMs,
+            },
+          });
         } else {
           if (!row.patientId) throw new Error('patient job without patient');
           await tx.analysisResult.create({

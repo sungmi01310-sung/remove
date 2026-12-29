@@ -1,7 +1,7 @@
 import type { INestApplication, LoggerService } from '@nestjs/common';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import cookieParser from 'cookie-parser';
-import type { NextFunction, Request, Response } from 'express';
+import express, { type NextFunction, type Request, type Response } from 'express';
 import helmet from 'helmet';
 import { AUTH_COOKIE, CSRF_HEADER, IDEMPOTENCY_KEY_HEADER, REQUEST_ID_HEADER } from '@remove/shared-types';
 import { createAccessLogMiddleware } from './common/middleware/access-log.middleware.js';
@@ -24,6 +24,12 @@ export function setupApp(app: INestApplication, logger: LoggerService) {
   const strict = helmet();
   const docs = helmet({ contentSecurityPolicy: false });
   app.use((req: Request, res: Response, next: NextFunction) => (req.path.startsWith('/api/docs') ? docs : strict)(req, res, next));
+  // STEP 08 좌표 배치는 기본 JSON 한도(100kb)보다 크다 — 이 경로만 POSE_MAX_BATCH_BYTES까지 허용(다른 API 한도는 그대로)
+  // (Nest는 이름이 jsonParser인 미들웨어가 있으면 기본 파서를 건너뛰므로 다른 이름의 함수로 감싼다)
+  const poseJson = express.json({ limit: config.poseMaxBatchBytes });
+  app.use(`/${API_PREFIX}/pose-sessions`, function poseBatchJsonParser(req: Request, res: Response, next: NextFunction) {
+    poseJson(req, res, next);
+  });
   app.use(cookieParser());
   app.use(requestIdMiddleware);
   app.use(createAccessLogMiddleware(logger));
@@ -79,6 +85,8 @@ export function setupApp(app: INestApplication, logger: LoggerService) {
         // ── STEP 07 비동기 AI 파이프라인 ──
         .addTag('AI Jobs', '비동기 AI 작업 — 202 Accepted 후 상태 폴링, Idempotency-Key, 취소')
         .addTag('AI Development', '개발·테스트 전용 PIPELINE_CHECK(production 비활성, 환자 데이터 없음)')
+        // ── STEP 08 실시간 Pose 좌표 기록 ──
+        .addTag('Pose Sessions', '브라우저 MediaPipe 추론 좌표 배치 저장(원본 영상 미전송) — 동의 3종·모델 체크섬 확인·batchId 멱등')
         .addTag('Files', '서명 URL 업로드 → 서버 검증(크기·SHA-256·형식) → 서버 경유 다운로드')
         .build(),
     );

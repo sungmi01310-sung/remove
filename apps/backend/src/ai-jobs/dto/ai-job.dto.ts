@@ -45,12 +45,19 @@ export class CreatePipelineCheckDto implements CreatePipelineCheckRequest {
   simulation?: SimulationDto;
 }
 
-const PATIENT_JOB_TYPES = AI_JOB_TYPES.filter((t) => t !== 'PIPELINE_CHECK');
+/** STEP 08 서버 Pose 진단: 허가된 테스트 이미지(DIAGNOSTIC_TEST 파일)만. 환자 데이터·카메라 프레임이 아니다. */
+export class CreatePoseEstimationDto {
+  @ApiProperty({ description: 'READY 상태의 DIAGNOSTIC_TEST 이미지(JPEG·PNG) 파일 ID' })
+  @IsUUID()
+  inputFileId!: string;
+}
+
+const PATIENT_JOB_TYPES = AI_JOB_TYPES.filter((t) => t !== 'PIPELINE_CHECK' && t !== 'POSE_ESTIMATION');
 
 export class CreateAnalysisJobDto implements CreateAnalysisJobRequest {
   @ApiProperty({ enum: PATIENT_JOB_TYPES })
   @IsIn(PATIENT_JOB_TYPES)
-  analysisType!: Exclude<AIJobType, 'PIPELINE_CHECK'>;
+  analysisType!: Exclude<AIJobType, 'PIPELINE_CHECK' | 'POSE_ESTIMATION'>;
 
   @ApiProperty()
   @IsUUID()

@@ -1,0 +1,280 @@
+{
+  "$comment": "MediaPipe Pose Landmarker 공식 관절 인덱스·연결(@mediapipe/tasks-vision 1.5.0 POSE_CONNECTIONS). TS(src/pose.ts)·Python(app/schemas/pose.py) 테스트가 이 파일과 동일한지 검증한다.",
+  "schemaVersion": "1.0",
+  "landmarks": [
+    {
+      "index": 0,
+      "name": "NOSE"
+    },
+    {
+      "index": 1,
+      "name": "LEFT_EYE_INNER"
+    },
+    {
+      "index": 2,
+      "name": "LEFT_EYE"
+    },
+    {
+      "index": 3,
+      "name": "LEFT_EYE_OUTER"
+    },
+    {
+      "index": 4,
+      "name": "RIGHT_EYE_INNER"
+    },
+    {
+      "index": 5,
+      "name": "RIGHT_EYE"
+    },
+    {
+      "index": 6,
+      "name": "RIGHT_EYE_OUTER"
+    },
+    {
+      "index": 7,
+      "name": "LEFT_EAR"
+    },
+    {
+      "index": 8,
+      "name": "RIGHT_EAR"
+    },
+    {
+      "index": 9,
+      "name": "MOUTH_LEFT"
+    },
+    {
+      "index": 10,
+      "name": "MOUTH_RIGHT"
+    },
+    {
+      "index": 11,
+      "name": "LEFT_SHOULDER"
+    },
+    {
+      "index": 12,
+      "name": "RIGHT_SHOULDER"
+    },
+    {
+      "index": 13,
+      "name": "LEFT_ELBOW"
+    },
+    {
+      "index": 14,
+      "name": "RIGHT_ELBOW"
+    },
+    {
+      "index": 15,
+      "name": "LEFT_WRIST"
+    },
+    {
+      "index": 16,
+      "name": "RIGHT_WRIST"
+    },
+    {
+      "index": 17,
+      "name": "LEFT_PINKY"
+    },
+    {
+      "index": 18,
+      "name": "RIGHT_PINKY"
+    },
+    {
+      "index": 19,
+      "name": "LEFT_INDEX"
+    },
+    {
+      "index": 20,
+      "name": "RIGHT_INDEX"
+    },
+    {
+      "index": 21,
+      "name": "LEFT_THUMB"
+    },
+    {
+      "index": 22,
+      "name": "RIGHT_THUMB"
+    },
+    {
+      "index": 23,
+      "name": "LEFT_HIP"
+    },
+    {
+      "index": 24,
+      "name": "RIGHT_HIP"
+    },
+    {
+      "index": 25,
+      "name": "LEFT_KNEE"
+    },
+    {
+      "index": 26,
+      "name": "RIGHT_KNEE"
+    },
+    {
+      "index": 27,
+      "name": "LEFT_ANKLE"
+    },
+    {
+      "index": 28,
+      "name": "RIGHT_ANKLE"
+    },
+    {
+      "index": 29,
+      "name": "LEFT_HEEL"
+    },
+    {
+      "index": 30,
+      "name": "RIGHT_HEEL"
+    },
+    {
+      "index": 31,
+      "name": "LEFT_FOOT_INDEX"
+    },
+    {
+      "index": 32,
+      "name": "RIGHT_FOOT_INDEX"
+    }
+  ],
+  "connections": [
+    [
+      0,
+      1
+    ],
+    [
+      1,
+      2
+    ],
+    [
+      2,
+      3
+    ],
+    [
+      3,
+      7
+    ],
+    [
+      0,
+      4
+    ],
+    [
+      4,
+      5
+    ],
+    [
+      5,
+      6
+    ],
+    [
+      6,
+      8
+    ],
+    [
+      9,
+      10
+    ],
+    [
+      11,
+      12
+    ],
+    [
+      11,
+      13
+    ],
+    [
+      13,
+      15
+    ],
+    [
+      15,
+      17
+    ],
+    [
+      15,
+      19
+    ],
+    [
+      15,
+      21
+    ],
+    [
+      17,
+      19
+    ],
+    [
+      12,
+      14
+    ],
+    [
+      14,
+      16
+    ],
+    [
+      16,
+      18
+    ],
+    [
+      16,
+      20
+    ],
+    [
+      16,
+      22
+    ],
+    [
+      18,
+      20
+    ],
+    [
+      11,
+      23
+    ],
+    [
+      12,
+      24
+    ],
+    [
+      23,
+      24
+    ],
+    [
+      23,
+      25
+    ],
+    [
+      24,
+      26
+    ],
+    [
+      25,
+      27
+    ],
+    [
+      26,
+      28
+    ],
+    [
+      27,
+      29
+    ],
+    [
+      28,
+      30
+    ],
+    [
+      29,
+      31
+    ],
+    [
+      30,
+      32
+    ],
+    [
+      27,
+      31
+    ],
+    [
+      28,
+      32
+    ]
+  ]
+}

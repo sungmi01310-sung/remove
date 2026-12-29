@@ -146,14 +146,17 @@ def test_unimplemented_engines_are_unavailable(internal_client: TestClient, anal
     assert res.json()["error"]["retryable"] is False
 
 
-def test_capabilities_report_only_pipeline_check_available(internal_client: TestClient) -> None:
+def test_capabilities_report_only_pipeline_check_available_by_default(internal_client: TestClient) -> None:
     data = internal_client.get("/internal/v1/capabilities").json()
     assert data["schemaVersion"] == "1.0"
     assert data["device"] == "cpu"
     by_type = {e["type"]: e for e in data["capabilities"]}
     assert by_type["PIPELINE_CHECK"]["available"] is True
     assert by_type["PIPELINE_CHECK"]["engineVersion"] == "1.0.0"
-    others = [e for t, e in by_type.items() if t != "PIPELINE_CHECK"]
+    # STEP 08 POSE_ESTIMATION은 엔진이 등록돼 있지만 기본 비활성(AI_POSE_ENGINE_ENABLED=false)
+    assert by_type["POSE_ESTIMATION"]["available"] is False
+    assert by_type["POSE_ESTIMATION"]["unavailableReason"] == "DISABLED_BY_CONFIG"
+    others = [e for t, e in by_type.items() if t not in ("PIPELINE_CHECK", "POSE_ESTIMATION")]
     assert len(others) == 7 and all(e["available"] is False for e in others)
     # 미구현 유형은 엔진 클래스 자체가 없다(엔진 이름·버전 null)
     assert all(e["unavailableReason"] == "NOT_IMPLEMENTED" and e["engineName"] is None for e in others)

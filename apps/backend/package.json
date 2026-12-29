@@ -36,7 +36,8 @@
     "test:rehab": "vitest run --config ./vitest.config.rehab.ts",
     "test:perf": "vitest run --config ./vitest.config.perf.ts",
     "test:pipeline-db": "vitest run --config ./vitest.config.pipeline.ts",
-    "test:pipeline": "vitest run --config ./vitest.config.pipeline-e2e.ts"
+    "test:pipeline": "vitest run --config ./vitest.config.pipeline-e2e.ts",
+    "test:pose": "vitest run --config ./vitest.config.pose.ts"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "3.1197.0",
@@ -56,6 +57,7 @@
     "class-transformer": "0.5.1",
     "class-validator": "0.15.1",
     "cookie-parser": "1.4.7",
+    "express": "5.3.0",
     "hash-wasm": "4.13.0",
     "helmet": "9.0.0",
     "ioredis": "6.2.0",

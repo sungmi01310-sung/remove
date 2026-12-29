@@ -91,6 +91,19 @@ export class MaintenanceService {
     return { requeued, failed, cancelled };
   }
 
+  /**
+   * STEP 08: 임대(expiresAt)가 지난 좌표 기록 세션을 FAILED(EXPIRED)로 종료한다(브라우저 종료·네트워크 단절).
+   * 이미 저장된 Chunk는 남겨 둔다(부분 기록 — 완료되지 않았음을 상태로 구분).
+   */
+  async expirePoseSessions(): Promise<{ expired: number }> {
+    const res = await this.prisma.motionSession.updateMany({
+      where: { sessionKind: 'POSE_CAPTURE', status: { in: ['CREATED', 'IN_PROGRESS'] }, expiresAt: { lt: new Date() } },
+      data: { status: 'FAILED', failureReason: 'EXPIRED', endedAt: new Date(), expiresAt: null },
+    });
+    if (res.count > 0) this.logger.log(`pose sessions expired: ${res.count}`);
+    return { expired: res.count };
+  }
+
   async cleanupStorage(): Promise<{ expired: number; deleted: number }> {
     if (!this.storage.configured) return { expired: 0, deleted: 0 };
     let expired = 0;

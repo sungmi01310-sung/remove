@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1
 # RE:MOVE AI server (FastAPI) — build context: apps/ai-server
 #   docker build -t remove-ai-server apps/ai-server
-# STEP 02: AI 모델·CUDA를 포함하지 않는다(CPU 전용, 모델 미탑재).
+# STEP 02: AI 모델·CUDA를 포함하지 않는다(CPU 전용, 모델 미탑재). STEP 08: mediapipe(CPU) 패키지 포함, 모델 파일은 마운트.
 
 FROM python:3.11-slim-bookworm AS runtime
 ENV PYTHONDONTWRITEBYTECODE=1 \
@@ -11,6 +11,12 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 WORKDIR /app
 
 RUN useradd --create-home --uid 10001 appuser
+
+# STEP 08: mediapipe → opencv-contrib-python 런타임 라이브러리(libGL·GLib). 모델 파일은 이미지에 넣지 않는다
+# (scripts/setup-pose-models.mjs로 받아 AI_POSE_MODEL_DIR로 마운트).
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends libgl1 libglib2.0-0 \
+ && rm -rf /var/lib/apt/lists/*
 
 COPY requirements.txt ./
 RUN pip install -r requirements.txt

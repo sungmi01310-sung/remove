@@ -27,6 +27,7 @@ AnalysisType = Literal[
     "NOTE_GENERATION",
     "KNOWLEDGE_INDEXING",
     "REPORT_GENERATION",
+    "POSE_ESTIMATION",
 ]
 EngineKindLiteral = Literal["NUMERIC_CHECK", "AI_MODEL"]
 ResultSourceLiteral = Literal["SYNTHETIC_TEST", "PATIENT_DATA"]
@@ -100,6 +101,44 @@ class ExecutionInfo(ContractModel):
     finished_at: str
 
 
+Score = Annotated[float, Field(ge=0.0, le=1.0)]
+# [x, y, z, visibility, presence] — visibility/presence는 모델이 제공하지 않으면 null
+PoseLandmarkTuple = tuple[Coordinate, Coordinate, Coordinate, Score | None, Score | None]
+PoseModelVariantLiteral = Literal["LITE", "FULL", "HEAVY"]
+PoseQualityFlagLiteral = Literal[
+    "NO_POSE",
+    "LOW_VISIBILITY",
+    "MISSING_LANDMARKS",
+    "OUT_OF_FRAME",
+    "PARTIAL_BODY",
+    "MULTIPLE_POSES_DETECTED",
+    "INVALID_COORDINATES",
+    "FRAME_GAP",
+    "STALE_RESULT",
+]
+
+
+class PoseEstimationOutput(ContractModel):
+    """서버 MediaPipe Pose Landmarker(IMAGE 모드)가 실제로 계산한 좌표.
+
+    미검출이면 좌표는 null(이전 값으로 채우지 않음).
+    """
+
+    inference_source: Literal["SERVER_MODEL"] = "SERVER_MODEL"
+    model_name: Annotated[str, Field(min_length=1, max_length=80)]
+    model_variant: PoseModelVariantLiteral
+    model_file_version: Annotated[str, Field(min_length=1, max_length=40)]
+    model_checksum: Sha256Hex
+    sdk_version: Annotated[str, Field(min_length=1, max_length=40)]
+    frame_width: Annotated[int, Field(ge=1, le=16384)]
+    frame_height: Annotated[int, Field(ge=1, le=16384)]
+    detected_pose_count: Annotated[int, Field(ge=0, le=1)]
+    normalized: Annotated[list[PoseLandmarkTuple], Field(min_length=33, max_length=33)] | None
+    world: Annotated[list[PoseLandmarkTuple], Field(min_length=33, max_length=33)] | None
+    quality_flags: list[PoseQualityFlagLiteral]
+    inference_duration_ms: Annotated[float, Field(ge=0)]
+
+
 class AnalysisExecuteResponse(ContractModel):
     schema_version: Literal["1.0"] = "1.0"
     request_id: SafeRequestId | None
@@ -113,6 +152,8 @@ class AnalysisExecuteResponse(ContractModel):
     quality_flags: list[Code]
     warnings: list[Code]
     execution: ExecutionInfo
+    # POSE_ESTIMATION 전용(그 외 유형은 null)
+    pose: PoseEstimationOutput | None = None
 
 
 class Capability(ContractModel):
@@ -139,4 +180,5 @@ INTERNAL_CONTRACT_MODELS: dict[str, type[ContractModel]] = {
     "AnalysisExecuteRequest": AnalysisExecuteRequest,
     "AnalysisExecuteResponse": AnalysisExecuteResponse,
     "CapabilitiesResponse": CapabilitiesResponse,
+    "PoseEstimationOutput": PoseEstimationOutput,
 }

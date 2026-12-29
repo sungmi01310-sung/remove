@@ -7,7 +7,7 @@ import type { AuthContext } from '../auth/interfaces/auth-context.interface.js';
 import { RequestId } from '../common/decorators/request-id.decorator.js';
 import { AiCapabilitiesService } from './ai-capabilities.service.js';
 import { AiJobsService } from './ai-jobs.service.js';
-import { CreateAnalysisJobDto, CreatePipelineCheckDto, ListAiJobsQueryDto } from './dto/ai-job.dto.js';
+import { CreateAnalysisJobDto, CreatePipelineCheckDto, CreatePoseEstimationDto, ListAiJobsQueryDto } from './dto/ai-job.dto.js';
 
 const IDEMPOTENCY_HEADER_DOC = {
   name: IDEMPOTENCY_KEY_HEADER,
@@ -99,5 +99,31 @@ export class DevPipelineController {
     @RequestId() rid = 'unknown',
   ): Promise<AnalysisJobAccepted> {
     return this.jobs.createPipelineCheck(ctx, dto, idempotencyKey, rid);
+  }
+
+  @Post('pose-estimation')
+  @HttpCode(HttpStatus.ACCEPTED)
+  @Roles('ADMIN', 'THERAPIST')
+  @ApiHeader(IDEMPOTENCY_HEADER_DOC)
+  @ApiAcceptedResponse({ description: '작업 생성(PENDING) — Worker → FastAPI MediaPipe(IMAGE 모드) 실행' })
+  @ApiOperation({
+    summary: '서버 Pose 모델 진단(개발·테스트 전용, STEP 08)',
+    description:
+      'AI_POSE_ENGINE_ENABLED=true인 비운영 환경에서만(그 외 404). 허가된 테스트 이미지(DIAGNOSTIC_TEST JPEG·PNG)만 입력 — 환자 데이터·실시간 카메라 프레임 경로가 아니다. 결과 출처는 SERVER_MODEL.',
+  })
+  async poseEstimation(
+    @CurrentUser() ctx: AuthContext,
+    @Body() dto: CreatePoseEstimationDto,
+    @Headers(IDEMPOTENCY_KEY_HEADER) idempotencyKey: string | undefined,
+    @RequestId() rid = 'unknown',
+  ): Promise<AnalysisJobAccepted> {
+    return this.jobs.createPoseEstimation(ctx, dto, idempotencyKey, rid);
+  }
+
+  @Get('pose-estimation/:jobId/result')
+  @Roles('ADMIN', 'THERAPIST')
+  @ApiOperation({ summary: '서버 Pose 진단 결과(33개 관절 좌표·모델 정보)' })
+  poseResult(@CurrentUser() ctx: AuthContext, @Param('jobId', new ParseUUIDPipe()) jobId: string, @RequestId() rid?: string) {
+    return this.jobs.getPoseResult(ctx, jobId, rid);
   }
 }

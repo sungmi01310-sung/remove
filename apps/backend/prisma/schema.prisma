@@ -71,6 +71,8 @@ enum ConsentType {
   OPTIONAL_MEDIA_STORAGE
   AI_PROCESSING
   EXTERNAL_LLM_PROCESSING
+  /// STEP 08: 분석용 신체 좌표(Landmark) 데이터 서버 저장 동의(원본 영상 저장은 OPTIONAL_MEDIA_STORAGE)
+  LANDMARK_DATA_STORAGE
 
   @@map("consent_type")
 }
@@ -174,6 +176,8 @@ enum AIJobType {
   REPORT_GENERATION
   /// STEP 07: 비동기 파이프라인 연결 검증(개발·테스트 전용, 환자 데이터 없음)
   PIPELINE_CHECK
+  /// STEP 08: 서버 모델(Python MediaPipe) 정지 이미지 Pose 추론(허가된 테스트 이미지, 개발·테스트 전용)
+  POSE_ESTIMATION
 
   @@map("ai_job_type")
 }
@@ -377,6 +381,8 @@ enum CoordinateSystem {
   IMAGE_NORMALIZED
   WORLD_ESTIMATED
   JOINT_ANGLE
+  /// STEP 08: 한 파일에 normalized·world 좌표를 별도 배열로 함께 저장
+  NORMALIZED_AND_WORLD
 
   @@map("coordinate_system")
 }
@@ -491,6 +497,12 @@ enum AuditAction {
   FILE_UPLOAD_REJECTED
   FILE_DOWNLOADED
   FILE_DELETE_REQUESTED
+  // ── STEP 08 Pose 기록 (좌표 값은 metadata에 넣지 않는다) ──
+  POSE_SESSION_STARTED
+  POSE_SESSION_COMPLETED
+  POSE_SESSION_CANCELLED
+  POSE_SESSION_FAILED
+  POSE_DATA_VIEWED
 
   @@map("audit_action")
 }
@@ -734,6 +746,7 @@ model Organization {
   aiExecutions           AIExecution[]
   analysisResults        AnalysisResult[]
   pipelineCheckResults   PipelineCheckResult[]
+  serverPoseResults      ServerPoseResult[]
   outboxEvents           OutboxEvent[]
   aiReports              AIReport[]
   rehabSchedules         RehabSchedule[]
@@ -1232,7 +1245,8 @@ model MotionSession {
   organizationId            String               @map("organization_id") @db.Uuid
   patientId                 String               @map("patient_id") @db.Uuid
   rehabPlanItemId           String?              @map("rehab_plan_item_id") @db.Uuid
-  exerciseTemplateId        String               @map("exercise_template_id") @db.Uuid
+  /// 운동 분석 세션은 필수(CHECK), POSE_CAPTURE는 선택
+  exerciseTemplateId        String?              @map("exercise_template_id") @db.Uuid
   modelVersionId            String?              @map("model_version_id") @db.Uuid
   algorithmVersion          String?              @map("algorithm_version") @db.VarChar(40)
   status                    MotionSessionStatus  @default(CREATED)
@@ -1257,6 +1271,36 @@ model MotionSession {
   sharedWithPatientAt       DateTime?            @map("shared_with_patient_at") @db.Timestamptz(3)
   createdAt                 DateTime             @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt                 DateTime             @updatedAt @map("updated_at") @db.Timestamptz(3)
+  // ── STEP 08 실시간 Pose 기록(POSE_CAPTURE) — 운동 분석 세션(EXERCISE_ANALYSIS)과 같은 테이블을 재사용 ──
+  /// EXERCISE_ANALYSIS(기존) | POSE_CAPTURE(STEP 08 좌표 기록)
+  sessionKind               String               @default("EXERCISE_ANALYSIS") @map("session_kind") @db.VarChar(24)
+  /// WEBCAM
+  captureMode               String?              @map("capture_mode") @db.VarChar(20)
+  /// CLIENT_MODEL(브라우저 추론, 클라이언트 보고) | SERVER_MODEL(서버 모델이 실제 추론) | SYNTHETIC_TEST
+  inferenceSource           String?              @map("inference_source") @db.VarChar(20)
+  requestedByMembershipId   String?              @map("requested_by_membership_id") @db.Uuid
+  modelName                 String?              @map("model_name") @db.VarChar(80)
+  /// LITE | FULL | HEAVY
+  modelVariant              String?              @map("model_variant") @db.VarChar(10)
+  modelFileVersion          String?              @map("model_file_version") @db.VarChar(40)
+  modelChecksum             String?              @map("model_checksum") @db.Char(64)
+  sdkVersion                String?              @map("sdk_version") @db.VarChar(40)
+  /// GPU | CPU (클라이언트가 실제 초기화에 성공한 값)
+  delegate                  String?              @db.VarChar(8)
+  /// WORKER | MAIN_THREAD
+  executionPath             String?              @map("execution_path") @db.VarChar(16)
+  coordinateSchemaVersion   String?              @map("coordinate_schema_version") @db.VarChar(10)
+  storedBatchCount          Int                  @default(0) @map("stored_batch_count")
+  storedFrameCount          Int                  @default(0) @map("stored_frame_count")
+  lastSequenceNumber        Int                  @default(0) @map("last_sequence_number")
+  /// 브라우저가 보고한 성능 값(CLIENT_REPORTED) — 서버 독립 측정값이 아님
+  clientStats               Json?                @map("client_stats")
+  /// 저장된 프레임의 품질 플래그 집계(서버가 저장 시 계산)
+  qualitySummary            Json?                @map("quality_summary")
+  lastActivityAt            DateTime?            @map("last_activity_at") @db.Timestamptz(3)
+  /// 기록 임대 만료: 이 시각까지 배치가 오지 않으면 정리 배치가 FAILED(EXPIRED)로 종료
+  expiresAt                 DateTime?            @map("expires_at") @db.Timestamptz(3)
+  failureReason             String?              @map("failure_reason") @db.VarChar(64)
 
   exerciseSession  ExerciseSession?       @relation(fields: [organizationId, exerciseSessionId], references: [organizationId, id], onDelete: Restrict)
   rehabPlanVersion RehabPlanVersion?      @relation(fields: [organizationId, rehabPlanVersionId], references: [organizationId, id], onDelete: Restrict)
@@ -1264,7 +1308,7 @@ model MotionSession {
   organization     Organization           @relation(fields: [organizationId], references: [id], onDelete: Restrict)
   patient          Patient                @relation(fields: [organizationId, patientId], references: [organizationId, id], onDelete: Restrict)
   rehabPlanItem    RehabPlanItem?         @relation(fields: [organizationId, rehabPlanItemId], references: [organizationId, id], onDelete: Restrict)
-  exerciseTemplate ExerciseTemplate       @relation(fields: [organizationId, exerciseTemplateId], references: [organizationId, id], onDelete: Restrict)
+  exerciseTemplate ExerciseTemplate?      @relation(fields: [organizationId, exerciseTemplateId], references: [organizationId, id], onDelete: Restrict)
   modelVersion     ModelVersion?          @relation(fields: [modelVersionId], references: [id], onDelete: Restrict)
   metrics          MotionMetric[]
   repetitions      MotionRepetition[]
@@ -1275,6 +1319,8 @@ model MotionSession {
   @@unique([organizationId, idempotencyKey])
   @@index([organizationId, patientId, startedAt(sort: Desc)])
   @@index([organizationId, status])
+  @@index([sessionKind, status, expiresAt])
+  @@index([organizationId, requestedByMembershipId, status])
   @@map("motion_sessions")
 }
 
@@ -1336,11 +1382,30 @@ model MotionSeriesArtifact {
   checksum         String?          @db.VarChar(128)
   createdAt        DateTime         @default(now()) @map("created_at") @db.Timestamptz(3)
   deletedAt        DateTime?        @map("deleted_at") @db.Timestamptz(3)
+  // ── STEP 08 좌표 배치(Chunk) ──
+  /// 1부터 연속(세션 내 고유)
+  sequenceNumber   Int?             @map("sequence_number")
+  /// 클라이언트 배치 ID(멱등 재전송 판별)
+  batchId          String?          @map("batch_id") @db.Uuid
+  /// 정규화한 배치 내용 SHA-256(같은 batchId에 다른 내용이면 충돌)
+  payloadHash      String?          @map("payload_hash") @db.Char(64)
+  segmentIndex     Int?             @map("segment_index")
+  /// 기록 시작 기준 상대 시간(ms)
+  firstTimestampMs Float?           @map("first_timestamp_ms")
+  lastTimestampMs  Float?           @map("last_timestamp_ms")
+  /// 저장된 압축 파일 크기(byte)
+  byteSize         Int?             @map("byte_size")
+  /// 압축 전 JSON 크기(byte)
+  rawByteSize      Int?             @map("raw_byte_size")
+  /// CLIENT_MODEL | SERVER_MODEL | SYNTHETIC_TEST
+  inferenceSource  String?          @map("inference_source") @db.VarChar(20)
 
   organization  Organization  @relation(fields: [organizationId], references: [id], onDelete: Restrict)
   motionSession MotionSession @relation(fields: [organizationId, motionSessionId], references: [organizationId, id], onDelete: Restrict)
 
   @@unique([storageKey])
+  @@unique([motionSessionId, sequenceNumber])
+  @@unique([motionSessionId, batchId])
   @@index([organizationId, motionSessionId])
   @@map("motion_series_artifacts")
 }
@@ -1682,6 +1747,7 @@ model AIJob {
   executions          AIExecution[]
   result              AnalysisResult?
   pipelineCheckResult PipelineCheckResult?
+  serverPoseResult    ServerPoseResult?
 
   @@unique([organizationId, id])
   @@unique([organizationId, idempotencyKey])
@@ -1735,6 +1801,7 @@ model AIExecution {
   modelVersion        ModelVersion?        @relation(fields: [modelVersionId], references: [id], onDelete: Restrict)
   result              AnalysisResult?
   pipelineCheckResult PipelineCheckResult?
+  serverPoseResult    ServerPoseResult?
 
   @@unique([aiJobId, operation, attemptNumber])
   @@unique([organizationId, id])
@@ -1812,6 +1879,40 @@ model PipelineCheckResult {
   @@unique([organizationId, executionId])
   @@index([organizationId, createdAt])
   @@map("pipeline_check_results")
+}
+
+/// STEP 08: 서버 모델(Python MediaPipe Pose Landmarker)이 허가된 테스트 이미지에 대해 실제로 추론한 결과(개발·테스트 전용).
+/// 환자와 연결하지 않는다. source는 항상 SERVER_MODEL(서버가 실제 추론한 경우에만 생성).
+model ServerPoseResult {
+  id                        String   @id @default(uuid(7)) @db.Uuid
+  organizationId            String   @map("organization_id") @db.Uuid
+  aiJobId                   String   @map("ai_job_id") @db.Uuid
+  executionId               String   @map("execution_id") @db.Uuid
+  schemaVersion             String   @map("schema_version") @db.VarChar(10)
+  modelName                 String   @map("model_name") @db.VarChar(80)
+  modelVariant              String   @map("model_variant") @db.VarChar(10)
+  modelFileVersion          String   @map("model_file_version") @db.VarChar(40)
+  modelChecksum             String   @map("model_checksum") @db.Char(64)
+  sdkVersion                String   @map("sdk_version") @db.VarChar(40)
+  device                    String   @db.VarChar(20)
+  frameWidth                Int      @map("frame_width")
+  frameHeight               Int      @map("frame_height")
+  detectedPoseCount         Int      @map("detected_pose_count")
+  /// 33 × [x, y, z, visibility, presence] 또는 null(미검출)
+  normalizedLandmarks       Json?    @map("normalized_landmarks")
+  worldLandmarks            Json?    @map("world_landmarks")
+  qualityFlags              Json     @map("quality_flags")
+  inferenceDurationMs       Int      @map("inference_duration_ms")
+  totalProcessingDurationMs Int      @map("total_processing_duration_ms")
+  createdAt                 DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  aiJob        AIJob        @relation(fields: [organizationId, aiJobId], references: [organizationId, id], onDelete: Cascade)
+  execution    AIExecution  @relation(fields: [organizationId, executionId], references: [organizationId, id], onDelete: Restrict)
+
+  @@unique([organizationId, aiJobId])
+  @@unique([organizationId, executionId])
+  @@map("server_pose_results")
 }
 
 /// STEP 07: Transactional Outbox. 도메인 변경과 같은 트랜잭션에 기록하고 Worker 프로세스가 Queue로 발행한다.

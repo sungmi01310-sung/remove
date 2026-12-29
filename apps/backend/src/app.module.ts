@@ -31,6 +31,7 @@ import { AiJobsModule } from './ai-jobs/ai-jobs.module.js';
 import { FilesModule } from './files/files.module.js';
 import { MetricsModule } from './metrics/metrics.module.js';
 import { StorageModule } from './storage/storage.module.js';
+import { PoseSessionsModule } from './pose-sessions/pose-sessions.module.js';
 
 @Module({
   imports: [
@@ -64,6 +65,8 @@ import { StorageModule } from './storage/storage.module.js';
     StorageModule,
     AiJobsModule,
     FilesModule,
+    // STEP 08 실시간 Pose 좌표 기록
+    PoseSessionsModule,
   ],
   providers: [
     { provide: APP_FILTER, useClass: AllExceptionsFilter },

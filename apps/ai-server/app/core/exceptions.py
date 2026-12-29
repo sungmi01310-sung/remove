@@ -37,9 +37,11 @@ ErrorCode = Literal[
     "STORAGE_UNAVAILABLE",
     "SIMULATED_TRANSIENT_FAILURE",
     "SIMULATED_PERMANENT_FAILURE",
+    # STEP 08: 모델이 검출했다고 보고했지만 좌표가 계약을 만족하지 않음(저장하지 않는다)
+    "AI_OUTPUT_VALIDATION_FAILED",
 ]
 # 향후 AI 단계 예약 코드(현재 미사용): POSE_DETECTION_FAILED, LOW_CONFIDENCE, INVALID_MOTION_SEQUENCE,
-# MODEL_NOT_READY, TRANSCRIPTION_FAILED, RAG_RETRIEVAL_FAILED, AI_OUTPUT_VALIDATION_FAILED
+# MODEL_NOT_READY, TRANSCRIPTION_FAILED, RAG_RETRIEVAL_FAILED
 
 _STATUS_TO_CODE: dict[int, ErrorCode] = {
     400: "VALIDATION_ERROR",
@@ -71,6 +73,7 @@ _MESSAGES: dict[ErrorCode, str] = {
     "STORAGE_UNAVAILABLE": "파일 저장소에 일시적으로 접근할 수 없습니다.",
     "SIMULATED_TRANSIENT_FAILURE": "개발용 일시 장애 시뮬레이션입니다.",
     "SIMULATED_PERMANENT_FAILURE": "개발용 영구 장애 시뮬레이션입니다.",
+    "AI_OUTPUT_VALIDATION_FAILED": "AI 모델 출력이 형식 검증을 통과하지 못했습니다.",
 }
 
 

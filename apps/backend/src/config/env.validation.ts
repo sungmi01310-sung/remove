@@ -295,6 +295,54 @@ export class EnvironmentVariables {
   @Max(2 * 1024 * 1024 * 1024)
   FILE_MAX_ANALYSIS_INPUT_BYTES = 100 * 1024 * 1024;
 
+  // ── 실시간 Pose 기록 (STEP 08) ─────────────
+  /** 좌표 기록(서버 저장) 기능. 동의·권한 검증은 별도로 항상 수행 */
+  @IsOptional()
+  @Transform(toBool)
+  @IsBoolean()
+  POSE_RECORDING_ENABLED?: boolean;
+
+  /** 세션 최대 기록 시간(초) */
+  @Transform(intOr(600))
+  @IsInt()
+  @Min(10)
+  @Max(3600)
+  POSE_MAX_SESSION_SECONDS = 600;
+
+  /** 배치당 최대 프레임 수 */
+  @Transform(intOr(60))
+  @IsInt()
+  @Min(1)
+  @Max(600)
+  POSE_MAX_BATCH_FRAMES = 60;
+
+  /** 배치 요청 본문 최대 크기(byte) — 이 경로에만 적용(전역 JSON 한도는 유지) */
+  @Transform(intOr(1024 * 1024))
+  @IsInt()
+  @Min(16 * 1024)
+  @Max(8 * 1024 * 1024)
+  POSE_MAX_BATCH_BYTES = 1024 * 1024;
+
+  /** 사용자(Membership)당 동시 기록 세션 수 */
+  @Transform(intOr(2))
+  @IsInt()
+  @Min(1)
+  @Max(10)
+  POSE_MAX_ACTIVE_SESSIONS_PER_USER = 2;
+
+  /** 배치가 이 시간(초) 동안 오지 않으면 세션 임대 만료(정리 배치가 FAILED/EXPIRED로 종료) */
+  @Transform(intOr(120))
+  @IsInt()
+  @Min(15)
+  @Max(3600)
+  POSE_SESSION_IDLE_TIMEOUT_SECONDS = 120;
+
+  /** 서버 모델 Pose 진단 추론(POST /dev/ai/pose-estimation, 개발·테스트 전용). production에서 true 금지 */
+  @IsOptional()
+  @Transform(toBool)
+  @IsBoolean()
+  AI_POSE_ENGINE_ENABLED?: boolean;
+
   // ── Required ─────────────────────────────
   /** Access Token 서명 키(HS256). 최소 32자, 무작위 값 */
   @IsString()
@@ -374,6 +422,9 @@ export function validateEnv(raw: Record<string, unknown>): EnvironmentVariables 
   if (config.AI_INTERNAL_SERVICE_TOKEN && /change[_-]?me|replace|example/i.test(config.AI_INTERNAL_SERVICE_TOKEN)) {
     throw new Error('AI_INTERNAL_SERVICE_TOKEN에 예시 값을 사용할 수 없습니다. 무작위 값을 생성하세요.');
   }
+  config.POSE_RECORDING_ENABLED ??= true;
+  config.AI_POSE_ENGINE_ENABLED ??= false;
+  if (prod && config.AI_POSE_ENGINE_ENABLED) throw new Error('production에서는 AI_POSE_ENGINE_ENABLED=true를 사용할 수 없습니다(개발·테스트 전용 진단 추론).');
   const storageKeys = [config.OBJECT_STORAGE_ENDPOINT, config.OBJECT_STORAGE_ACCESS_KEY, config.OBJECT_STORAGE_SECRET_KEY];
   if (storageKeys.some(Boolean) && !storageKeys.every(Boolean)) {
     throw new Error('OBJECT_STORAGE_ENDPOINT/ACCESS_KEY/SECRET_KEY는 함께 설정해야 합니다.');

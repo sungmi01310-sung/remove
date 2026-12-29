@@ -1,3 +1,4 @@
+import { POSE_MODEL_FILE_VERSION, POSE_MODEL_NAME, POSE_MODEL_SHA256 } from '@remove/shared-types';
 import type { AppConfigService } from '../../config/app-config.service.js';
 import { classifyAiError } from '../../worker/analysis.processor.js';
 import { validateExecuteResponse } from './analysis-response.validator.js';
@@ -118,5 +119,58 @@ describe('분석 응답 계약 검증', () => {
   it('객체가 아니면 거부', () => {
     expect(validateExecuteResponse(null, expected).ok).toBe(false);
     expect(validateExecuteResponse([], expected).ok).toBe(false);
+  });
+});
+
+describe('POSE_ESTIMATION 응답 검증 (STEP 08)', () => {
+  const expected = { jobId: JOB, attemptId: ATTEMPT, analysisType: 'POSE_ESTIMATION' };
+  // 형식 검증용 좌표(모델 출력이 아님)
+  const tuples = Array.from({ length: 33 }, (_, i) => [0.4 + i * 0.001, 0.5, -0.1, 0.99, 0.98]);
+  const pose = {
+    inferenceSource: 'SERVER_MODEL',
+    modelName: POSE_MODEL_NAME,
+    modelVariant: 'FULL',
+    modelFileVersion: POSE_MODEL_FILE_VERSION,
+    modelChecksum: POSE_MODEL_SHA256.FULL,
+    sdkVersion: '1.5.0',
+    frameWidth: 1000,
+    frameHeight: 667,
+    detectedPoseCount: 1,
+    normalized: tuples,
+    world: tuples,
+    qualityFlags: [],
+    inferenceDurationMs: 40.1,
+  };
+  const poseRes = {
+    ...good,
+    analysisType: 'POSE_ESTIMATION',
+    source: 'SYNTHETIC_TEST',
+    engine: { ...engine, name: 'mediapipe-pose-landmarker-image', kind: 'AI_MODEL', modelName: POSE_MODEL_NAME, modelVersion: 'full/float16/1' },
+    pose,
+  };
+
+  it('정상 응답·미검출(null + NO_POSE) 응답은 통과한다', () => {
+    expect(validateExecuteResponse(poseRes, expected).ok).toBe(true);
+    expect(validateExecuteResponse({ ...poseRes, pose: { ...pose, detectedPoseCount: 0, normalized: null, world: null, qualityFlags: ['NO_POSE'] } }, expected).ok).toBe(true);
+  });
+
+  it.each([
+    ['pose 블록 없음', { pose: undefined }, 'POSE_SHAPE'],
+    ['클라이언트 출처 표기', { pose: { ...pose, inferenceSource: 'CLIENT_MODEL' } }, 'POSE_SOURCE'],
+    ['알 수 없는 모델 체크섬', { pose: { ...pose, modelChecksum: 'a'.repeat(64) } }, 'POSE_MODEL_CHECKSUM'],
+    ['다른 변형의 체크섬', { pose: { ...pose, modelVariant: 'LITE' } }, 'POSE_MODEL_CHECKSUM'],
+    ['관절 32개', { pose: { ...pose, normalized: tuples.slice(1) } }, 'POSE_LANDMARKS'],
+    ['visibility 범위 밖', { pose: { ...pose, normalized: tuples.map((t, i) => (i ? t : [t[0], t[1], t[2], 1.2, t[4]])) } }, 'POSE_LANDMARKS'],
+    ['미검출인데 좌표 존재', { pose: { ...pose, detectedPoseCount: 0 } }, 'POSE_NO_POSE_WITH_LANDMARKS'],
+    ['알 수 없는 품질 플래그', { pose: { ...pose, qualityFlags: ['GOOD_POSTURE'] } }, 'POSE_FLAGS'],
+    ['pose에 계약 외 필드', { pose: { ...pose, accuracy: 0.97 } }, 'POSE_SHAPE'],
+    ['환자 데이터 출처', { source: 'PATIENT_DATA' }, 'RESULT_SOURCE'],
+    ['수치 검증 엔진 표기', { engine: { ...engine, kind: 'NUMERIC_CHECK' } }, 'ENGINE_KIND'],
+  ])('%s → 거부', (_n, patch, reason) => {
+    expect(validateExecuteResponse({ ...poseRes, ...patch }, expected)).toEqual({ ok: false, reason });
+  });
+
+  it('다른 유형 응답에 pose가 있으면 거부', () => {
+    expect(validateExecuteResponse({ ...good, pose }, { jobId: JOB, attemptId: ATTEMPT, analysisType: 'PIPELINE_CHECK' })).toEqual({ ok: false, reason: 'UNEXPECTED_POSE' });
   });
 });

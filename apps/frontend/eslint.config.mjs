@@ -12,6 +12,9 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // STEP 08: setup:pose-models가 node_modules에서 복사한 MediaPipe WASM 로더(외부 배포물, Git 미포함)·모델 파일
+    "public/wasm/**",
+    "public/models/**",
   ]),
 ]);
 

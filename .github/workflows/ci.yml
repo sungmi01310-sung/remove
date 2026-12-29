@@ -114,6 +114,8 @@ jobs:
         run: yarn workspace @remove/backend test:rehab
       - name: 비동기 AI 파이프라인 DB 통합 테스트 (STEP 07, 실제 PostgreSQL)
         run: yarn workspace @remove/backend test:pipeline-db
+      - name: Pose 좌표 기록 API 통합 테스트 (STEP 08, 실제 PostgreSQL · 저장소는 메모리 테스트 더블)
+        run: yarn workspace @remove/backend test:pose
       - run: yarn workspace @remove/backend build
 
   # STEP 07: 실제 PostgreSQL + Redis(BullMQ) + FastAPI(uvicorn) + S3 호환 저장소(RustFS) 전 구간 E2E
@@ -219,11 +221,80 @@ jobs:
           cache-dependency-path: |
             apps/ai-server/requirements.txt
             apps/ai-server/requirements-dev.txt
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+      # STEP 08: 실제 MediaPipe 모델 테스트용 모델 파일·공식 테스트 이미지(SHA-256 검증, Git 미포함)
+      - name: Pose 모델·테스트 자산 내려받기 (체크섬 검증)
+        working-directory: .
+        run: node scripts/setup-pose-models.mjs --variants full --no-wasm
       - run: python -m pip install -r requirements.txt -r requirements-dev.txt
       - run: python -m ruff check .
       - run: python -m ruff format --check .
       - run: python scripts/export_contract_schema.py --check
-      - run: python -m pytest
+      - name: pytest (실제 MediaPipe 모델 테스트 포함 — skip 금지)
+        run: python -m pytest -rs
+        env:
+          POSE_REAL_MODEL_REQUIRED: "1"
+
+  # STEP 08: 실제 브라우저(Chromium) + 가짜 카메라(공식 테스트 이미지) + 실제 MediaPipe 모델 + S3 호환 저장소
+  pose-e2e:
+    name: Pose Browser E2E (Chromium fake camera · real model · RustFS)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: remove_ci
+          POSTGRES_PASSWORD: remove_ci_only
+          POSTGRES_DB: remove_test
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U remove_ci -d remove_test"
+          --health-interval 5s --health-timeout 3s --health-retries 20
+    env:
+      TEST_DATABASE_URL: postgresql://remove_ci:remove_ci_only@127.0.0.1:5432/remove_test?schema=public
+      DATABASE_URL: postgresql://remove_ci:remove_ci_only@127.0.0.1:5432/remove_test?schema=public
+      CI_STORAGE_USER: ci_storage_user
+      CI_STORAGE_PASSWORD: ci-only-storage-password-0123456789
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+      - run: corepack enable
+      - run: yarn install --immutable
+      - run: yarn build:shared
+      - run: yarn db:generate
+      - name: Pose 모델·WASM·테스트 자산 (체크섬 검증)
+        run: yarn setup:pose-models --variants lite,full
+      - name: S3 호환 저장소 시작 (RustFS) + 버킷 생성
+        run: |
+          docker run -d --name rustfs -p 127.0.0.1:9000:9000 \
+            -e RUSTFS_ACCESS_KEY="$CI_STORAGE_USER" -e RUSTFS_SECRET_KEY="$CI_STORAGE_PASSWORD" \
+            -e RUSTFS_ADDRESS=0.0.0.0:9000 rustfs/rustfs:1.1.0
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:9000/health >/dev/null 2>&1 && break; sleep 2; done
+          node -e "const {S3Client,CreateBucketCommand}=require('@aws-sdk/client-s3');new S3Client({endpoint:'http://127.0.0.1:9000',region:'us-east-1',forcePathStyle:true,credentials:{accessKeyId:process.env.CI_STORAGE_USER,secretAccessKey:process.env.CI_STORAGE_PASSWORD}}).send(new CreateBucketCommand({Bucket:'remove-test'})).then(()=>console.log('bucket ok'))"
+      - run: yarn workspace @remove/backend build
+      - run: yarn workspace @remove/frontend build
+        env:
+          NEXT_PUBLIC_API_BASE_URL: http://localhost:4100/api/v1
+      - run: yarn workspace @remove/frontend exec playwright install --with-deps chromium
+      - name: Pose E2E (시나리오 01~07 + 미검출)
+        env:
+          E2E_STORAGE_ENDPOINT: http://127.0.0.1:9000
+          E2E_STORAGE_ACCESS_KEY: ${{ env.CI_STORAGE_USER }}
+          E2E_STORAGE_SECRET_KEY: ${{ env.CI_STORAGE_PASSWORD }}
+          E2E_STORAGE_BUCKET: remove-test
+          E2E_REQUIRE_STORAGE: "1"
+        run: yarn workspace @remove/frontend exec playwright test --project=pose --project=pose-nopose
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: pose-e2e-results
+          path: apps/frontend/test-results
+          retention-days: 7
 
   docker:
     name: Docker (compose config · image build)

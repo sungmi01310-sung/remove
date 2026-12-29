@@ -1,0 +1,21 @@
+{
+  "model": "PoseEstimationOutput",
+  "description": "미검출 — 좌표 null + NO_POSE(이전 값으로 채우지 않음)",
+  "payload": {
+    "inferenceSource": "SERVER_MODEL",
+    "modelName": "mediapipe-pose-landmarker",
+    "modelVariant": "FULL",
+    "modelFileVersion": "float16/1",
+    "modelChecksum": "5134a3aad27a58b93da0088d431f366da362b44e3ccfbe3462b3827a839011b1",
+    "sdkVersion": "1.5.0",
+    "frameWidth": 1000,
+    "frameHeight": 667,
+    "detectedPoseCount": 0,
+    "normalized": null,
+    "world": null,
+    "qualityFlags": [
+      "NO_POSE"
+    ],
+    "inferenceDurationMs": 42.5
+  }
+}

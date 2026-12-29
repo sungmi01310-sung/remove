@@ -29,6 +29,8 @@ class EngineOutput:
     metrics: list[EngineMetric]
     quality_flags: list[str] = field(default_factory=list)
     warnings: list[str] = field(default_factory=list)
+    # POSE_ESTIMATION 전용: PoseEstimationOutput 필드(dict, snake_case)
+    pose: dict[str, Any] | None = None
 
 
 @dataclass(frozen=True)

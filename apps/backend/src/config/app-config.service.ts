@@ -181,6 +181,29 @@ export class AppConfigService {
     return this.config.get('FILE_MAX_ANALYSIS_INPUT_BYTES', { infer: true });
   }
 
+  // ── STEP 08 Pose 기록 ──
+  get poseRecordingEnabled(): boolean {
+    return this.config.get('POSE_RECORDING_ENABLED', { infer: true }) !== false;
+  }
+  get poseMaxSessionSeconds(): number {
+    return this.config.get('POSE_MAX_SESSION_SECONDS', { infer: true });
+  }
+  get poseMaxBatchFrames(): number {
+    return this.config.get('POSE_MAX_BATCH_FRAMES', { infer: true });
+  }
+  get poseMaxBatchBytes(): number {
+    return this.config.get('POSE_MAX_BATCH_BYTES', { infer: true });
+  }
+  get poseMaxActiveSessionsPerUser(): number {
+    return this.config.get('POSE_MAX_ACTIVE_SESSIONS_PER_USER', { infer: true });
+  }
+  get poseSessionIdleTimeoutMs(): number {
+    return this.config.get('POSE_SESSION_IDLE_TIMEOUT_SECONDS', { infer: true }) * 1000;
+  }
+  get aiPoseEngineEnabled(): boolean {
+    return this.config.get('AI_POSE_ENGINE_ENABLED', { infer: true }) === true && !this.isProduction;
+  }
+
   get exposeDevInvitationToken(): boolean {
     return this.config.get('EXPOSE_DEV_INVITATION_TOKEN', { infer: true }) === true && !this.isProduction;
   }

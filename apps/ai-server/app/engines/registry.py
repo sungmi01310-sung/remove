@@ -1,6 +1,7 @@
 """분석 엔진 레지스트리.
 
-- 구현이 끝난 엔진만 등록한다. STEP 07 시점에는 PIPELINE_CHECK(개발·테스트 전용 수치 검증)뿐이다.
+- 구현이 끝난 엔진만 등록한다. STEP 07: PIPELINE_CHECK(개발·테스트 전용 수치 검증),
+  STEP 08: POSE_ESTIMATION(MediaPipe IMAGE 모드, 진단용).
 - 나머지 분석 유형은 엔진 클래스 없이 capabilities에서 available=false(NOT_IMPLEMENTED)로 보고한다.
 - 같은 분석 유형의 중복 등록은 거부한다. 초기화에 실패한 엔진은 INIT_FAILED로 기록하고 실행하지 않는다.
 - 알 수 없는 분석 유형을 기본 Handler로 실행하지 않는다.
@@ -14,6 +15,7 @@ from collections.abc import Callable
 from app.core.config import Settings
 from app.engines.base import AnalysisEngine
 from app.engines.pipeline_check import PipelineCheckEngine
+from app.engines.pose_estimation import PoseEstimationEngine
 
 logger = logging.getLogger("app.engines")
 
@@ -26,6 +28,7 @@ ANALYSIS_TYPES = (
     "NOTE_GENERATION",
     "KNOWLEDGE_INDEXING",
     "REPORT_GENERATION",
+    "POSE_ESTIMATION",
 )
 
 
@@ -73,4 +76,7 @@ class EngineRegistry:
 def build_registry(settings: Settings) -> EngineRegistry:
     registry = EngineRegistry()
     registry.register_factory("PIPELINE_CHECK", lambda: PipelineCheckEngine(settings))
+    # 생성자는 모델·MediaPipe를 로드하지 않는다.
+    # 가용성은 health_check가 판단(모델 없음·체크섬 불일치·import 실패 시 비활성)
+    registry.register_factory("POSE_ESTIMATION", lambda: PoseEstimationEngine(settings))
     return registry

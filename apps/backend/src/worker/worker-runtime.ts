@@ -111,6 +111,7 @@ export class WorkerRuntime implements OnApplicationShutdown {
     try {
       await this.maintenance.recoverStaleJobs();
       await this.maintenance.cleanupStorage();
+      await this.maintenance.expirePoseSessions();
     } catch (e) {
       this.logger.warn({ message: 'maintenance_failed', errorName: e instanceof Error ? e.name : 'unknown' });
     }

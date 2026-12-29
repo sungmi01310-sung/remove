@@ -8,6 +8,7 @@ import {
   type AnalysisJobView,
   type AnalysisResultView,
   type ConsentType,
+  type ServerPoseResultView,
 } from '@remove/shared-types';
 import { AuditService, auditActor } from '../audit/audit.service.js';
 import { logAnalysisEvent } from '../common/logging/analysis-events.js';
@@ -22,9 +23,9 @@ import type { Prisma } from '../generated/prisma/client.js';
 import { MetricsService } from '../metrics/metrics.service.js';
 import { OUTBOX_EVENT_AI_JOB_REQUESTED, type AnalysisQueuePayload } from '../queue/queue.constants.js';
 import { AiJobErrors } from './ai-job-errors.js';
-import type { CreateAnalysisJobDto, CreatePipelineCheckDto } from './dto/ai-job.dto.js';
+import type { CreateAnalysisJobDto, CreatePipelineCheckDto, CreatePoseEstimationDto } from './dto/ai-job.dto.js';
 
-type JobRow = Prisma.AIJobGetPayload<{ include: { result: { select: { id: true } }; pipelineCheckResult: { select: { id: true } } } }>;
+type JobRow = Prisma.AIJobGetPayload<{ include: { result: { select: { id: true } }; pipelineCheckResult: { select: { id: true } }; serverPoseResult: { select: { id: true } } } }>;
 
 /** 분석 유형별 필요 동의 (환자 데이터 작업) */
 const REQUIRED_CONSENTS: Partial<Record<AIJobType, ConsentType[]>> = {
@@ -102,6 +103,18 @@ export class AiJobsService {
     });
   }
 
+  /**
+   * STEP 08 서버 Pose 진단(POSE_ESTIMATION). 허가된 테스트 이미지(DIAGNOSTIC_TEST)만 입력으로 받는다.
+   * 환자 대상이 아니며(patientId 없음) 실시간 카메라 프레임을 서버로 보내는 경로가 아니다.
+   */
+  async createPoseEstimation(ctx: AuthContext, dto: CreatePoseEstimationDto, idempotencyKey: string | undefined, requestId: string): Promise<AnalysisJobAccepted> {
+    if (!this.config.aiPoseEngineEnabled) throw AiJobErrors.featureDisabled();
+    await this.assertDiagnosticFile(ctx, dto.inputFileId);
+    const file = await this.prisma.mediaAsset.findFirstOrThrow({ where: { id: dto.inputFileId, organizationId: ctx.organizationId }, select: { mimeType: true } });
+    if (file.mimeType !== 'image/jpeg' && file.mimeType !== 'image/png') throw AiJobErrors.fileTypeNotAllowed();
+    return this.createJob(ctx, { jobType: 'POSE_ESTIMATION', patientId: null, inputFileId: dto.inputFileId, inputPayload: {}, idempotencyKey, requestId });
+  }
+
   async createPatientJob(ctx: AuthContext, dto: CreateAnalysisJobDto, _idempotencyKey: string | undefined, requestId: string): Promise<AnalysisJobAccepted> {
     // 1) 권한: 담당 치료사만(서버 AuthContext·DB 담당 관계 기준) — 거부는 404
     await this.policy.resolve(ctx, dto.patientId, 'WRITE_CLINICAL', requestId);
@@ -176,7 +189,7 @@ export class AiJobsService {
             maxAttempts: this.config.aiJobMaxAttempts,
             requestId: input.requestId.slice(0, 128),
           },
-          include: { result: { select: { id: true } }, pipelineCheckResult: { select: { id: true } } },
+          include: { result: { select: { id: true } }, pipelineCheckResult: { select: { id: true } }, serverPoseResult: { select: { id: true } } },
         });
         const payload: AnalysisQueuePayload = { aiJobId: created.id, organizationId: ctx.organizationId, requestId: input.requestId.slice(0, 128), schemaVersion: '1.0' };
         await tx.outboxEvent.create({
@@ -213,7 +226,7 @@ export class AiJobsService {
   private async findReplay(ctx: AuthContext, storedKey: string, payloadHash: string): Promise<AnalysisJobAccepted | null> {
     const existing = await this.prisma.aIJob.findUnique({
       where: { organizationId_idempotencyKey: { organizationId: ctx.organizationId, idempotencyKey: storedKey } },
-      include: { result: { select: { id: true } }, pipelineCheckResult: { select: { id: true } } },
+      include: { result: { select: { id: true } }, pipelineCheckResult: { select: { id: true } }, serverPoseResult: { select: { id: true } } },
     });
     if (!existing) return null;
     if (existing.payloadHash !== payloadHash || existing.requestedByUserId !== ctx.userId) throw AiJobErrors.idempotencyReused();
@@ -226,7 +239,7 @@ export class AiJobsService {
   private async loadAccessible(ctx: AuthContext, jobId: string, requestId?: string): Promise<JobRow> {
     const job = await this.prisma.aIJob.findFirst({
       where: { id: jobId, organizationId: ctx.organizationId },
-      include: { result: { select: { id: true } }, pipelineCheckResult: { select: { id: true } } },
+      include: { result: { select: { id: true } }, pipelineCheckResult: { select: { id: true } }, serverPoseResult: { select: { id: true } } },
     });
     if (job && (await this.canAccess(ctx, job))) return job;
     await this.policy.deny(ctx, jobId, 'VIEW_AI_JOB', requestId, 'AIJob');
@@ -234,8 +247,8 @@ export class AiJobsService {
   }
 
   private async canAccess(ctx: AuthContext, job: JobRow): Promise<boolean> {
-    if (job.jobType === 'PIPELINE_CHECK') {
-      // 합성 연결 검증 작업: 요청자 본인 또는 같은 기관 ADMIN. 환자 역할에는 노출하지 않는다.
+    if (job.jobType === 'PIPELINE_CHECK' || job.jobType === 'POSE_ESTIMATION') {
+      // 개발·테스트 진단 작업(합성 연결 검증·허가된 테스트 이미지 Pose): 요청자 본인 또는 같은 기관 ADMIN. 환자 역할에는 노출하지 않는다.
       return ctx.role === 'ADMIN' || (ctx.role === 'THERAPIST' && job.requestedByUserId === ctx.userId);
     }
     if (!job.patientId) return false;
@@ -251,7 +264,7 @@ export class AiJobsService {
       where: { organizationId: ctx.organizationId, requestedByUserId: ctx.userId },
       orderBy: { createdAt: 'desc' },
       take: limit,
-      include: { result: { select: { id: true } }, pipelineCheckResult: { select: { id: true } } },
+      include: { result: { select: { id: true } }, pipelineCheckResult: { select: { id: true } }, serverPoseResult: { select: { id: true } } },
     });
     return rows.map((r) => this.toView(r));
   }
@@ -261,6 +274,8 @@ export class AiJobsService {
     // 환자 역할: 치료사 검토·공개 흐름(이후 STEP) 전까지 결과를 반환하지 않는다
     if (ctx.role === 'PATIENT') throw AuthErrors.notFound();
     if (job.status !== 'SUCCEEDED') throw AiJobErrors.resultNotReady();
+    // 서버 Pose 진단 결과는 좌표 형식이 달라 전용 조회(getPoseResult)로만 제공한다
+    if (job.jobType === 'POSE_ESTIMATION') throw AuthErrors.notFound();
     if (job.jobType === 'PIPELINE_CHECK') {
       const r = await this.prisma.pipelineCheckResult.findFirst({ where: { aiJobId: job.id, organizationId: ctx.organizationId } });
       if (!r) throw AiJobErrors.resultNotReady();
@@ -315,6 +330,33 @@ export class AiJobsService {
     };
   }
 
+  async getPoseResult(ctx: AuthContext, jobId: string, requestId?: string): Promise<ServerPoseResultView> {
+    const job = await this.loadAccessible(ctx, jobId, requestId);
+    if (job.jobType !== 'POSE_ESTIMATION') throw AuthErrors.notFound();
+    if (job.status !== 'SUCCEEDED') throw AiJobErrors.resultNotReady();
+    const r = await this.prisma.serverPoseResult.findFirst({ where: { aiJobId: job.id, organizationId: ctx.organizationId } });
+    if (!r) throw AiJobErrors.resultNotReady();
+    await this.audit.record({ ...auditActor(ctx, requestId), action: 'AI_RESULT_VIEWED', resourceType: 'ServerPoseResult', resourceId: r.id, metadata: { jobType: job.jobType } });
+    return {
+      id: r.id,
+      aiJobId: r.aiJobId,
+      source: 'SERVER_MODEL',
+      modelName: r.modelName,
+      modelVariant: r.modelVariant as ServerPoseResultView['modelVariant'],
+      modelVersion: r.modelFileVersion,
+      modelChecksum: r.modelChecksum,
+      sdkVersion: r.sdkVersion,
+      frameWidth: r.frameWidth,
+      frameHeight: r.frameHeight,
+      detectedPoseCount: r.detectedPoseCount,
+      normalized: (r.normalizedLandmarks as ServerPoseResultView['normalized']) ?? null,
+      world: (r.worldLandmarks as ServerPoseResultView['world']) ?? null,
+      qualityFlags: r.qualityFlags as unknown as ServerPoseResultView['qualityFlags'],
+      inferenceDurationMs: r.inferenceDurationMs,
+      createdAt: r.createdAt.toISOString(),
+    };
+  }
+
   /**
    * 취소.
    * - PENDING/QUEUED/RETRYING: 즉시 CANCELLED. Queue에 남은 작업은 Worker가 꺼낸 뒤 상태를 보고 건너뛴다.
@@ -323,7 +365,7 @@ export class AiJobsService {
    */
   async cancel(ctx: AuthContext, jobId: string, requestId?: string): Promise<AnalysisJobView> {
     const job = await this.loadAccessible(ctx, jobId, requestId);
-    if (job.jobType !== 'PIPELINE_CHECK' && job.patientId && !(await this.policy.can(ctx, job.patientId, 'WRITE_CLINICAL'))) {
+    if (job.jobType !== 'PIPELINE_CHECK' && job.jobType !== 'POSE_ESTIMATION' && job.patientId && !(await this.policy.can(ctx, job.patientId, 'WRITE_CLINICAL'))) {
       await this.policy.deny(ctx, jobId, 'CANCEL_AI_JOB', requestId, 'AIJob');
       throw AuthErrors.notFound();
     }
@@ -354,7 +396,7 @@ export class AiJobsService {
         resourceId: job.id,
         metadata: { jobType: job.jobType, fromStatus: job.status },
       });
-      return tx.aIJob.findUniqueOrThrow({ where: { id: job.id }, include: { result: { select: { id: true } }, pipelineCheckResult: { select: { id: true } } } });
+      return tx.aIJob.findUniqueOrThrow({ where: { id: job.id }, include: { result: { select: { id: true } }, pipelineCheckResult: { select: { id: true } }, serverPoseResult: { select: { id: true } } } });
     });
     if (updated.status === 'CANCELLED') this.metrics.recordOutcome(updated.jobType, 'cancelled');
     return this.toView(updated);
@@ -377,7 +419,7 @@ export class AiJobsService {
       cancelRequestedAt: iso(job.cancelRequestedAt),
       cancelledAt: iso(job.cancelledAt),
       error: job.status === 'FAILED' && job.errorCode ? { code: job.errorCode, retryable: false } : null,
-      resultAvailable: job.status === 'SUCCEEDED' && Boolean(job.result ?? job.pipelineCheckResult),
+      resultAvailable: job.status === 'SUCCEEDED' && Boolean(job.result ?? job.pipelineCheckResult ?? job.serverPoseResult),
     };
   }
 }

@@ -12,13 +12,13 @@ export interface PurposePolicy {
 
 /**
  * 용도별 업로드 정책. STEP 07에서 업로드를 받는 용도는 아래 두 가지뿐이다.
- * - DIAGNOSTIC_TEST: 파이프라인 연결 검증용 합성 파일(개발·테스트 전용, 1MB)
+ * - DIAGNOSTIC_TEST: 파이프라인 연결 검증용 합성 파일·허가된 테스트 이미지(개발·테스트 전용, 1MB). STEP 08: 서버 Pose 진단용 JPEG 허용
  * - ANALYSIS_INPUT: 분석 입력 영상·이미지(담당 치료사, 환자 동의 필요). 이번 STEP에서는 합성 파일로만 검증한다.
  * 나머지 용도(운동 콘텐츠·음성·RAG 문서·리포트)는 해당 STEP에서 정책을 추가한다.
  */
 export const PURPOSE_POLICIES: Partial<Record<MediaPurpose, PurposePolicy>> = {
   DIAGNOSTIC_TEST: {
-    mimeTypes: { 'text/plain': 'DOCUMENT', 'application/json': 'DOCUMENT', 'image/png': 'IMAGE' },
+    mimeTypes: { 'text/plain': 'DOCUMENT', 'application/json': 'DOCUMENT', 'image/png': 'IMAGE', 'image/jpeg': 'IMAGE' },
     maxBytes: () => 1024 * 1024,
     requiresPatient: false,
     devOnly: true,

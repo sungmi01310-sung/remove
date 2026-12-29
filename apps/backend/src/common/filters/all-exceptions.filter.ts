@@ -71,6 +71,13 @@ const DEFAULT_MESSAGES: Record<ErrorCode, string> = {
   FILE_UPLOAD_INVALID: '업로드된 파일을 확인할 수 없습니다.',
   FILE_NOT_READY: '파일이 아직 사용할 수 있는 상태가 아닙니다.',
   STORAGE_UNAVAILABLE: '파일 저장소를 일시적으로 사용할 수 없습니다.',
+  POSE_SESSION_NOT_ACTIVE: '기록 중인 분석 세션이 아닙니다.',
+  POSE_SESSION_LIMIT: '동시에 진행할 수 있는 분석 세션 수를 초과했습니다.',
+  POSE_BATCH_INVALID: '좌표 데이터 형식이 올바르지 않습니다.',
+  POSE_BATCH_CONFLICT: '같은 배치 ID로 다른 좌표 데이터가 전송되었습니다.',
+  POSE_BATCH_OUT_OF_ORDER: '좌표 배치 순서가 올바르지 않습니다.',
+  POSE_BATCHES_INCOMPLETE: '아직 저장되지 않은 좌표 배치가 있습니다.',
+  POSE_MODEL_UNVERIFIED: '확인되지 않은 모델 정보입니다.',
 };
 
 /**

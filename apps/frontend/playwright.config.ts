@@ -1,6 +1,7 @@
 import path from "node:path";
 import { defineConfig, devices } from "@playwright/test";
 import { E2E_API_PORT, E2E_FIXED_NOW, E2E_WEB_PORT, e2eDatabaseUrl } from "./e2e/env";
+import { BLANK_CAMERA_FILE, POSE_CAMERA_FILE } from "./e2e/pose-camera-fixture";
 
 /**
  * E2E (Playwright)
@@ -10,7 +11,20 @@ import { E2E_API_PORT, E2E_FIXED_NOW, E2E_WEB_PORT, e2eDatabaseUrl } from "./e2e
  * 준비: 1) yarn workspace @remove/backend build
  *       2) NEXT_PUBLIC_API_BASE_URL=http://localhost:4100/api/v1 yarn workspace @remove/frontend build
  * 실행: PLAYWRIGHT_CHANNEL=msedge yarn workspace @remove/frontend test:e2e   (Windows: 설치된 Edge 사용)
+ *
+ * STEP 08 실시간 Pose(pose·pose-nopose 프로젝트): yarn setup:pose-models(모델·WASM·공식 테스트 이미지) 후 프론트엔드 빌드.
+ *   브라우저 가짜 카메라(--use-file-for-fake-video-capture)에 공식 테스트 이미지(MJPEG)를 넣고 실제 MediaPipe 모델로 추론한다.
+ *   좌표 저장(기록) 시나리오는 S3 호환 저장소가 필요하다: E2E_STORAGE_ENDPOINT/ACCESS_KEY/SECRET_KEY(/BUCKET).
  */
+const fakeCamera = (file: string) => ["--use-fake-ui-for-media-stream", "--use-fake-device-for-media-stream", `--use-file-for-fake-video-capture=${file}`];
+const storageEnv: Record<string, string> = process.env.E2E_STORAGE_ENDPOINT
+  ? {
+      OBJECT_STORAGE_ENDPOINT: process.env.E2E_STORAGE_ENDPOINT,
+      OBJECT_STORAGE_ACCESS_KEY: process.env.E2E_STORAGE_ACCESS_KEY ?? "",
+      OBJECT_STORAGE_SECRET_KEY: process.env.E2E_STORAGE_SECRET_KEY ?? "",
+      OBJECT_STORAGE_BUCKET: process.env.E2E_STORAGE_BUCKET ?? "remove-test",
+    }
+  : {};
 const channel = process.env.PLAYWRIGHT_CHANNEL || undefined;
 const WEB = `http://localhost:${E2E_WEB_PORT}`;
 
@@ -25,9 +39,12 @@ export default defineConfig({
   globalSetup: "./e2e/global-setup.ts",
   use: { baseURL: WEB, trace: "retain-on-failure", locale: "ko-KR", timezoneId: "Asia/Seoul" },
   projects: [
-    { name: "desktop", use: { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 }, channel }, testIgnore: /(mobile|auth|rehab|ai-pipeline)\.spec\.ts/ },
+    { name: "desktop", use: { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 }, channel }, testIgnore: /(mobile|auth|rehab|ai-pipeline|pose|pose-nopose)\.spec\.ts/ },
     { name: "mobile", use: { ...devices["Desktop Chrome"], viewport: { width: 390, height: 844 }, hasTouch: true, channel }, testMatch: /mobile\.spec\.ts/ },
     { name: "auth", use: { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 }, channel }, testMatch: /(auth|rehab|ai-pipeline)\.spec\.ts/ },
+    // STEP 08: 실제 MediaPipe 모델 + 가짜 카메라(공식 테스트 이미지 / 사람 없는 화면)
+    { name: "pose", use: { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 }, channel, launchOptions: { args: fakeCamera(POSE_CAMERA_FILE) } }, testMatch: /(^|[\\/])pose\.spec\.ts$/, timeout: 180_000 },
+    { name: "pose-nopose", use: { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 }, channel, launchOptions: { args: fakeCamera(BLANK_CAMERA_FILE) } }, testMatch: /pose-nopose\.spec\.ts/, timeout: 180_000 },
   ],
   webServer: [
     {
@@ -58,6 +75,7 @@ export default defineConfig({
         AI_INTERNAL_SERVICE_TOKEN: process.env.E2E_AI_INTERNAL_TOKEN ?? "e2e-only-internal-service-token-0123456789abcdef",
         ...(process.env.E2E_AI_SERVER_URL ? { AI_SERVER_URL: process.env.E2E_AI_SERVER_URL } : {}),
         ...(process.env.E2E_REDIS_URL ? { REDIS_URL: process.env.E2E_REDIS_URL } : {}),
+        ...storageEnv,
       },
     },
     { command: `next start --port ${E2E_WEB_PORT}`, url: WEB, reuseExistingServer: true, timeout: 60_000 },

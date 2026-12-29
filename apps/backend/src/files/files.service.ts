@@ -61,7 +61,8 @@ export class FilesService {
     this.requireStorage();
     const policy = PURPOSE_POLICIES[dto.purpose];
     if (!policy) throw AiJobErrors.featureDisabled();
-    if (policy.devOnly && !this.config.devPipelineCheckEnabled) throw AiJobErrors.featureDisabled();
+    // 개발·테스트 전용 용도: PIPELINE_CHECK 또는 STEP 08 서버 Pose 진단이 켜진 비운영 환경에서만
+    if (policy.devOnly && !this.config.devPipelineCheckEnabled && !this.config.aiPoseEngineEnabled) throw AiJobErrors.featureDisabled();
     if (policy.devOnly && ctx.role === 'PATIENT') throw AuthErrors.notFound();
     const mediaType = policy.mimeTypes[dto.mimeType];
     if (!mediaType) throw AiJobErrors.fileTypeNotAllowed();

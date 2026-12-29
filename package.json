@@ -16,6 +16,7 @@
     "build:shared": "yarn workspace @remove/shared-types build",
     "dev:frontend": "yarn build:shared && yarn workspace @remove/frontend dev",
     "dev:backend": "yarn build:shared && yarn db:generate && yarn workspace @remove/backend start:dev",
+    "setup:pose-models": "node scripts/setup-pose-models.mjs",
     "dev:worker": "yarn build:shared && yarn db:generate && yarn workspace @remove/backend start:worker:dev",
     "dev:ai": "node infrastructure/scripts/ai-server.mjs dev",
     "dev:all": "yarn build:shared && yarn db:generate && concurrently -n frontend,backend,ai -c blue,green,magenta \"yarn workspace @remove/frontend dev\" \"yarn workspace @remove/backend start:dev\" \"node infrastructure/scripts/ai-server.mjs dev\"",

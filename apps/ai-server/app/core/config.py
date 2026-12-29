@@ -47,6 +47,12 @@ class Settings(BaseSettings):
     max_request_bytes: int = Field(default=256 * 1024, ge=1024, le=16 * 1024 * 1024, alias="AI_MAX_REQUEST_BYTES")
     # PIPELINE_CHECK 엔진(개발·테스트 전용). production에서는 값과 관계없이 비활성.
     pipeline_check_enabled: bool = Field(default=True, alias="AI_PIPELINE_CHECK_ENABLED")
+    # STEP 08 서버 측 MediaPipe Pose(IMAGE 모드) — 허가된 테스트 이미지 진단용. 기본 비활성, production 비활성.
+    pose_engine_enabled: bool = Field(default=False, alias="AI_POSE_ENGINE_ENABLED")
+    # 모델 파일 위치(scripts/setup-pose-models.mjs가 내려받음). 상대 경로는 apps/ai-server 기준.
+    pose_model_dir: str = Field(default="models/pose", alias="AI_POSE_MODEL_DIR")
+    pose_model_variant: Literal["LITE", "FULL", "HEAVY"] = Field(default="FULL", alias="AI_POSE_MODEL_VARIANT")
+    max_pose_image_pixels: int = Field(default=4096 * 4096, ge=64 * 64, alias="AI_POSE_MAX_IMAGE_PIXELS")
 
     # ── Object Storage (S3 호환: MinIO/RustFS) ─
     storage_endpoint: str | None = Field(default=None, alias="OBJECT_STORAGE_ENDPOINT")
@@ -74,6 +80,10 @@ class Settings(BaseSettings):
     @property
     def pipeline_check_available(self) -> bool:
         return self.pipeline_check_enabled and self.environment != "production"
+
+    @property
+    def pose_engine_available(self) -> bool:
+        return self.pose_engine_enabled and self.environment != "production"
 
     @property
     def failure_simulation_allowed(self) -> bool:

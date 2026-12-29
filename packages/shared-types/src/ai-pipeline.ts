@@ -24,7 +24,7 @@ export interface CreatePipelineCheckRequest {
 
 /** POST /analysis/jobs — 환자 분석 요청 (STEP 07에서는 엔진 미구현 시 AI_ENGINE_UNAVAILABLE) */
 export interface CreateAnalysisJobRequest {
-  analysisType: Exclude<AIJobType, 'PIPELINE_CHECK'>;
+  analysisType: Exclude<AIJobType, 'PIPELINE_CHECK' | 'POSE_ESTIMATION'>;
   patientId: Uuid;
   assessmentId?: Uuid;
   motionSessionId?: Uuid;

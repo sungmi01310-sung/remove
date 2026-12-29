@@ -26,6 +26,7 @@ from app.schemas.internal import (
     AnalysisMetric,
     EngineDescriptor,
     ExecutionInfo,
+    PoseEstimationOutput,
 )
 from app.services.storage import StorageReader
 
@@ -127,6 +128,7 @@ class InferenceService:
             metrics=[AnalysisMetric(code=m.code, value=m.value, unit=m.unit) for m in output.metrics],  # type: ignore[arg-type]
             quality_flags=output.quality_flags,
             warnings=output.warnings,
+            pose=PoseEstimationOutput(**output.pose) if output.pose is not None else None,
             execution=ExecutionInfo(
                 duration_ms=round((time.perf_counter() - perf) * 1000, 3),
                 started_at=_iso(started),

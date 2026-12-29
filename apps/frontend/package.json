@@ -14,6 +14,7 @@
   },
   "dependencies": {
     "@hookform/resolvers": "7.0.24",
+    "@mediapipe/tasks-vision": "1.5.0",
     "@remove/shared-types": "workspace:*",
     "@tanstack/react-query": "5.108.9",
     "lucide-react": "1.94.0",

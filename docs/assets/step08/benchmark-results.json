@@ -1,0 +1,310 @@
+{
+  "measuredAt": "2026-12-29T10:12:21.103Z",
+  "note": "실측(같은 PC·같은 입력의 상대 비교). 브라우저가 측정한 값이며 서버 독립 측정이 아님. 다른 장치 성능을 대표하지 않음.",
+  "environment": {
+    "platform": "Windows_NT 10.0.26300",
+    "cpu": "AMD Ryzen 5 5600 6-Core Processor              ",
+    "cores": 12,
+    "browser": "msedge",
+    "headless": true,
+    "input": "MediaPipe 공식 테스트 이미지 pose.jpg → 1280×720 MJPEG 가짜 카메라(30fps)",
+    "secondsPerCondition": 10
+  },
+  "results": [
+    {
+      "condition": {
+        "variant": "LITE",
+        "requestedPath": "WORKER",
+        "gpuRequested": true
+      },
+      "actual": {
+        "executionPath": "WORKER",
+        "delegate": "GPU",
+        "gpuFallbackReason": null
+      },
+      "load": {
+        "modelFetchAndVerifyMs": 33.5,
+        "initMs": 519.4,
+        "firstInferenceMs": 3414.3,
+        "buttonToFirstResultWallMs": 4423
+      },
+      "window": {
+        "seconds": 10.11,
+        "inferenceFps": 22.46,
+        "inputFpsMeanOf1sWindows": 29.9,
+        "renderFpsMeanOf1sWindows": 22.3,
+        "droppedBusy": 0,
+        "throttled": 77,
+        "detectedRatio": 1,
+        "inferenceMs": {
+          "n": 227,
+          "mean": 8.27,
+          "median": 8,
+          "p95": 10.1
+        }
+      },
+      "payload30Frames": {
+        "frames": 30,
+        "jsonBytes": 204153,
+        "gzipBytes": 72770,
+        "compressionRatio": 2.81,
+        "bytesPerSecondAt10FpsJson": 68051,
+        "bytesPerSecondAt10FpsGzip": 24257
+      }
+    },
+    {
+      "condition": {
+        "variant": "LITE",
+        "requestedPath": "WORKER",
+        "gpuRequested": false
+      },
+      "actual": {
+        "executionPath": "WORKER",
+        "delegate": "CPU",
+        "gpuFallbackReason": null
+      },
+      "load": {
+        "modelFetchAndVerifyMs": 35.4,
+        "initMs": 499.1,
+        "firstInferenceMs": 253.6,
+        "buttonToFirstResultWallMs": 1294
+      },
+      "window": {
+        "seconds": 10.11,
+        "inferenceFps": 24.72,
+        "inputFpsMeanOf1sWindows": 29.9,
+        "renderFpsMeanOf1sWindows": 24.8,
+        "droppedBusy": 47,
+        "throttled": 6,
+        "detectedRatio": 1,
+        "inferenceMs": {
+          "n": 250,
+          "mean": 23.26,
+          "median": 22.9,
+          "p95": 25.9
+        }
+      },
+      "payload30Frames": {
+        "frames": 30,
+        "jsonBytes": 204098,
+        "gzipBytes": 73086,
+        "compressionRatio": 2.79,
+        "bytesPerSecondAt10FpsJson": 68033,
+        "bytesPerSecondAt10FpsGzip": 24362
+      }
+    },
+    {
+      "condition": {
+        "variant": "LITE",
+        "requestedPath": "MAIN_THREAD",
+        "gpuRequested": true
+      },
+      "actual": {
+        "executionPath": "MAIN_THREAD",
+        "delegate": "GPU",
+        "gpuFallbackReason": null
+      },
+      "load": {
+        "modelFetchAndVerifyMs": 44.1,
+        "initMs": 512.4,
+        "firstInferenceMs": 3423.6,
+        "buttonToFirstResultWallMs": 4358
+      },
+      "window": {
+        "seconds": 10.1,
+        "inferenceFps": 11.09,
+        "inputFpsMeanOf1sWindows": 30,
+        "renderFpsMeanOf1sWindows": 11.2,
+        "droppedBusy": 0,
+        "throttled": 191,
+        "detectedRatio": 1,
+        "inferenceMs": {
+          "n": 112,
+          "mean": 9.44,
+          "median": 9.1,
+          "p95": 11.6
+        }
+      },
+      "payload30Frames": {
+        "frames": 30,
+        "jsonBytes": 204131,
+        "gzipBytes": 73283,
+        "compressionRatio": 2.79,
+        "bytesPerSecondAt10FpsJson": 68044,
+        "bytesPerSecondAt10FpsGzip": 24428
+      }
+    },
+    {
+      "condition": {
+        "variant": "LITE",
+        "requestedPath": "MAIN_THREAD",
+        "gpuRequested": false
+      },
+      "actual": {
+        "executionPath": "MAIN_THREAD",
+        "delegate": "CPU",
+        "gpuFallbackReason": null
+      },
+      "load": {
+        "modelFetchAndVerifyMs": 60.3,
+        "initMs": 503.1,
+        "firstInferenceMs": 228.6,
+        "buttonToFirstResultWallMs": 1186
+      },
+      "window": {
+        "seconds": 10.14,
+        "inferenceFps": 11.35,
+        "inputFpsMeanOf1sWindows": 27.5,
+        "renderFpsMeanOf1sWindows": 11.5,
+        "droppedBusy": 0,
+        "throttled": 165,
+        "detectedRatio": 1,
+        "inferenceMs": {
+          "n": 115,
+          "mean": 23.22,
+          "median": 22.7,
+          "p95": 26.4
+        }
+      },
+      "payload30Frames": {
+        "frames": 30,
+        "jsonBytes": 204112,
+        "gzipBytes": 73707,
+        "compressionRatio": 2.77,
+        "bytesPerSecondAt10FpsJson": 68037,
+        "bytesPerSecondAt10FpsGzip": 24569
+      }
+    },
+    {
+      "condition": {
+        "variant": "FULL",
+        "requestedPath": "WORKER",
+        "gpuRequested": true
+      },
+      "actual": {
+        "executionPath": "WORKER",
+        "delegate": "GPU",
+        "gpuFallbackReason": null
+      },
+      "load": {
+        "modelFetchAndVerifyMs": 53.4,
+        "initMs": 542.5,
+        "firstInferenceMs": 3622.9,
+        "buttonToFirstResultWallMs": 4664
+      },
+      "window": {
+        "seconds": 10.1,
+        "inferenceFps": 23.17,
+        "inputFpsMeanOf1sWindows": 30,
+        "renderFpsMeanOf1sWindows": 23,
+        "droppedBusy": 0,
+        "throttled": 69,
+        "detectedRatio": 1,
+        "inferenceMs": {
+          "n": 234,
+          "mean": 9.79,
+          "median": 9.6,
+          "p95": 11.8
+        }
+      },
+      "payload30Frames": {
+        "frames": 30,
+        "jsonBytes": 203844,
+        "gzipBytes": 72849,
+        "compressionRatio": 2.8,
+        "bytesPerSecondAt10FpsJson": 67948,
+        "bytesPerSecondAt10FpsGzip": 24283
+      }
+    },
+    {
+      "condition": {
+        "variant": "FULL",
+        "requestedPath": "WORKER",
+        "gpuRequested": false
+      },
+      "actual": {
+        "executionPath": "WORKER",
+        "delegate": "CPU",
+        "gpuFallbackReason": null
+      },
+      "load": {
+        "modelFetchAndVerifyMs": 42.4,
+        "initMs": 514,
+        "firstInferenceMs": 242.7,
+        "buttonToFirstResultWallMs": 1299
+      },
+      "window": {
+        "seconds": 10.1,
+        "inferenceFps": 17.03,
+        "inputFpsMeanOf1sWindows": 29.9,
+        "renderFpsMeanOf1sWindows": 17,
+        "droppedBusy": 128,
+        "throttled": 2,
+        "detectedRatio": 1,
+        "inferenceMs": {
+          "n": 172,
+          "mean": 33.11,
+          "median": 32.7,
+          "p95": 37.6
+        }
+      },
+      "payload30Frames": {
+        "frames": 30,
+        "jsonBytes": 204039,
+        "gzipBytes": 73746,
+        "compressionRatio": 2.77,
+        "bytesPerSecondAt10FpsJson": 68013,
+        "bytesPerSecondAt10FpsGzip": 24582
+      }
+    },
+    {
+      "condition": {
+        "variant": "FULL",
+        "path": "main",
+        "gpu": "1"
+      },
+      "error": "page.waitForFunction: Timeout 120000ms exceeded."
+    },
+    {
+      "condition": {
+        "variant": "FULL",
+        "requestedPath": "MAIN_THREAD",
+        "gpuRequested": false
+      },
+      "actual": {
+        "executionPath": "MAIN_THREAD",
+        "delegate": "CPU",
+        "gpuFallbackReason": null
+      },
+      "load": {
+        "modelFetchAndVerifyMs": 64.5,
+        "initMs": 520,
+        "firstInferenceMs": 265.8,
+        "buttonToFirstResultWallMs": 1238
+      },
+      "window": {
+        "seconds": 10.18,
+        "inferenceFps": 12.18,
+        "inputFpsMeanOf1sWindows": 24.3,
+        "renderFpsMeanOf1sWindows": 12.4,
+        "droppedBusy": 0,
+        "throttled": 126,
+        "detectedRatio": 1,
+        "inferenceMs": {
+          "n": 124,
+          "mean": 32.81,
+          "median": 32.1,
+          "p95": 36.8
+        }
+      },
+      "payload30Frames": {
+        "frames": 30,
+        "jsonBytes": 204066,
+        "gzipBytes": 73891,
+        "compressionRatio": 2.76,
+        "bytesPerSecondAt10FpsJson": 68022,
+        "bytesPerSecondAt10FpsGzip": 24630
+      }
+    }
+  ]
+}

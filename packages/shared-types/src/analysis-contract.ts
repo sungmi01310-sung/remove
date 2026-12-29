@@ -7,6 +7,7 @@
  */
 import type { Uuid } from './common.js';
 import type { AnalysisResultSource } from './enums.js';
+import type { PoseLandmarkTuple, PoseModelVariant, PoseQualityFlag } from './pose.js';
 
 export const ANALYSIS_SCHEMA_VERSION = '1.0';
 
@@ -19,6 +20,7 @@ export const AI_ENGINE_ANALYSIS_TYPES = [
   'NOTE_GENERATION',
   'KNOWLEDGE_INDEXING',
   'REPORT_GENERATION',
+  'POSE_ESTIMATION',
 ] as const;
 export type AiEngineAnalysisType = (typeof AI_ENGINE_ANALYSIS_TYPES)[number];
 export type AnalysisEngineKind = 'NUMERIC_CHECK' | 'AI_MODEL';
@@ -82,6 +84,23 @@ export interface ExecutionInfo {
   finishedAt: string;
 }
 
+/** STEP 08 서버 MediaPipe Pose(IMAGE 모드) 결과 — 서버 모델이 실제 추론한 좌표. 미검출이면 좌표 null */
+export interface PoseEstimationOutput {
+  inferenceSource?: 'SERVER_MODEL';
+  modelName: string;
+  modelVariant: PoseModelVariant;
+  modelFileVersion: string;
+  modelChecksum: string;
+  sdkVersion: string;
+  frameWidth: number;
+  frameHeight: number;
+  detectedPoseCount: number;
+  normalized: PoseLandmarkTuple[] | null;
+  world: PoseLandmarkTuple[] | null;
+  qualityFlags: PoseQualityFlag[];
+  inferenceDurationMs: number;
+}
+
 export interface AnalysisExecuteResponse {
   schemaVersion?: '1.0';
   requestId: string | null;
@@ -95,6 +114,8 @@ export interface AnalysisExecuteResponse {
   qualityFlags: string[];
   warnings: string[];
   execution: ExecutionInfo;
+  /** POSE_ESTIMATION 전용 */
+  pose?: PoseEstimationOutput | null;
 }
 
 export interface Capability {
@@ -130,8 +151,12 @@ export const ANALYSIS_CONTRACT_KEYS = {
     'schemaVersion', 'requestId', 'jobId', 'attemptId', 'attemptNumber', 'organizationId', 'analysisType', 'input', 'inputFile', 'options',
   ] satisfies Keys<AnalysisExecuteRequest>,
   AnalysisExecuteResponse: [
-    'schemaVersion', 'requestId', 'jobId', 'attemptId', 'analysisType', 'status', 'source', 'engine', 'metrics', 'qualityFlags', 'warnings', 'execution',
+    'schemaVersion', 'requestId', 'jobId', 'attemptId', 'analysisType', 'status', 'source', 'engine', 'metrics', 'qualityFlags', 'warnings', 'execution', 'pose',
   ] satisfies Keys<AnalysisExecuteResponse>,
+  PoseEstimationOutput: [
+    'inferenceSource', 'modelName', 'modelVariant', 'modelFileVersion', 'modelChecksum', 'sdkVersion', 'frameWidth', 'frameHeight',
+    'detectedPoseCount', 'normalized', 'world', 'qualityFlags', 'inferenceDurationMs',
+  ] satisfies Keys<PoseEstimationOutput>,
   CapabilitiesResponse: ['schemaVersion', 'service', 'version', 'device', 'maxConcurrentExecutions', 'capabilities'] satisfies Keys<CapabilitiesResponse>,
   PipelineCheckInput: ['points'] satisfies Keys<PipelineCheckInput>,
   InputFileRef: ['bucket', 'key', 'sizeBytes', 'sha256', 'mimeType'] satisfies Keys<InputFileRef>,

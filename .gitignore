@@ -72,3 +72,10 @@ apps/ai-server/app/models/artifacts/
 
 # Prisma Client (prisma generate 산출물)
 apps/backend/src/generated/
+
+# STEP 08: MediaPipe 모델·WASM·테스트 자산은 scripts/setup-pose-models.mjs 로 내려받는다(체크섬 검증, 커밋 금지)
+apps/frontend/public/models/
+apps/frontend/public/wasm/
+apps/ai-server/models/pose/
+apps/ai-server/tests/fixtures/pose/
+apps/frontend/e2e/fixtures/pose/

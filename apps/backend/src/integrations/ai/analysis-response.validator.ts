@@ -1,9 +1,13 @@
-import type { AnalysisExecuteResponse } from '@remove/shared-types';
+import { POSE_LANDMARK_COUNT, POSE_MODEL_FILE_VERSION, POSE_MODEL_NAME, POSE_MODEL_SHA256, POSE_QUALITY_FLAGS, type AnalysisExecuteResponse, type PoseModelVariant } from '@remove/shared-types';
 
 const UNITS = new Set(['deg', 'count', 'normalized_coordinate', 'bytes', 'ms']);
 const DEVICES = new Set(['cpu', 'cuda', 'mps']);
 const CODE = /^[A-Z][A-Z0-9_]{1,63}$/;
-const TOP_KEYS = new Set(['schemaVersion', 'requestId', 'jobId', 'attemptId', 'analysisType', 'status', 'source', 'engine', 'metrics', 'qualityFlags', 'warnings', 'execution']);
+const TOP_KEYS = new Set(['schemaVersion', 'requestId', 'jobId', 'attemptId', 'analysisType', 'status', 'source', 'engine', 'metrics', 'qualityFlags', 'warnings', 'execution', 'pose']);
+const POSE_KEYS = new Set(['inferenceSource', 'modelName', 'modelVariant', 'modelFileVersion', 'modelChecksum', 'sdkVersion', 'frameWidth', 'frameHeight', 'detectedPoseCount', 'normalized', 'world', 'qualityFlags', 'inferenceDurationMs']);
+const POSE_FLAGS = new Set<string>(POSE_QUALITY_FLAGS);
+/** 개발·테스트 진단 유형(환자 데이터 아님) — 결과 출처 SYNTHETIC_TEST */
+const DIAGNOSTIC_TYPES = new Set(['PIPELINE_CHECK', 'POSE_ESTIMATION']);
 const ENGINE_KEYS = new Set(['name', 'version', 'kind', 'modelName', 'modelVersion', 'device']);
 const EXEC_KEYS = new Set(['durationMs', 'startedAt', 'finishedAt']);
 
@@ -24,7 +28,9 @@ const str = (v: unknown, max: number) => typeof v === 'string' && v.length >= 1 
  * - 다른 작업·다른 시도의 응답은 거부한다(fencing).
  * - 정의되지 않은 필드(예: confidence)는 거부한다 — 임의 신뢰도 점수를 저장하지 않는다.
  * - NUMERIC_CHECK 엔진 결과에 모델 정보가 있으면 거부한다(학습 모델 미실행 결과에 모델명 표기 금지).
- * - PIPELINE_CHECK 결과는 SYNTHETIC_TEST 출처여야 하고, 그 외 유형은 PATIENT_DATA여야 한다.
+ * - PIPELINE_CHECK·POSE_ESTIMATION(개발·테스트 진단) 결과는 SYNTHETIC_TEST 출처여야 하고, 그 외 유형은 PATIENT_DATA여야 한다.
+ * - POSE_ESTIMATION은 pose 블록 필수: 출처 SERVER_MODEL, 서버가 아는 모델 체크섬, 관절 33개 × 유한값, 미검출이면 좌표 null.
+ *   그 외 유형에 pose가 있으면 거부한다.
  * 실패 사유 문자열은 로그·오류 코드 분기용이며 사용자에게 노출하지 않는다.
  */
 export function validateExecuteResponse(data: unknown, expected: ExpectedAttempt): Result {
@@ -35,7 +41,14 @@ export function validateExecuteResponse(data: unknown, expected: ExpectedAttempt
   if (data.jobId !== expected.jobId || data.attemptId !== expected.attemptId) return { ok: false, reason: 'ATTEMPT_MISMATCH' };
   if (data.analysisType !== expected.analysisType) return { ok: false, reason: 'TYPE_MISMATCH' };
   if (data.source !== 'SYNTHETIC_TEST' && data.source !== 'PATIENT_DATA') return { ok: false, reason: 'RESULT_SOURCE' };
-  if ((expected.analysisType === 'PIPELINE_CHECK') !== (data.source === 'SYNTHETIC_TEST')) return { ok: false, reason: 'RESULT_SOURCE' };
+  if (DIAGNOSTIC_TYPES.has(expected.analysisType) !== (data.source === 'SYNTHETIC_TEST')) return { ok: false, reason: 'RESULT_SOURCE' };
+  if (expected.analysisType === 'POSE_ESTIMATION') {
+    const reason = validatePose(data.pose);
+    if (reason) return { ok: false, reason };
+    if (!isObj(data.engine) || data.engine.kind !== 'AI_MODEL') return { ok: false, reason: 'ENGINE_KIND' };
+  } else if (data.pose !== undefined && data.pose !== null) {
+    return { ok: false, reason: 'UNEXPECTED_POSE' };
+  }
 
   const e = data.engine;
   if (!isObj(e) || !onlyKeys(e, ENGINE_KEYS)) return { ok: false, reason: 'ENGINE_SHAPE' };
@@ -66,4 +79,36 @@ export function validateExecuteResponse(data: unknown, expected: ExpectedAttempt
     if (typeof x[k] !== 'string' || Number.isNaN(Date.parse(x[k] as string))) return { ok: false, reason: 'TIMESTAMPS' };
   }
   return { ok: true, value: data as unknown as AnalysisExecuteResponse };
+}
+
+const finite = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v);
+const prob = (v: unknown) => v === null || (finite(v) && v >= 0 && v <= 1);
+
+function landmarks(v: unknown): boolean {
+  if (!Array.isArray(v) || v.length !== POSE_LANDMARK_COUNT) return false;
+  return v.every((t) => Array.isArray(t) && t.length === 5 && finite(t[0]) && finite(t[1]) && finite(t[2]) && Math.abs(t[0]) <= 10 && Math.abs(t[1]) <= 10 && Math.abs(t[2]) <= 10 && prob(t[3]) && prob(t[4]));
+}
+
+/** POSE_ESTIMATION 응답의 pose 블록 검증. 실패 사유 코드 또는 null */
+function validatePose(p: unknown): string | null {
+  if (!isObj(p) || !onlyKeys(p, POSE_KEYS)) return 'POSE_SHAPE';
+  if (p.inferenceSource !== undefined && p.inferenceSource !== 'SERVER_MODEL') return 'POSE_SOURCE';
+  if (p.modelName !== POSE_MODEL_NAME || p.modelFileVersion !== POSE_MODEL_FILE_VERSION) return 'POSE_MODEL';
+  if (typeof p.modelVariant !== 'string' || !(p.modelVariant in POSE_MODEL_SHA256)) return 'POSE_MODEL';
+  if (POSE_MODEL_SHA256[p.modelVariant as PoseModelVariant] !== p.modelChecksum) return 'POSE_MODEL_CHECKSUM';
+  if (!str(p.sdkVersion, 40)) return 'POSE_MODEL';
+  for (const k of ['frameWidth', 'frameHeight'] as const) {
+    const v = p[k];
+    if (typeof v !== 'number' || !Number.isInteger(v) || v < 1 || v > 16384) return 'POSE_FRAME';
+  }
+  if (p.detectedPoseCount !== 0 && p.detectedPoseCount !== 1) return 'POSE_COUNT';
+  if (p.detectedPoseCount === 0) {
+    if (p.normalized !== null || p.world !== null) return 'POSE_NO_POSE_WITH_LANDMARKS';
+  } else {
+    if (!landmarks(p.normalized)) return 'POSE_LANDMARKS';
+    if (p.world !== null && !landmarks(p.world)) return 'POSE_LANDMARKS';
+  }
+  if (!Array.isArray(p.qualityFlags) || p.qualityFlags.some((f) => typeof f !== 'string' || !POSE_FLAGS.has(f))) return 'POSE_FLAGS';
+  if (!finite(p.inferenceDurationMs) || p.inferenceDurationMs < 0) return 'POSE_DURATION';
+  return null;
 }

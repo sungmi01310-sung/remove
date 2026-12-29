@@ -12,7 +12,7 @@
 
 | 항목 | 상태 |
 |---|---|
-| 진행 단계 | **STEP 07 — FastAPI AI Server · 비동기 추론 파이프라인** (STEP 01 기획, 02 개발 환경, 03 DB, 04 UI, 05 인증·권한, 06 환자 CRM·재활 완료) |
+| 진행 단계 | **STEP 08 — 실시간 AI 자세 추정(MediaPipe Pose)·관절 좌표 추출** (STEP 01 기획, 02 개발 환경, 03 DB, 04 UI, 05 인증·권한, 06 환자 CRM·재활, 07 비동기 AI 파이프라인 완료) |
 | 구현 코드 | 개발 환경 + DB(Prisma 46 모델·마이그레이션 4개·Seed) + 프론트엔드 UI + 실제 인증(STEP 05) + **실제 환자 관리·재활: 환자 CRM·등록 초대·담당 배정, 치료사 평가·목표, 재활 프로그램(상태 전환·버전·낙관적 잠금)·템플릿, 운동 라이브러리(콘텐츠 버전), 날짜 단위 일정, 수동 운동 기록(멱등)·자기보고·피드백, 운동 이행률·대시보드, 동의 관리, AI 연동 계약.** + **STEP 07 비동기 AI 파이프라인: FastAPI 내부 API(내부 서비스 인증·엔진 레지스트리·동시 실행 제한·지표), Transactional Outbox → Redis/BullMQ → 독립 Worker → FastAPI → PostgreSQL, Idempotency·재시도·timeout·취소·fencing·장애 복구, S3 호환 파일 업로드 검증·서버 경유 다운로드, 작업 상태 폴링 화면.** 실행 엔진은 개발용 PIPELINE_CHECK(NumPy 수치 연산)뿐이며 실제 AI 모델 추론·상담 기록은 미구현(시연 데이터) |
 | 배포 | 없음 |
 | AI 성능 수치 | **아직 측정하지 않음** — 모든 수치는 실제 실험 후 [docs/09-ai-evaluation.md](docs/09-ai-evaluation.md)에 기록 |
@@ -135,7 +135,8 @@ flowchart TB
 | SERVICE 02 | 재활 계획 관리 | MVP | ✅ (STEP 06, 버전·일정·수동 수행 기록·이행률) |
 | SERVICE 03 | 치료사 통합 대시보드 | 2차 (MVP는 기본 목록) | 🟨 (STEP 06 기본 대시보드 실제 집계, AI 지표는 이후) |
 | SERVICE 04 | 보고서 및 알림 | 2차 | 🖥 |
-| PLATFORM | 비동기 AI 파이프라인(Queue·Worker·Outbox·Object Storage) | MVP 기반 | ✅ (STEP 07, PIPELINE_CHECK로 전 구간 검증 — AI 모델 미탑재) |
+| PLATFORM | 비동기 AI 파이프라인(Queue·Worker·Outbox·Object Storage) | MVP 기반 | ✅ (STEP 07, PIPELINE_CHECK로 전 구간 검증) |
+| CORE AI | 실시간 자세 추정·관절 좌표 추출(MediaPipe Pose Landmarker) | MVP | ✅ (STEP 08, 브라우저 실제 모델 추론·좌표 기록 — 체형·자세 분석 지표는 STEP 09) |
 
 > 🖥 표시는 STEP 04에서 **화면과 상호작용만** 가상 데이터로 구현했다는 뜻이다. AI 추론·저장·인증은 연결되지 않았다. 화면별 상태: [docs/18](docs/18-ui-screen-specification.md).
 
@@ -312,6 +313,19 @@ yarn workspace @remove/backend test:pipeline      # 실제 Redis·FastAPI·저�
 - `PIPELINE_CHECK`는 개발·테스트 전용(`ENABLE_DEV_PIPELINE_CHECK`, production 비활성)이며 AI 추론·임상 결과가 아니다. 결과는 환자 분석 결과와 분리된 `pipeline_check_results`에 저장된다.
 - 문서: [36 아키텍처](docs/36-ai-server-architecture.md) · [37 추론 계약](docs/37-ai-inference-contract.md) · [38 내부 인증](docs/38-internal-service-authentication.md) · [39 백그라운드 작업](docs/39-background-job-architecture.md) · [40 상태 머신](docs/40-analysis-job-state-machine.md) · [41 Object Storage](docs/41-object-storage-architecture.md) · [42 관측성](docs/42-ai-observability.md) · [43 통합 테스트](docs/43-step07-integration-test.md) · [44 결과](docs/44-step07-development-result.md) · [벤치마크](docs/benchmarks/step07-pipeline-benchmark.md)
 
+### 실시간 자세 추정 (STEP 08)
+
+```powershell
+yarn setup:pose-models              # MediaPipe 모델(lite·full)·WASM·공식 테스트 자산 — SHA-256 검증 설치(Git 미포함)
+yarn workspace @remove/backend test:pose          # 좌표 기록 API 통합 테스트(실제 PostgreSQL)
+PLAYWRIGHT_CHANNEL=msedge yarn workspace @remove/frontend test:e2e --project=pose --project=pose-nopose   # 실제 모델 + 가짜 카메라
+node apps/frontend/scripts/pose-benchmark.mjs     # 실측 벤치마크(/dev/pose, 개발 서버)
+```
+
+- 환자 `/patient/analysis/pose`, 치료사 `/therapist/patients/[id]/analysis/pose`: 동의(A 카메라·B AI 처리·C 좌표 저장, D 원본 영상 저장은 사용 안 함) → 카메라 시작 → 33개 관절 실시간 추론(Web Worker·GPU→CPU) → 좌표 기록(배치·gzip chunk).
+- 원본 영상은 서버로 보내지 않는다. 좌표는 기술 데이터이며 진단·운동 정확도 평가가 아니다.
+- 문서: [45 아키텍처](docs/45-pose-estimation-architecture.md) · [46 모델 관리](docs/46-mediapipe-model-management.md) · [47 좌표 계약](docs/47-pose-landmark-data-contract.md) · [48 API](docs/48-pose-session-api.md) · [49 동의·개인정보](docs/49-pose-consent-privacy.md) · [50 벤치마크](docs/50-realtime-performance-benchmark.md) · [51 품질 플래그](docs/51-pose-quality-flags.md) · [52 테스트](docs/52-step08-test-report.md) · [53 결과](docs/53-step08-development-result.md)
+
 ### 프론트엔드 (STEP 04)
 
 - 구조·상태 관리·Demo Repository: [docs/17](docs/17-frontend-architecture.md) · 화면 목록·구현 상태: [docs/18](docs/18-ui-screen-specification.md) · 이미지 자산: [docs/19](docs/19-image-assets.md) · 검증 결과·스크린샷: [docs/20](docs/20-frontend-verification.md)
@@ -369,6 +383,9 @@ yarn workspace @remove/backend test:pipeline      # 실제 Redis·FastAPI·저�
 | 42 | [관측성](docs/42-ai-observability.md) | 구조화 로그·Request ID·Prometheus 지표 |
 | 43 | [STEP 07 통합 테스트](docs/43-step07-integration-test.md) | 테스트 구성·실행 결과·장애 시나리오 |
 | 44 | [STEP 07 결과](docs/44-step07-development-result.md) | 구현 범위·발견 문제·제한사항·STEP 08 준비 |
+| 45~51 | [Pose 아키텍처](docs/45-pose-estimation-architecture.md) · [모델 관리](docs/46-mediapipe-model-management.md) · [좌표 계약](docs/47-pose-landmark-data-contract.md) · [세션 API](docs/48-pose-session-api.md) · [동의·개인정보](docs/49-pose-consent-privacy.md) · [벤치마크](docs/50-realtime-performance-benchmark.md) · [품질 플래그](docs/51-pose-quality-flags.md) | STEP 08 실시간 자세 추정 |
+| 52 | [STEP 08 테스트](docs/52-step08-test-report.md) | 단위·통합·실제 모델 E2E·차단 항목 |
+| 53 | [STEP 08 결과](docs/53-step08-development-result.md) | 최종 보고(17개 항목) |
 
 ---
 

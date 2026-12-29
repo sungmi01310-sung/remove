@@ -35,7 +35,12 @@ export const finalObjectKey = (organizationId: string, fileId: string) => `organ
 /** staging/{orgId}/{fileId}/{nonce} — 업로드 대기 키(서명 URL 대상). 검증 후 최종 키로 복사하고 삭제한다. */
 export const stagingObjectKey = (organizationId: string, fileId: string, nonce: string) => `staging/${organizationId}/${fileId}/${nonce}`;
 
-const SAFE_KEY = /^(organizations\/[0-9a-f-]{36}\/files\/[0-9a-f-]{36}|staging\/[0-9a-f-]{36}\/[0-9a-f-]{36}\/[A-Za-z0-9_-]{16,64})$/;
+/** organizations/{orgId}/motion-sessions/{sessionId}/chunks/{seq}-{batchId}-{hash12}.json.gz — STEP 08 좌표 배치 */
+export const poseChunkKey = (organizationId: string, sessionId: string, sequence: number, batchId: string, payloadHash: string) =>
+  `organizations/${organizationId}/motion-sessions/${sessionId}/chunks/${String(sequence).padStart(6, '0')}-${batchId}-${payloadHash.slice(0, 12)}.json.gz`;
+
+const SAFE_KEY =
+  /^(organizations\/[0-9a-f-]{36}\/files\/[0-9a-f-]{36}|staging\/[0-9a-f-]{36}\/[0-9a-f-]{36}\/[A-Za-z0-9_-]{16,64}|organizations\/[0-9a-f-]{36}\/motion-sessions\/[0-9a-f-]{36}\/chunks\/\d{6}-[0-9a-f-]{36}-[0-9a-f]{12}\.json\.gz)$/;
 
 /**
  * S3 호환 Object Storage(MinIO/RustFS) 접근.
