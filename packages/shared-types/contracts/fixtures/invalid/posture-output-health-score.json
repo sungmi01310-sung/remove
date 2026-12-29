@@ -1,0 +1,493 @@
+{
+  "model": "PostureAnalysisOutput",
+  "reason": "정의되지 않은 점수 필드 거부",
+  "schemaDetectable": true,
+  "payload": {
+    "schemaVersion": "1.0",
+    "motionSessionId": "01940000-0000-7000-8000-0000000000aa",
+    "algorithmVersion": "1.0.0",
+    "metricDefinitionVersion": "1.0.0",
+    "qualityConfigVersion": "1.0.0",
+    "configurationHash": "f69f91a4826d3eb447d1cda16b4e4684eabf4ce008eeb86d8fc706d1cad77a6e",
+    "inputManifestHash": "1832acdfab11b2c7984967b170ed84a64b9ec38a180e10f210b507789e8091d6",
+    "captureProtocolVersion": "1.0",
+    "captureView": "FRONT",
+    "facingDirection": "UNKNOWN",
+    "cameraMirrored": true,
+    "coordinateSpace": "IMAGE_CARTESIAN",
+    "provenance": {
+      "landmarkSource": "CLIENT_MODEL",
+      "analysisSource": "SERVER_GEOMETRY",
+      "poseModelName": "mediapipe-pose-landmarker",
+      "poseModelVariant": "FULL",
+      "poseModelVersion": "float16/1",
+      "poseModelChecksum": "5134a3aad27a58b93da0088d431f366da362b44e3ccfbe3462b3827a839011b1",
+      "coordinateSchemaVersion": "1.0"
+    },
+    "quality": {
+      "status": "SUFFICIENT_DATA",
+      "totalFrames": 40,
+      "usableTimestampFrames": 40,
+      "analysisWindowFrames": 40,
+      "detectedFramesInWindow": 40,
+      "framesWithAnyValidMetric": 40,
+      "duplicateTimestampFrames": 0,
+      "gapCount": 0,
+      "maxIntervalMs": 100.0,
+      "medianIntervalMs": 100.0,
+      "observedFps": 10.0,
+      "recordingDurationMs": 3900.0,
+      "analysisWindowStartMs": 0.0,
+      "analysisWindowEndMs": 5000.0,
+      "warmupApplied": false,
+      "segmentCount": 1,
+      "visibilityProvided": true,
+      "qualityFlags": [
+        "CAMERA_ROLL_UNVERIFIED",
+        "WARMUP_NOT_APPLIED"
+      ]
+    },
+    "metrics": [
+      {
+        "code": "SHOULDER_TILT_DEG",
+        "displayName": "어깨선 기울기(영상 수평 기준)",
+        "unit": "deg",
+        "value": 5.724352032942346,
+        "qualityStatus": "AVAILABLE",
+        "qualityFlags": [],
+        "invalidReasons": {},
+        "validSamples": 40,
+        "invalidSamples": 0,
+        "coverageRatio": 1.0,
+        "mean": 5.75900188939097,
+        "median": 5.724352032942346,
+        "min": 4.891784300504086,
+        "max": 6.669442357695826,
+        "std": 0.4084749837429877,
+        "q1": 5.457031328836077,
+        "q3": 6.042225250743527,
+        "iqr": 0.5851939219074493,
+        "mad": 0.29944143012283586,
+        "meanMinusMedian": 0.03464985644862395,
+        "outlierCount": 0,
+        "outlierCheckApplied": true,
+        "medianExcludingOutliers": 5.724352032942346,
+        "signDefinition": "양수 = 해부학적 왼쪽 어깨 Landmark가 영상상 더 높음",
+        "metricVersion": "1.0.0"
+      },
+      {
+        "code": "SHOULDER_HEIGHT_OFFSET_RATIO",
+        "displayName": "어깨 상대 높이 차이(몸통 기준 길이 대비)",
+        "unit": "ratio",
+        "value": 0.06453970163380915,
+        "qualityStatus": "AVAILABLE",
+        "qualityFlags": [],
+        "invalidReasons": {},
+        "validSamples": 40,
+        "invalidSamples": 0,
+        "coverageRatio": 1.0,
+        "mean": 0.06493065676212534,
+        "median": 0.06453970163380915,
+        "min": 0.054683392695618546,
+        "max": 0.07497794264524928,
+        "std": 0.004632982284081678,
+        "q1": 0.06157168410054013,
+        "q3": 0.06824071589826126,
+        "iqr": 0.006669031797721131,
+        "mad": 0.003322313484383284,
+        "meanMinusMedian": 0.0003909551283161894,
+        "outlierCount": 0,
+        "outlierCheckApplied": true,
+        "medianExcludingOutliers": 0.06453970163380915,
+        "signDefinition": "양수 = 왼쪽 어깨 Landmark가 높음",
+        "metricVersion": "1.0.0"
+      },
+      {
+        "code": "HIP_LINE_TILT_DEG",
+        "displayName": "엉덩이 Landmark 선 기울기(영상 수평 기준)",
+        "unit": "deg",
+        "value": -0.0704648648659758,
+        "qualityStatus": "AVAILABLE",
+        "qualityFlags": [],
+        "invalidReasons": {},
+        "validSamples": 40,
+        "invalidSamples": 0,
+        "coverageRatio": 1.0,
+        "mean": 0.013034440303051875,
+        "median": -0.0704648648659758,
+        "min": -1.6452238977103768,
+        "max": 1.7322923761632156,
+        "std": 0.7744402344314179,
+        "q1": -0.4001611946221992,
+        "q3": 0.3886494688679384,
+        "iqr": 0.7888106634901375,
+        "mad": 0.42052351786610026,
+        "meanMinusMedian": 0.08349930516902766,
+        "outlierCount": 0,
+        "outlierCheckApplied": true,
+        "medianExcludingOutliers": -0.0704648648659758,
+        "signDefinition": "양수 = 왼쪽 엉덩이 Landmark가 영상상 더 높음",
+        "metricVersion": "1.0.0"
+      },
+      {
+        "code": "HIP_HEIGHT_OFFSET_RATIO",
+        "displayName": "엉덩이 Landmark 상대 높이 차이",
+        "unit": "ratio",
+        "value": -0.0003978731675410851,
+        "qualityStatus": "AVAILABLE",
+        "qualityFlags": [],
+        "invalidReasons": {},
+        "validSamples": 40,
+        "invalidSamples": 0,
+        "coverageRatio": 1.0,
+        "mean": 6.723255756594243e-05,
+        "median": -0.0003978731675410851,
+        "min": -0.009337709418972669,
+        "max": 0.009839084461140494,
+        "std": 0.004368201943230135,
+        "q1": -0.0021974884839353823,
+        "q3": 0.0021413344420841717,
+        "iqr": 0.0043388229260195536,
+        "mad": 0.0023395130440573156,
+        "meanMinusMedian": 0.00046510572510702754,
+        "outlierCount": 0,
+        "outlierCheckApplied": true,
+        "medianExcludingOutliers": -0.0003978731675410851,
+        "signDefinition": "양수 = 왼쪽 엉덩이 Landmark가 높음",
+        "metricVersion": "1.0.0"
+      },
+      {
+        "code": "FRONT_TRUNK_LEAN_DEG",
+        "displayName": "정면 몸통 중심축 기울기(영상 수직 기준)",
+        "unit": "deg",
+        "value": 3.7255352826049233,
+        "qualityStatus": "AVAILABLE",
+        "qualityFlags": [],
+        "invalidReasons": {},
+        "validSamples": 40,
+        "invalidSamples": 0,
+        "coverageRatio": 1.0,
+        "mean": 3.7262017503599707,
+        "median": 3.7255352826049233,
+        "min": 3.4119132152117833,
+        "max": 4.152473989582895,
+        "std": 0.17546540732770058,
+        "q1": 3.592787556707907,
+        "q3": 3.848406122416029,
+        "iqr": 0.25561856570812225,
+        "mad": 0.12874274163093524,
+        "meanMinusMedian": 0.0006664677550474174,
+        "outlierCount": 0,
+        "outlierCheckApplied": true,
+        "medianExcludingOutliers": 3.7255352826049233,
+        "signDefinition": "양수 = 원본 영상의 오른쪽 방향",
+        "metricVersion": "1.0.0"
+      },
+      {
+        "code": "TRUNK_LATERAL_OFFSET_RATIO",
+        "displayName": "몸통 중심점 상대 수평 이동량",
+        "unit": "ratio",
+        "value": 0.06497704762423151,
+        "qualityStatus": "AVAILABLE",
+        "qualityFlags": [],
+        "invalidReasons": {},
+        "validSamples": 40,
+        "invalidSamples": 0,
+        "coverageRatio": 1.0,
+        "mean": 0.06498835750252785,
+        "median": 0.06497704762423151,
+        "min": 0.05951393113894238,
+        "max": 0.07241091426659164,
+        "std": 0.0030559321154521382,
+        "q1": 0.06266488650949337,
+        "q3": 0.06711686540997727,
+        "iqr": 0.004451978900483905,
+        "mad": 0.002242241717121153,
+        "meanMinusMedian": 1.1309878296339448e-05,
+        "outlierCount": 0,
+        "outlierCheckApplied": true,
+        "medianExcludingOutliers": 0.06497704762423151,
+        "signDefinition": "양수 = 어깨 중심이 엉덩이 중심보다 원본 영상 오른쪽",
+        "metricVersion": "1.0.0"
+      },
+      {
+        "code": "HEAD_TILT_2D_DEG",
+        "displayName": "정면 머리 기울기(귀 Landmark 선, 영상 수평 기준)",
+        "unit": "deg",
+        "value": -0.08181763627755403,
+        "qualityStatus": "AVAILABLE",
+        "qualityFlags": [],
+        "invalidReasons": {},
+        "validSamples": 40,
+        "invalidSamples": 0,
+        "coverageRatio": 1.0,
+        "mean": -0.15151008325698062,
+        "median": -0.08181763627755403,
+        "min": -2.264302723929796,
+        "max": 1.8282309814298103,
+        "std": 0.8636775443403519,
+        "q1": -0.6311194954305378,
+        "q3": 0.4665647905821558,
+        "iqr": 1.0976842860126936,
+        "mad": 0.5516820230704456,
+        "meanMinusMedian": -0.06969244697942659,
+        "outlierCount": 0,
+        "outlierCheckApplied": true,
+        "medianExcludingOutliers": -0.08181763627755403,
+        "signDefinition": "양수 = 왼쪽 귀 Landmark가 영상상 더 높음",
+        "metricVersion": "1.0.0"
+      }
+    ],
+    "frameSeries": {
+      "relativeTimeMs": [
+        0.0,
+        100.0,
+        200.0,
+        300.0,
+        400.0
+      ],
+      "inAnalysisWindow": [
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "values": {
+        "SHOULDER_TILT_DEG": [
+          6.249050224125426,
+          5.5828635327826435,
+          5.202017778346794,
+          6.663003813208035,
+          5.41036814637447
+        ],
+        "SHOULDER_HEIGHT_OFFSET_RATIO": [
+          0.07055479455027534,
+          0.06268038023294607,
+          0.05891463632442059,
+          0.07473570294027305,
+          0.061363218356875214
+        ],
+        "HIP_LINE_TILT_DEG": [
+          0.7347351548482769,
+          0.1962959694927992,
+          -0.1012473850710125,
+          -0.060700123434801946,
+          1.0871670004315022
+        ],
+        "HIP_HEIGHT_OFFSET_RATIO": [
+          0.004135984373310248,
+          0.0011310646832775662,
+          -0.0005646994297661504,
+          -0.00034218009653950364,
+          0.006262102797714023
+        ],
+        "FRONT_TRUNK_LEAN_DEG": [
+          3.589364555539268,
+          3.6180010407423095,
+          3.828779464849064,
+          3.7157574769494754,
+          3.6991934275537006
+        ],
+        "TRUNK_LATERAL_OFFSET_RATIO": [
+          0.06260526121098797,
+          0.06310407389755708,
+          0.06677508412239155,
+          0.06480675241723385,
+          0.06451826024428078
+        ],
+        "HEAD_TILT_2D_DEG": [
+          0.0722121126301792,
+          0.5916794198350408,
+          0.2387663935509556,
+          -1.1859673113258495,
+          -0.14977462156081356
+        ]
+      },
+      "downsampled": false
+    },
+    "representativeFrame": {
+      "frameIndex": 30,
+      "relativeTimeMs": 3000.0,
+      "frameWidth": 1280.0,
+      "frameHeight": 720.0,
+      "landmarks": [
+        [
+          0.5001280009315102,
+          0.21065465623134733,
+          0.99
+        ],
+        [
+          0.5,
+          0.5,
+          0.99
+        ],
+        [
+          0.5,
+          0.5,
+          0.99
+        ],
+        [
+          0.5,
+          0.5,
+          0.99
+        ],
+        [
+          0.5,
+          0.5,
+          0.99
+        ],
+        [
+          0.5,
+          0.5,
+          0.99
+        ],
+        [
+          0.5,
+          0.5,
+          0.99
+        ],
+        [
+          0.530950885040026,
+          0.22085589596055552,
+          0.99
+        ],
+        [
+          0.4677720751440824,
+          0.22073301729870193,
+          0.99
+        ],
+        [
+          0.5,
+          0.5,
+          0.99
+        ],
+        [
+          0.5,
+          0.5,
+          0.99
+        ],
+        [
+          0.5940134670436316,
+          0.2514499318402559,
+          0.99
+        ],
+        [
+          0.43710812713169866,
+          0.2784153689954242,
+          0.99
+        ],
+        [
+          0.5,
+          0.5,
+          0.99
+        ],
+        [
+          0.5,
+          0.5,
+          0.99
+        ],
+        [
+          0.5,
+          0.5,
+          0.99
+        ],
+        [
+          0.5,
+          0.5,
+          0.99
+        ],
+        [
+          0.5,
+          0.5,
+          0.99
+        ],
+        [
+          0.5,
+          0.5,
+          0.99
+        ],
+        [
+          0.5,
+          0.5,
+          0.99
+        ],
+        [
+          0.5,
+          0.5,
+          0.99
+        ],
+        [
+          0.5,
+          0.5,
+          0.99
+        ],
+        [
+          0.5,
+          0.5,
+          0.99
+        ],
+        [
+          0.5390238130172325,
+          0.6951890888415876,
+          0.99
+        ],
+        [
+          0.46029118132749647,
+          0.6948674829201594,
+          0.99
+        ],
+        [
+          0.5,
+          0.5,
+          0.99
+        ],
+        [
+          0.5,
+          0.5,
+          0.99
+        ],
+        [
+          0.5,
+          0.5,
+          0.99
+        ],
+        [
+          0.5,
+          0.5,
+          0.99
+        ],
+        [
+          0.5,
+          0.5,
+          0.99
+        ],
+        [
+          0.5,
+          0.5,
+          0.99
+        ],
+        [
+          0.5,
+          0.5,
+          0.99
+        ],
+        [
+          0.5,
+          0.5,
+          0.99
+        ]
+      ],
+      "metricValues": {
+        "SHOULDER_TILT_DEG": 5.521632575132339,
+        "SHOULDER_HEIGHT_OFFSET_RATIO": 0.06256135199005704,
+        "HIP_LINE_TILT_DEG": -0.13164781733084208,
+        "HIP_HEIGHT_OFFSET_RATIO": -0.0007461440783168374,
+        "FRONT_TRUNK_LEAN_DEG": 3.7609532681133864,
+        "TRUNK_LATERAL_OFFSET_RATIO": 0.06559388931538274,
+        "HEAD_TILT_2D_DEG": -0.06268303533287956
+      }
+    },
+    "healthScore": 87
+  }
+}

@@ -1,4 +1,5 @@
 import { HttpStatus, Injectable, Logger } from '@nestjs/common';
+import { createHash } from 'node:crypto';
 import { gunzipSync, gzipSync } from 'node:zlib';
 import { buffer as readAll } from 'node:stream/consumers';
 import {
@@ -7,7 +8,10 @@ import {
   POSE_MODEL_SHA256,
   POSE_SCHEMA_VERSION,
   POSE_SDK_VERSION,
+  POSTURE_CAPTURE_PROTOCOL_VERSION,
+  type FacingDirection,
   type LandmarkBatchAccepted,
+  type PostureCaptureView,
   type LandmarkBatchRequest,
   type PoseClientStats,
   type PoseDelegate,
@@ -69,6 +73,10 @@ const SESSION_SELECT = {
   requestedByMembershipId: true,
   idempotencyKey: true,
   createdAt: true,
+  captureView: true,
+  facingDirection: true,
+  captureProtocolVersion: true,
+  cameraMirrored: true,
 } satisfies Prisma.MotionSessionSelect;
 type SessionRow = Prisma.MotionSessionGetPayload<{ select: typeof SESSION_SELECT }>;
 
@@ -116,6 +124,9 @@ export class PoseSessionsService {
     if (!this.config.poseRecordingEnabled) throw PoseErrors.disabled();
     const patientId = this.targetPatient(ctx, dto.patientId);
     this.verifyModel(dto.model);
+    const captureView = dto.captureView ?? 'UNKNOWN';
+    const facing = dto.facingDirection ?? 'UNKNOWN';
+    if (facing !== 'UNKNOWN' && captureView !== 'LEFT_SIDE' && captureView !== 'RIGHT_SIDE') throw DomainErrors.validation('facingDirection', 'side_view_only');
     if (!this.storage.configured) throw PoseErrors.storage();
 
     const replay = await this.prisma.motionSession.findUnique({
@@ -167,6 +178,10 @@ export class PoseSessionsService {
             expiresAt: new Date(now.getTime() + this.config.poseSessionIdleTimeoutMs),
             analysisConfigSnapshot: { kind: 'POSE_CAPTURE', recordingFps: dto.recordingFps, capture: { width: dto.capture.width, height: dto.capture.height, frameRate: dto.capture.frameRate ?? null, mirrored: dto.capture.mirrored }, maxSessionSeconds: this.config.poseMaxSessionSeconds },
             idempotencyKey: `pose:${dto.clientRequestId}`,
+            captureView,
+            facingDirection: facing,
+            captureProtocolVersion: POSTURE_CAPTURE_PROTOCOL_VERSION,
+            cameraMirrored: dto.capture.mirrored,
           },
           select: SESSION_SELECT,
         });
@@ -238,7 +253,8 @@ export class PoseSessionsService {
             coordinateSystem: 'NORMALIZED_AND_WORLD',
             sampleRate: sampleRate(batch),
             frameCount: batch.frameCount,
-            checksum: hash,
+            // 저장 객체(gzip 바이트) SHA-256 — AI 서버가 내려받은 바이트를 이 값으로 검증한다(STEP 09)
+            checksum: createHash('sha256').update(gz).digest('hex'),
             sequenceNumber: batch.sequenceNumber,
             batchId: batch.batchId,
             payloadHash: hash,
@@ -524,6 +540,9 @@ export class PoseSessionsService {
       qualitySummary: quality?.flags ?? null,
       failureReason: r.failureReason,
       createdAt: r.createdAt.toISOString(),
+      captureView: (r.captureView ?? 'UNKNOWN') as PostureCaptureView,
+      facingDirection: (r.facingDirection ?? 'UNKNOWN') as FacingDirection,
+      captureProtocolVersion: r.captureProtocolVersion,
     };
   }
 }

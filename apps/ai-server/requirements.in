@@ -10,3 +10,5 @@ prometheus-client
 boto3
 # STEP 08: 서버 측 Pose 진단(IMAGE 모드). opencv-contrib-python·matplotlib 등이 함께 설치된다(Dockerfile에 libgl1·libglib2.0-0 필요)
 mediapipe==1.5.0
+# STEP 09: 자세 측정 강건 통계(median_abs_deviation 등)
+scipy

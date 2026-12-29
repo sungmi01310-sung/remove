@@ -1,11 +1,12 @@
 "use client";
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
-import type { PoseClientStats, PoseFrameRecord, PoseSessionView } from "@remove/shared-types";
+import type { FacingDirection, PoseClientStats, PoseFrameRecord, PoseSessionView, PostureCaptureView } from "@remove/shared-types";
 import { Alert } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Panel } from "@/components/ui/panel";
+import { Select } from "@/components/ui/select";
 import { newRequestId } from "@/features/rehab/use-org";
 import { poseApi } from "../api/pose-sessions.api";
 import { POSE_MODEL_FILE_VERSION, POSE_MODEL_NAME, POSE_RECORDING_CONFIG, POSE_SDK_VERSION } from "../constants/pose-config";
@@ -73,6 +74,9 @@ export function PoseRecordingPanel({
   const [warning, setWarning] = useState<string | null>(null);
   const [session, setSession] = useState<PoseSessionView | null>(null);
   const [stats, setStats] = useState<ViewStats | null>(null);
+  // STEP 09 촬영 프로토콜(사용자 선택 — 서버가 FRONT/SIDE를 가정하지 않음)
+  const [captureView, setCaptureView] = useState<PostureCaptureView>("UNKNOWN");
+  const [facing, setFacing] = useState<FacingDirection>("UNKNOWN");
   const collectorRef = useRef<LandmarkCollector | null>(null);
   const uploaderRef = useRef<LandmarkUploader | null>(null);
   const sessionIdRef = useRef<string | null>(null);
@@ -210,6 +214,8 @@ export function PoseRecordingPanel({
         },
         capture,
         recordingFps: POSE_RECORDING_CONFIG.recordingFps,
+        captureView,
+        facingDirection: captureView === "LEFT_SIDE" || captureView === "RIGHT_SIDE" ? facing : "UNKNOWN",
       });
       if (stateRef.current !== "STARTING") {
         // 시작 요청 중 취소·이탈
@@ -274,7 +280,7 @@ export function PoseRecordingPanel({
       setError(errorText((e as { code?: string }).code));
       setRec("IDLE");
     }
-  }, [finish, patientId, refreshStats, setRec, teardown]);
+  }, [captureView, facing, finish, patientId, refreshStats, setRec, teardown]);
 
   const cancel = useCallback(async () => {
     const id = sessionIdRef.current;
@@ -356,6 +362,42 @@ export function PoseRecordingPanel({
         {!canRecord ? <Alert tone="info" title="좌표 저장 동의(C)가 없어 화면 미리보기만 가능합니다." /> : null}
         {error ? <Alert tone="danger" title={error} /> : null}
         {warning ? <Alert tone="warning" title={warning} /> : null}
+        <div className="grid gap-2 sm:grid-cols-2">
+          <label className="flex flex-col gap-1 text-[13px] font-semibold text-ink-2">
+            촬영 방향(자세 분석 기준)
+            <Select
+              data-testid="capture-view"
+              value={captureView}
+              disabled={active}
+              onChange={(e) => setCaptureView(e.target.value as PostureCaptureView)}
+              options={[
+                { value: "UNKNOWN", label: "선택 안 함(자세 분석 불가)" },
+                { value: "FRONT", label: "정면" },
+                { value: "LEFT_SIDE", label: "왼쪽 측면(왼쪽 몸이 카메라 쪽)" },
+                { value: "RIGHT_SIDE", label: "오른쪽 측면(오른쪽 몸이 카메라 쪽)" },
+              ]}
+            />
+          </label>
+          {captureView === "LEFT_SIDE" || captureView === "RIGHT_SIDE" ? (
+            <label className="flex flex-col gap-1 text-[13px] font-semibold text-ink-2">
+              대상자가 바라보는 방향(원본 영상 기준)
+              <Select
+                data-testid="facing-direction"
+                value={facing}
+                disabled={active}
+                onChange={(e) => setFacing(e.target.value as FacingDirection)}
+                options={[
+                  { value: "UNKNOWN", label: "모름(전후 해석 안 함)" },
+                  { value: "IMAGE_RIGHT", label: "영상 오른쪽" },
+                  { value: "IMAGE_LEFT", label: "영상 왼쪽" },
+                ]}
+              />
+            </label>
+          ) : null}
+        </div>
+        <p className="text-[12px] text-ink-3">
+          카메라를 고정하고 한 사람만, 측정 부위가 모두 보이게 촬영하세요. 비교 측정은 이전과 같은 거리·높이에서 촬영해야 합니다. 화면의 거울 표시는 측정에 영향을 주지 않습니다.
+        </p>
         <div className="flex flex-wrap items-center gap-2">
           <Badge tone={state === "RECORDING" ? "danger" : state === "COMPLETED" ? "success" : "neutral"}>{STATE_LABEL[state]}</Badge>
           {stats && active ? <span className="text-[13px] tabular-nums text-ink-2">{Math.floor(stats.elapsedMs / 1000)}초 / 최대 {POSE_RECORDING_CONFIG.maxSessionSeconds}초</span> : null}

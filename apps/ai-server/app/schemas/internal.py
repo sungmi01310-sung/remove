@@ -15,6 +15,7 @@ from uuid import UUID
 from pydantic import Field
 
 from app.schemas.contracts import ContractModel
+from app.schemas.posture import PostureAnalysisInput, PostureAnalysisOutput
 
 ANALYSIS_SCHEMA_VERSION = "1.0"
 
@@ -29,7 +30,7 @@ AnalysisType = Literal[
     "REPORT_GENERATION",
     "POSE_ESTIMATION",
 ]
-EngineKindLiteral = Literal["NUMERIC_CHECK", "AI_MODEL"]
+EngineKindLiteral = Literal["NUMERIC_CHECK", "AI_MODEL", "GEOMETRY_ALGORITHM"]
 ResultSourceLiteral = Literal["SYNTHETIC_TEST", "PATIENT_DATA"]
 DeviceLiteral = Literal["cpu", "cuda", "mps"]
 PipelineMetricUnit = Literal["deg", "count", "normalized_coordinate", "bytes", "ms"]
@@ -78,6 +79,8 @@ class AnalysisExecuteRequest(ContractModel):
     input: PipelineCheckInput | None = None
     input_file: InputFileRef | None = None
     options: ExecutionOptions | None = None
+    # POSTURE_ANALYSIS 전용(STEP 09): 저장된 좌표 chunk 참조 + 촬영 메타데이터
+    posture_input: PostureAnalysisInput | None = None
 
 
 class AnalysisMetric(ContractModel):
@@ -154,6 +157,8 @@ class AnalysisExecuteResponse(ContractModel):
     execution: ExecutionInfo
     # POSE_ESTIMATION 전용(그 외 유형은 null)
     pose: PoseEstimationOutput | None = None
+    # POSTURE_ANALYSIS 전용(STEP 09)
+    posture: PostureAnalysisOutput | None = None
 
 
 class Capability(ContractModel):
@@ -181,4 +186,6 @@ INTERNAL_CONTRACT_MODELS: dict[str, type[ContractModel]] = {
     "AnalysisExecuteResponse": AnalysisExecuteResponse,
     "CapabilitiesResponse": CapabilitiesResponse,
     "PoseEstimationOutput": PoseEstimationOutput,
+    "PostureAnalysisInput": PostureAnalysisInput,
+    "PostureAnalysisOutput": PostureAnalysisOutput,
 }

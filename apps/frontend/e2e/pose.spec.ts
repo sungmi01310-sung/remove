@@ -188,6 +188,52 @@ test.describe("STEP 08 실시간 Pose (실제 모델 · 가짜 카메라)", () =
     expect(list.data[0]).toMatchObject({ status: "CANCELLED", failureReason: "CONSENT_REVOKED" });
   });
 
+  test("08 자세 분석: 정면 선택 → 기록 → 치료사 분석 요청 → 실제 Python 결과 → 검토·공개 → 환자 조회", async ({ page, browser }) => {
+    test.skip(process.env.E2E_POSTURE_PIPELINE !== "1", "BLOCKED(로컬): Redis·FastAPI·Worker·S3 저장소 필요 — CI pose-e2e 잡에서 실행");
+    test.setTimeout(240_000);
+    // 환자 동의(A·B·C)
+    // patient03 = therapist.demo 담당 환자(Seed)
+    await login(page, "patient03.demo@example.test");
+    await setConsents(page, ["CAMERA", "AI_PROCESSING", "LANDMARK_DATA_STORAGE"]);
+    const me = await (await apiCall(page, "GET", "/patients/me")).json();
+    const patientId = me.data.id as string;
+    // 치료사: 정면 선택 → 기록(8초: 준비 2초 + 분석 5초) → 완료
+    const tc = await browser.newContext();
+    const tp = await tc.newPage();
+    await login(tp, "therapist.demo@example.test");
+    await tp.goto(`/therapist/patients/${patientId}/analysis/pose`);
+    await tp.getByTestId("capture-view").selectOption("FRONT");
+    await startCameraAndTrack(tp);
+    await tp.getByTestId("rec-start").click();
+    await expect(tp.getByTestId("pose-recording")).toHaveAttribute("data-state", "RECORDING");
+    await tp.waitForTimeout(8500);
+    await tp.getByTestId("rec-finish").click();
+    await expect(tp.getByTestId("rec-completed")).toBeVisible({ timeout: 60_000 });
+    await shot(tp, "step09-01-front-pose-capture");
+    // 분석 요청 → 상태 폴링 → 완료
+    await tp.getByTestId("request-posture-analysis").first().click();
+    await expect(tp.getByTestId("posture-request").first()).toContainText("완료", { timeout: 90_000 });
+    const detail = tp.getByTestId("posture-result-detail");
+    await expect(detail).toBeVisible({ timeout: 30_000 });
+    await expect(tp.getByTestId("metric-SHOULDER_TILT_DEG").getByTestId("metric-value")).toHaveText(/°$/);
+    await expect(detail).toContainText("SERVER_GEOMETRY");
+    // 계산하지 않은 점수·진단 문구 없음
+    await expect(tp.getByTestId("posture-results")).not.toContainText(/자세 점수|정상 범위|거북목|척추측만|회복률/);
+    await shot(tp, "step09-10-posture-analysis-result");
+    // 검토 → 공개
+    await tp.getByTestId("review-approve").click();
+    await expect(detail).toContainText("검토 완료");
+    await tp.getByTestId("publish").click();
+    await expect(tp.getByTestId("publish")).toHaveText("공개됨");
+    await shot(tp, "step09-11-therapist-review");
+    await tc.close();
+    // 환자: 공개된 결과 조회
+    await page.goto("/patient/analysis/pose");
+    await expect(page.getByTestId("posture-result-detail")).toBeVisible({ timeout: 30_000 });
+    await expect(page.getByTestId("posture-review")).toHaveCount(0); // 환자는 검토 기능 없음
+    await shot(page, "step09-12-patient-published-result");
+  });
+
   test("07 치료사: 환자 동의는 읽기 전용 · ADMIN은 좌표 기록 API에 접근할 수 없다", async ({ page, browser }) => {
     // 환자 ID 확인(앞 시나리오가 동의를 바꾼 patient01과 분리 — E2E는 서버 시각이 고정돼 같은 시각의 동의 이력이 생기지 않게 한다)
     await login(page, "patient03.demo@example.test");

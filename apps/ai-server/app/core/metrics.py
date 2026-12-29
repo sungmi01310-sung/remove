@@ -23,6 +23,12 @@ class AiMetrics:
     capacity_rejections: Counter
     internal_auth_failures: Counter
     storage_errors: Counter
+    # STEP 09 자세 분석(라벨: 세션 품질 상태·Metric 코드처럼 종류가 정해진 값만)
+    posture_analysis_total: Counter
+    posture_analysis_failed: Counter
+    posture_analysis_duration: Histogram
+    posture_valid_frame_ratio: Histogram
+    posture_metrics_unavailable: Counter
 
 
 def build_metrics() -> AiMetrics:
@@ -51,5 +57,23 @@ def build_metrics() -> AiMetrics:
         ),
         storage_errors=Counter(
             "remove_ai_storage_errors_total", "Object Storage 오류 수", ["operation"], registry=registry
+        ),
+        posture_analysis_total=Counter(
+            "remove_posture_analysis_total", "자세 분석 완료 수(품질 상태별)", ["quality_status"], registry=registry
+        ),
+        posture_analysis_failed=Counter(
+            "remove_posture_analysis_failed_total", "자세 분석 실패 수", ["error_code"], registry=registry
+        ),
+        posture_analysis_duration=Histogram(
+            "remove_posture_analysis_duration_seconds", "자세 분석 실행 시간(초)", buckets=_BUCKETS, registry=registry
+        ),
+        posture_valid_frame_ratio=Histogram(
+            "remove_posture_valid_frame_ratio",
+            "분석 구간 중 유효 Metric이 하나 이상인 프레임 비율",
+            buckets=(0.1, 0.3, 0.5, 0.7, 0.8, 0.9, 0.95, 1.0),
+            registry=registry,
+        ),
+        posture_metrics_unavailable=Counter(
+            "remove_posture_metrics_unavailable_total", "측정 불가 Metric 수", ["metric_code"], registry=registry
         ),
     )

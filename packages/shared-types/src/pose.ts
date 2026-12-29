@@ -149,6 +149,10 @@ export interface CreatePoseSessionRequest {
   capture: { width: number; height: number; frameRate: number | null; mirrored: boolean };
   /** 목표 기록 FPS(저장 샘플링) */
   recordingFps: number;
+  /** STEP 09 촬영 방향(사용자 선택). 생략 시 UNKNOWN */
+  captureView?: 'FRONT' | 'LEFT_SIDE' | 'RIGHT_SIDE' | 'UNKNOWN';
+  /** 측면 촬영에서 대상자가 바라보는 영상 방향 */
+  facingDirection?: 'IMAGE_LEFT' | 'IMAGE_RIGHT' | 'UNKNOWN';
 }
 
 /** 클라이언트가 보고한 기술 성능 값(서버가 독립 검증한 값이 아님) */
@@ -191,6 +195,10 @@ export interface PoseSessionView {
   qualitySummary: Partial<Record<PoseQualityFlag, number>> | null;
   failureReason: string | null;
   createdAt: IsoDateTime;
+  /** STEP 09 촬영 프로토콜(사용자 선택) */
+  captureView: 'FRONT' | 'LEFT_SIDE' | 'RIGHT_SIDE' | 'UNKNOWN';
+  facingDirection: 'IMAGE_LEFT' | 'IMAGE_RIGHT' | 'UNKNOWN';
+  captureProtocolVersion: string | null;
 }
 
 /** 서버 모델(Python) 진단 추론 결과 — 허가된 테스트 이미지 전용 */

@@ -1,6 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { UnrecoverableError } from 'bullmq';
-import type { AnalysisExecuteRequest, ConsentType } from '@remove/shared-types';
+import { POSTURE_ALGORITHM_VERSION, type AnalysisExecuteRequest, type AnalysisExecuteResponse, type ConsentType, type FacingDirection, type PoseInferenceSource, type PoseModelVariant, type PostureCaptureView } from '@remove/shared-types';
 import { logAnalysisEvent } from '../common/logging/analysis-events.js';
 import { AppConfigService } from '../config/app-config.service.js';
 import { ConsentPolicy } from '../consents/consent.policy.js';
@@ -52,6 +52,12 @@ const REQUIRED_CONSENTS: Partial<Record<string, ConsentType[]>> = {
   TRANSCRIPTION: ['AUDIO_RECORDING', 'AI_PROCESSING'],
   NOTE_GENERATION: ['AUDIO_RECORDING', 'AI_PROCESSING'],
 };
+
+/** STEP 09: 저장된 좌표(motion session)로 분석하는 자세 작업은 좌표 저장 동의도 필요 */
+const requiredConsents = (row: Pick<AIJob, 'jobType' | 'motionSessionId'>): ConsentType[] => [
+  ...(REQUIRED_CONSENTS[row.jobType] ?? ['AI_PROCESSING']),
+  ...(row.jobType === 'POSTURE_ANALYSIS' && row.motionSessionId ? (['LANDMARK_DATA_STORAGE'] as ConsentType[]) : []),
+];
 
 interface Classified {
   code: string;
@@ -161,13 +167,20 @@ export class AnalysisProcessor {
     const stopWatch = this.watch(row.id, attempt.id, controller);
     try {
       const raw = await this.ai.executeAnalysis(request, row.requestId ?? row.id, controller.signal);
-      const checked = validateExecuteResponse(raw, { jobId: row.id, attemptId: attempt.id, analysisType: row.jobType });
+      const checked = validateExecuteResponse(raw, { jobId: row.id, attemptId: attempt.id, analysisType: row.jobType, postureRequired: row.jobType === 'POSTURE_ANALYSIS' && Boolean(row.motionSessionId) });
       if (!checked.ok) {
         this.logger.warn({ message: 'ai_output_invalid', event: 'ANALYSIS_FAILED', jobId: row.id, attemptId: attempt.id, reason: checked.reason });
         throw new AiServerError('INVALID_OUTPUT');
       }
       stopWatch();
       const saved = await this.saveResult(row, attempt.id, checked.value, latency());
+      if (saved === 'consent_revoked' || saved === 'input_mismatch') {
+        // 저장 직전 재검증 실패: 결과를 저장하지 않고 작업을 실패로 종료(트랜잭션 안에서 기록됨)
+        outcomeTimer('failed');
+        this.metrics.recordOutcome(row.jobType, 'failed');
+        logAnalysisEvent(this.logger, 'warn', 'ANALYSIS_FAILED', { requestId: row.requestId, jobId: row.id, attemptId: attempt.id, analysisType: row.jobType, status: 'FAILED', errorCode: saved.toUpperCase() });
+        throw new UnrecoverableError(saved.toUpperCase());
+      }
       outcomeTimer(saved);
       this.metrics.recordOutcome(row.jobType, saved);
       logAnalysisEvent(this.logger, saved === 'succeeded' ? 'log' : 'warn', saved === 'succeeded' ? 'ANALYSIS_COMPLETED' : saved === 'cancelled' ? 'ANALYSIS_CANCELLED' : 'ANALYSIS_LATE_RESULT_DISCARDED', {
@@ -309,10 +322,18 @@ export class AnalysisProcessor {
         return 'REQUESTER_NOT_AUTHORIZED';
       }
       try {
-        await this.consents.assertActive(row.organizationId, row.patientId, REQUIRED_CONSENTS[row.jobType] ?? ['AI_PROCESSING']);
+        await this.consents.assertActive(row.organizationId, row.patientId, requiredConsents(row));
       } catch {
         return 'CONSENT_REVOKED';
       }
+    }
+    if (row.jobType === 'POSTURE_ANALYSIS' && row.motionSessionId) {
+      // 대기 중 세션 취소·좌표 삭제 확인
+      const s = await this.prisma.motionSession.findFirst({
+        where: { id: row.motionSessionId, organizationId: row.organizationId, patientId: row.patientId ?? undefined, status: 'COMPLETED', sessionKind: 'POSE_CAPTURE' },
+        select: { _count: { select: { seriesArtifacts: { where: { deletedAt: null, batchId: { not: null } } } } } },
+      });
+      if (!s || s._count.seriesArtifacts === 0) return 'POSTURE_INPUT_UNAVAILABLE';
     }
     return null;
   }
@@ -330,12 +351,38 @@ export class AnalysisProcessor {
     };
     if (row.jobType === 'PIPELINE_CHECK' && input.points?.length) req.input = { points: input.points };
     if (input.simulation && !this.config.isProduction) req.options = { simulation: input.simulation.mode, delayMs: input.simulation.delayMs ?? 0 };
+    if (row.jobType === 'POSTURE_ANALYSIS' && row.motionSessionId) req.postureInput = await this.buildPostureInput(row);
     if (row.inputFileId) {
       const file = await this.prisma.mediaAsset.findFirst({ where: { id: row.inputFileId, organizationId: row.organizationId, status: 'READY' } });
       if (!file || !file.checksum) throw new Error('input file unavailable');
       req.inputFile = { bucket: file.bucket, key: file.storageKey, sizeBytes: Number(file.sizeBytes), sha256: file.checksum, mimeType: file.mimeType };
     }
     return req;
+  }
+
+  /** STEP 09: 저장된 좌표 chunk 참조(키·크기·SHA-256)와 촬영 메타데이터. 좌표 내용은 AI 서버가 저장소에서 직접 읽고 검증한다. */
+  private async buildPostureInput(row: AIJob): Promise<NonNullable<AnalysisExecuteRequest['postureInput']>> {
+    const s = await this.prisma.motionSession.findFirstOrThrow({
+      where: { id: row.motionSessionId!, organizationId: row.organizationId },
+      select: {
+        id: true, captureView: true, facingDirection: true, captureProtocolVersion: true, cameraMirrored: true, inferenceSource: true, coordinateSchemaVersion: true,
+        modelName: true, modelVariant: true, modelFileVersion: true, modelChecksum: true, sdkVersion: true,
+        seriesArtifacts: { where: { deletedAt: null, batchId: { not: null } }, orderBy: { sequenceNumber: 'asc' }, select: { storageKey: true, byteSize: true, checksum: true, sequenceNumber: true } },
+      },
+    });
+    if (!s.seriesArtifacts.length || s.seriesArtifacts.some((a) => !a.checksum || !a.byteSize || !a.sequenceNumber)) throw new Error('posture input unavailable');
+    return {
+      motionSessionId: s.id,
+      captureView: (s.captureView ?? 'UNKNOWN') as PostureCaptureView,
+      facingDirection: (s.facingDirection ?? 'UNKNOWN') as FacingDirection,
+      cameraMirrored: s.cameraMirrored,
+      captureProtocolVersion: s.captureProtocolVersion ?? '1.0',
+      algorithmVersion: row.configVersion ?? POSTURE_ALGORITHM_VERSION,
+      landmarkSource: (s.inferenceSource ?? 'CLIENT_MODEL') as PoseInferenceSource,
+      coordinateSchemaVersion: s.coordinateSchemaVersion ?? '1.0',
+      poseModel: { name: s.modelName!, variant: s.modelVariant as PoseModelVariant, version: s.modelFileVersion!, checksum: s.modelChecksum!, sdkVersion: s.sdkVersion! },
+      chunks: s.seriesArtifacts.map((a) => ({ bucket: this.config.storageBucket, key: a.storageKey, sizeBytes: a.byteSize!, sha256: a.checksum!, sequenceNumber: a.sequenceNumber! })),
+    };
   }
 
   /** 실행 중 감시: 취소 요청 감지(→ HTTP 중단) + 임대 갱신 */
@@ -375,7 +422,7 @@ export class AnalysisProcessor {
     attemptId: string,
     res: Awaited<ReturnType<AiIntegrationService['executeAnalysis']>>,
     latencyMs: number,
-  ): Promise<'succeeded' | 'cancelled' | 'late_discarded'> {
+  ): Promise<'succeeded' | 'cancelled' | 'late_discarded' | 'consent_revoked' | 'input_mismatch'> {
     try {
       return await this.prisma.$transaction(async (tx) => {
         const [locked] = await tx.$queryRaw<{ status: string; current_attempt_id: string | null }[]>`
@@ -435,6 +482,36 @@ export class AnalysisProcessor {
               totalProcessingDurationMs: latencyMs,
             },
           });
+        } else if (row.jobType === 'POSTURE_ANALYSIS' && row.motionSessionId) {
+          const guard = await this.postureSaveGuard(tx, row, res);
+          if (guard) {
+            await tx.aIExecution.update({ where: { id: attemptId }, data: { status: 'FAILED', errorCode: guard.toUpperCase(), retryable: false, finishedAt: now, latencyMs } });
+            await tx.aIJob.update({ where: { id: row.id }, data: { status: 'FAILED', finishedAt: now, leaseExpiresAt: null, errorCode: guard.toUpperCase() } });
+            return guard;
+          }
+          const p = res.posture!;
+          await tx.analysisResult.create({
+            data: {
+              ...common,
+              // 대표값 요약(값이 있는 Metric만). 전체 결과(통계·품질·시계열·출처)는 details
+              metrics: p.metrics.filter((m) => m.value !== null).map((m) => ({ code: m.code, value: m.value, unit: m.unit })) as unknown as Prisma.InputJsonValue,
+              patientId: row.patientId!,
+              analysisType: 'POSTURE_ANALYSIS',
+              engineKind: res.engine.kind,
+              modelName: null,
+              modelVersion: null,
+              motionSessionId: row.motionSessionId,
+              algorithmVersion: p.algorithmVersion,
+              metricDefinitionVersion: p.metricDefinitionVersion,
+              qualityConfigVersion: p.qualityConfigVersion,
+              captureProtocolVersion: p.captureProtocolVersion,
+              captureView: p.captureView,
+              qualityStatus: p.quality.status,
+              inputManifestHash: p.inputManifestHash,
+              configurationHash: p.configurationHash,
+              details: p as unknown as Prisma.InputJsonValue,
+            },
+          });
         } else {
           if (!row.patientId) throw new Error('patient job without patient');
           await tx.analysisResult.create({
@@ -457,6 +534,25 @@ export class AnalysisProcessor {
       if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') return 'late_discarded';
       throw error;
     }
+  }
+
+  /**
+   * STEP 09 저장 직전 재검증(같은 트랜잭션):
+   * - 동의 행을 FOR SHARE로 다시 읽는다(동시 철회가 먼저 커밋되면 조회에서 빠짐 → 저장하지 않음)
+   * - 결과가 이 작업의 세션·원본 좌표 출처와 일치하는지(출처를 SERVER_MODEL로 바꾸는 응답 거부)
+   */
+  private async postureSaveGuard(tx: Prisma.TransactionClient, row: AIJob, res: AnalysisExecuteResponse): Promise<'consent_revoked' | 'input_mismatch' | null> {
+    const types = requiredConsents(row);
+    const rows = await tx.$queryRaw<Array<{ consent_type: string }>>`
+      SELECT consent_type::text AS consent_type FROM consents
+      WHERE organization_id = ${row.organizationId}::uuid AND patient_id = ${row.patientId}::uuid AND status = 'GRANTED'
+      FOR SHARE`;
+    const granted = new Set(rows.map((r) => r.consent_type));
+    if (!types.every((t) => granted.has(t))) return 'consent_revoked';
+    const session = await tx.motionSession.findFirst({ where: { id: row.motionSessionId!, organizationId: row.organizationId }, select: { inferenceSource: true, status: true } });
+    const p = res.posture;
+    if (!session || session.status !== 'COMPLETED' || !p || p.motionSessionId !== row.motionSessionId || p.provenance.landmarkSource !== session.inferenceSource) return 'input_mismatch';
+    return null;
   }
 
   /** 시도 실패 처리: 재시도(RETRYING) 또는 최종 실패(FAILED). 현재 시도가 아니면 실행 기록만 남긴다. */

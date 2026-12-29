@@ -13,6 +13,9 @@ import { poseApi, poseKeys } from "../api/pose-sessions.api";
 import { consentMap, PoseConsentPanel } from "./pose-consent-panel";
 import { PoseRecordingPanel } from "./pose-recording-panel";
 import { PoseWorkbench } from "./pose-workbench";
+import { PostureAnalysisRequest } from "./posture-analysis-request";
+import { PostureResultsPanel } from "./posture-results-panel";
+import { VIEW_LABEL } from "../constants/posture-labels";
 
 const STATUS_LABEL: Record<PoseSessionView["status"], string> = { STARTING: "준비", RECORDING: "기록 중", COMPLETED: "완료", CANCELLED: "취소", FAILED: "중단" };
 
@@ -93,6 +96,8 @@ function PoseCaptureInner({ patientId }: { patientId?: string }) {
                   <th className="py-2 pr-3 font-medium">실행</th>
                   <th className="py-2 pr-3 font-medium">저장 프레임</th>
                   <th className="py-2 pr-3 font-medium">평균 추론 FPS(클라이언트 보고)</th>
+                  <th className="py-2 pr-3 font-medium">촬영 방향</th>
+                  {isTherapist ? <th className="py-2 pr-3 font-medium">자세 분석</th> : null}
                 </tr>
               </thead>
               <tbody className="divide-y divide-line">
@@ -108,6 +113,12 @@ function PoseCaptureInner({ patientId }: { patientId?: string }) {
                     </td>
                     <td className="py-2 pr-3 tabular-nums">{s.storedFrameCount}</td>
                     <td className="py-2 pr-3 tabular-nums">{s.clientStats ? s.clientStats.averageInferenceFps : "—"}</td>
+                    <td className="py-2 pr-3">{VIEW_LABEL[s.captureView]}</td>
+                    {isTherapist ? (
+                      <td className="py-2 pr-3">
+                        {s.status === "COMPLETED" && patientId ? <PostureAnalysisRequest patientId={patientId} motionSessionId={s.id} captureView={s.captureView} onDone={onSessionDone} /> : <span className="text-[12px] text-ink-3">—</span>}
+                      </td>
+                    ) : null}
                   </tr>
                 ))}
               </tbody>
@@ -115,6 +126,7 @@ function PoseCaptureInner({ patientId }: { patientId?: string }) {
           </div>
         )}
       </Panel>
+      <PostureResultsPanel patientId={patientId} isTherapist={isTherapist} />
     </div>
   );
 }

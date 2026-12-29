@@ -17,6 +17,8 @@ const EXPECTED_TABLES = [
   'analysis_results', 'pipeline_check_results', 'outbox_events',
   // STEP 08 서버 Pose 진단 결과(좌표 기록은 기존 motion_sessions·motion_series_artifacts 재사용)
   'server_pose_results',
+  // STEP 09 자세 측정 결과 검토·공개 이력
+  'analysis_result_reviews', 'analysis_result_publications',
 ];
 
 describe('Prisma 기본 (실제 PostgreSQL)', () => {
@@ -36,7 +38,7 @@ describe('Prisma 기본 (실제 PostgreSQL)', () => {
     expect(rows.every((r) => r.finished_at !== null && r.rolled_back_at === null)).toBe(true);
   });
 
-  it('50개 애플리케이션 테이블이 snake_case로 존재한다 (STEP 05 인증 3개 + STEP 06 재활 11개 + STEP 07 파이프라인 3개 + STEP 08 1개 포함)', async () => {
+  it('52개 애플리케이션 테이블이 snake_case로 존재한다 (STEP 05 인증 3개 + STEP 06 재활 11개 + STEP 07 파이프라인 3개 + STEP 08 1개 + STEP 09 2개 포함)', async () => {
     const rows = await prisma.$queryRaw<Array<{ tablename: string }>>`
       SELECT tablename FROM pg_tables WHERE schemaname = 'public' AND tablename <> '_prisma_migrations'`;
     expect(rows.map((r) => r.tablename).sort()).toEqual([...EXPECTED_TABLES].sort());
@@ -61,7 +63,7 @@ describe('Prisma 기본 (실제 PostgreSQL)', () => {
     const service = new PrismaService({ databaseUrl: testDatabaseUrl(), databasePoolMax: 2, healthCheckTimeoutMs: 2000 } as unknown as AppConfigService);
     try {
       await expect(service.ping(2000)).resolves.toMatchObject({ ok: true });
-      await expect(service.latestMigration()).resolves.toMatch(/step08_/);
+      await expect(service.latestMigration()).resolves.toMatch(/step09_/);
     } finally {
       await service.onModuleDestroy();
     }

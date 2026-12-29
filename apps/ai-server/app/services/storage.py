@@ -1,6 +1,7 @@
 """Object Storage 읽기 전용 클라이언트 (S3 호환: MinIO/RustFS).
 
-- AI 서버는 NestJS가 검증·확정한 최종 키(organizations/{org}/files/{file})만 읽는다.
+- AI 서버는 NestJS가 검증·확정한 최종 키(organizations/{org}/files/{file}, STEP 09 좌표 chunk
+  organizations/{org}/motion-sessions/{session}/chunks/...)만 읽는다.
 - 버킷은 설정된 비공개 버킷과 같아야 하고, 키의 조직 ID는 요청 조직 ID와 같아야 한다.
 - 크기 상한을 넘으면 내려받지 않는다. 내려받은 바이트의 크기·SHA-256을 요청값과 비교한다.
 - 접근 키·서명 URL·객체 내용은 로그에 남기지 않는다.
@@ -19,6 +20,7 @@ from app.core.exceptions import AppError
 if TYPE_CHECKING:
     from app.core.metrics import AiMetrics
     from app.schemas.internal import InputFileRef
+    from app.schemas.posture import PoseChunkRef
 
 StorageState = Literal["ready", "unavailable", "not_configured"]
 _CHECK_CACHE_SECONDS = 10.0
@@ -79,20 +81,30 @@ class StorageReader:
         return self._client
 
     def read_verified(self, ref: InputFileRef, organization_id: str) -> bytes:
-        if ref.bucket != self._settings.storage_bucket:
+        return self._read_object_verified(ref.bucket, ref.key, ref.size_bytes, ref.sha256, organization_id)
+
+    def read_pose_chunk(self, ref: PoseChunkRef, organization_id: str, motion_session_id: str) -> bytes:
+        """STEP 09: 좌표 chunk(gzip). 키의 세션 ID가 분석 대상 세션과 같아야 한다(다른 세션 chunk 읽기 차단)."""
+        parts = ref.key.split("/")
+        if len(parts) < 4 or parts[2] != "motion-sessions" or parts[3] != motion_session_id:
             raise AppError("INPUT_FILE_INVALID", status_code=422, retryable=False)
-        if ref.key.split("/")[1] != organization_id:
+        return self._read_object_verified(ref.bucket, ref.key, ref.size_bytes, ref.sha256, organization_id)
+
+    def _read_object_verified(self, bucket: str, key: str, size_bytes: int, sha256: str, organization_id: str) -> bytes:
+        if bucket != self._settings.storage_bucket:
             raise AppError("INPUT_FILE_INVALID", status_code=422, retryable=False)
-        if ref.size_bytes > self._settings.storage_max_read_bytes:
+        if key.split("/")[1] != organization_id:
+            raise AppError("INPUT_FILE_INVALID", status_code=422, retryable=False)
+        if size_bytes > self._settings.storage_max_read_bytes:
             raise AppError("INPUT_FILE_INVALID", status_code=422, retryable=False)
 
         from botocore.exceptions import BotoCoreError, ClientError
 
         client = self._get_client()
         try:
-            obj = client.get_object(Bucket=ref.bucket, Key=ref.key)
+            obj = client.get_object(Bucket=bucket, Key=key)
             length = int(obj.get("ContentLength", -1))
-            if length != ref.size_bytes:
+            if length != size_bytes:
                 raise AppError("INPUT_FILE_INVALID", status_code=422, retryable=False)
             data: bytes = obj["Body"].read(self._settings.storage_max_read_bytes + 1)
         except ClientError as exc:
@@ -109,6 +121,6 @@ class StorageReader:
             )
             raise AppError("STORAGE_UNAVAILABLE", status_code=503, retryable=True) from exc
 
-        if len(data) != ref.size_bytes or hashlib.sha256(data).hexdigest() != ref.sha256:
+        if len(data) != size_bytes or hashlib.sha256(data).hexdigest() != sha256:
             raise AppError("INPUT_FILE_INVALID", status_code=422, retryable=False)
         return data

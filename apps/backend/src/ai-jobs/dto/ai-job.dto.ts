@@ -1,6 +1,6 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
-import { ArrayMaxSize, IsArray, IsIn, IsInt, IsOptional, IsUUID, Max, Min, ValidateNested } from 'class-validator';
+import { ArrayMaxSize, IsArray, IsBoolean, IsIn, IsInt, IsOptional, IsUUID, Max, Min, ValidateNested } from 'class-validator';
 import { AI_JOB_TYPES } from '@remove/shared-types';
 import type { AIJobType, CreateAnalysisJobRequest, CreatePipelineCheckRequest, SimulationMode } from '@remove/shared-types';
 
@@ -77,6 +77,11 @@ export class CreateAnalysisJobDto implements CreateAnalysisJobRequest {
   @IsOptional()
   @IsUUID()
   inputFileId?: string;
+
+  @ApiPropertyOptional({ description: 'POSTURE_ANALYSIS: 같은 세션·같은 알고리즘 버전 결과가 있어도 새 작업 생성(이전 결과 보존)' })
+  @IsOptional()
+  @IsBoolean()
+  reanalyze?: boolean;
 }
 
 export class ListAiJobsQueryDto {

@@ -12,7 +12,7 @@
 
 | 항목 | 상태 |
 |---|---|
-| 진행 단계 | **STEP 08 — 실시간 AI 자세 추정(MediaPipe Pose)·관절 좌표 추출** (STEP 01 기획, 02 개발 환경, 03 DB, 04 UI, 05 인증·권한, 06 환자 CRM·재활, 07 비동기 AI 파이프라인 완료) |
+| 진행 단계 | **STEP 09 — 자세 측정 알고리즘(좌표 기반 기하·강건 통계)** (STEP 01~08 완료: 기획·개발 환경·DB·UI·인증·환자 CRM·비동기 AI 파이프라인·실시간 Pose 추정) |
 | 구현 코드 | 개발 환경 + DB(Prisma 46 모델·마이그레이션 4개·Seed) + 프론트엔드 UI + 실제 인증(STEP 05) + **실제 환자 관리·재활: 환자 CRM·등록 초대·담당 배정, 치료사 평가·목표, 재활 프로그램(상태 전환·버전·낙관적 잠금)·템플릿, 운동 라이브러리(콘텐츠 버전), 날짜 단위 일정, 수동 운동 기록(멱등)·자기보고·피드백, 운동 이행률·대시보드, 동의 관리, AI 연동 계약.** + **STEP 07 비동기 AI 파이프라인: FastAPI 내부 API(내부 서비스 인증·엔진 레지스트리·동시 실행 제한·지표), Transactional Outbox → Redis/BullMQ → 독립 Worker → FastAPI → PostgreSQL, Idempotency·재시도·timeout·취소·fencing·장애 복구, S3 호환 파일 업로드 검증·서버 경유 다운로드, 작업 상태 폴링 화면.** 실행 엔진은 개발용 PIPELINE_CHECK(NumPy 수치 연산)뿐이며 실제 AI 모델 추론·상담 기록은 미구현(시연 데이터) |
 | 배포 | 없음 |
 | AI 성능 수치 | **아직 측정하지 않음** — 모든 수치는 실제 실험 후 [docs/09-ai-evaluation.md](docs/09-ai-evaluation.md)에 기록 |
@@ -136,7 +136,8 @@ flowchart TB
 | SERVICE 03 | 치료사 통합 대시보드 | 2차 (MVP는 기본 목록) | 🟨 (STEP 06 기본 대시보드 실제 집계, AI 지표는 이후) |
 | SERVICE 04 | 보고서 및 알림 | 2차 | 🖥 |
 | PLATFORM | 비동기 AI 파이프라인(Queue·Worker·Outbox·Object Storage) | MVP 기반 | ✅ (STEP 07, PIPELINE_CHECK로 전 구간 검증) |
-| CORE AI | 실시간 자세 추정·관절 좌표 추출(MediaPipe Pose Landmarker) | MVP | ✅ (STEP 08, 브라우저 실제 모델 추론·좌표 기록 — 체형·자세 분석 지표는 STEP 09) |
+| CORE AI | 실시간 자세 추정·관절 좌표 추출(MediaPipe Pose Landmarker) | MVP | ✅ (STEP 08, 브라우저 실제 모델 추론·좌표 기록) |
+| CORE AI | 자세 측정(정면·측면 기하 Metric 11종, 강건 통계, 품질, 검토·공개·비교) | MVP | ✅ (STEP 09, 서버 Python 분석 — 진단·점수 없음) |
 
 > 🖥 표시는 STEP 04에서 **화면과 상호작용만** 가상 데이터로 구현했다는 뜻이다. AI 추론·저장·인증은 연결되지 않았다. 화면별 상태: [docs/18](docs/18-ui-screen-specification.md).
 
@@ -326,6 +327,19 @@ node apps/frontend/scripts/pose-benchmark.mjs     # 실측 벤치마크(/dev/pos
 - 원본 영상은 서버로 보내지 않는다. 좌표는 기술 데이터이며 진단·운동 정확도 평가가 아니다.
 - 문서: [45 아키텍처](docs/45-pose-estimation-architecture.md) · [46 모델 관리](docs/46-mediapipe-model-management.md) · [47 좌표 계약](docs/47-pose-landmark-data-contract.md) · [48 API](docs/48-pose-session-api.md) · [49 동의·개인정보](docs/49-pose-consent-privacy.md) · [50 벤치마크](docs/50-realtime-performance-benchmark.md) · [51 품질 플래그](docs/51-pose-quality-flags.md) · [52 테스트](docs/52-step08-test-report.md) · [53 결과](docs/53-step08-development-result.md)
 
+### 자세 측정 알고리즘 (STEP 09)
+
+```powershell
+yarn workspace @remove/backend test:pose                     # 좌표 기록 + 자세 분석 작업·검토·공개·비교(실제 PostgreSQL)
+yarn workspace @remove/backend test:pipeline                 # 실제 Redis·FastAPI·RustFS E2E(자세 분석 Scenario 01~06 포함, PIPELINE_* 환경변수)
+cd apps/ai-server; python -m pytest tests/unit tests/integration   # 수학 Fixture·실제 MediaPipe 좌표 테스트
+python apps/ai-server/scripts/benchmark_posture.py           # 단계별 실측(NumPy 벡터화 vs Python 루프)
+```
+
+- 촬영 방향(정면·왼쪽/오른쪽 측면) 선택 → 좌표 기록 → 담당 치료사 `자세 분석 요청` → Worker → FastAPI `PostureAnalysisEngine`(저장된 chunk를 RustFS에서 검증 후 분석) → 결과(대표값=중앙값, IQR·MAD, 품질 사유, 프레임별 그래프, 대표 프레임 근거 시각화) → 치료사 검토·환자 공개 → 이전 결과 비교.
+- 영상 투영 기반 기하 측정값이며 질환 진단·정상 판정·점수·처방이 아니다. 측정할 수 없는 항목은 0이 아니라 '측정 불가'.
+- 문서: [54 아키텍처](docs/54-posture-analysis-architecture.md) · [55 좌표계](docs/55-posture-coordinate-system.md) · [56 알고리즘](docs/56-posture-metric-algorithms.md) · [57 품질·통계](docs/57-posture-quality-and-robust-statistics.md) · [58 촬영 프로토콜](docs/58-posture-capture-protocol.md) · [59 API](docs/59-posture-analysis-api.md) · [60 검토·비교](docs/60-posture-review-and-comparison.md) · [61 검증](docs/61-posture-algorithm-validation.md) · [62 벤치마크](docs/62-posture-performance-benchmark.md) · [63 결과](docs/63-step09-development-result.md)
+
 ### 프론트엔드 (STEP 04)
 
 - 구조·상태 관리·Demo Repository: [docs/17](docs/17-frontend-architecture.md) · 화면 목록·구현 상태: [docs/18](docs/18-ui-screen-specification.md) · 이미지 자산: [docs/19](docs/19-image-assets.md) · 검증 결과·스크린샷: [docs/20](docs/20-frontend-verification.md)
@@ -386,6 +400,8 @@ node apps/frontend/scripts/pose-benchmark.mjs     # 실측 벤치마크(/dev/pos
 | 45~51 | [Pose 아키텍처](docs/45-pose-estimation-architecture.md) · [모델 관리](docs/46-mediapipe-model-management.md) · [좌표 계약](docs/47-pose-landmark-data-contract.md) · [세션 API](docs/48-pose-session-api.md) · [동의·개인정보](docs/49-pose-consent-privacy.md) · [벤치마크](docs/50-realtime-performance-benchmark.md) · [품질 플래그](docs/51-pose-quality-flags.md) | STEP 08 실시간 자세 추정 |
 | 52 | [STEP 08 테스트](docs/52-step08-test-report.md) | 단위·통합·실제 모델 E2E·차단 항목 |
 | 53 | [STEP 08 결과](docs/53-step08-development-result.md) | 최종 보고(17개 항목) |
+| 54~62 | [아키텍처](docs/54-posture-analysis-architecture.md) · [좌표계](docs/55-posture-coordinate-system.md) · [알고리즘](docs/56-posture-metric-algorithms.md) · [품질·통계](docs/57-posture-quality-and-robust-statistics.md) · [촬영 프로토콜](docs/58-posture-capture-protocol.md) · [API](docs/59-posture-analysis-api.md) · [검토·비교](docs/60-posture-review-and-comparison.md) · [검증](docs/61-posture-algorithm-validation.md) · [벤치마크](docs/62-posture-performance-benchmark.md) | STEP 09 자세 측정 |
+| 63 | [STEP 09 결과](docs/63-step09-development-result.md) | 최종 보고(20개 항목) |
 
 ---
 

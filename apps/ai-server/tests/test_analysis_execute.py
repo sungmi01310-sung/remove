@@ -136,9 +136,7 @@ def test_contract_violations_are_validation_errors(internal_client: TestClient, 
     assert "홍길동" not in res.text
 
 
-@pytest.mark.parametrize(
-    "analysis_type", ["POSTURE_ANALYSIS", "MOTION_ANALYSIS", "GAIT_ANALYSIS", "TRANSCRIPTION", "NOTE_GENERATION"]
-)
+@pytest.mark.parametrize("analysis_type", ["MOTION_ANALYSIS", "GAIT_ANALYSIS", "TRANSCRIPTION", "NOTE_GENERATION"])
 def test_unimplemented_engines_are_unavailable(internal_client: TestClient, analysis_type: str) -> None:
     res = internal_client.post("/internal/v1/analysis/execute", json=body(analysisType=analysis_type))
     assert res.status_code == 422
@@ -146,7 +144,7 @@ def test_unimplemented_engines_are_unavailable(internal_client: TestClient, anal
     assert res.json()["error"]["retryable"] is False
 
 
-def test_capabilities_report_only_pipeline_check_available_by_default(internal_client: TestClient) -> None:
+def test_capabilities_report_implemented_engines_by_default(internal_client: TestClient) -> None:
     data = internal_client.get("/internal/v1/capabilities").json()
     assert data["schemaVersion"] == "1.0"
     assert data["device"] == "cpu"
@@ -156,8 +154,11 @@ def test_capabilities_report_only_pipeline_check_available_by_default(internal_c
     # STEP 08 POSE_ESTIMATION은 엔진이 등록돼 있지만 기본 비활성(AI_POSE_ENGINE_ENABLED=false)
     assert by_type["POSE_ESTIMATION"]["available"] is False
     assert by_type["POSE_ESTIMATION"]["unavailableReason"] == "DISABLED_BY_CONFIG"
-    others = [e for t, e in by_type.items() if t not in ("PIPELINE_CHECK", "POSE_ESTIMATION")]
-    assert len(others) == 7 and all(e["available"] is False for e in others)
+    # STEP 09 POSTURE_ANALYSIS(기하 알고리즘)는 기본 활성
+    assert by_type["POSTURE_ANALYSIS"]["available"] is True
+    assert by_type["POSTURE_ANALYSIS"]["engineKind"] == "GEOMETRY_ALGORITHM"
+    others = [e for t, e in by_type.items() if t not in ("PIPELINE_CHECK", "POSE_ESTIMATION", "POSTURE_ANALYSIS")]
+    assert len(others) == 6 and all(e["available"] is False for e in others)
     # 미구현 유형은 엔진 클래스 자체가 없다(엔진 이름·버전 null)
     assert all(e["unavailableReason"] == "NOT_IMPLEMENTED" and e["engineName"] is None for e in others)
 

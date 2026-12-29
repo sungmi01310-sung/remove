@@ -16,6 +16,7 @@ from app.core.config import Settings
 from app.engines.base import AnalysisEngine
 from app.engines.pipeline_check import PipelineCheckEngine
 from app.engines.pose_estimation import PoseEstimationEngine
+from app.engines.posture_analysis import PostureAnalysisEngine
 
 logger = logging.getLogger("app.engines")
 
@@ -79,4 +80,6 @@ def build_registry(settings: Settings) -> EngineRegistry:
     # 생성자는 모델·MediaPipe를 로드하지 않는다.
     # 가용성은 health_check가 판단(모델 없음·체크섬 불일치·import 실패 시 비활성)
     registry.register_factory("POSE_ESTIMATION", lambda: PoseEstimationEngine(settings))
+    # STEP 09: 저장된 좌표 기반 자세 기하 측정(학습 모델 없음)
+    registry.register_factory("POSTURE_ANALYSIS", lambda: PostureAnalysisEngine(settings))
     return registry

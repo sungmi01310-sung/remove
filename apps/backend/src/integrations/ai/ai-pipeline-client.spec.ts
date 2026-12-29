@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
 import { POSE_MODEL_FILE_VERSION, POSE_MODEL_NAME, POSE_MODEL_SHA256 } from '@remove/shared-types';
 import type { AppConfigService } from '../../config/app-config.service.js';
 import { classifyAiError } from '../../worker/analysis.processor.js';
@@ -172,5 +174,33 @@ describe('POSE_ESTIMATION 응답 검증 (STEP 08)', () => {
 
   it('다른 유형 응답에 pose가 있으면 거부', () => {
     expect(validateExecuteResponse({ ...good, pose }, { jobId: JOB, attemptId: ATTEMPT, analysisType: 'PIPELINE_CHECK' })).toEqual({ ok: false, reason: 'UNEXPECTED_POSE' });
+  });
+});
+
+describe('POSTURE_ANALYSIS 응답 검증 (STEP 09)', () => {
+  const expected = { jobId: JOB, attemptId: ATTEMPT, analysisType: 'POSTURE_ANALYSIS', postureRequired: true };
+  // 계약 Fixture(합성 좌표로 실제 엔진을 실행한 결과)
+  const posture = JSON.parse(readFileSync(path.resolve(import.meta.dirname, '../../../../../packages/shared-types/contracts/fixtures/valid/posture-analysis-output.json'), 'utf8')).payload;
+  const res = { ...good, analysisType: 'POSTURE_ANALYSIS', source: 'PATIENT_DATA', engine: { ...engine, name: 'remove-posture-geometry', kind: 'GEOMETRY_ALGORITHM' }, metrics: [], posture };
+
+  it('정상 결과는 통과', () => {
+    expect(validateExecuteResponse(res, expected).ok).toBe(true);
+  });
+
+  it.each([
+    ['posture 없음', { posture: undefined }, 'POSTURE_SHAPE'],
+    ['점수 필드', { posture: { ...posture, healthScore: 80 } }, 'POSTURE_SHAPE'],
+    ['분석 출처가 모델', { posture: { ...posture, provenance: { ...posture.provenance, analysisSource: 'SERVER_MODEL' } } }, 'POSTURE_PROVENANCE'],
+    ['백분율 단위', { posture: { ...posture, metrics: [{ ...posture.metrics[0], unit: 'percent' }] } }, 'POSTURE_METRIC_UNIT'],
+    ['측정 불가인데 값 존재', { posture: { ...posture, metrics: [{ ...posture.metrics[0], qualityStatus: 'UNAVAILABLE' }] } }, 'POSTURE_METRIC_VALUE'],
+    ['측정됨인데 값 없음', { posture: { ...posture, metrics: [{ ...posture.metrics[0], value: null }] } }, 'POSTURE_METRIC_VALUE'],
+    ['학습 모델 엔진 표기', { engine: { ...engine, kind: 'AI_MODEL' } }, 'ENGINE_KIND'],
+    ['기하 알고리즘에 모델명', { engine: { ...engine, kind: 'GEOMETRY_ALGORITHM', modelName: 'x', modelVersion: '1' } }, 'NUMERIC_WITH_MODEL'],
+  ])('%s → 거부', (_n, patch, reason) => {
+    expect(validateExecuteResponse({ ...res, ...patch }, expected)).toEqual({ ok: false, reason });
+  });
+
+  it('다른 유형 응답에 posture가 있으면 거부', () => {
+    expect(validateExecuteResponse({ ...good, posture }, { jobId: JOB, attemptId: ATTEMPT, analysisType: 'PIPELINE_CHECK' })).toEqual({ ok: false, reason: 'UNEXPECTED_POSTURE' });
   });
 });

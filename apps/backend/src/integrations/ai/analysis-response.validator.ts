@@ -3,7 +3,7 @@ import { POSE_LANDMARK_COUNT, POSE_MODEL_FILE_VERSION, POSE_MODEL_NAME, POSE_MOD
 const UNITS = new Set(['deg', 'count', 'normalized_coordinate', 'bytes', 'ms']);
 const DEVICES = new Set(['cpu', 'cuda', 'mps']);
 const CODE = /^[A-Z][A-Z0-9_]{1,63}$/;
-const TOP_KEYS = new Set(['schemaVersion', 'requestId', 'jobId', 'attemptId', 'analysisType', 'status', 'source', 'engine', 'metrics', 'qualityFlags', 'warnings', 'execution', 'pose']);
+const TOP_KEYS = new Set(['schemaVersion', 'requestId', 'jobId', 'attemptId', 'analysisType', 'status', 'source', 'engine', 'metrics', 'qualityFlags', 'warnings', 'execution', 'pose', 'posture']);
 const POSE_KEYS = new Set(['inferenceSource', 'modelName', 'modelVariant', 'modelFileVersion', 'modelChecksum', 'sdkVersion', 'frameWidth', 'frameHeight', 'detectedPoseCount', 'normalized', 'world', 'qualityFlags', 'inferenceDurationMs']);
 const POSE_FLAGS = new Set<string>(POSE_QUALITY_FLAGS);
 /** 개발·테스트 진단 유형(환자 데이터 아님) — 결과 출처 SYNTHETIC_TEST */
@@ -15,6 +15,8 @@ export interface ExpectedAttempt {
   jobId: string;
   attemptId: string;
   analysisType: string;
+  /** STEP 09: 좌표 세션 기반 POSTURE_ANALYSIS 작업이면 posture 블록 필수 */
+  postureRequired?: boolean;
 }
 
 type Result = { ok: true; value: AnalysisExecuteResponse } | { ok: false; reason: string };
@@ -49,16 +51,23 @@ export function validateExecuteResponse(data: unknown, expected: ExpectedAttempt
   } else if (data.pose !== undefined && data.pose !== null) {
     return { ok: false, reason: 'UNEXPECTED_POSE' };
   }
+  if (expected.postureRequired) {
+    const reason = validatePosture(data.posture);
+    if (reason) return { ok: false, reason };
+    if (!isObj(data.engine) || data.engine.kind !== 'GEOMETRY_ALGORITHM') return { ok: false, reason: 'ENGINE_KIND' };
+  } else if (data.posture !== undefined && data.posture !== null) {
+    return { ok: false, reason: 'UNEXPECTED_POSTURE' };
+  }
 
   const e = data.engine;
   if (!isObj(e) || !onlyKeys(e, ENGINE_KEYS)) return { ok: false, reason: 'ENGINE_SHAPE' };
   if (!str(e.name, 80) || !str(e.version, 40)) return { ok: false, reason: 'ENGINE_INFO' };
-  if (e.kind !== 'NUMERIC_CHECK' && e.kind !== 'AI_MODEL') return { ok: false, reason: 'ENGINE_KIND' };
+  if (e.kind !== 'NUMERIC_CHECK' && e.kind !== 'AI_MODEL' && e.kind !== 'GEOMETRY_ALGORITHM') return { ok: false, reason: 'ENGINE_KIND' };
   if (typeof e.device !== 'string' || !DEVICES.has(e.device)) return { ok: false, reason: 'ENGINE_DEVICE' };
   for (const k of ['modelName', 'modelVersion'] as const) {
     if (e[k] !== null && !str(e[k], 120)) return { ok: false, reason: 'MODEL_INFO' };
   }
-  if (e.kind === 'NUMERIC_CHECK' && (e.modelName !== null || e.modelVersion !== null)) return { ok: false, reason: 'NUMERIC_WITH_MODEL' };
+  if ((e.kind === 'NUMERIC_CHECK' || e.kind === 'GEOMETRY_ALGORITHM') && (e.modelName !== null || e.modelVersion !== null)) return { ok: false, reason: 'NUMERIC_WITH_MODEL' };
 
   if (!Array.isArray(data.metrics) || data.metrics.length > 200) return { ok: false, reason: 'METRICS' };
   for (const m of data.metrics as unknown[]) {
@@ -110,5 +119,39 @@ function validatePose(p: unknown): string | null {
   }
   if (!Array.isArray(p.qualityFlags) || p.qualityFlags.some((f) => typeof f !== 'string' || !POSE_FLAGS.has(f))) return 'POSE_FLAGS';
   if (!finite(p.inferenceDurationMs) || p.inferenceDurationMs < 0) return 'POSE_DURATION';
+  return null;
+}
+
+const POSTURE_KEYS = new Set([
+  'schemaVersion', 'motionSessionId', 'algorithmVersion', 'metricDefinitionVersion', 'qualityConfigVersion', 'configurationHash', 'inputManifestHash', 'captureProtocolVersion',
+  'captureView', 'facingDirection', 'cameraMirrored', 'coordinateSpace', 'provenance', 'quality', 'metrics', 'frameSeries', 'representativeFrame',
+]);
+const POSTURE_METRIC_KEYS = new Set([
+  'code', 'displayName', 'unit', 'value', 'qualityStatus', 'qualityFlags', 'invalidReasons', 'validSamples', 'invalidSamples', 'coverageRatio', 'mean', 'median', 'min', 'max',
+  'std', 'q1', 'q3', 'iqr', 'mad', 'meanMinusMedian', 'outlierCount', 'outlierCheckApplied', 'medianExcludingOutliers', 'signDefinition', 'metricVersion',
+]);
+const HEX64 = /^[0-9a-f]{64}$/;
+const numOrNull = (v: unknown) => v === null || finite(v);
+
+/** POSTURE_ANALYSIS 결과 검증(점수·진단 필드 거부, 측정 불가는 null, 분석 출처 SERVER_GEOMETRY). 실패 사유 코드 또는 null */
+function validatePosture(p: unknown): string | null {
+  if (!isObj(p) || !onlyKeys(p, POSTURE_KEYS)) return 'POSTURE_SHAPE';
+  if (p.schemaVersion !== '1.0' || p.coordinateSpace !== 'IMAGE_CARTESIAN') return 'POSTURE_SHAPE';
+  if (typeof p.configurationHash !== 'string' || !HEX64.test(p.configurationHash) || typeof p.inputManifestHash !== 'string' || !HEX64.test(p.inputManifestHash)) return 'POSTURE_HASH';
+  for (const k of ['algorithmVersion', 'metricDefinitionVersion', 'qualityConfigVersion', 'captureProtocolVersion'] as const) if (!str(p[k], 40)) return 'POSTURE_VERSION';
+  if (!['FRONT', 'LEFT_SIDE', 'RIGHT_SIDE', 'UNKNOWN'].includes(String(p.captureView))) return 'POSTURE_VIEW';
+  const pv = p.provenance;
+  if (!isObj(pv) || pv.analysisSource !== 'SERVER_GEOMETRY' || !['CLIENT_MODEL', 'SERVER_MODEL', 'SYNTHETIC_TEST'].includes(String(pv.landmarkSource))) return 'POSTURE_PROVENANCE';
+  const q = p.quality;
+  if (!isObj(q) || !['SUFFICIENT_DATA', 'PARTIAL_DATA', 'INSUFFICIENT_DATA'].includes(String(q.status))) return 'POSTURE_QUALITY';
+  if (!Array.isArray(p.metrics) || p.metrics.length > 50) return 'POSTURE_METRICS';
+  for (const m of p.metrics as unknown[]) {
+    if (!isObj(m) || !onlyKeys(m, POSTURE_METRIC_KEYS)) return 'POSTURE_METRIC_SHAPE';
+    if (typeof m.code !== 'string' || !CODE.test(m.code)) return 'POSTURE_METRIC_CODE';
+    if (m.unit !== 'deg' && m.unit !== 'ratio') return 'POSTURE_METRIC_UNIT';
+    if (!['AVAILABLE', 'LIMITED', 'UNAVAILABLE'].includes(String(m.qualityStatus))) return 'POSTURE_METRIC_STATUS';
+    if (!numOrNull(m.value) || (m.qualityStatus === 'UNAVAILABLE') !== (m.value === null)) return 'POSTURE_METRIC_VALUE';
+    for (const k of ['mean', 'median', 'min', 'max', 'std', 'q1', 'q3', 'iqr', 'mad', 'coverageRatio', 'meanMinusMedian', 'medianExcludingOutliers'] as const) if (!numOrNull(m[k])) return 'POSTURE_METRIC_STATS';
+  }
   return null;
 }

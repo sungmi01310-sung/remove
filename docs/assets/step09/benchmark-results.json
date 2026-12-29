@@ -1,0 +1,209 @@
+{
+  "measuredAt": "2026-12-29T20:37:05+0900",
+  "note": "실측(같은 PC 상대 비교). 합성 정적 자세 좌표. MediaPipe 추론 시간은 포함하지 않음(STEP 08 별도). 프레임 Metric 단계는 정면 7개 Metric 기준.",
+  "environment": {
+    "python": "3.11.18",
+    "numpy": "2.4.6",
+    "platform": "Windows-10-10.0.26300-SP0",
+    "processor": "AMD64 Family 25 Model 33 Stepping 2, AuthenticAMD",
+    "repeat": 50
+  },
+  "results": [
+    {
+      "frames": 30,
+      "compressed_bytes": 5543,
+      "decompress_parse": {
+        "mean_ms": 3.5713,
+        "median_ms": 3.4594,
+        "p95_ms": 3.824,
+        "max_ms": 5.5118
+      },
+      "preprocess_validation_temporal": {
+        "mean_ms": 0.1429,
+        "median_ms": 0.1281,
+        "p95_ms": 0.2074,
+        "max_ms": 0.2617
+      },
+      "frame_metrics_numpy_vectorized": {
+        "mean_ms": 0.3638,
+        "median_ms": 0.3449,
+        "p95_ms": 0.4931,
+        "max_ms": 0.679
+      },
+      "frame_metrics_python_loop": {
+        "mean_ms": 4.7917,
+        "median_ms": 4.6636,
+        "p95_ms": 5.1448,
+        "max_ms": 5.3978
+      },
+      "aggregation_statistics": {
+        "mean_ms": 4.9169,
+        "median_ms": 4.5144,
+        "p95_ms": 6.7187,
+        "max_ms": 6.7984
+      },
+      "analyze_total": {
+        "mean_ms": 5.6856,
+        "median_ms": 5.4487,
+        "p95_ms": 6.8753,
+        "max_ms": 7.083
+      },
+      "engine_run_total": {
+        "mean_ms": 9.7276,
+        "median_ms": 9.1318,
+        "p95_ms": 9.8071,
+        "max_ms": 35.869
+      },
+      "engine_throughput_frames_per_s": 3285.2,
+      "engine_peak_memory_kib": 4324.1,
+      "vectorized_equals_loop": true
+    },
+    {
+      "frames": 50,
+      "compressed_bytes": 9351,
+      "decompress_parse": {
+        "mean_ms": 6.449,
+        "median_ms": 5.7823,
+        "p95_ms": 6.6161,
+        "max_ms": 32.0028
+      },
+      "preprocess_validation_temporal": {
+        "mean_ms": 0.1627,
+        "median_ms": 0.1598,
+        "p95_ms": 0.1694,
+        "max_ms": 0.2466
+      },
+      "frame_metrics_numpy_vectorized": {
+        "mean_ms": 0.482,
+        "median_ms": 0.4678,
+        "p95_ms": 0.5347,
+        "max_ms": 0.72
+      },
+      "frame_metrics_python_loop": {
+        "mean_ms": 7.8723,
+        "median_ms": 7.8082,
+        "p95_ms": 8.6705,
+        "max_ms": 9.0303
+      },
+      "aggregation_statistics": {
+        "mean_ms": 4.4687,
+        "median_ms": 4.31,
+        "p95_ms": 5.0285,
+        "max_ms": 5.559
+      },
+      "analyze_total": {
+        "mean_ms": 5.934,
+        "median_ms": 5.7604,
+        "p95_ms": 6.3638,
+        "max_ms": 7.0622
+      },
+      "engine_run_total": {
+        "mean_ms": 12.4581,
+        "median_ms": 11.8676,
+        "p95_ms": 12.8062,
+        "max_ms": 38.4039
+      },
+      "engine_throughput_frames_per_s": 4213.2,
+      "engine_peak_memory_kib": 4373.9,
+      "vectorized_equals_loop": true
+    },
+    {
+      "frames": 100,
+      "compressed_bytes": 18658,
+      "decompress_parse": {
+        "mean_ms": 12.9341,
+        "median_ms": 11.7589,
+        "p95_ms": 13.2032,
+        "max_ms": 40.858
+      },
+      "preprocess_validation_temporal": {
+        "mean_ms": 0.2997,
+        "median_ms": 0.2548,
+        "p95_ms": 0.5682,
+        "max_ms": 0.5968
+      },
+      "frame_metrics_numpy_vectorized": {
+        "mean_ms": 0.806,
+        "median_ms": 0.7901,
+        "p95_ms": 0.8966,
+        "max_ms": 1.0551
+      },
+      "frame_metrics_python_loop": {
+        "mean_ms": 16.3029,
+        "median_ms": 16.1666,
+        "p95_ms": 17.2857,
+        "max_ms": 18.651
+      },
+      "aggregation_statistics": {
+        "mean_ms": 4.4926,
+        "median_ms": 4.3918,
+        "p95_ms": 5.0678,
+        "max_ms": 5.313
+      },
+      "analyze_total": {
+        "mean_ms": 6.6689,
+        "median_ms": 6.5535,
+        "p95_ms": 7.1464,
+        "max_ms": 7.8693
+      },
+      "engine_run_total": {
+        "mean_ms": 20.6662,
+        "median_ms": 18.7587,
+        "p95_ms": 45.6446,
+        "max_ms": 49.7392
+      },
+      "engine_throughput_frames_per_s": 5330.9,
+      "engine_peak_memory_kib": 4478.5,
+      "vectorized_equals_loop": true
+    },
+    {
+      "frames": 300,
+      "compressed_bytes": 55333,
+      "decompress_parse": {
+        "mean_ms": 39.8042,
+        "median_ms": 35.6522,
+        "p95_ms": 65.0826,
+        "max_ms": 67.6769
+      },
+      "preprocess_validation_temporal": {
+        "mean_ms": 0.6325,
+        "median_ms": 0.6024,
+        "p95_ms": 0.7865,
+        "max_ms": 1.1001
+      },
+      "frame_metrics_numpy_vectorized": {
+        "mean_ms": 2.1559,
+        "median_ms": 2.0697,
+        "p95_ms": 2.6102,
+        "max_ms": 2.9604
+      },
+      "frame_metrics_python_loop": {
+        "mean_ms": 47.934,
+        "median_ms": 47.7353,
+        "p95_ms": 49.1729,
+        "max_ms": 51.5908
+      },
+      "aggregation_statistics": {
+        "mean_ms": 5.1409,
+        "median_ms": 4.3435,
+        "p95_ms": 5.4878,
+        "max_ms": 34.7872
+      },
+      "analyze_total": {
+        "mean_ms": 9.7523,
+        "median_ms": 9.689,
+        "p95_ms": 10.5013,
+        "max_ms": 10.8164
+      },
+      "engine_run_total": {
+        "mean_ms": 51.1598,
+        "median_ms": 46.2432,
+        "p95_ms": 76.7599,
+        "max_ms": 82.6095
+      },
+      "engine_throughput_frames_per_s": 6487.4,
+      "engine_peak_memory_kib": 5019.4,
+      "vectorized_equals_loop": true
+    }
+  ]
+}

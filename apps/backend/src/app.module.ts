@@ -32,6 +32,7 @@ import { FilesModule } from './files/files.module.js';
 import { MetricsModule } from './metrics/metrics.module.js';
 import { StorageModule } from './storage/storage.module.js';
 import { PoseSessionsModule } from './pose-sessions/pose-sessions.module.js';
+import { PostureResultsModule } from './posture-results/posture-results.module.js';
 
 @Module({
   imports: [
@@ -67,6 +68,8 @@ import { PoseSessionsModule } from './pose-sessions/pose-sessions.module.js';
     FilesModule,
     // STEP 08 실시간 Pose 좌표 기록
     PoseSessionsModule,
+    // STEP 09 자세 측정 결과(검토·공개·비교)
+    PostureResultsModule,
   ],
   providers: [
     { provide: APP_FILTER, useClass: AllExceptionsFilter },

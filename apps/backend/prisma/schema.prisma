@@ -503,6 +503,9 @@ enum AuditAction {
   POSE_SESSION_CANCELLED
   POSE_SESSION_FAILED
   POSE_DATA_VIEWED
+  // ── STEP 09 자세 측정 결과 검토·공개 ──
+  POSTURE_RESULT_REVIEWED
+  POSTURE_RESULT_PUBLISHED
 
   @@map("audit_action")
 }
@@ -747,6 +750,8 @@ model Organization {
   analysisResults        AnalysisResult[]
   pipelineCheckResults   PipelineCheckResult[]
   serverPoseResults      ServerPoseResult[]
+  analysisResultReviews  AnalysisResultReview[]
+  analysisResultPublications AnalysisResultPublication[]
   outboxEvents           OutboxEvent[]
   aiReports              AIReport[]
   rehabSchedules         RehabSchedule[]
@@ -787,6 +792,8 @@ model Membership {
   authSessions            AuthSession[]
   assignedCareAssignments CareAssignment[] @relation("CareAssignmentAssignedBy")
   endedCareAssignments    CareAssignment[] @relation("CareAssignmentEndedBy")
+  analysisResultReviews   AnalysisResultReview[]
+  analysisResultPublications AnalysisResultPublication[]
 
   @@unique([organizationId, userId])
   /// AuthSession이 (membership, user)를 함께 참조해 다른 사용자의 Membership으로 세션을 만들 수 없게 한다.
@@ -1301,6 +1308,14 @@ model MotionSession {
   /// 기록 임대 만료: 이 시각까지 배치가 오지 않으면 정리 배치가 FAILED(EXPIRED)로 종료
   expiresAt                 DateTime?            @map("expires_at") @db.Timestamptz(3)
   failureReason             String?              @map("failure_reason") @db.VarChar(64)
+  // ── STEP 09 촬영 프로토콜(사용자가 선택한 값 — 자동으로 FRONT/SIDE를 가정하지 않음) ──
+  /// FRONT | LEFT_SIDE | RIGHT_SIDE | UNKNOWN
+  captureView               String?              @map("capture_view") @db.VarChar(16)
+  /// 측면 촬영에서 대상자가 바라보는 영상 방향: IMAGE_LEFT | IMAGE_RIGHT | UNKNOWN
+  facingDirection           String?              @map("facing_direction") @db.VarChar(12)
+  captureProtocolVersion    String?              @map("capture_protocol_version") @db.VarChar(10)
+  /// 화면 미러 표시 여부(측정 좌표는 원본 영상 기준 — 표시 정보로만 보존)
+  cameraMirrored            Boolean?             @map("camera_mirrored")
 
   exerciseSession  ExerciseSession?       @relation(fields: [organizationId, exerciseSessionId], references: [organizationId, id], onDelete: Restrict)
   rehabPlanVersion RehabPlanVersion?      @relation(fields: [organizationId, rehabPlanVersionId], references: [organizationId, id], onDelete: Restrict)
@@ -1314,6 +1329,7 @@ model MotionSession {
   repetitions      MotionRepetition[]
   seriesArtifacts  MotionSeriesArtifact[]
   aiJobs           AIJob[]
+  analysisResults  AnalysisResult[]
 
   @@unique([organizationId, id])
   @@unique([organizationId, idempotencyKey])
@@ -1838,8 +1854,24 @@ model AnalysisResult {
   totalProcessingDurationMs Int                  @map("total_processing_duration_ms")
   reviewStatus              AnalysisReviewStatus @default(NOT_REVIEWED) @map("review_status")
   createdAt                 DateTime             @default(now()) @map("created_at") @db.Timestamptz(3)
+  // ── STEP 09 자세 측정(POSTURE_ANALYSIS) — 결과는 불변. 검토·공개는 별도 이력 테이블 ──
+  motionSessionId           String?              @map("motion_session_id") @db.Uuid
+  algorithmVersion          String?              @map("algorithm_version") @db.VarChar(40)
+  metricDefinitionVersion   String?              @map("metric_definition_version") @db.VarChar(40)
+  qualityConfigVersion      String?              @map("quality_config_version") @db.VarChar(40)
+  captureProtocolVersion    String?              @map("capture_protocol_version") @db.VarChar(10)
+  captureView               String?              @map("capture_view") @db.VarChar(16)
+  /// SUFFICIENT_DATA | PARTIAL_DATA | INSUFFICIENT_DATA (기술적 데이터 충분성 — 의료 판정 아님)
+  qualityStatus             String?              @map("quality_status") @db.VarChar(24)
+  inputManifestHash         String?              @map("input_manifest_hash") @db.Char(64)
+  configurationHash         String?              @map("configuration_hash") @db.Char(64)
+  /// 엔진 결과 원문(PostureAnalysisOutput, camelCase)
+  details                   Json?
 
   organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  motionSession  MotionSession? @relation(fields: [organizationId, motionSessionId], references: [organizationId, id], onDelete: Restrict)
+  reviews        AnalysisResultReview[]
+  publication    AnalysisResultPublication?
   aiJob          AIJob        @relation(fields: [organizationId, aiJobId], references: [organizationId, id], onDelete: Cascade)
   execution      AIExecution  @relation(fields: [organizationId, executionId], references: [organizationId, id], onDelete: Restrict)
   patient        Patient      @relation(fields: [organizationId, patientId], references: [organizationId, id], onDelete: Restrict)
@@ -1848,8 +1880,47 @@ model AnalysisResult {
   /// 작업당 결과 하나, 시도당 결과 하나 (중복 저장 방지)
   @@unique([organizationId, aiJobId])
   @@unique([organizationId, executionId])
+  @@unique([organizationId, id])
   @@index([organizationId, patientId, createdAt])
+  @@index([organizationId, patientId, analysisType, createdAt])
+  @@index([organizationId, motionSessionId])
   @@map("analysis_results")
+}
+
+/// STEP 09: 분석 결과 치료사 검토 이력(추가만, 수정·삭제 불가). 원본 알고리즘 출력은 바꾸지 않는다.
+/// 검토 완료는 임상적 유효성 인증이 아니다.
+model AnalysisResultReview {
+  id                   String               @id @default(uuid(7)) @db.Uuid
+  organizationId       String               @map("organization_id") @db.Uuid
+  analysisResultId     String               @map("analysis_result_id") @db.Uuid
+  reviewerMembershipId String               @map("reviewer_membership_id") @db.Uuid
+  /// REVIEWED | REJECTED
+  decision             AnalysisReviewStatus
+  note                 String?              @db.VarChar(2000)
+  createdAt            DateTime             @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  organization   Organization   @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  analysisResult AnalysisResult @relation(fields: [organizationId, analysisResultId], references: [organizationId, id], onDelete: Restrict)
+  reviewer       Membership     @relation(fields: [reviewerMembershipId], references: [id], onDelete: Restrict)
+
+  @@index([organizationId, analysisResultId, createdAt])
+  @@map("analysis_result_reviews")
+}
+
+/// STEP 09: 환자 공개 기록(결과당 1건, 수정 불가). 공개 전에는 환자에게 결과를 반환하지 않는다.
+model AnalysisResultPublication {
+  id                      String   @id @default(uuid(7)) @db.Uuid
+  organizationId          String   @map("organization_id") @db.Uuid
+  analysisResultId        String   @map("analysis_result_id") @db.Uuid
+  publishedByMembershipId String   @map("published_by_membership_id") @db.Uuid
+  publishedAt             DateTime @default(now()) @map("published_at") @db.Timestamptz(3)
+
+  organization   Organization   @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  analysisResult AnalysisResult @relation(fields: [organizationId, analysisResultId], references: [organizationId, id], onDelete: Restrict)
+  publishedBy    Membership     @relation(fields: [publishedByMembershipId], references: [id], onDelete: Restrict)
+
+  @@unique([organizationId, analysisResultId])
+  @@map("analysis_result_publications")
 }
 
 /// STEP 07: 개발·테스트 전용 파이프라인 점검(PIPELINE_CHECK) 결과. 환자와 연결되지 않으며 환자 분석 결과·재활 경과에 포함하지 않는다.

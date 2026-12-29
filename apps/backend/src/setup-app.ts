@@ -87,6 +87,8 @@ export function setupApp(app: INestApplication, logger: LoggerService) {
         .addTag('AI Development', '개발·테스트 전용 PIPELINE_CHECK(production 비활성, 환자 데이터 없음)')
         // ── STEP 08 실시간 Pose 좌표 기록 ──
         .addTag('Pose Sessions', '브라우저 MediaPipe 추론 좌표 배치 저장(원본 영상 미전송) — 동의 3종·모델 체크섬 확인·batchId 멱등')
+        // ── STEP 09 자세 측정 ──
+        .addTag('Posture Results', '좌표 기반 기하 자세 측정 결과 — 치료사 검토·환자 공개·과거 비교(진단·점수 없음)')
         .addTag('Files', '서명 URL 업로드 → 서버 검증(크기·SHA-256·형식) → 서버 경유 다운로드')
         .build(),
     );

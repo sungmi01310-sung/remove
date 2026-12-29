@@ -52,6 +52,8 @@ class Settings(BaseSettings):
     # 모델 파일 위치(scripts/setup-pose-models.mjs가 내려받음). 상대 경로는 apps/ai-server 기준.
     pose_model_dir: str = Field(default="models/pose", alias="AI_POSE_MODEL_DIR")
     pose_model_variant: Literal["LITE", "FULL", "HEAVY"] = Field(default="FULL", alias="AI_POSE_MODEL_VARIANT")
+    # STEP 09 자세 기하 측정 엔진(학습 모델 없음, 환자 좌표 분석). 기본 활성
+    posture_analysis_enabled: bool = Field(default=True, alias="AI_POSTURE_ANALYSIS_ENABLED")
     max_pose_image_pixels: int = Field(default=4096 * 4096, ge=64 * 64, alias="AI_POSE_MAX_IMAGE_PIXELS")
 
     # ── Object Storage (S3 호환: MinIO/RustFS) ─

@@ -8,6 +8,7 @@
 import type { Uuid } from './common.js';
 import type { AnalysisResultSource } from './enums.js';
 import type { PoseLandmarkTuple, PoseModelVariant, PoseQualityFlag } from './pose.js';
+import type { PoseChunkRef, PoseModelInfo, PostureAnalysisInput, PostureAnalysisOutput, PostureFrameSeries, PostureMetricResult, PostureProvenance, PostureQuality, PostureRepresentativeFrame } from './posture.js';
 
 export const ANALYSIS_SCHEMA_VERSION = '1.0';
 
@@ -23,7 +24,7 @@ export const AI_ENGINE_ANALYSIS_TYPES = [
   'POSE_ESTIMATION',
 ] as const;
 export type AiEngineAnalysisType = (typeof AI_ENGINE_ANALYSIS_TYPES)[number];
-export type AnalysisEngineKind = 'NUMERIC_CHECK' | 'AI_MODEL';
+export type AnalysisEngineKind = 'NUMERIC_CHECK' | 'AI_MODEL' | 'GEOMETRY_ALGORITHM';
 export type PipelineMetricUnit = 'deg' | 'count' | 'normalized_coordinate' | 'bytes' | 'ms';
 export type SimulationMode = 'NONE' | 'DELAY' | 'TRANSIENT_ERROR' | 'PERMANENT_ERROR';
 
@@ -60,6 +61,8 @@ export interface AnalysisExecuteRequest {
   inputFile?: InputFileRef | null;
   /** 개발·테스트 전용. production에서는 NONE 외 값 거부 */
   options?: ExecutionOptions | null;
+  /** POSTURE_ANALYSIS 전용(STEP 09) */
+  postureInput?: PostureAnalysisInput | null;
 }
 
 export interface AnalysisMetric {
@@ -116,6 +119,8 @@ export interface AnalysisExecuteResponse {
   execution: ExecutionInfo;
   /** POSE_ESTIMATION 전용 */
   pose?: PoseEstimationOutput | null;
+  /** POSTURE_ANALYSIS 전용(STEP 09) */
+  posture?: PostureAnalysisOutput | null;
 }
 
 export interface Capability {
@@ -148,15 +153,35 @@ type Keys<T> = readonly (keyof T)[];
 /** 스키마 properties 와의 일치 검사용 키 목록 (tests/ai-contract.test.ts) */
 export const ANALYSIS_CONTRACT_KEYS = {
   AnalysisExecuteRequest: [
-    'schemaVersion', 'requestId', 'jobId', 'attemptId', 'attemptNumber', 'organizationId', 'analysisType', 'input', 'inputFile', 'options',
+    'schemaVersion', 'requestId', 'jobId', 'attemptId', 'attemptNumber', 'organizationId', 'analysisType', 'input', 'inputFile', 'options', 'postureInput',
   ] satisfies Keys<AnalysisExecuteRequest>,
   AnalysisExecuteResponse: [
-    'schemaVersion', 'requestId', 'jobId', 'attemptId', 'analysisType', 'status', 'source', 'engine', 'metrics', 'qualityFlags', 'warnings', 'execution', 'pose',
+    'schemaVersion', 'requestId', 'jobId', 'attemptId', 'analysisType', 'status', 'source', 'engine', 'metrics', 'qualityFlags', 'warnings', 'execution', 'pose', 'posture',
   ] satisfies Keys<AnalysisExecuteResponse>,
   PoseEstimationOutput: [
     'inferenceSource', 'modelName', 'modelVariant', 'modelFileVersion', 'modelChecksum', 'sdkVersion', 'frameWidth', 'frameHeight',
     'detectedPoseCount', 'normalized', 'world', 'qualityFlags', 'inferenceDurationMs',
   ] satisfies Keys<PoseEstimationOutput>,
+  PostureAnalysisInput: [
+    'motionSessionId', 'captureView', 'facingDirection', 'cameraMirrored', 'captureProtocolVersion', 'algorithmVersion', 'landmarkSource', 'coordinateSchemaVersion', 'poseModel', 'chunks',
+  ] satisfies Keys<PostureAnalysisInput>,
+  PostureAnalysisOutput: [
+    'schemaVersion', 'motionSessionId', 'algorithmVersion', 'metricDefinitionVersion', 'qualityConfigVersion', 'configurationHash', 'inputManifestHash', 'captureProtocolVersion',
+    'captureView', 'facingDirection', 'cameraMirrored', 'coordinateSpace', 'provenance', 'quality', 'metrics', 'frameSeries', 'representativeFrame',
+  ] satisfies Keys<PostureAnalysisOutput>,
+  PoseChunkRef: ['bucket', 'key', 'sizeBytes', 'sha256', 'sequenceNumber'] satisfies Keys<PoseChunkRef>,
+  PoseModelInfo: ['name', 'variant', 'version', 'checksum', 'sdkVersion'] satisfies Keys<PoseModelInfo>,
+  PostureProvenance: ['landmarkSource', 'analysisSource', 'poseModelName', 'poseModelVariant', 'poseModelVersion', 'poseModelChecksum', 'coordinateSchemaVersion'] satisfies Keys<PostureProvenance>,
+  PostureQuality: [
+    'status', 'totalFrames', 'usableTimestampFrames', 'analysisWindowFrames', 'detectedFramesInWindow', 'framesWithAnyValidMetric', 'duplicateTimestampFrames', 'gapCount',
+    'maxIntervalMs', 'medianIntervalMs', 'observedFps', 'recordingDurationMs', 'analysisWindowStartMs', 'analysisWindowEndMs', 'warmupApplied', 'segmentCount', 'visibilityProvided', 'qualityFlags',
+  ] satisfies Keys<PostureQuality>,
+  PostureMetricResult: [
+    'code', 'displayName', 'unit', 'value', 'qualityStatus', 'qualityFlags', 'invalidReasons', 'validSamples', 'invalidSamples', 'coverageRatio', 'mean', 'median', 'min', 'max',
+    'std', 'q1', 'q3', 'iqr', 'mad', 'meanMinusMedian', 'outlierCount', 'outlierCheckApplied', 'medianExcludingOutliers', 'signDefinition', 'metricVersion',
+  ] satisfies Keys<PostureMetricResult>,
+  PostureFrameSeries: ['relativeTimeMs', 'inAnalysisWindow', 'values', 'downsampled'] satisfies Keys<PostureFrameSeries>,
+  PostureRepresentativeFrame: ['frameIndex', 'relativeTimeMs', 'frameWidth', 'frameHeight', 'landmarks', 'metricValues'] satisfies Keys<PostureRepresentativeFrame>,
   CapabilitiesResponse: ['schemaVersion', 'service', 'version', 'device', 'maxConcurrentExecutions', 'capabilities'] satisfies Keys<CapabilitiesResponse>,
   PipelineCheckInput: ['points'] satisfies Keys<PipelineCheckInput>,
   InputFileRef: ['bucket', 'key', 'sizeBytes', 'sha256', 'mimeType'] satisfies Keys<InputFileRef>,

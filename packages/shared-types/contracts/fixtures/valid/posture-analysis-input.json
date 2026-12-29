@@ -1,0 +1,37 @@
+{
+  "model": "PostureAnalysisInput",
+  "description": "POSTURE_ANALYSIS 입력(합성 예시) — 저장된 좌표 chunk 참조(키·크기·SHA-256)와 촬영 메타데이터. 좌표·측정값을 담지 않는다.",
+  "payload": {
+    "motionSessionId": "01940000-0000-7000-8000-0000000000aa",
+    "captureView": "FRONT",
+    "facingDirection": "UNKNOWN",
+    "cameraMirrored": true,
+    "captureProtocolVersion": "1.0",
+    "algorithmVersion": "1.0.0",
+    "landmarkSource": "CLIENT_MODEL",
+    "coordinateSchemaVersion": "1.0",
+    "poseModel": {
+      "name": "mediapipe-pose-landmarker",
+      "variant": "FULL",
+      "version": "float16/1",
+      "checksum": "5134a3aad27a58b93da0088d431f366da362b44e3ccfbe3462b3827a839011b1",
+      "sdkVersion": "1.5.0"
+    },
+    "chunks": [
+      {
+        "bucket": "remove-private",
+        "key": "organizations/01940000-0000-7000-8000-0000000000c1/motion-sessions/01940000-0000-7000-8000-0000000000aa/chunks/000001-3042f01b-5514-49fe-a5a2-389226a88c93-0a8a64147357.json.gz",
+        "sizeBytes": 5489,
+        "sha256": "0a8a6414735753e2effb450d91245dd6e1b1e54d0df54828576741db41685262",
+        "sequenceNumber": 1
+      },
+      {
+        "bucket": "remove-private",
+        "key": "organizations/01940000-0000-7000-8000-0000000000c1/motion-sessions/01940000-0000-7000-8000-0000000000aa/chunks/000002-c64ba0e7-ba88-4c2f-b6e0-514f9346c277-a0ba7e759e27.json.gz",
+        "sizeBytes": 2044,
+        "sha256": "a0ba7e759e27a21d1081ee0e7c7e18afda7545ba015dc5cbd30cde2ac6c84251",
+        "sequenceNumber": 2
+      }
+    ]
+  }
+}

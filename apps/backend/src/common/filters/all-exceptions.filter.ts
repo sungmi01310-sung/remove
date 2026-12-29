@@ -78,6 +78,9 @@ const DEFAULT_MESSAGES: Record<ErrorCode, string> = {
   POSE_BATCH_OUT_OF_ORDER: '좌표 배치 순서가 올바르지 않습니다.',
   POSE_BATCHES_INCOMPLETE: '아직 저장되지 않은 좌표 배치가 있습니다.',
   POSE_MODEL_UNVERIFIED: '확인되지 않은 모델 정보입니다.',
+  POSTURE_SESSION_NOT_ANALYZABLE: '자세 분석에 사용할 수 없는 기록입니다.',
+  POSTURE_REVIEW_REQUIRED: '치료사 검토가 끝난 결과만 공개할 수 있습니다.',
+  POSTURE_ALREADY_PUBLISHED: '이미 공개된 결과입니다.',
 };
 
 /**

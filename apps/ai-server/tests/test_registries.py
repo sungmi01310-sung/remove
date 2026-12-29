@@ -14,7 +14,9 @@ from app.schemas.internal import PipelineCheckInput
 def test_build_registry_registers_only_implemented_engine() -> None:
     reg = build_registry(Settings())
     assert reg.get("PIPELINE_CHECK") is not None
-    for t in ("POSTURE_ANALYSIS", "GAIT_ANALYSIS", "TRANSCRIPTION"):
+    # STEP 09: POSTURE_ANALYSIS 구현(기하 알고리즘) — 등록·실행 가능
+    assert reg.status("POSTURE_ANALYSIS")[1] is True
+    for t in ("GAIT_ANALYSIS", "TRANSCRIPTION", "MOTION_ANALYSIS"):
         engine, ok, reason = reg.status(t)
         assert engine is None and ok is False and reason == "NOT_IMPLEMENTED"
 

@@ -224,6 +224,17 @@
           "title": "Organizationid",
           "type": "string"
         },
+        "postureInput": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PostureAnalysisInput"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
         "requestId": {
           "anyOf": [
             {
@@ -299,6 +310,17 @@
           "anyOf": [
             {
               "$ref": "#/$defs/PoseEstimationOutput"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "posture": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PostureAnalysisOutput"
             },
             {
               "type": "null"
@@ -462,7 +484,8 @@
             {
               "enum": [
                 "NUMERIC_CHECK",
-                "AI_MODEL"
+                "AI_MODEL",
+                "GEOMETRY_ALGORITHM"
               ],
               "type": "string"
             },
@@ -552,7 +575,8 @@
         "kind": {
           "enum": [
             "NUMERIC_CHECK",
-            "AI_MODEL"
+            "AI_MODEL",
+            "GEOMETRY_ALGORITHM"
           ],
           "title": "Kind",
           "type": "string"
@@ -1215,6 +1239,48 @@
       "title": "PipelineCheckInput",
       "type": "object"
     },
+    "PoseChunkRef": {
+      "additionalProperties": false,
+      "properties": {
+        "bucket": {
+          "pattern": "^[a-z0-9][a-z0-9.-]{1,61}[a-z0-9]$",
+          "title": "Bucket",
+          "type": "string"
+        },
+        "key": {
+          "maxLength": 200,
+          "pattern": "^organizations/[0-9a-f-]{36}/motion-sessions/[0-9a-f-]{36}/chunks/[0-9]{6}-[0-9a-f-]{36}-[0-9a-f]{12}\\.json\\.gz$",
+          "title": "Key",
+          "type": "string"
+        },
+        "sequenceNumber": {
+          "maximum": 1000000,
+          "minimum": 1,
+          "title": "Sequencenumber",
+          "type": "integer"
+        },
+        "sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Sha256",
+          "type": "string"
+        },
+        "sizeBytes": {
+          "maximum": 16777216,
+          "minimum": 1,
+          "title": "Sizebytes",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "bucket",
+        "key",
+        "sizeBytes",
+        "sha256",
+        "sequenceNumber"
+      ],
+      "title": "PoseChunkRef",
+      "type": "object"
+    },
     "PoseEstimationOutput": {
       "additionalProperties": false,
       "description": "서버 MediaPipe Pose Landmarker(IMAGE 모드)가 실제로 계산한 좌표.\n\n미검출이면 좌표는 null(이전 값으로 채우지 않음).",
@@ -1502,6 +1568,276 @@
       "title": "PoseFrame",
       "type": "object"
     },
+    "PoseModelInfo": {
+      "additionalProperties": false,
+      "properties": {
+        "checksum": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Checksum",
+          "type": "string"
+        },
+        "name": {
+          "maxLength": 80,
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        },
+        "sdkVersion": {
+          "maxLength": 40,
+          "minLength": 1,
+          "title": "Sdkversion",
+          "type": "string"
+        },
+        "variant": {
+          "enum": [
+            "LITE",
+            "FULL",
+            "HEAVY"
+          ],
+          "title": "Variant",
+          "type": "string"
+        },
+        "version": {
+          "maxLength": 40,
+          "minLength": 1,
+          "title": "Version",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "variant",
+        "version",
+        "checksum",
+        "sdkVersion"
+      ],
+      "title": "PoseModelInfo",
+      "type": "object"
+    },
+    "PostureAnalysisInput": {
+      "additionalProperties": false,
+      "properties": {
+        "algorithmVersion": {
+          "maxLength": 40,
+          "minLength": 1,
+          "title": "Algorithmversion",
+          "type": "string"
+        },
+        "cameraMirrored": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Cameramirrored"
+        },
+        "captureProtocolVersion": {
+          "maxLength": 40,
+          "minLength": 1,
+          "title": "Captureprotocolversion",
+          "type": "string"
+        },
+        "captureView": {
+          "enum": [
+            "FRONT",
+            "LEFT_SIDE",
+            "RIGHT_SIDE",
+            "UNKNOWN"
+          ],
+          "title": "Captureview",
+          "type": "string"
+        },
+        "chunks": {
+          "items": {
+            "$ref": "#/$defs/PoseChunkRef"
+          },
+          "maxItems": 1000,
+          "minItems": 1,
+          "title": "Chunks",
+          "type": "array"
+        },
+        "coordinateSchemaVersion": {
+          "maxLength": 40,
+          "minLength": 1,
+          "title": "Coordinateschemaversion",
+          "type": "string"
+        },
+        "facingDirection": {
+          "enum": [
+            "IMAGE_LEFT",
+            "IMAGE_RIGHT",
+            "UNKNOWN"
+          ],
+          "title": "Facingdirection",
+          "type": "string"
+        },
+        "landmarkSource": {
+          "enum": [
+            "CLIENT_MODEL",
+            "SERVER_MODEL",
+            "SYNTHETIC_TEST"
+          ],
+          "title": "Landmarksource",
+          "type": "string"
+        },
+        "motionSessionId": {
+          "format": "uuid",
+          "title": "Motionsessionid",
+          "type": "string"
+        },
+        "poseModel": {
+          "$ref": "#/$defs/PoseModelInfo"
+        }
+      },
+      "required": [
+        "motionSessionId",
+        "captureView",
+        "facingDirection",
+        "cameraMirrored",
+        "captureProtocolVersion",
+        "algorithmVersion",
+        "landmarkSource",
+        "coordinateSchemaVersion",
+        "poseModel",
+        "chunks"
+      ],
+      "title": "PostureAnalysisInput",
+      "type": "object"
+    },
+    "PostureAnalysisOutput": {
+      "additionalProperties": false,
+      "properties": {
+        "algorithmVersion": {
+          "maxLength": 40,
+          "minLength": 1,
+          "title": "Algorithmversion",
+          "type": "string"
+        },
+        "cameraMirrored": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Cameramirrored"
+        },
+        "captureProtocolVersion": {
+          "maxLength": 40,
+          "minLength": 1,
+          "title": "Captureprotocolversion",
+          "type": "string"
+        },
+        "captureView": {
+          "enum": [
+            "FRONT",
+            "LEFT_SIDE",
+            "RIGHT_SIDE",
+            "UNKNOWN"
+          ],
+          "title": "Captureview",
+          "type": "string"
+        },
+        "configurationHash": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Configurationhash",
+          "type": "string"
+        },
+        "coordinateSpace": {
+          "const": "IMAGE_CARTESIAN",
+          "title": "Coordinatespace",
+          "type": "string"
+        },
+        "facingDirection": {
+          "enum": [
+            "IMAGE_LEFT",
+            "IMAGE_RIGHT",
+            "UNKNOWN"
+          ],
+          "title": "Facingdirection",
+          "type": "string"
+        },
+        "frameSeries": {
+          "$ref": "#/$defs/PostureFrameSeries"
+        },
+        "inputManifestHash": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Inputmanifesthash",
+          "type": "string"
+        },
+        "metricDefinitionVersion": {
+          "maxLength": 40,
+          "minLength": 1,
+          "title": "Metricdefinitionversion",
+          "type": "string"
+        },
+        "metrics": {
+          "items": {
+            "$ref": "#/$defs/PostureMetricResult"
+          },
+          "title": "Metrics",
+          "type": "array"
+        },
+        "motionSessionId": {
+          "format": "uuid",
+          "title": "Motionsessionid",
+          "type": "string"
+        },
+        "provenance": {
+          "$ref": "#/$defs/PostureProvenance"
+        },
+        "quality": {
+          "$ref": "#/$defs/PostureQuality"
+        },
+        "qualityConfigVersion": {
+          "maxLength": 40,
+          "minLength": 1,
+          "title": "Qualityconfigversion",
+          "type": "string"
+        },
+        "representativeFrame": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PostureRepresentativeFrame"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "schemaVersion": {
+          "const": "1.0",
+          "title": "Schemaversion",
+          "type": "string"
+        }
+      },
+      "required": [
+        "schemaVersion",
+        "motionSessionId",
+        "algorithmVersion",
+        "metricDefinitionVersion",
+        "qualityConfigVersion",
+        "configurationHash",
+        "inputManifestHash",
+        "captureProtocolVersion",
+        "captureView",
+        "facingDirection",
+        "cameraMirrored",
+        "coordinateSpace",
+        "provenance",
+        "quality",
+        "metrics",
+        "frameSeries",
+        "representativeFrame"
+      ],
+      "title": "PostureAnalysisOutput",
+      "type": "object"
+    },
     "PostureAnalysisRequest": {
       "additionalProperties": false,
       "properties": {
@@ -1621,6 +1957,588 @@
         "processingTimeMs"
       ],
       "title": "PostureAnalysisResult",
+      "type": "object"
+    },
+    "PostureFrameSeries": {
+      "additionalProperties": false,
+      "properties": {
+        "downsampled": {
+          "title": "Downsampled",
+          "type": "boolean"
+        },
+        "inAnalysisWindow": {
+          "items": {
+            "type": "boolean"
+          },
+          "title": "Inanalysiswindow",
+          "type": "array"
+        },
+        "relativeTimeMs": {
+          "items": {
+            "type": "number"
+          },
+          "title": "Relativetimems",
+          "type": "array"
+        },
+        "values": {
+          "additionalProperties": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "type": "array"
+          },
+          "title": "Values",
+          "type": "object"
+        }
+      },
+      "required": [
+        "relativeTimeMs",
+        "inAnalysisWindow",
+        "values",
+        "downsampled"
+      ],
+      "title": "PostureFrameSeries",
+      "type": "object"
+    },
+    "PostureMetricResult": {
+      "additionalProperties": false,
+      "properties": {
+        "code": {
+          "pattern": "^[A-Z][A-Z0-9_]{1,63}$",
+          "title": "Code",
+          "type": "string"
+        },
+        "coverageRatio": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Coverageratio"
+        },
+        "displayName": {
+          "maxLength": 80,
+          "title": "Displayname",
+          "type": "string"
+        },
+        "invalidReasons": {
+          "additionalProperties": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "title": "Invalidreasons",
+          "type": "object"
+        },
+        "invalidSamples": {
+          "minimum": 0,
+          "title": "Invalidsamples",
+          "type": "integer"
+        },
+        "iqr": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Iqr"
+        },
+        "mad": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Mad"
+        },
+        "max": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Max"
+        },
+        "mean": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Mean"
+        },
+        "meanMinusMedian": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Meanminusmedian"
+        },
+        "median": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Median"
+        },
+        "medianExcludingOutliers": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Medianexcludingoutliers"
+        },
+        "metricVersion": {
+          "maxLength": 40,
+          "minLength": 1,
+          "title": "Metricversion",
+          "type": "string"
+        },
+        "min": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Min"
+        },
+        "outlierCheckApplied": {
+          "title": "Outliercheckapplied",
+          "type": "boolean"
+        },
+        "outlierCount": {
+          "minimum": 0,
+          "title": "Outliercount",
+          "type": "integer"
+        },
+        "q1": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Q1"
+        },
+        "q3": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Q3"
+        },
+        "qualityFlags": {
+          "items": {
+            "pattern": "^[A-Z][A-Z0-9_]{1,63}$",
+            "type": "string"
+          },
+          "title": "Qualityflags",
+          "type": "array"
+        },
+        "qualityStatus": {
+          "enum": [
+            "AVAILABLE",
+            "LIMITED",
+            "UNAVAILABLE"
+          ],
+          "title": "Qualitystatus",
+          "type": "string"
+        },
+        "signDefinition": {
+          "maxLength": 120,
+          "title": "Signdefinition",
+          "type": "string"
+        },
+        "std": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Std"
+        },
+        "unit": {
+          "enum": [
+            "deg",
+            "ratio"
+          ],
+          "title": "Unit",
+          "type": "string"
+        },
+        "validSamples": {
+          "minimum": 0,
+          "title": "Validsamples",
+          "type": "integer"
+        },
+        "value": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Value"
+        }
+      },
+      "required": [
+        "code",
+        "displayName",
+        "unit",
+        "value",
+        "qualityStatus",
+        "qualityFlags",
+        "invalidReasons",
+        "validSamples",
+        "invalidSamples",
+        "coverageRatio",
+        "mean",
+        "median",
+        "min",
+        "max",
+        "std",
+        "q1",
+        "q3",
+        "iqr",
+        "mad",
+        "meanMinusMedian",
+        "outlierCount",
+        "outlierCheckApplied",
+        "medianExcludingOutliers",
+        "signDefinition",
+        "metricVersion"
+      ],
+      "title": "PostureMetricResult",
+      "type": "object"
+    },
+    "PostureProvenance": {
+      "additionalProperties": false,
+      "properties": {
+        "analysisSource": {
+          "const": "SERVER_GEOMETRY",
+          "title": "Analysissource",
+          "type": "string"
+        },
+        "coordinateSchemaVersion": {
+          "maxLength": 40,
+          "minLength": 1,
+          "title": "Coordinateschemaversion",
+          "type": "string"
+        },
+        "landmarkSource": {
+          "enum": [
+            "CLIENT_MODEL",
+            "SERVER_MODEL",
+            "SYNTHETIC_TEST"
+          ],
+          "title": "Landmarksource",
+          "type": "string"
+        },
+        "poseModelChecksum": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Posemodelchecksum",
+          "type": "string"
+        },
+        "poseModelName": {
+          "title": "Posemodelname",
+          "type": "string"
+        },
+        "poseModelVariant": {
+          "enum": [
+            "LITE",
+            "FULL",
+            "HEAVY"
+          ],
+          "title": "Posemodelvariant",
+          "type": "string"
+        },
+        "poseModelVersion": {
+          "maxLength": 40,
+          "minLength": 1,
+          "title": "Posemodelversion",
+          "type": "string"
+        }
+      },
+      "required": [
+        "landmarkSource",
+        "analysisSource",
+        "poseModelName",
+        "poseModelVariant",
+        "poseModelVersion",
+        "poseModelChecksum",
+        "coordinateSchemaVersion"
+      ],
+      "title": "PostureProvenance",
+      "type": "object"
+    },
+    "PostureQuality": {
+      "additionalProperties": false,
+      "properties": {
+        "analysisWindowEndMs": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Analysiswindowendms"
+        },
+        "analysisWindowFrames": {
+          "minimum": 0,
+          "title": "Analysiswindowframes",
+          "type": "integer"
+        },
+        "analysisWindowStartMs": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Analysiswindowstartms"
+        },
+        "detectedFramesInWindow": {
+          "minimum": 0,
+          "title": "Detectedframesinwindow",
+          "type": "integer"
+        },
+        "duplicateTimestampFrames": {
+          "minimum": 0,
+          "title": "Duplicatetimestampframes",
+          "type": "integer"
+        },
+        "framesWithAnyValidMetric": {
+          "minimum": 0,
+          "title": "Frameswithanyvalidmetric",
+          "type": "integer"
+        },
+        "gapCount": {
+          "minimum": 0,
+          "title": "Gapcount",
+          "type": "integer"
+        },
+        "maxIntervalMs": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Maxintervalms"
+        },
+        "medianIntervalMs": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Medianintervalms"
+        },
+        "observedFps": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Observedfps"
+        },
+        "qualityFlags": {
+          "items": {
+            "pattern": "^[A-Z][A-Z0-9_]{1,63}$",
+            "type": "string"
+          },
+          "title": "Qualityflags",
+          "type": "array"
+        },
+        "recordingDurationMs": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Recordingdurationms"
+        },
+        "segmentCount": {
+          "minimum": 0,
+          "title": "Segmentcount",
+          "type": "integer"
+        },
+        "status": {
+          "enum": [
+            "SUFFICIENT_DATA",
+            "PARTIAL_DATA",
+            "INSUFFICIENT_DATA"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "totalFrames": {
+          "minimum": 0,
+          "title": "Totalframes",
+          "type": "integer"
+        },
+        "usableTimestampFrames": {
+          "minimum": 0,
+          "title": "Usabletimestampframes",
+          "type": "integer"
+        },
+        "visibilityProvided": {
+          "title": "Visibilityprovided",
+          "type": "boolean"
+        },
+        "warmupApplied": {
+          "title": "Warmupapplied",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "status",
+        "totalFrames",
+        "usableTimestampFrames",
+        "analysisWindowFrames",
+        "detectedFramesInWindow",
+        "framesWithAnyValidMetric",
+        "duplicateTimestampFrames",
+        "gapCount",
+        "maxIntervalMs",
+        "medianIntervalMs",
+        "observedFps",
+        "recordingDurationMs",
+        "analysisWindowStartMs",
+        "analysisWindowEndMs",
+        "warmupApplied",
+        "segmentCount",
+        "visibilityProvided",
+        "qualityFlags"
+      ],
+      "title": "PostureQuality",
+      "type": "object"
+    },
+    "PostureRepresentativeFrame": {
+      "additionalProperties": false,
+      "properties": {
+        "frameHeight": {
+          "title": "Frameheight",
+          "type": "number"
+        },
+        "frameIndex": {
+          "title": "Frameindex",
+          "type": "integer"
+        },
+        "frameWidth": {
+          "title": "Framewidth",
+          "type": "number"
+        },
+        "landmarks": {
+          "items": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "maxItems": 3,
+            "minItems": 3,
+            "type": "array"
+          },
+          "maxItems": 33,
+          "minItems": 33,
+          "title": "Landmarks",
+          "type": "array"
+        },
+        "metricValues": {
+          "additionalProperties": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "title": "Metricvalues",
+          "type": "object"
+        },
+        "relativeTimeMs": {
+          "title": "Relativetimems",
+          "type": "number"
+        }
+      },
+      "required": [
+        "frameIndex",
+        "relativeTimeMs",
+        "frameWidth",
+        "frameHeight",
+        "landmarks",
+        "metricValues"
+      ],
+      "title": "PostureRepresentativeFrame",
       "type": "object"
     },
     "RepetitionResult": {
@@ -2049,6 +2967,8 @@
     "MotionAnalysisResult",
     "PoseEstimationOutput",
     "PoseFrame",
+    "PostureAnalysisInput",
+    "PostureAnalysisOutput",
     "PostureAnalysisRequest",
     "PostureAnalysisResult",
     "SpeechTranscriptionResult",

@@ -24,8 +24,8 @@ jmespath==1.1.0           # via boto3, botocore
 kiwisolver==1.5.1         # via matplotlib
 matplotlib==3.11.2        # via mediapipe
 mediapipe==1.5.0          # via -r requirements.in
-numpy==2.4.6 ; python_full_version < '3.12'  # via contourpy, matplotlib, mediapipe, opencv-contrib-python, -r requirements.in
-numpy==2.6.0 ; python_full_version >= '3.12'  # via contourpy, matplotlib, mediapipe, opencv-contrib-python, -r requirements.in
+numpy==2.4.6 ; python_full_version < '3.12'  # via contourpy, matplotlib, mediapipe, opencv-contrib-python, scipy, -r requirements.in
+numpy==2.6.0 ; python_full_version >= '3.12'  # via contourpy, matplotlib, mediapipe, opencv-contrib-python, scipy, -r requirements.in
 opencv-contrib-python==5.1.0.95  # via mediapipe
 opentelemetry-api==1.46.2  # via fastapi
 packaging==26.4           # via matplotlib
@@ -40,6 +40,8 @@ python-dateutil==4.0.0    # via botocore, matplotlib
 python-dotenv==1.2.4      # via pydantic-settings, uvicorn
 pyyaml==6.0.5             # via uvicorn
 s3transfer==0.19.5        # via boto3
+scipy==1.17.1 ; python_full_version < '3.12'  # via -r requirements.in
+scipy==1.18.1 ; python_full_version >= '3.12'  # via -r requirements.in
 sounddevice==0.5.6        # via mediapipe
 starlette==1.11.2         # via fastapi
 typing-extensions==4.16.0  # via anyio, fastapi, opentelemetry-api, pydantic, pydantic-core, pydantic-settings, starlette, typing-inspection

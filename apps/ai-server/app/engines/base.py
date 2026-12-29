@@ -13,7 +13,7 @@ from abc import ABC, abstractmethod
 from dataclasses import dataclass, field
 from typing import Any, Literal
 
-EngineKind = Literal["NUMERIC_CHECK", "AI_MODEL"]
+EngineKind = Literal["NUMERIC_CHECK", "AI_MODEL", "GEOMETRY_ALGORITHM"]
 ResultSource = Literal["SYNTHETIC_TEST", "PATIENT_DATA"]
 
 
@@ -31,6 +31,8 @@ class EngineOutput:
     warnings: list[str] = field(default_factory=list)
     # POSE_ESTIMATION 전용: PoseEstimationOutput 필드(dict, snake_case)
     pose: dict[str, Any] | None = None
+    # POSTURE_ANALYSIS 전용: PostureAnalysisOutput 필드(dict, snake_case)
+    posture: dict[str, Any] | None = None
 
 
 @dataclass(frozen=True)

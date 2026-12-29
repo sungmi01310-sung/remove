@@ -1,8 +1,8 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
 import { IsBoolean, IsIn, IsInt, IsNumber, IsOptional, IsString, IsUUID, Matches, Max, MaxLength, Min, ValidateNested } from 'class-validator';
-import { MAX_PAGE_LIMIT, POSE_MODEL_VARIANTS } from '@remove/shared-types';
-import type { PoseDelegate, PoseExecutionPath, PoseModelVariant } from '@remove/shared-types';
+import { FACING_DIRECTIONS, MAX_PAGE_LIMIT, POSE_MODEL_VARIANTS, POSTURE_CAPTURE_VIEWS } from '@remove/shared-types';
+import type { FacingDirection, PoseDelegate, PoseExecutionPath, PoseModelVariant, PostureCaptureView } from '@remove/shared-types';
 import { IsClientRequestId } from '../../common/validation/decorators.js';
 
 export class PoseModelDto {
@@ -80,6 +80,16 @@ export class CreatePoseSessionDto {
   @Min(1)
   @Max(30)
   recordingFps!: number;
+
+  @ApiPropertyOptional({ enum: POSTURE_CAPTURE_VIEWS, description: 'STEP 09 촬영 방향(사용자 선택). 생략하면 UNKNOWN — 서버가 FRONT/SIDE를 가정하지 않는다' })
+  @IsOptional()
+  @IsIn(POSTURE_CAPTURE_VIEWS)
+  captureView?: PostureCaptureView;
+
+  @ApiPropertyOptional({ enum: FACING_DIRECTIONS, description: '측면 촬영에서 대상자가 바라보는 영상 방향(측면만)' })
+  @IsOptional()
+  @IsIn(FACING_DIRECTIONS)
+  facingDirection?: FacingDirection;
 }
 
 export class PoseClientStatsDto {

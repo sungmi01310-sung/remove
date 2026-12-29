@@ -1,4 +1,4 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { HttpStatus, Injectable, Logger } from '@nestjs/common';
 import { createHash, randomUUID } from 'node:crypto';
 import {
   AI_JOB_ACTIVE_STATUSES,
@@ -9,11 +9,13 @@ import {
   type AnalysisResultView,
   type ConsentType,
   type ServerPoseResultView,
+  POSTURE_ALGORITHM_VERSION,
 } from '@remove/shared-types';
 import { AuditService, auditActor } from '../audit/audit.service.js';
 import { logAnalysisEvent } from '../common/logging/analysis-events.js';
 import type { AuthContext } from '../auth/interfaces/auth-context.interface.js';
 import { PatientAccessPolicy } from '../authorization/patient-access.policy.js';
+import { AppException } from '../common/errors/app-exception.js';
 import { AuthErrors } from '../common/errors/auth-errors.js';
 import { DomainErrors, isUniqueViolation } from '../common/errors/domain-errors.js';
 import { AppConfigService } from '../config/app-config.service.js';
@@ -29,7 +31,8 @@ type JobRow = Prisma.AIJobGetPayload<{ include: { result: { select: { id: true }
 
 /** 분석 유형별 필요 동의 (환자 데이터 작업) */
 const REQUIRED_CONSENTS: Partial<Record<AIJobType, ConsentType[]>> = {
-  POSTURE_ANALYSIS: ['CAMERA', 'AI_PROCESSING'],
+  // STEP 09: 저장된 좌표(LANDMARK_DATA_STORAGE)로 서버에서 기하 분석
+  POSTURE_ANALYSIS: ['CAMERA', 'AI_PROCESSING', 'LANDMARK_DATA_STORAGE'],
   MOTION_ANALYSIS: ['CAMERA', 'AI_PROCESSING'],
   GAIT_ANALYSIS: ['CAMERA', 'AI_PROCESSING'],
   TRANSCRIPTION: ['AUDIO_RECORDING', 'AI_PROCESSING'],
@@ -41,7 +44,8 @@ const REQUIRED_CONSENTS: Partial<Record<AIJobType, ConsentType[]>> = {
  * STEP 07 시점에는 없다 — 실제 AI 엔진이 구현되는 STEP(08~)에서 추가한다. 비어 있는 동안 환자 분석 요청은
  * 권한·동의 확인 후 AI_ENGINE_UNAVAILABLE로 거부되며, 가짜 작업·결과를 만들지 않는다.
  */
-export const SUPPORTED_PATIENT_JOB_TYPES: ReadonlySet<AIJobType> = new Set<AIJobType>();
+/** 실제 엔진이 구현·테스트된 환자 분석 유형(STEP 09: POSTURE_ANALYSIS — 좌표 기록 세션 기반) */
+export const SUPPORTED_PATIENT_JOB_TYPES: ReadonlySet<AIJobType> = new Set<AIJobType>(['POSTURE_ANALYSIS']);
 
 const MAX_POINTS = 64;
 
@@ -57,6 +61,9 @@ function canonical(value: unknown): string {
   }
   return JSON.stringify(value);
 }
+
+const postureNotAnalyzable = (reason: string) =>
+  new AppException('POSTURE_SESSION_NOT_ANALYZABLE', '자세 분석에 사용할 수 없는 기록입니다.', HttpStatus.UNPROCESSABLE_ENTITY, [{ field: 'motionSessionId', reason }]);
 
 const sha256 = (text: string) => createHash('sha256').update(text).digest('hex');
 const iso = (d: Date | null | undefined) => (d ? d.toISOString() : null);
@@ -123,7 +130,47 @@ export class AiJobsService {
     // 3) 엔진: STEP 07에는 환자 데이터 분석 엔진이 없다(가짜 작업을 만들지 않는다).
     //    지원 유형이 추가되는 STEP에서 대상 연결(assessment/motionSession)과 createJob()을 이 위치에 구현한다.
     if (!SUPPORTED_PATIENT_JOB_TYPES.has(dto.analysisType)) throw AiJobErrors.engineUnavailable(dto.analysisType);
+    if (dto.analysisType === 'POSTURE_ANALYSIS') return this.createPostureJob(ctx, dto, _idempotencyKey, requestId);
     throw AiJobErrors.engineUnavailable(dto.analysisType); // 방어 코드: 지원 유형의 실행 경로 미구현
+  }
+
+  /**
+   * STEP 09 자세 분석 작업. 분석 대상(환자·좌표·촬영 메타데이터)은 서버가 세션에서 결정한다.
+   * - 완료(COMPLETED)된 POSE_CAPTURE 세션 + 저장된 chunk + 촬영 방향(UNKNOWN 불가)만
+   * - 같은 세션·같은 알고리즘 버전의 진행 중/성공 작업이 있으면 그 작업을 돌려준다(중복 결과 방지). reanalyze=true면 새 작업
+   */
+  private async createPostureJob(ctx: AuthContext, dto: CreateAnalysisJobDto, idempotencyKey: string | undefined, requestId: string): Promise<AnalysisJobAccepted> {
+    if (!dto.motionSessionId || dto.assessmentId || dto.inputFileId) throw DomainErrors.validation('motionSessionId', 'posture_requires_motion_session_only');
+    const session = await this.prisma.motionSession.findFirst({
+      where: { id: dto.motionSessionId, organizationId: ctx.organizationId, patientId: dto.patientId, sessionKind: 'POSE_CAPTURE' },
+      select: { id: true, status: true, captureView: true, _count: { select: { seriesArtifacts: { where: { deletedAt: null, batchId: { not: null } } } } } },
+    });
+    if (!session) throw AuthErrors.notFound();
+    if (session.status !== 'COMPLETED') throw postureNotAnalyzable('SESSION_NOT_COMPLETED');
+    if (session._count.seriesArtifacts === 0) throw postureNotAnalyzable('NO_STORED_LANDMARKS');
+    if (!session.captureView || session.captureView === 'UNKNOWN') throw postureNotAnalyzable('CAPTURE_VIEW_UNKNOWN');
+    if (!dto.reanalyze) {
+      const existing = await this.prisma.aIJob.findFirst({
+        where: { organizationId: ctx.organizationId, motionSessionId: session.id, jobType: 'POSTURE_ANALYSIS', configVersion: POSTURE_ALGORITHM_VERSION, status: { notIn: ['FAILED', 'CANCELLED'] } },
+        orderBy: { createdAt: 'desc' },
+        include: { result: { select: { id: true } }, pipelineCheckResult: { select: { id: true } }, serverPoseResult: { select: { id: true } } },
+      });
+      if (existing) return { job: this.toView(existing), replayed: true };
+    } else {
+      // 세션당 진행 중 분석은 하나(DB 부분 유니크 인덱스) — 재분석은 이전 작업이 끝난 뒤에
+      const active = await this.prisma.aIJob.findFirst({ where: { organizationId: ctx.organizationId, motionSessionId: session.id, jobType: 'POSTURE_ANALYSIS', status: { in: [...AI_JOB_ACTIVE_STATUSES] } }, select: { id: true } });
+      if (active) throw new AppException('RESOURCE_CONFLICT', '이미 진행 중인 분석이 있습니다. 완료된 뒤 다시 요청해주세요.', HttpStatus.CONFLICT, [{ field: 'motionSessionId', reason: 'ANALYSIS_IN_PROGRESS' }]);
+    }
+    return this.createJob(ctx, {
+      jobType: 'POSTURE_ANALYSIS',
+      patientId: dto.patientId,
+      inputFileId: null,
+      motionSessionId: session.id,
+      configVersion: POSTURE_ALGORITHM_VERSION,
+      inputPayload: { motionSessionId: session.id, algorithmVersion: POSTURE_ALGORITHM_VERSION, reanalyze: Boolean(dto.reanalyze), nonce: dto.reanalyze ? randomUUID() : undefined },
+      idempotencyKey,
+      requestId,
+    });
   }
 
   private validatePoints(points: number[][] | undefined): number[][] {
@@ -162,6 +209,8 @@ export class AiJobsService {
       inputPayload: Record<string, unknown>;
       idempotencyKey: string | undefined;
       requestId: string;
+      motionSessionId?: string | null;
+      configVersion?: string | null;
     },
   ): Promise<AnalysisJobAccepted> {
     const idem = this.resolveIdempotency(ctx, input.idempotencyKey);
@@ -186,6 +235,8 @@ export class AiJobsService {
             payloadHash,
             inputPayload: JSON.parse(JSON.stringify(input.inputPayload)) as Prisma.InputJsonValue,
             inputFileId: input.inputFileId,
+            motionSessionId: input.motionSessionId ?? null,
+            configVersion: input.configVersion ?? null,
             maxAttempts: this.config.aiJobMaxAttempts,
             requestId: input.requestId.slice(0, 128),
           },
@@ -273,6 +324,8 @@ export class AiJobsService {
     const job = await this.loadAccessible(ctx, jobId, requestId);
     // 환자 역할: 치료사 검토·공개 흐름(이후 STEP) 전까지 결과를 반환하지 않는다
     if (ctx.role === 'PATIENT') throw AuthErrors.notFound();
+    // ADMIN: 환자 임상 분석 결과(측정값)를 보지 않는다(작업 상태만) — STEP 09
+    if (ctx.role === 'ADMIN' && job.patientId) throw AuthErrors.roleForbidden();
     if (job.status !== 'SUCCEEDED') throw AiJobErrors.resultNotReady();
     // 서버 Pose 진단 결과는 좌표 형식이 달라 전용 조회(getPoseResult)로만 제공한다
     if (job.jobType === 'POSE_ESTIMATION') throw AuthErrors.notFound();

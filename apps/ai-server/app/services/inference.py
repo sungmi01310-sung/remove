@@ -19,6 +19,7 @@ from app.core.config import Settings
 from app.core.exceptions import AppError
 from app.core.metrics import AiMetrics
 from app.engines.base import AnalysisEngine, EngineInputError, EngineOutput
+from app.engines.posture_analysis import PostureJob
 from app.engines.registry import EngineRegistry
 from app.schemas.internal import (
     AnalysisExecuteRequest,
@@ -28,6 +29,7 @@ from app.schemas.internal import (
     ExecutionInfo,
     PoseEstimationOutput,
 )
+from app.schemas.posture import PostureAnalysisInput, PostureAnalysisOutput
 from app.services.storage import StorageReader
 
 logger = logging.getLogger("app.inference")
@@ -94,6 +96,8 @@ class InferenceService:
             self._metrics.execution_total.labels(analysis_type, outcome).inc()
             if error_code:
                 self._fail(analysis_type, error_code)
+                if analysis_type == "POSTURE_ANALYSIS":
+                    self._metrics.posture_analysis_failed.labels(error_code).inc()
             self._semaphore.release()
             logger.info(
                 "analysis_executed",
@@ -111,6 +115,8 @@ class InferenceService:
 
         finished = time.time()
         info = engine.info
+        if output.posture is not None:
+            self._record_posture(output.posture, time.perf_counter() - perf)
         return AnalysisExecuteResponse(
             request_id=req.request_id,
             job_id=req.job_id,
@@ -129,12 +135,29 @@ class InferenceService:
             quality_flags=output.quality_flags,
             warnings=output.warnings,
             pose=PoseEstimationOutput(**output.pose) if output.pose is not None else None,
+            posture=PostureAnalysisOutput.model_validate(output.posture) if output.posture is not None else None,
             execution=ExecutionInfo(
                 duration_ms=round((time.perf_counter() - perf) * 1000, 3),
                 started_at=_iso(started),
                 finished_at=_iso(finished),
             ),
         )
+
+    def _record_posture(self, posture: dict[str, object], seconds: float) -> None:
+        """자세 분석 운영 지표. 측정값·좌표·환자 정보는 기록하지 않는다(품질 상태·비율·Metric 코드만)."""
+        quality = posture.get("quality")
+        metrics = posture.get("metrics")
+        if not isinstance(quality, dict) or not isinstance(metrics, list):
+            return
+        self._metrics.posture_analysis_total.labels(str(quality.get("status"))).inc()
+        self._metrics.posture_analysis_duration.observe(seconds)
+        window = quality.get("analysis_window_frames")
+        valid = quality.get("frames_with_any_valid_metric")
+        if isinstance(window, int) and window > 0 and isinstance(valid, int):
+            self._metrics.posture_valid_frame_ratio.observe(valid / window)
+        for m in metrics:
+            if isinstance(m, dict) and m.get("value") is None:
+                self._metrics.posture_metrics_unavailable.labels(str(m.get("code"))).inc()
 
     async def _run(self, req: AnalysisExecuteRequest, engine: AnalysisEngine) -> EngineOutput:
         options = req.options
@@ -146,7 +169,18 @@ class InferenceService:
             if options.simulation == "PERMANENT_ERROR":
                 raise AppError("SIMULATED_PERMANENT_FAILURE", status_code=422, retryable=False)
 
+        if req.posture_input is not None:
+            # STEP 09: 좌표 chunk를 Object Storage에서 검증 후 읽어 엔진에 전달(엔진은 저장소 경로를 직접 다루지 않음)
+            posture_input = req.posture_input
+            chunks = await asyncio.to_thread(self._read_chunks, posture_input, str(req.organization_id))
+            return await asyncio.to_thread(engine.run, PostureJob(posture_input, chunks), None)
         file_bytes: bytes | None = None
         if req.input_file is not None:
             file_bytes = await asyncio.to_thread(self._storage.read_verified, req.input_file, str(req.organization_id))
         return await asyncio.to_thread(engine.run, req.input, file_bytes)
+
+    def _read_chunks(self, posture_input: PostureAnalysisInput, organization_id: str) -> list[tuple[int, bytes]]:
+        sid = str(posture_input.motion_session_id)
+        return [
+            (c.sequence_number, self._storage.read_pose_chunk(c, organization_id, sid)) for c in posture_input.chunks
+        ]

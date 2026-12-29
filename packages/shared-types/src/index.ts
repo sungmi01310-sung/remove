@@ -13,5 +13,6 @@ export * from './ai-contract.js';
 export * from './analysis-contract.js';
 export * from './ai-pipeline.js';
 export * from './pose.js';
+export * from './posture.js';
 export * from './auth.js';
 export * from './rehab-crm.js';
