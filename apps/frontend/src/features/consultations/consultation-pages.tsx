@@ -185,7 +185,7 @@ export function ConsultationDetail() {
           {recs.map((r) => (
             <li key={r.id} className="flex flex-wrap items-center justify-between gap-3 px-5 py-3 text-[13px]" data-testid="recording-row" data-status={r.status} data-stage={r.transcriptionStage ?? ""}>
               <span className="flex flex-wrap items-center gap-2">
-                <Badge tone={r.status === "COMPLETED" ? "success" : r.status === "FAILED" ? "danger" : "info"} data-testid="recording-status">{RECORDING_STATUS_LABEL[r.status]}</Badge>
+                <span data-testid="recording-status"><Badge tone={r.status === "COMPLETED" ? "success" : r.status === "FAILED" ? "danger" : "info"}>{RECORDING_STATUS_LABEL[r.status]}</Badge></span>
                 {r.transcriptionStage ? <span className="text-ink-2" data-testid="recording-stage">{STAGE_LABEL[r.transcriptionStage]}</span> : null}
                 {r.transcriptionErrorCode ? <span className="text-ink-3">({r.transcriptionErrorCode})</span> : null}
                 <span className="text-ink-3">

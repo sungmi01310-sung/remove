@@ -122,7 +122,7 @@ export function TranscriptEditor({ transcriptId, recordingId, audioAvailable }: 
       description="AI가 만든 전사 초안입니다. 원본 음성을 들으며 확인·수정한 뒤 확정하세요. 확정 전 내용은 상담 기록이 아닙니다."
       meta={
         <span className="flex flex-wrap gap-2">
-          <Badge tone={finalized ? "success" : "warning"} data-testid="transcript-review-status">{REVIEW_LABEL[t.reviewStatus]}</Badge>
+          <span data-testid="transcript-review-status"><Badge tone={finalized ? "success" : "warning"}>{REVIEW_LABEL[t.reviewStatus]}</Badge></span>
           {t.qualityStatus ? <Badge tone={t.qualityStatus === "VALID" ? "neutral" : "warning"}>{QUALITY_LABEL[t.qualityStatus]}</Badge> : null}
           <Badge tone="neutral">
             {t.modelId} · Revision {t.currentRevision}
