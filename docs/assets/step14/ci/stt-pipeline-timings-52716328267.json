@@ -1,0 +1,17 @@
+{
+  "measuredAt": "2026-12-30T09:00:09.165Z",
+  "note": "CI 실제 PostgreSQL·Redis(speech Queue)·FastAPI(faster-whisper)·RustFS. 작업 생성→완료 시각(DB) 기준. 생성 음성(TTS)",
+  "timings": [
+    {
+      "sample": "h01",
+      "reference": "열 번이 아니라 다섯 번 했습니다.",
+      "hypothesis": "10번이 아니라 다섯번 했습니다.",
+      "queueWaitMs": 72,
+      "endToEndMs": 994,
+      "aiServerInferenceMs": 803,
+      "workerTotalProcessingMs": 906,
+      "audioDurationMs": 3070,
+      "realTimeFactor": 0.2421
+    }
+  ]
+}

@@ -143,7 +143,11 @@ test.describe("STEP 14 상담 녹음·전사 (가짜 마이크 · 생성 음성)
     await expect(tp.getByTestId("transcript-finalized")).toBeVisible({ timeout: 15_000 });
     await shot(tp, "step14-06-finalized");
     // STEP 15 입력 Contract: 확정된 검토본
-    const rec = (await (await apiCall(tp, "GET", `/patients/${patientId}/consultations`)).json()).data[0].recordings[0] as { transcriptId: string };
+    // 목록 순서(시드·다른 테스트의 상담)에 기대지 않고 지금 화면의 상담 ID로 조회
+    const consultationId = new URL(tp.url()).pathname.split("/").pop()!;
+    const detail = (await (await apiCall(tp, "GET", `/consultations/${consultationId}`)).json()).data as { recordings: Array<{ transcriptId: string | null }> };
+    const rec = detail.recordings.find((r) => r.transcriptId)!;
+    expect(rec).toBeTruthy();
     const input = (await (await apiCall(tp, "GET", `/transcriptions/${rec.transcriptId}/reviewed-input`)).json()).data as { reviewStatus: string; transcriptSegments: Array<{ text: string; speakerLabel: string; edited: boolean }> };
     expect(input.reviewStatus).toBe("FINALIZED");
     expect(input.transcriptSegments[0]).toMatchObject({ text: "오늘은 왼쪽 어깨 상태를 확인했습니다.", speakerLabel: "THERAPIST" });
