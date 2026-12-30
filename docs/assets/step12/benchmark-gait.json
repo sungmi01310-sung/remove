@@ -16,82 +16,82 @@
       "qualityStatus": "VALID",
       "acceptedEvents": 12,
       "checksumVerification": {
-        "medianMs": 0.024,
-        "p95Ms": 0.031
+        "medianMs": 0.021,
+        "p95Ms": 0.035
       },
       "gunzipJsonParse": {
-        "medianMs": 6.09,
-        "p95Ms": 8.014
+        "medianMs": 5.933,
+        "p95Ms": 10.078
       },
       "engineStages": {
         "landmarkTransformMs": {
-          "medianMs": 0.66,
-          "p95Ms": 0.925
+          "medianMs": 0.651,
+          "p95Ms": 0.954
         },
         "segmentationMs": {
-          "medianMs": 0.556,
-          "p95Ms": 0.8
+          "medianMs": 0.545,
+          "p95Ms": 0.964
         },
         "directionMs": {
-          "medianMs": 0.972,
-          "p95Ms": 1.474
+          "medianMs": 0.946,
+          "p95Ms": 1.503
         },
         "signalPreprocessingMs": {
-          "medianMs": 3.564,
-          "p95Ms": 4.972
+          "medianMs": 3.505,
+          "p95Ms": 5.214
         },
         "eventDetectionMs": {
-          "medianMs": 0.706,
-          "p95Ms": 1.082
+          "medianMs": 0.705,
+          "p95Ms": 1.209
         },
         "stateMachineMs": {
-          "medianMs": 0.034,
-          "p95Ms": 0.05
+          "medianMs": 0.033,
+          "p95Ms": 0.054
         },
         "temporalMetricsMs": {
           "medianMs": 0.098,
-          "p95Ms": 0.142
+          "p95Ms": 0.157
         },
         "jointAngleWaveformMs": {
-          "medianMs": 22.395,
-          "p95Ms": 30.792
+          "medianMs": 17.925,
+          "p95Ms": 25.714
         },
         "symmetryVariabilityMs": {
-          "medianMs": 1.76,
-          "p95Ms": 2.67
+          "medianMs": 1.762,
+          "p95Ms": 2.625
         },
         "resultAssemblyMs": {
-          "medianMs": 4.921,
-          "p95Ms": 6.536
+          "medianMs": 4.859,
+          "p95Ms": 6.625
         },
         "totalMs": {
-          "medianMs": 36.258,
-          "p95Ms": 48.425
+          "medianMs": 31.166,
+          "p95Ms": 42.401
         }
       },
       "microSignal": {
         "smoothing": {
-          "medianMs": 0.388,
-          "p95Ms": 0.577
+          "medianMs": 0.378,
+          "p95Ms": 0.424
         },
         "autocorrelation": {
-          "medianMs": 0.097,
-          "p95Ms": 0.124
+          "medianMs": 0.096,
+          "p95Ms": 0.112
         },
         "fft": {
-          "medianMs": 0.098,
-          "p95Ms": 0.11
+          "medianMs": 0.097,
+          "p95Ms": 0.114
         },
         "peakDetection": {
           "medianMs": 0.044,
-          "p95Ms": 0.05
+          "p95Ms": 0.048
         }
       },
       "totalChecksumParseEngine": {
-        "medianMs": 42.458,
-        "p95Ms": 56.577
+        "medianMs": 37.266,
+        "p95Ms": 49.116
       },
-      "pythonPeakAllocMiB": 0.45,
+      "pythonPeakAllocMiB": 0.44,
       "repeats": 29
     },
     {
@@ -100,80 +100,80 @@
       "qualityStatus": "VALID",
       "acceptedEvents": 34,
       "checksumVerification": {
-        "medianMs": 0.056,
-        "p95Ms": 0.065
+        "medianMs": 0.046,
+        "p95Ms": 0.053
       },
       "gunzipJsonParse": {
-        "medianMs": 19.096,
-        "p95Ms": 29.032
+        "medianMs": 17.362,
+        "p95Ms": 29.058
       },
       "engineStages": {
         "landmarkTransformMs": {
-          "medianMs": 1.022,
-          "p95Ms": 1.462
+          "medianMs": 0.948,
+          "p95Ms": 0.995
         },
         "segmentationMs": {
-          "medianMs": 0.929,
-          "p95Ms": 1.126
+          "medianMs": 0.895,
+          "p95Ms": 0.936
         },
         "directionMs": {
-          "medianMs": 2.402,
-          "p95Ms": 3.497
+          "medianMs": 2.035,
+          "p95Ms": 2.226
         },
         "signalPreprocessingMs": {
-          "medianMs": 5.301,
-          "p95Ms": 6.383
+          "medianMs": 5.013,
+          "p95Ms": 5.597
         },
         "eventDetectionMs": {
-          "medianMs": 1.129,
-          "p95Ms": 1.429
+          "medianMs": 1.097,
+          "p95Ms": 1.235
         },
         "stateMachineMs": {
-          "medianMs": 0.071,
-          "p95Ms": 0.078
+          "medianMs": 0.068,
+          "p95Ms": 0.076
         },
         "temporalMetricsMs": {
-          "medianMs": 0.213,
-          "p95Ms": 0.264
+          "medianMs": 0.201,
+          "p95Ms": 0.218
         },
         "jointAngleWaveformMs": {
-          "medianMs": 38.617,
-          "p95Ms": 47.84
+          "medianMs": 21.892,
+          "p95Ms": 22.426
         },
         "symmetryVariabilityMs": {
-          "medianMs": 1.84,
-          "p95Ms": 2.734
+          "medianMs": 1.782,
+          "p95Ms": 1.863
         },
         "resultAssemblyMs": {
-          "medianMs": 13.503,
-          "p95Ms": 17.082
+          "medianMs": 13.206,
+          "p95Ms": 13.879
         },
         "totalMs": {
-          "medianMs": 66.125,
-          "p95Ms": 79.072
+          "medianMs": 47.234,
+          "p95Ms": 48.724
         }
       },
       "microSignal": {
         "smoothing": {
-          "medianMs": 0.399,
-          "p95Ms": 0.491
+          "medianMs": 0.391,
+          "p95Ms": 0.404
         },
         "autocorrelation": {
-          "medianMs": 0.177,
-          "p95Ms": 0.188
+          "medianMs": 0.175,
+          "p95Ms": 0.191
         },
         "fft": {
-          "medianMs": 0.094,
-          "p95Ms": 0.105
+          "medianMs": 0.095,
+          "p95Ms": 0.101
         },
         "peakDetection": {
-          "medianMs": 0.048,
-          "p95Ms": 0.052
+          "medianMs": 0.049,
+          "p95Ms": 0.059
         }
       },
       "totalChecksumParseEngine": {
-        "medianMs": 85.85,
-        "p95Ms": 102.102
+        "medianMs": 64.751,
+        "p95Ms": 77.078
       },
       "pythonPeakAllocMiB": 2.19,
       "repeats": 29
@@ -184,80 +184,80 @@
       "qualityStatus": "LIMITED",
       "acceptedEvents": 114,
       "checksumVerification": {
-        "medianMs": 0.152,
-        "p95Ms": 0.177
+        "medianMs": 0.142,
+        "p95Ms": 0.151
       },
       "gunzipJsonParse": {
-        "medianMs": 64.267,
-        "p95Ms": 79.481
+        "medianMs": 59.998,
+        "p95Ms": 72.034
       },
       "engineStages": {
         "landmarkTransformMs": {
-          "medianMs": 2.269,
-          "p95Ms": 2.744
+          "medianMs": 2.22,
+          "p95Ms": 2.368
         },
         "segmentationMs": {
-          "medianMs": 2.263,
-          "p95Ms": 2.433
+          "medianMs": 2.229,
+          "p95Ms": 2.335
         },
         "directionMs": {
-          "medianMs": 7.64,
-          "p95Ms": 8.515
+          "medianMs": 7.153,
+          "p95Ms": 7.863
         },
         "signalPreprocessingMs": {
-          "medianMs": 19.097,
-          "p95Ms": 25.886
+          "medianMs": 18.494,
+          "p95Ms": 19.817
         },
         "eventDetectionMs": {
-          "medianMs": 4.016,
-          "p95Ms": 6.411
+          "medianMs": 3.824,
+          "p95Ms": 3.978
         },
         "stateMachineMs": {
-          "medianMs": 0.268,
-          "p95Ms": 0.568
+          "medianMs": 0.245,
+          "p95Ms": 0.267
         },
         "temporalMetricsMs": {
-          "medianMs": 0.552,
-          "p95Ms": 0.918
+          "medianMs": 0.508,
+          "p95Ms": 0.658
         },
         "jointAngleWaveformMs": {
-          "medianMs": 86.323,
-          "p95Ms": 101.199
+          "medianMs": 34.719,
+          "p95Ms": 35.848
         },
         "symmetryVariabilityMs": {
-          "medianMs": 2.107,
-          "p95Ms": 3.201
+          "medianMs": 2.017,
+          "p95Ms": 2.123
         },
         "resultAssemblyMs": {
-          "medianMs": 44.049,
-          "p95Ms": 59.1
+          "medianMs": 43.161,
+          "p95Ms": 44.465
         },
         "totalMs": {
-          "medianMs": 169.563,
-          "p95Ms": 207.969
+          "medianMs": 114.908,
+          "p95Ms": 119.775
         }
       },
       "microSignal": {
         "smoothing": {
           "medianMs": 0.389,
-          "p95Ms": 0.547
+          "p95Ms": 0.423
         },
         "autocorrelation": {
-          "medianMs": 0.182,
-          "p95Ms": 0.254
+          "medianMs": 0.18,
+          "p95Ms": 0.191
         },
         "fft": {
-          "medianMs": 0.093,
-          "p95Ms": 0.148
+          "medianMs": 0.092,
+          "p95Ms": 0.1
         },
         "peakDetection": {
           "medianMs": 0.047,
-          "p95Ms": 0.064
+          "p95Ms": 0.052
         }
       },
       "totalChecksumParseEngine": {
-        "medianMs": 240.166,
-        "p95Ms": 283.683
+        "medianMs": 176.587,
+        "p95Ms": 187.353
       },
       "pythonPeakAllocMiB": 7.04,
       "repeats": 29
@@ -268,82 +268,82 @@
       "qualityStatus": "LIMITED",
       "acceptedEvents": 680,
       "checksumVerification": {
-        "medianMs": 0.809,
-        "p95Ms": 0.814
+        "medianMs": 0.792,
+        "p95Ms": 0.795
       },
       "gunzipJsonParse": {
-        "medianMs": 396.307,
-        "p95Ms": 420.22
+        "medianMs": 383.72,
+        "p95Ms": 394.481
       },
       "engineStages": {
         "landmarkTransformMs": {
-          "medianMs": 12.163,
-          "p95Ms": 12.574
+          "medianMs": 12.047,
+          "p95Ms": 12.153
         },
         "segmentationMs": {
-          "medianMs": 11.607,
-          "p95Ms": 11.704
+          "medianMs": 11.448,
+          "p95Ms": 11.457
         },
         "directionMs": {
-          "medianMs": 28.602,
-          "p95Ms": 28.952
+          "medianMs": 27.779,
+          "p95Ms": 39.333
         },
         "signalPreprocessingMs": {
-          "medianMs": 101.876,
-          "p95Ms": 102.045
+          "medianMs": 99.055,
+          "p95Ms": 117.728
         },
         "eventDetectionMs": {
-          "medianMs": 21.506,
-          "p95Ms": 25.14
+          "medianMs": 21.008,
+          "p95Ms": 27.282
         },
         "stateMachineMs": {
-          "medianMs": 1.488,
-          "p95Ms": 12.622
+          "medianMs": 1.302,
+          "p95Ms": 1.314
         },
         "temporalMetricsMs": {
-          "medianMs": 4.395,
-          "p95Ms": 5.669
+          "medianMs": 4.194,
+          "p95Ms": 22.379
         },
         "jointAngleWaveformMs": {
-          "medianMs": 436.015,
-          "p95Ms": 469.419
+          "medianMs": 139.45,
+          "p95Ms": 140.13
         },
         "symmetryVariabilityMs": {
-          "medianMs": 4.527,
-          "p95Ms": 4.707
+          "medianMs": 4.55,
+          "p95Ms": 4.81
         },
         "resultAssemblyMs": {
-          "medianMs": 255.358,
-          "p95Ms": 261.485
+          "medianMs": 256.046,
+          "p95Ms": 312.971
         },
         "totalMs": {
-          "medianMs": 888.004,
-          "p95Ms": 912.138
+          "medianMs": 608.298,
+          "p95Ms": 642.953
         }
       },
       "microSignal": {
         "smoothing": {
-          "medianMs": 0.419,
-          "p95Ms": 0.575
+          "medianMs": 0.592,
+          "p95Ms": 0.749
         },
         "autocorrelation": {
-          "medianMs": 0.187,
-          "p95Ms": 0.246
+          "medianMs": 0.273,
+          "p95Ms": 0.287
         },
         "fft": {
-          "medianMs": 0.096,
-          "p95Ms": 0.153
+          "medianMs": 0.149,
+          "p95Ms": 0.179
         },
         "peakDetection": {
-          "medianMs": 0.05,
-          "p95Ms": 0.068
+          "medianMs": 0.075,
+          "p95Ms": 0.094
         }
       },
       "totalChecksumParseEngine": {
-        "medianMs": 1300.311,
-        "p95Ms": 1319.59
+        "medianMs": 995.993,
+        "p95Ms": 1041.958
       },
-      "pythonPeakAllocMiB": 15.08,
+      "pythonPeakAllocMiB": 14.99,
       "repeats": 4
     }
   ]

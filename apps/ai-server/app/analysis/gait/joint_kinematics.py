@@ -16,7 +16,6 @@ from typing import Any
 
 import numpy as np
 from numpy.typing import NDArray
-from scipy import stats as sp_stats
 
 FloatArray = NDArray[np.float64]
 
@@ -49,5 +48,6 @@ def cycle_angle_stats(t: FloatArray, angle: FloatArray, start_ms: float, end_ms:
         "observedRange": float(vals.max() - vals.min()),
         "median": float(med),
         "iqr": float(q3 - q1),
-        "mad": float(sp_stats.median_abs_deviation(vals, scale=1.0)),
+        # MAD = median(|x − median(x)|) (scale=1, scipy median_abs_deviation과 같은 정의 — 주기별 호출 오버헤드 제거)
+        "mad": float(np.median(np.abs(vals - med))),
     }

@@ -31,18 +31,19 @@ def normalize_cycle(
     target = start_ms + (end_ms - start_ms) * np.linspace(0.0, 1.0, points)
     if t.size == 0:
         return out, np.zeros(points, dtype=bool)
+    # 벡터화: 각 지점을 감싸는 두 실제 관측(lo, hi)을 찾고, 간격이 max_gap_ms 이하일 때만 선형 보간
     hi = np.searchsorted(t, target, side="left")
-    for j, tg in enumerate(target):
-        h = int(hi[j])
-        if h < t.size and t[h] == tg:
-            out[j] = x[h]
-            continue
-        lo = h - 1
-        if lo < 0 or h >= t.size:
-            continue
-        if t[h] - t[lo] > max_gap_ms:
-            continue
-        out[j] = x[lo] + (tg - t[lo]) / (t[h] - t[lo]) * (x[h] - x[lo])
+    exact = (hi < t.size) & (t[np.minimum(hi, t.size - 1)] == target)
+    lo = hi - 1
+    inside = (lo >= 0) & (hi < t.size)
+    lo_c = np.clip(lo, 0, t.size - 1)
+    hi_c = np.clip(hi, 0, t.size - 1)
+    span = t[hi_c] - t[lo_c]
+    ok = inside & (span <= max_gap_ms) & (span > 0)
+    with np.errstate(invalid="ignore", divide="ignore"):
+        interp = x[lo_c] + (target - t[lo_c]) / np.where(span > 0, span, 1.0) * (x[hi_c] - x[lo_c])
+    out[ok] = interp[ok]
+    out[exact] = x[hi_c[exact]]
     return out, np.isfinite(out)
 
 
