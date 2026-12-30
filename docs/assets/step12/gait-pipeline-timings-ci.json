@@ -1,0 +1,28 @@
+{
+  "measuredAt": "2026-12-30T05:21:53.578Z",
+  "note": "CI 실제 PostgreSQL·Redis·FastAPI·RustFS. 작업 생성→완료 시각(DB) 기준. Synthetic 보행 좌표",
+  "timings": [
+    {
+      "label": "synthetic-30fps",
+      "jobId": "01a2c565-cc38-7783-92e3-ab11de0b3bc5",
+      "frames": 181,
+      "qualityStatus": "VALID",
+      "queueWaitMs": 52,
+      "endToEndMs": 314,
+      "aiServerInferenceMs": 189,
+      "workerTotalProcessingMs": 250,
+      "engineProcessingTimeMs": 38.585
+    },
+    {
+      "label": "low-fps-2",
+      "jobId": "01a2c565-cea4-7578-92fe-5f8049b9d04b",
+      "frames": 13,
+      "qualityStatus": "INSUFFICIENT_DATA",
+      "queueWaitMs": 125,
+      "endToEndMs": 151,
+      "aiServerInferenceMs": 6,
+      "workerTotalProcessingMs": 21,
+      "engineProcessingTimeMs": 1.24
+    }
+  ]
+}
