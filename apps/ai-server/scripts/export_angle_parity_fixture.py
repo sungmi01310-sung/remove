@@ -155,11 +155,21 @@ def build() -> dict[str, Any]:
     }
 
 
+def _same(a: object, b: object, tol: float = 1e-9) -> bool:
+    if isinstance(a, dict) and isinstance(b, dict):
+        return a.keys() == b.keys() and all(_same(a[k], b[k], tol) for k in a)
+    if isinstance(a, list) and isinstance(b, list):
+        return len(a) == len(b) and all(_same(x, y, tol) for x, y in zip(a, b, strict=True))
+    if isinstance(a, float) or isinstance(b, float):
+        return isinstance(a, (int, float)) and isinstance(b, (int, float)) and abs(a - b) <= tol
+    return a == b
+
+
 def main() -> int:
     text = json.dumps(build(), ensure_ascii=False, indent=1) + "\n"
     if "--check" in sys.argv:
-        current = OUT.read_text(encoding="utf-8") if OUT.exists() else ""
-        if current != text:
+        # 플랫폼(NumPy SIMD 빌드)에 따라 마지막 자릿수가 다를 수 있어 구조는 정확히, 각도는 허용 오차로 비교
+        if not OUT.exists() or not _same(json.loads(OUT.read_text(encoding="utf-8")), json.loads(text)):
             print(f"out of date: {OUT}")
             return 1
         print("up to date")

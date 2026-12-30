@@ -554,7 +554,10 @@ export class AnalysisProcessor {
     const key = `organizations/${row.organizationId}/motion-sessions/${row.motionSessionId}/analysis/${attemptId}-timeseries.json.gz`;
     try {
       await this.storage.putObject(key, body, 'application/gzip');
-    } catch {
+    } catch (error) {
+      // 원인 진단용: 오류 종류·코드만 기록(키·자격 증명·좌표는 남기지 않음)
+      const e = error as { name?: string; code?: string; reason?: string; message?: string };
+      this.logger.error({ message: 'exercise_time_series_upload_failed', event: 'STORAGE_UPLOAD_FAILED', jobId: row.id, errorName: e.name, errorCode: e.code ?? e.reason, sizeBytes: body.length });
       throw new RetryableAsAiError('EXERCISE_STORAGE_UNAVAILABLE');
     }
     return { key, sha256: createHash('sha256').update(body).digest('hex'), sizeBytes: body.length };
