@@ -290,7 +290,9 @@ test.describe("STEP 08 실시간 Pose (실제 모델 · 가짜 카메라)", () =
     await expect(tp.getByTestId("exercise-rep-count")).toHaveText(/^(0회|판정 불가)$/);
     await expect(detail).toContainText("서버 기하 계산");
     await expect(tp.getByTestId("exercise-limitations")).toContainText("각도계 측정값이 아님");
-    await expect(tp.getByTestId("exercise-results")).not.toContainText(/점수|정상 범위|비정상|회복률|처방/);
+    // 고지 문구의 부정 표현("점수를 매기지 않습니다")만 제외하고, 나머지 결과 화면 전체에서 금지어를 검사한다.
+    const exerciseResultsText = (await tp.getByTestId("exercise-results").innerText()).replace("점수를 매기지 않습니다", "");
+    expect(exerciseResultsText).not.toMatch(/점수|정상 범위|비정상|회복률|처방/);
     await shot(tp, "step10-02-exercise-analysis-result");
     // 검토 → 공개
     await tp.getByTestId("exercise-review-approve").click();
