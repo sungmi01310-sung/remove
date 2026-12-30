@@ -63,6 +63,7 @@ const pairs: Array<[string, readonly string[]]> = [
   ['MediaPurpose', Shared.MEDIA_PURPOSES],
   ['MediaAssetStatus', Shared.MEDIA_ASSET_STATUSES],
   ['OutboxStatus', Shared.OUTBOX_STATUSES],
+  ['LiveAnalysisSessionStatus', Shared.LIVE_SESSION_STATUSES],
 ];
 
 describe('enum 동기화 (Prisma ↔ shared-types)', () => {

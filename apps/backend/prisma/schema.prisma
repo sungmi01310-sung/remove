@@ -73,6 +73,10 @@ enum ConsentType {
   EXTERNAL_LLM_PROCESSING
   /// STEP 08: 분석용 신체 좌표(Landmark) 데이터 서버 저장 동의(원본 영상 저장은 OPTIONAL_MEDIA_STORAGE)
   LANDMARK_DATA_STORAGE
+  /// STEP 13: 실시간 원격 분석 — 브라우저가 좌표(이미지 아님)를 서버로 보내 잠정 분석하는 데 동의
+  LIVE_REMOTE_ANALYSIS
+  /// STEP 13: 담당 치료사의 실시간 결과 확인(원격 모니터링)에 동의 — 응급 감시·의료 감독이 아님
+  LIVE_THERAPIST_MONITORING
 
   @@map("consent_type")
 }
@@ -524,6 +528,12 @@ enum AuditAction {
   GAIT_ANALYSIS_REVIEWED
   GAIT_ANALYSIS_PUBLISHED
   GAIT_ANALYSIS_VIEWED
+  /// STEP 13 실시간 분석 세션(좌표·각도 값은 metadata에 넣지 않는다)
+  LIVE_SESSION_STARTED
+  LIVE_SESSION_STOPPED
+  LIVE_MONITORING_JOINED
+  LIVE_ACCESS_REVOKED
+  LIVE_FINAL_ANALYSIS_REQUESTED
 
   @@map("audit_action")
 }
@@ -757,6 +767,8 @@ model Organization {
   motionRepetitions           MotionRepetition[]
   motionSeriesArtifacts       MotionSeriesArtifact[]
   gaitResults                 GaitResult[]
+  liveAnalysisSessions        LiveAnalysisSession[]
+  liveSessionEvents           LiveSessionEvent[]
   consultations               Consultation[]
   transcripts                 Transcript[]
   transcriptSegments          TranscriptSegment[]
@@ -818,6 +830,7 @@ model Membership {
   exerciseDefinitionsCreated  ExerciseAnalysisDefinition[]         @relation("ExerciseDefinitionCreator")
   classificationConfirmations ExerciseClassificationConfirmation[]
   exerciseReferencesCreated   ExerciseReferenceMotion[]            @relation("ExerciseReferenceCreator")
+  liveSessionsCreated         LiveAnalysisSession[]                @relation("LiveSessionCreator")
 
   @@unique([organizationId, userId])
   /// AuthSession이 (membership, user)를 함께 참조해 다른 사용자의 Membership으로 세션을 만들 수 없게 한다.
@@ -848,8 +861,8 @@ model Patient {
   updatedAt       DateTime      @updatedAt @map("updated_at") @db.Timestamptz(3)
   deletedAt       DateTime?     @map("deleted_at") @db.Timestamptz(3)
 
-  organization        Organization         @relation(fields: [organizationId], references: [id], onDelete: Restrict)
-  membership          Membership           @relation(fields: [membershipId, organizationId, membershipRole], references: [id, organizationId, role], onDelete: Restrict, onUpdate: Restrict)
+  organization        Organization          @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  membership          Membership            @relation(fields: [membershipId, organizationId, membershipRole], references: [id, organizationId, role], onDelete: Restrict, onUpdate: Restrict)
   careAssignments     CareAssignment[]
   clinicalAssessments ClinicalAssessment[]
   rehabGoals          RehabGoal[]
@@ -862,6 +875,7 @@ model Patient {
   assessments         Assessment[]
   rehabPlans          RehabPlan[]
   motionSessions      MotionSession[]
+  liveSessions        LiveAnalysisSession[]
   consultations       Consultation[]
   therapyNotes        TherapyNote[]
   aiJobs              AIJob[]
@@ -1365,6 +1379,7 @@ model MotionSession {
   seriesArtifacts  MotionSeriesArtifact[]
   aiJobs           AIJob[]
   analysisResults  AnalysisResult[]
+  liveSession      LiveAnalysisSession?
 
   @@unique([organizationId, id])
   @@unique([organizationId, idempotencyKey])
@@ -2681,4 +2696,86 @@ model ExerciseClassificationConfirmation {
   @@unique([organizationId, id])
   @@index([organizationId, analysisResultId, createdAt])
   @@map("exercise_classification_confirmations")
+}
+
+// ── STEP 13 실시간 운동 분석(Socket.IO) ──────────────────────────────────────
+// 프레임 단위 데이터는 저장하지 않는다(좌표·각도 시계열 없음). 확정 결과는 기존 STEP 10 MOTION_ANALYSIS 작업이 만든다.
+
+/// 실시간 분석 세션 상태(기록 세션 상태 — Socket 연결 상태와 다르다)
+enum LiveAnalysisSessionStatus {
+  CREATED
+  ACTIVE
+  FINALIZING
+  COMPLETED
+  FAILED
+  EXPIRED
+  CANCELLED
+  CONSENT_REVOKED
+
+  @@map("live_analysis_session_status")
+}
+
+/// 실시간 분석 세션. STEP 08 POSE_CAPTURE 기록 세션(운동·측면 지정) 1개에 최대 1개가 붙는다.
+model LiveAnalysisSession {
+  id                         String                    @id @default(uuid(7)) @db.Uuid
+  organizationId             String                    @map("organization_id") @db.Uuid
+  patientId                  String                    @map("patient_id") @db.Uuid
+  motionSessionId            String                    @map("motion_session_id") @db.Uuid
+  createdByMembershipId      String                    @map("created_by_membership_id") @db.Uuid
+  status                     LiveAnalysisSessionStatus @default(CREATED)
+  exerciseType               String                    @map("exercise_type") @db.VarChar(40)
+  /// LEFT | RIGHT (사용자 선택)
+  analyzedBodySide           String                    @map("analyzed_body_side") @db.VarChar(8)
+  captureView                String                    @map("capture_view") @db.VarChar(16)
+  analysisDefinitionId       String                    @map("analysis_definition_id") @db.Uuid
+  definitionVersion          String                    @map("definition_version") @db.VarChar(40)
+  definitionHash             String                    @map("definition_hash") @db.Char(64)
+  engineVersion              String                    @map("engine_version") @db.VarChar(20)
+  /// Writer 교체·재시작마다 증가(Fencing). DB에는 마지막 값만 남긴다
+  sessionGeneration          Int                       @default(1) @map("session_generation")
+  /// 생성 시점에 LIVE_THERAPIST_MONITORING 동의가 있었는지(실제 구독 때마다 다시 확인)
+  therapistMonitoringAllowed Boolean                   @default(false) @map("therapist_monitoring_allowed")
+  /// 종료 시점 잠정 요약(반복 수·관측 범위·프레임 수 등 — 좌표 없음)
+  provisionalSummary         Json?                     @map("provisional_summary")
+  /// 종료 시 연결된 STEP 10 MOTION_ANALYSIS 작업(확정 분석)
+  finalAiJobId               String?                   @map("final_ai_job_id") @db.Uuid
+  startedAt                  DateTime?                 @map("started_at") @db.Timestamptz(3)
+  endedAt                    DateTime?                 @map("ended_at") @db.Timestamptz(3)
+  lastActivityAt             DateTime?                 @map("last_activity_at") @db.Timestamptz(3)
+  expiresAt                  DateTime                  @map("expires_at") @db.Timestamptz(3)
+  failureReason              String?                   @map("failure_reason") @db.VarChar(64)
+  createdAt                  DateTime                  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt                  DateTime                  @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  organization  Organization       @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  patient       Patient            @relation(fields: [organizationId, patientId], references: [organizationId, id], onDelete: Restrict)
+  motionSession MotionSession      @relation(fields: [organizationId, motionSessionId], references: [organizationId, id], onDelete: Restrict)
+  createdBy     Membership         @relation("LiveSessionCreator", fields: [createdByMembershipId], references: [id], onDelete: Restrict)
+  events        LiveSessionEvent[]
+
+  @@unique([organizationId, id])
+  @@unique([organizationId, motionSessionId])
+  @@index([organizationId, patientId, createdAt(sort: Desc)])
+  @@index([status, expiresAt])
+  @@map("live_analysis_sessions")
+}
+
+/// 실시간 세션의 중요 이벤트만(시작·Writer 교체·일시정지·재개·공백·종료·권한 회수 등). 프레임·좌표·각도 값은 저장하지 않는다.
+model LiveSessionEvent {
+  id                String   @id @default(uuid(7)) @db.Uuid
+  organizationId    String   @map("organization_id") @db.Uuid
+  liveSessionId     String   @map("live_session_id") @db.Uuid
+  /// 예: SESSION_STARTED, WRITER_ACQUIRED, WRITER_CHANGED, PAUSED, RESUMED, STREAM_GAP, SESSION_STOPPED, ACCESS_REVOKED, FINAL_ANALYSIS_REQUESTED
+  eventType         String   @map("event_type") @db.VarChar(40)
+  sessionGeneration Int      @map("session_generation")
+  actorMembershipId String?  @map("actor_membership_id") @db.Uuid
+  /// 집계 숫자·사유 코드만
+  metadata          Json?
+  createdAt         DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  organization Organization        @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  liveSession  LiveAnalysisSession @relation(fields: [organizationId, liveSessionId], references: [organizationId, id], onDelete: Cascade)
+
+  @@index([organizationId, liveSessionId, createdAt])
+  @@map("live_session_events")
 }

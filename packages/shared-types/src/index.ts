@@ -20,3 +20,5 @@ export * from './exercise-classification.js';
 export * from './gait.js';
 export * from './auth.js';
 export * from './rehab-crm.js';
+export * from './live-engine.js';
+export * from './live-analysis.js';
