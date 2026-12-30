@@ -1,9 +1,9 @@
-import { CLASSIFICATION_CLASSES, CLASSIFICATION_CONTRACT_KEYS, CLASSIFICATION_ENGINE_NAME, CLASSIFICATION_STATUSES, EXERCISE_CONTRACT_KEYS, EXERCISE_MOTION_ENGINE_NAME, EXERCISE_QUALITY_STATUSES, EXERCISE_REPETITION_STATUSES, EXERCISE_TYPES, POSE_LANDMARK_COUNT, POSE_MODEL_FILE_VERSION, POSE_MODEL_NAME, POSE_MODEL_SHA256, POSE_QUALITY_FLAGS, type AnalysisExecuteResponse, type PoseModelVariant } from '@remove/shared-types';
+import { GAIT_CONTRACT_KEYS, GAIT_ENGINE_NAME, GAIT_QUALITY_STATUSES, CLASSIFICATION_CLASSES, CLASSIFICATION_CONTRACT_KEYS, CLASSIFICATION_ENGINE_NAME, CLASSIFICATION_STATUSES, EXERCISE_CONTRACT_KEYS, EXERCISE_MOTION_ENGINE_NAME, EXERCISE_QUALITY_STATUSES, EXERCISE_REPETITION_STATUSES, EXERCISE_TYPES, POSE_LANDMARK_COUNT, POSE_MODEL_FILE_VERSION, POSE_MODEL_NAME, POSE_MODEL_SHA256, POSE_QUALITY_FLAGS, type AnalysisExecuteResponse, type PoseModelVariant } from '@remove/shared-types';
 
 const UNITS = new Set(['deg', 'count', 'normalized_coordinate', 'bytes', 'ms']);
 const DEVICES = new Set(['cpu', 'cuda', 'mps']);
 const CODE = /^[A-Z][A-Z0-9_]{1,63}$/;
-const TOP_KEYS = new Set(['schemaVersion', 'requestId', 'jobId', 'attemptId', 'analysisType', 'status', 'source', 'engine', 'metrics', 'qualityFlags', 'warnings', 'execution', 'pose', 'posture', 'exerciseMotion', 'exerciseClassification']);
+const TOP_KEYS = new Set(['schemaVersion', 'requestId', 'jobId', 'attemptId', 'analysisType', 'status', 'source', 'engine', 'metrics', 'qualityFlags', 'warnings', 'execution', 'pose', 'posture', 'exerciseMotion', 'exerciseClassification', 'gait']);
 const POSE_KEYS = new Set(['inferenceSource', 'modelName', 'modelVariant', 'modelFileVersion', 'modelChecksum', 'sdkVersion', 'frameWidth', 'frameHeight', 'detectedPoseCount', 'normalized', 'world', 'qualityFlags', 'inferenceDurationMs']);
 const POSE_FLAGS = new Set<string>(POSE_QUALITY_FLAGS);
 /** 개발·테스트 진단 유형(환자 데이터 아님) — 결과 출처 SYNTHETIC_TEST */
@@ -21,6 +21,8 @@ export interface ExpectedAttempt {
   exercise?: { motionSessionId: string; definitionHash: string; analyzedBodySide: string; exerciseType: string; referenceId: string | null };
   /** STEP 11: EXERCISE_CLASSIFICATION 작업이면 exerciseClassification 블록 필수(세션·고정한 모델 ID·패키지 체크섬·좌표 출처가 요청과 같아야 함) */
   classification?: { motionSessionId: string; modelId: string; modelPackageChecksum: string; landmarkSource: string };
+  /** STEP 12: 좌표 세션 기반 GAIT_ANALYSIS 작업이면 gait 블록 필수(세션·좌표 출처·촬영 프로토콜이 요청과 같아야 함) */
+  gait?: { motionSessionId: string; landmarkSource: string; captureView: string; walkingDirection: string; walkingMode: string };
 }
 
 type Result = { ok: true; value: AnalysisExecuteResponse } | { ok: false; reason: string };
@@ -75,6 +77,13 @@ export function validateExecuteResponse(data: unknown, expected: ExpectedAttempt
     if (!isObj(data.engine) || data.engine.kind !== 'AI_MODEL' || data.engine.name !== CLASSIFICATION_ENGINE_NAME || data.engine.modelName !== expected.classification.modelId) return { ok: false, reason: 'ENGINE_KIND' };
   } else if (data.exerciseClassification !== undefined && data.exerciseClassification !== null) {
     return { ok: false, reason: 'UNEXPECTED_CLASSIFICATION' };
+  }
+  if (expected.gait) {
+    const reason = validateGait(data.gait, expected.gait);
+    if (reason) return { ok: false, reason };
+    if (!isObj(data.engine) || data.engine.kind !== 'GEOMETRY_ALGORITHM' || data.engine.name !== GAIT_ENGINE_NAME || data.engine.modelName !== null) return { ok: false, reason: 'ENGINE_KIND' };
+  } else if (data.gait !== undefined && data.gait !== null) {
+    return { ok: false, reason: 'UNEXPECTED_GAIT' };
   }
 
   const e = data.engine;
@@ -306,5 +315,75 @@ function validateClassification(p: unknown, exp: NonNullable<ExpectedAttempt['cl
   if (p.modelArchitecture !== 'LSTM' && p.modelArchitecture !== 'CNN1D') return 'CLASSIFICATION_MODEL';
   if (!['EXPERIMENTAL', 'DEMO_APPROVED', 'ACTIVE'].includes(String(p.modelStatus))) return 'CLASSIFICATION_MODEL';
   if (findBannedKey(p, 0, CLS_BANNED_KEYS)) return 'CLASSIFICATION_BANNED_FIELD';
+  return null;
+}
+
+const GAIT_TOP = new Set<string>(GAIT_CONTRACT_KEYS.GaitAnalysisOutput);
+const GAIT_EVENT = new Set<string>(GAIT_CONTRACT_KEYS.GaitEvent);
+const GAIT_CYCLE = new Set<string>(GAIT_CONTRACT_KEYS.GaitCycle);
+const GAIT_QUALITY = new Set<string>(GAIT_QUALITY_STATUSES);
+const GAIT_METRIC_UNITS = new Set(['count', 'steps_per_min', 'ms']);
+/** 공간 보정 없이 만들 수 없는 실제 거리·속도 Metric(비활성) */
+const GAIT_DISABLED_METRIC = /(_CM|_M|_MPS|_METER|_METERS)$/;
+const GAIT_TS_FRAME_KEYS = ['frameIndex', 'timestampMs', 'timestampValid', 'poseDetected', 'hipCenterValid', 'trunkLeanDeg', 'segmentId'] as const;
+
+/**
+ * STEP 12 보행 결과: 출처·프로토콜 일치, 확정 이벤트 ↔ 걸음 수 일관성(품질 부족이면 걸음 수 null),
+ * Stance/Swing Proxy 비율 범위, 실제 거리 Metric 없음, 점수·진단 필드 없음, 시계열 열 길이 일치.
+ */
+function validateGait(p: unknown, exp: NonNullable<ExpectedAttempt['gait']>): string | null {
+  if (!isObj(p) || !onlyKeys(p, GAIT_TOP) || Object.keys(p).length !== GAIT_TOP.size) return 'GAIT_SHAPE';
+  if (p.schemaVersion !== '1.0' || p.engineName !== GAIT_ENGINE_NAME || p.engineType !== 'GEOMETRY_ALGORITHM') return 'GAIT_SHAPE';
+  if (p.analysisSource !== 'SERVER_GEOMETRY' || p.coordinateSystem !== 'IMAGE_CARTESIAN_PX' || p.calibrationStatus !== 'UNCALIBRATED') return 'GAIT_PROVENANCE';
+  if (p.motionSessionId !== exp.motionSessionId) return 'GAIT_SESSION_MISMATCH';
+  if (p.inputSource !== exp.landmarkSource) return 'GAIT_PROVENANCE';
+  const cp = p.captureProtocol;
+  if (!isObj(cp) || cp.captureView !== exp.captureView || cp.walkingDirection !== exp.walkingDirection || cp.walkingMode !== exp.walkingMode) return 'GAIT_PROTOCOL_MISMATCH';
+  if (typeof p.inputArtifactHash !== 'string' || !HEX64.test(p.inputArtifactHash) || typeof p.algorithmConfigHash !== 'string' || !HEX64.test(p.algorithmConfigHash)) return 'GAIT_HASH';
+  if (!str(p.algorithmVersion, 40)) return 'GAIT_VERSION';
+  if (!GAIT_QUALITY.has(String(p.qualityStatus))) return 'GAIT_QUALITY';
+  if (findBannedKey(p)) return 'GAIT_BANNED_FIELD';
+  if (!Array.isArray(p.measurementLimitations) || !p.measurementLimitations.includes('NOT_A_DIAGNOSIS')) return 'GAIT_LIMITATIONS';
+  // 이벤트: Proxy 이름만, 확정 이벤트 수 = 요약
+  const events = p.events;
+  if (!Array.isArray(events) || events.length > 5000) return 'GAIT_EVENTS';
+  for (const e of events as unknown[]) {
+    if (!isObj(e) || !onlyKeys(e, GAIT_EVENT) || (e.eventType !== 'INITIAL_CONTACT_PROXY' && e.eventType !== 'FOOT_OFF_PROXY') || (e.bodySide !== 'LEFT' && e.bodySide !== 'RIGHT') || !finite(e.timestampMs)) return 'GAIT_EVENT_SHAPE';
+    if (e.accepted !== (e.eventId !== null)) return 'GAIT_EVENT_SHAPE';
+  }
+  const accepted = (events as Array<Record<string, unknown>>).filter((e) => e.accepted);
+  const sum = p.eventSummary;
+  if (!isObj(sum) || sum.acceptedCount !== accepted.length) return 'GAIT_EVENT_SUMMARY';
+  const step = p.stepSummary;
+  if (!isObj(step)) return 'GAIT_STEP_SUMMARY';
+  const contacts = accepted.filter((e) => e.eventType === 'INITIAL_CONTACT_PROXY').length;
+  if (step.observedContactCount !== contacts) return 'GAIT_STEP_SUMMARY';
+  const determined = ['VALID', 'LIMITED'].includes(String(p.qualityStatus));
+  if (determined ? step.estimatedStepCount !== contacts : step.estimatedStepCount !== null) return 'GAIT_STEP_COUNT_INCONSISTENT';
+  // 주기: Stance/Swing Proxy는 COMPLETE에서만, 0~100
+  const ss = p.strideSummary;
+  if (!isObj(ss) || !Array.isArray(ss.cycles) || ss.cycles.length > 5000) return 'GAIT_CYCLES';
+  for (const c of ss.cycles as unknown[]) {
+    if (!isObj(c) || !onlyKeys(c, GAIT_CYCLE) || !['COMPLETE', 'PARTIAL', 'INTERRUPTED', 'LIMITED'].includes(String(c.cycleStatus))) return 'GAIT_CYCLE_SHAPE';
+    for (const k of ['stanceProxyPercent', 'swingProxyPercent'] as const) {
+      if (c[k] !== null && (!finite(c[k]) || (c[k] as number) < 0 || (c[k] as number) > 100)) return 'GAIT_CYCLE_RATIO';
+    }
+    if (c.stanceProxyPercent !== null && c.cycleStatus !== 'COMPLETE') return 'GAIT_CYCLE_RATIO';
+  }
+  const cad = p.cadenceSummary;
+  if (!isObj(cad) || cad.unit !== 'STEPS_PER_MINUTE' || !numOrNull(cad.value) || (cad.value !== null && (cad.value as number) < 0)) return 'GAIT_CADENCE';
+  if (!Array.isArray(p.metrics)) return 'GAIT_METRICS';
+  for (const m of p.metrics as unknown[]) {
+    if (!isObj(m) || typeof m.code !== 'string' || !CODE.test(m.code) || GAIT_DISABLED_METRIC.test(m.code) || !GAIT_METRIC_UNITS.has(String(m.unit)) || !finite(m.value)) return 'GAIT_METRICS';
+  }
+  // 시계열(있으면): 프레임 열 길이가 모두 같아야 한다
+  const ts = p.timeSeries;
+  if (ts !== null) {
+    if (!isObj(ts) || !isObj(ts.frames) || !Array.isArray(ts.grids)) return 'GAIT_TIME_SERIES';
+    const f = ts.frames;
+    const n = Array.isArray(f.frameIndex) ? f.frameIndex.length : -1;
+    if (n < 0 || n > MAX_TS_FRAMES) return 'GAIT_TIME_SERIES';
+    for (const k of GAIT_TS_FRAME_KEYS) if (!Array.isArray(f[k]) || (f[k] as unknown[]).length !== n) return 'GAIT_TIME_SERIES';
+  }
   return null;
 }

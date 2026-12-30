@@ -11,7 +11,6 @@ import {
   POSTURE_CAPTURE_PROTOCOL_VERSION,
   type FacingDirection,
   type LandmarkBatchAccepted,
-  type PostureCaptureView,
   type LandmarkBatchRequest,
   type PoseClientStats,
   type PoseDelegate,
@@ -80,6 +79,8 @@ const SESSION_SELECT = {
   analysisConfigSnapshot: true,
   exerciseTemplateId: true,
   analyzedBodySide: true,
+  walkingDirection: true,
+  walkingMode: true,
 } satisfies Prisma.MotionSessionSelect;
 type SessionRow = Prisma.MotionSessionGetPayload<{ select: typeof SESSION_SELECT }>;
 
@@ -134,6 +135,12 @@ export class PoseSessionsService {
     const exerciseTemplateId = dto.exerciseTemplateId ?? null;
     const analyzedBodySide = dto.analyzedBodySide ?? null;
     if ((exerciseTemplateId === null) !== (analyzedBodySide === null)) throw DomainErrors.validation('analyzedBodySide', 'exercise_and_side_required_together');
+    // STEP 12 보행 기록: 진행 방향·보행 모드는 함께, 운동 지정과는 함께 쓸 수 없다. BACK 촬영은 보행 기록에서만
+    const walkingDirection = dto.walkingDirection ?? null;
+    const walkingMode = dto.walkingMode ?? null;
+    if ((walkingDirection === null) !== (walkingMode === null)) throw DomainErrors.validation('walkingMode', 'walking_direction_and_mode_required_together');
+    if (walkingDirection && exerciseTemplateId) throw DomainErrors.validation('walkingDirection', 'gait_and_exercise_exclusive');
+    if (captureView === 'BACK' && !walkingDirection) throw DomainErrors.validation('captureView', 'back_view_gait_only');
     if (!this.storage.configured) throw PoseErrors.storage();
 
     const replay = await this.prisma.motionSession.findUnique({
@@ -192,6 +199,8 @@ export class PoseSessionsService {
             cameraMirrored: dto.capture.mirrored,
             exerciseTemplateId,
             analyzedBodySide,
+            walkingDirection,
+            walkingMode,
           },
           select: SESSION_SELECT,
         });
@@ -550,11 +559,13 @@ export class PoseSessionsService {
       qualitySummary: quality?.flags ?? null,
       failureReason: r.failureReason,
       createdAt: r.createdAt.toISOString(),
-      captureView: (r.captureView ?? 'UNKNOWN') as PostureCaptureView,
+      captureView: (r.captureView ?? 'UNKNOWN') as PoseSessionView['captureView'],
       facingDirection: (r.facingDirection ?? 'UNKNOWN') as FacingDirection,
       captureProtocolVersion: r.captureProtocolVersion,
       exerciseTemplateId: r.exerciseTemplateId,
       analyzedBodySide: (r.analyzedBodySide as 'LEFT' | 'RIGHT' | null) ?? null,
+      walkingDirection: (r.walkingDirection as PoseSessionView['walkingDirection']) ?? null,
+      walkingMode: (r.walkingMode as PoseSessionView['walkingMode']) ?? null,
     };
   }
 }

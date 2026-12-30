@@ -520,6 +520,10 @@ enum AuditAction {
   EXERCISE_CLASSIFICATION_REVIEWED
   EXERCISE_CLASSIFICATION_PUBLISHED
   EXERCISE_CLASSIFICATION_VIEWED
+  /// STEP 12 보행 분석 검토·공개·조회
+  GAIT_ANALYSIS_REVIEWED
+  GAIT_ANALYSIS_PUBLISHED
+  GAIT_ANALYSIS_VIEWED
 
   @@map("audit_action")
 }
@@ -1342,6 +1346,11 @@ model MotionSession {
   // ── STEP 10 운동 동작 분석: 분석할 신체 측면(사용자가 선택 — 자동 추정하지 않음). 운동은 exerciseTemplateId ──
   /// LEFT | RIGHT (해부학적 측면)
   analyzedBodySide          String?              @map("analyzed_body_side") @db.VarChar(8)
+  // ── STEP 12 보행 촬영 프로토콜(사용자 선택 — 서버가 실제 골반 이동으로 보조 검증, 자동 확정하지 않음) ──
+  /// IMAGE_LEFT_TO_RIGHT | IMAGE_RIGHT_TO_LEFT | TOWARDS_CAMERA | AWAY_FROM_CAMERA | UNKNOWN
+  walkingDirection          String?              @map("walking_direction") @db.VarChar(24)
+  /// OVERGROUND | TREADMILL | UNKNOWN (MVP 분석 지원: OVERGROUND)
+  walkingMode               String?              @map("walking_mode") @db.VarChar(16)
 
   exerciseSession  ExerciseSession?       @relation(fields: [organizationId, exerciseSessionId], references: [organizationId, id], onDelete: Restrict)
   rehabPlanVersion RehabPlanVersion?      @relation(fields: [organizationId, rehabPlanVersionId], references: [organizationId, id], onDelete: Restrict)
@@ -1908,6 +1917,9 @@ model AnalysisResult {
   classificationStatus        String?              @map("classification_status") @db.VarChar(24)
   /// 모델이 제안한 클래스(CLASSIFIED일 때만). 치료사 확인 전에는 운동 정보를 바꾸지 않는다
   predictedExerciseType       String?              @map("predicted_exercise_type") @db.VarChar(40)
+  // ── STEP 12 보행 분석(GAIT_ANALYSIS). 이벤트·주기는 details(불변 결과), Signal·Waveform은 Object Storage(timeSeries*) ──
+  walkingDirection            String?              @map("walking_direction") @db.VarChar(24)
+  walkingMode                 String?              @map("walking_mode") @db.VarChar(16)
 
   organization                Organization                         @relation(fields: [organizationId], references: [id], onDelete: Restrict)
   motionSession               MotionSession?                       @relation(fields: [organizationId, motionSessionId], references: [organizationId, id], onDelete: Restrict)

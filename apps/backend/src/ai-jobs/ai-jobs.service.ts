@@ -10,6 +10,7 @@ import {
   type ConsentType,
   type ServerPoseResultView,
   EXERCISE_MOTION_ALGORITHM_VERSION,
+  GAIT_ALGORITHM_VERSION,
   POSTURE_ALGORITHM_VERSION,
 } from '@remove/shared-types';
 import { AuditService, auditActor } from '../audit/audit.service.js';
@@ -39,7 +40,8 @@ const REQUIRED_CONSENTS: Partial<Record<AIJobType, ConsentType[]>> = {
   MOTION_ANALYSIS: ['CAMERA', 'AI_PROCESSING', 'LANDMARK_DATA_STORAGE'],
   // STEP 11: 저장된 좌표로 서버 학습 모델이 운동 종류 분류
   EXERCISE_CLASSIFICATION: ['CAMERA', 'AI_PROCESSING', 'LANDMARK_DATA_STORAGE'],
-  GAIT_ANALYSIS: ['CAMERA', 'AI_PROCESSING'],
+  // STEP 12: 저장된 좌표로 서버에서 보행 기하·Signal 분석
+  GAIT_ANALYSIS: ['CAMERA', 'AI_PROCESSING', 'LANDMARK_DATA_STORAGE'],
   TRANSCRIPTION: ['AUDIO_RECORDING', 'AI_PROCESSING'],
   NOTE_GENERATION: ['AUDIO_RECORDING', 'AI_PROCESSING'],
 };
@@ -50,7 +52,7 @@ const REQUIRED_CONSENTS: Partial<Record<AIJobType, ConsentType[]>> = {
  * 권한·동의 확인 후 AI_ENGINE_UNAVAILABLE로 거부되며, 가짜 작업·결과를 만들지 않는다.
  */
 /** 실제 엔진이 구현·테스트된 환자 분석 유형(STEP 09: POSTURE_ANALYSIS — 좌표 기록 세션 기반) */
-export const SUPPORTED_PATIENT_JOB_TYPES: ReadonlySet<AIJobType> = new Set<AIJobType>(['POSTURE_ANALYSIS', 'MOTION_ANALYSIS', 'EXERCISE_CLASSIFICATION']);
+export const SUPPORTED_PATIENT_JOB_TYPES: ReadonlySet<AIJobType> = new Set<AIJobType>(['POSTURE_ANALYSIS', 'MOTION_ANALYSIS', 'EXERCISE_CLASSIFICATION', 'GAIT_ANALYSIS']);
 
 const MAX_POINTS = 64;
 
@@ -77,6 +79,10 @@ const exerciseNotSupported = (reason: string) =>
 const motionAnalysisInProgress = () =>
   new AppException('RESOURCE_CONFLICT', '이미 진행 중인 분석이 있습니다. 완료된 뒤 다시 요청해주세요.', HttpStatus.CONFLICT, [{ field: 'motionSessionId', reason: 'ANALYSIS_IN_PROGRESS' }]);
 
+const gaitNotAnalyzable = (reason: string) =>
+  new AppException('GAIT_SESSION_NOT_ANALYZABLE', '보행 분석에 사용할 수 없는 기록입니다.', HttpStatus.UNPROCESSABLE_ENTITY, [{ field: 'motionSessionId', reason }]);
+const gaitProtocolNotSet = () =>
+  new AppException('GAIT_PROTOCOL_NOT_SET', '보행 촬영 프로토콜(진행 방향·보행 모드)이 기록되지 않은 세션입니다.', HttpStatus.UNPROCESSABLE_ENTITY, [{ field: 'motionSessionId', reason: 'WALKING_PROTOCOL_NOT_SET' }]);
 const classificationNotAnalyzable = (reason: string) =>
   new AppException('CLASSIFICATION_SESSION_NOT_ANALYZABLE', '운동 분류에 사용할 수 없는 기록입니다.', HttpStatus.UNPROCESSABLE_ENTITY, [{ field: 'motionSessionId', reason }]);
 /** 모델 없음·검증 실패·PyTorch 미설치 등(세부 사유 코드 포함, 내부 경로·파일명 없음) */
@@ -151,6 +157,7 @@ export class AiJobsService {
     if (dto.analysisType === 'POSTURE_ANALYSIS') return this.createPostureJob(ctx, dto, _idempotencyKey, requestId);
     if (dto.analysisType === 'MOTION_ANALYSIS') return this.createExerciseMotionJob(ctx, dto, _idempotencyKey, requestId);
     if (dto.analysisType === 'EXERCISE_CLASSIFICATION') return this.createClassificationJob(ctx, dto, _idempotencyKey, requestId);
+    if (dto.analysisType === 'GAIT_ANALYSIS') return this.createGaitJob(ctx, dto, _idempotencyKey, requestId);
     throw AiJobErrors.engineUnavailable(dto.analysisType); // 방어 코드: 지원 유형의 실행 경로 미구현
   }
 
@@ -346,6 +353,52 @@ export class AiJobsService {
         motionSessionId: session.id,
         configVersion: pinned.modelVersion ?? pinned.modelId.slice(0, 40),
         inputPayload: { motionSessionId: session.id, ...pinned, reanalyze: Boolean(dto.reanalyze), nonce: dto.reanalyze ? randomUUID() : undefined },
+        idempotencyKey,
+        requestId,
+      });
+    } catch (error) {
+      if (isUniqueViolation(error)) throw motionAnalysisInProgress();
+      throw error;
+    }
+  }
+
+  /**
+   * STEP 12 보행 분석 작업. 촬영 프로토콜(촬영 방향·진행 방향·보행 모드)은 세션에 기록된 사용자 선택값을 서버가 그대로 쓴다.
+   * - 완료된 POSE_CAPTURE 세션 + 저장된 chunk + 보행 프로토콜 기록(walkingDirection·walkingMode)
+   * - 프로토콜이 MVP 지원 범위(측면 직선 OVERGROUND)가 아니어도 작업은 만든다 — 엔진이 UNSUPPORTED_PROTOCOL 결과로 기록
+   * - STEP 11 분류 모델을 사용하지 않는다(보행은 지원 클래스가 아님)
+   * - 같은 세션·같은 알고리즘 버전의 진행 중/성공 작업이 있으면 그 작업 반환. reanalyze=true면 새 작업
+   * - 세션당 진행 중 GAIT_ANALYSIS는 하나(409)
+   */
+  private async createGaitJob(ctx: AuthContext, dto: CreateAnalysisJobDto, idempotencyKey: string | undefined, requestId: string): Promise<AnalysisJobAccepted> {
+    if (!dto.motionSessionId || dto.assessmentId || dto.inputFileId || dto.referenceMotionId || dto.classificationConfirmationId) throw DomainErrors.validation('motionSessionId', 'gait_requires_motion_session_only');
+    const session = await this.prisma.motionSession.findFirst({
+      where: { id: dto.motionSessionId, organizationId: ctx.organizationId, patientId: dto.patientId, sessionKind: 'POSE_CAPTURE' },
+      select: { id: true, status: true, walkingDirection: true, walkingMode: true, _count: { select: { seriesArtifacts: { where: { deletedAt: null, batchId: { not: null } } } } } },
+    });
+    if (!session) throw AuthErrors.notFound();
+    if (session.status !== 'COMPLETED') throw gaitNotAnalyzable('SESSION_NOT_COMPLETED');
+    if (session._count.seriesArtifacts === 0) throw gaitNotAnalyzable('NO_STORED_LANDMARKS');
+    if (!session.walkingDirection || !session.walkingMode) throw gaitProtocolNotSet();
+    const where = { organizationId: ctx.organizationId, motionSessionId: session.id, jobType: 'GAIT_ANALYSIS' as const };
+    if (!dto.reanalyze) {
+      const existing = await this.prisma.aIJob.findFirst({
+        where: { ...where, configVersion: GAIT_ALGORITHM_VERSION, status: { notIn: ['FAILED', 'CANCELLED'] } },
+        orderBy: { createdAt: 'desc' },
+        include: { result: { select: { id: true } }, pipelineCheckResult: { select: { id: true } }, serverPoseResult: { select: { id: true } } },
+      });
+      if (existing) return { job: this.toView(existing), replayed: true };
+    }
+    const active = await this.prisma.aIJob.findFirst({ where: { ...where, status: { in: [...AI_JOB_ACTIVE_STATUSES] } }, select: { id: true } });
+    if (active) throw motionAnalysisInProgress();
+    try {
+      return await this.createJob(ctx, {
+        jobType: 'GAIT_ANALYSIS',
+        patientId: dto.patientId,
+        inputFileId: null,
+        motionSessionId: session.id,
+        configVersion: GAIT_ALGORITHM_VERSION,
+        inputPayload: { motionSessionId: session.id, algorithmVersion: GAIT_ALGORITHM_VERSION, reanalyze: Boolean(dto.reanalyze), nonce: dto.reanalyze ? randomUUID() : undefined },
         idempotencyKey,
         requestId,
       });

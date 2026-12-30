@@ -35,6 +35,7 @@ import { PoseSessionsModule } from './pose-sessions/pose-sessions.module.js';
 import { PostureResultsModule } from './posture-results/posture-results.module.js';
 import { ExerciseAnalysisModule } from './exercise-analysis/exercise-analysis.module.js';
 import { ExerciseClassificationModule } from './exercise-classification/exercise-classification.module.js';
+import { GaitAnalysisModule } from './gait-analysis/gait-analysis.module.js';
 
 @Module({
   imports: [
@@ -74,6 +75,7 @@ import { ExerciseClassificationModule } from './exercise-classification/exercise
     PostureResultsModule,
     ExerciseAnalysisModule,
     ExerciseClassificationModule,
+    GaitAnalysisModule,
   ],
   providers: [
     { provide: APP_FILTER, useClass: AllExceptionsFilter },

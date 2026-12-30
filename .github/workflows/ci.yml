@@ -7,7 +7,7 @@ on:
   pull_request:
   push:
     # step11: 작업 브랜치에서 PR 없이 전체 CI 실행(로컬 Windows에서 PyTorch 실행 불가 — 스마트 앱 컨트롤)
-    branches: [main, develop, step11]
+    branches: [main, develop, step11, step12]
   workflow_dispatch:
 
 permissions:
@@ -230,6 +230,14 @@ jobs:
           path: apps/backend/test-results/classification-pipeline-timings.json
           if-no-files-found: ignore
           retention-days: 14
+      - name: 보행 파이프라인 시간 기록 업로드(STEP 12)
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: gait-pipeline-timings
+          path: apps/backend/test-results/gait-pipeline-timings.json
+          if-no-files-found: ignore
+          retention-days: 14
       - name: AI 서버 로그 (실패 시)
         if: failure()
         run: tail -n 200 "$RUNNER_TEMP/ai-server.log" || true
@@ -266,6 +274,8 @@ jobs:
       - run: python -m ruff check .
       - run: python -m ruff format --check .
       - run: python scripts/export_contract_schema.py --check
+      # STEP 12: 보행 계약 Fixture·파이프라인 입력이 현재 엔진 출력과 같은지(재현성)
+      - run: python scripts/export_gait_fixtures.py --check
       - name: pytest (실제 MediaPipe 모델 테스트 포함 — skip 금지)
         run: python -m pytest -rs
         env:

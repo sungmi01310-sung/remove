@@ -10,6 +10,7 @@ import type { AnalysisResultSource } from './enums.js';
 import type { PoseLandmarkTuple, PoseModelVariant, PoseQualityFlag } from './pose.js';
 import type { ExerciseClassificationInput, ExerciseClassificationOutput } from './exercise-classification.js';
 import type { ExerciseMotionAnalysisInput, ExerciseMotionAnalysisOutput } from './exercise-motion.js';
+import type { GaitAnalysisInput, GaitAnalysisOutput } from './gait.js';
 import type { PoseChunkRef, PoseModelInfo, PostureAnalysisInput, PostureAnalysisOutput, PostureFrameSeries, PostureMetricResult, PostureProvenance, PostureQuality, PostureRepresentativeFrame } from './posture.js';
 
 export const ANALYSIS_SCHEMA_VERSION = '1.0';
@@ -70,6 +71,8 @@ export interface AnalysisExecuteRequest {
   exerciseInput?: ExerciseMotionAnalysisInput | null;
   /** EXERCISE_CLASSIFICATION 전용(STEP 11) — 좌표 chunk 참조 + 작업 생성 시 고정한 모델 ID·패키지 체크섬 */
   classificationInput?: ExerciseClassificationInput | null;
+  /** GAIT_ANALYSIS 전용(STEP 12): 좌표 chunk 참조 + 보행 촬영 프로토콜 */
+  gaitInput?: GaitAnalysisInput | null;
 }
 
 export interface AnalysisMetric {
@@ -132,6 +135,8 @@ export interface AnalysisExecuteResponse {
   exerciseMotion?: ExerciseMotionAnalysisOutput | null;
   /** EXERCISE_CLASSIFICATION 전용(STEP 11) */
   exerciseClassification?: ExerciseClassificationOutput | null;
+  /** GAIT_ANALYSIS 전용(STEP 12) */
+  gait?: GaitAnalysisOutput | null;
 }
 
 export interface Capability {
@@ -164,10 +169,10 @@ type Keys<T> = readonly (keyof T)[];
 /** 스키마 properties 와의 일치 검사용 키 목록 (tests/ai-contract.test.ts) */
 export const ANALYSIS_CONTRACT_KEYS = {
   AnalysisExecuteRequest: [
-    'schemaVersion', 'requestId', 'jobId', 'attemptId', 'attemptNumber', 'organizationId', 'analysisType', 'input', 'inputFile', 'options', 'postureInput', 'exerciseInput', 'classificationInput',
+    'schemaVersion', 'requestId', 'jobId', 'attemptId', 'attemptNumber', 'organizationId', 'analysisType', 'input', 'inputFile', 'options', 'postureInput', 'exerciseInput', 'classificationInput', 'gaitInput',
   ] satisfies Keys<AnalysisExecuteRequest>,
   AnalysisExecuteResponse: [
-    'schemaVersion', 'requestId', 'jobId', 'attemptId', 'analysisType', 'status', 'source', 'engine', 'metrics', 'qualityFlags', 'warnings', 'execution', 'pose', 'posture', 'exerciseMotion', 'exerciseClassification',
+    'schemaVersion', 'requestId', 'jobId', 'attemptId', 'analysisType', 'status', 'source', 'engine', 'metrics', 'qualityFlags', 'warnings', 'execution', 'pose', 'posture', 'exerciseMotion', 'exerciseClassification', 'gait',
   ] satisfies Keys<AnalysisExecuteResponse>,
   PoseEstimationOutput: [
     'inferenceSource', 'modelName', 'modelVariant', 'modelFileVersion', 'modelChecksum', 'sdkVersion', 'frameWidth', 'frameHeight',

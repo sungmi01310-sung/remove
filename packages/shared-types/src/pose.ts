@@ -149,13 +149,16 @@ export interface CreatePoseSessionRequest {
   capture: { width: number; height: number; frameRate: number | null; mirrored: boolean };
   /** 목표 기록 FPS(저장 샘플링) */
   recordingFps: number;
-  /** STEP 09 촬영 방향(사용자 선택). 생략 시 UNKNOWN */
-  captureView?: 'FRONT' | 'LEFT_SIDE' | 'RIGHT_SIDE' | 'UNKNOWN';
+  /** STEP 09 촬영 방향(사용자 선택). 생략 시 UNKNOWN. BACK은 보행 기록(walkingDirection 지정)에서만 */
+  captureView?: 'FRONT' | 'BACK' | 'LEFT_SIDE' | 'RIGHT_SIDE' | 'UNKNOWN';
   /** 측면 촬영에서 대상자가 바라보는 영상 방향 */
   facingDirection?: 'IMAGE_LEFT' | 'IMAGE_RIGHT' | 'UNKNOWN';
   /** STEP 10 운동 동작 분석: 운동 버전(ExerciseTemplate)과 분석 측면 — 둘 다 주거나 둘 다 생략 */
   exerciseTemplateId?: Uuid | null;
   analyzedBodySide?: 'LEFT' | 'RIGHT' | null;
+  /** STEP 12 보행 촬영 프로토콜(사용자 선택) — 둘 다 주거나 둘 다 생략. 운동 지정과 함께 쓸 수 없다 */
+  walkingDirection?: 'IMAGE_LEFT_TO_RIGHT' | 'IMAGE_RIGHT_TO_LEFT' | 'TOWARDS_CAMERA' | 'AWAY_FROM_CAMERA' | 'UNKNOWN' | null;
+  walkingMode?: 'OVERGROUND' | 'TREADMILL' | 'UNKNOWN' | null;
 }
 
 /** 클라이언트가 보고한 기술 성능 값(서버가 독립 검증한 값이 아님) */
@@ -199,12 +202,15 @@ export interface PoseSessionView {
   failureReason: string | null;
   createdAt: IsoDateTime;
   /** STEP 09 촬영 프로토콜(사용자 선택) */
-  captureView: 'FRONT' | 'LEFT_SIDE' | 'RIGHT_SIDE' | 'UNKNOWN';
+  captureView: 'FRONT' | 'BACK' | 'LEFT_SIDE' | 'RIGHT_SIDE' | 'UNKNOWN';
   facingDirection: 'IMAGE_LEFT' | 'IMAGE_RIGHT' | 'UNKNOWN';
   captureProtocolVersion: string | null;
   /** STEP 10 운동 동작 분석 대상(선택) */
   exerciseTemplateId: Uuid | null;
   analyzedBodySide: 'LEFT' | 'RIGHT' | null;
+  /** STEP 12 보행 촬영 프로토콜(보행 기록일 때만) */
+  walkingDirection: 'IMAGE_LEFT_TO_RIGHT' | 'IMAGE_RIGHT_TO_LEFT' | 'TOWARDS_CAMERA' | 'AWAY_FROM_CAMERA' | 'UNKNOWN' | null;
+  walkingMode: 'OVERGROUND' | 'TREADMILL' | 'UNKNOWN' | null;
 }
 
 /** 서버 모델(Python) 진단 추론 결과 — 허가된 테스트 이미지 전용 */

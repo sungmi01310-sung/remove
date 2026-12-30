@@ -108,6 +108,7 @@ def build() -> dict[Path, str]:
     }  # fmt: skip
     render = lambda o: json.dumps(o, indent=2, ensure_ascii=False) + "\n"  # noqa: E731
     files = {CONTRACTS / "fixtures" / "valid" / n: render(v) for n, v in valid.items()}
+    files[CONTRACTS / "fixtures" / "gait-synthetic-frames.json"] = pipeline_frames()
     for n, (model, reason, detectable, payload) in invalid.items():
         files[CONTRACTS / "fixtures" / "invalid" / n] = render(
             {"model": model, "reason": reason, "schemaDetectable": detectable, "payload": payload}
@@ -115,10 +116,65 @@ def build() -> dict[Path, str]:
     return files
 
 
+def pipeline_frames() -> str:
+    """파이프라인·브라우저 E2E 입력: STEP 08 PoseFrameRecord 형식(30 FPS 측면 보행 6초) + 생성기 정답 이벤트."""
+    cfg = SyntheticGaitConfig(duration_s=6.0, fps=30.0, fps_jitter=0.0, seed=20270113, noise_px=1.0)
+    g = generate(cfg)
+    f = g.frames
+    frames = []
+    for i in range(f.count):
+        t = round(float(f.relative_time_ms[i]), 1)
+        det = bool(f.detected[i])
+        norm = [[round(float(v), 5) for v in row] for row in f.normalized[i]] if det else None
+        frames.append(
+            {
+                "frameIndex": int(f.frame_index[i]),
+                "relativeTimeMs": t,
+                "sourceMediaTimeMs": t,
+                "inferenceDurationMs": 9,
+                "frameWidth": int(f.frame_width[i]),
+                "frameHeight": int(f.frame_height[i]),
+                "detectedPoseCount": 1 if det else 0,
+                "normalized": norm,
+                "world": None,
+                "qualityFlags": [] if det else ["NO_POSE"],
+            }
+        )
+    out = {
+        "reason": "Synthetic Landmark Sequence(seed 20270113, 측면 왼쪽→오른쪽 보행 6초, 30 FPS) — 실제 사람·MediaPipe 결과 아님",
+        "captureView": cfg.capture_view,
+        "walkingDirection": cfg.direction,
+        "truth": [{**e, "tMs": round(e["tMs"], 1)} for e in g.truth],
+        "frames": frames,
+    }
+    return json.dumps(out, separators=(",", ":"), ensure_ascii=False) + "\n"
+
+
+# gzip 압축 바이트에서 나온 값(zlib 빌드에 따라 플랫폼별로 다를 수 있음) — 분석 수치와 무관하므로 --check에서 제외
+_COMPRESSION_DERIVED = frozenset({"sha256", "key", "sizeBytes", "inputArtifactHash"})
+
+
+def _same(a: object, b: object) -> bool:
+    """구조·문자열·정수는 정확히, 실수는 허용 오차(플랫폼 SIMD·libm 마지막 자릿수 차이)로 비교."""
+    if isinstance(a, dict) and isinstance(b, dict):
+        return a.keys() == b.keys() and all(k in _COMPRESSION_DERIVED or _same(a[k], b[k]) for k in a)
+    if isinstance(a, list) and isinstance(b, list):
+        return len(a) == len(b) and all(_same(x, y) for x, y in zip(a, b, strict=True))
+    if isinstance(a, float) or isinstance(b, float):
+        if not (isinstance(a, (int, float)) and isinstance(b, (int, float))):
+            return False
+        return abs(a - b) <= 1e-6 + 1e-9 * max(abs(a), abs(b))
+    return a == b
+
+
 def main() -> int:
     files = build()
     if "--check" in sys.argv:
-        stale = [p for p, c in files.items() if not p.exists() or p.read_text(encoding="utf-8") != c]
+        stale = [
+            p
+            for p, c in files.items()
+            if not p.exists() or not _same(json.loads(p.read_text(encoding="utf-8")), json.loads(c))
+        ]
         for p in stale:
             print(f"[gait] {p.relative_to(ROOT)} is out of date. Run scripts/export_gait_fixtures.py")
         if not stale:

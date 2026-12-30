@@ -90,6 +90,11 @@ const DEFAULT_MESSAGES: Record<ErrorCode, string> = {
   MODEL_UNAVAILABLE: '운동 분류 모델을 사용할 수 없습니다.',
   CLASSIFICATION_REVIEW_REQUIRED: '검토를 완료한 분류 결과만 공개할 수 있습니다.',
   CLASSIFICATION_ALREADY_PUBLISHED: '이미 공개된 분류 결과입니다.',
+  GAIT_SESSION_NOT_ANALYZABLE: '보행 분석에 사용할 수 없는 기록입니다.',
+  GAIT_PROTOCOL_NOT_SET: '보행 촬영 프로토콜(진행 방향·보행 모드)이 기록되지 않은 세션입니다.',
+  GAIT_REVIEW_REQUIRED: '검토를 마친 보행 분석 결과만 공개할 수 있습니다.',
+  GAIT_ALREADY_PUBLISHED: '이미 공개된 보행 분석 결과입니다.',
+  GAIT_TIME_SERIES_UNAVAILABLE: '보행 분석 시계열을 불러올 수 없습니다.',
 };
 
 /**

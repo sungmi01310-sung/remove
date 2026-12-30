@@ -165,8 +165,9 @@ describe('조회·권한', () => {
 
   it('환자 분석 요청: 비담당 404 → 동의 없음 403 → 동의 후에도 엔진 미구현 422, 작업은 만들지 않는다', async () => {
     const before = await t.prisma.aIJob.count({ where: { patientId: w.p1.patientId } });
-    // STEP 09에서 POSTURE_ANALYSIS가 구현되어, 미구현 유형 거부는 아직 엔진이 없는 GAIT_ANALYSIS로 확인한다
-    const body = { analysisType: 'GAIT_ANALYSIS', patientId: w.p1.patientId };
+    // STEP 09에서 POSTURE_ANALYSIS, STEP 12에서 GAIT_ANALYSIS가 구현되어, 미구현 유형 거부는 아직 엔진이 없는 REPORT_GENERATION으로 확인한다
+    // (보행 분석 작업 생성·동의·권한은 test/pose/07-gait-analysis.pose-spec.ts)
+    const body = { analysisType: 'REPORT_GENERATION', patientId: w.p1.patientId };
     expect((await (await w.login(w.t2.email)).post('/analysis/jobs', body)).status).toBe(404);
     const t1 = await w.login(w.t1.email);
     const noConsent = await t1.post('/analysis/jobs', body);

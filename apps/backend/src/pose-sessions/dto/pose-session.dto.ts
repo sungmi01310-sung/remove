@@ -1,8 +1,8 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
 import { IsBoolean, IsIn, IsInt, IsNumber, IsOptional, IsString, IsUUID, Matches, Max, MaxLength, Min, ValidateNested } from 'class-validator';
-import { ANALYZED_BODY_SIDES, FACING_DIRECTIONS, MAX_PAGE_LIMIT, POSE_MODEL_VARIANTS, POSTURE_CAPTURE_VIEWS } from '@remove/shared-types';
-import type { AnalyzedBodySide, FacingDirection, PoseDelegate, PoseExecutionPath, PoseModelVariant, PostureCaptureView } from '@remove/shared-types';
+import { ANALYZED_BODY_SIDES, FACING_DIRECTIONS, GAIT_CAPTURE_VIEWS, MAX_PAGE_LIMIT, POSE_MODEL_VARIANTS, WALKING_DIRECTIONS, WALKING_MODES } from '@remove/shared-types';
+import type { AnalyzedBodySide, FacingDirection, GaitCaptureView, PoseDelegate, PoseExecutionPath, PoseModelVariant, WalkingDirection, WalkingMode } from '@remove/shared-types';
 import { IsClientRequestId } from '../../common/validation/decorators.js';
 
 export class PoseModelDto {
@@ -81,10 +81,10 @@ export class CreatePoseSessionDto {
   @Max(30)
   recordingFps!: number;
 
-  @ApiPropertyOptional({ enum: POSTURE_CAPTURE_VIEWS, description: 'STEP 09 촬영 방향(사용자 선택). 생략하면 UNKNOWN — 서버가 FRONT/SIDE를 가정하지 않는다' })
+  @ApiPropertyOptional({ enum: GAIT_CAPTURE_VIEWS, description: 'STEP 09 촬영 방향(사용자 선택). 생략하면 UNKNOWN — 서버가 FRONT/SIDE를 가정하지 않는다. BACK은 보행 기록에서만' })
   @IsOptional()
-  @IsIn(POSTURE_CAPTURE_VIEWS)
-  captureView?: PostureCaptureView;
+  @IsIn(GAIT_CAPTURE_VIEWS)
+  captureView?: GaitCaptureView;
 
   @ApiPropertyOptional({ enum: FACING_DIRECTIONS, description: '측면 촬영에서 대상자가 바라보는 영상 방향(측면만)' })
   @IsOptional()
@@ -100,6 +100,16 @@ export class CreatePoseSessionDto {
   @IsOptional()
   @IsIn(ANALYZED_BODY_SIDES)
   analyzedBodySide?: AnalyzedBodySide | null;
+
+  @ApiPropertyOptional({ enum: WALKING_DIRECTIONS, nullable: true, description: 'STEP 12 보행 진행 방향(사용자 선택, 서버가 골반 이동으로 보조 검증). walkingMode와 함께' })
+  @IsOptional()
+  @IsIn(WALKING_DIRECTIONS)
+  walkingDirection?: WalkingDirection | null;
+
+  @ApiPropertyOptional({ enum: WALKING_MODES, nullable: true, description: 'STEP 12 보행 모드(MVP 분석 지원: OVERGROUND). walkingDirection과 함께' })
+  @IsOptional()
+  @IsIn(WALKING_MODES)
+  walkingMode?: WalkingMode | null;
 }
 
 export class PoseClientStatsDto {
