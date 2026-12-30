@@ -59,6 +59,7 @@ export const navConfig: Record<AppRole, NavGroup[]> = {
         { href: "/patient/gait", label: "AI 보행 분석", icon: Footprints, matchPrefix: true },
         { href: "/patient/analysis/pose", label: "실시간 자세 인식", icon: PersonStanding, matchPrefix: true },
         { href: "/patient/analysis/exercise", label: "운동 동작 분석", icon: Activity, matchPrefix: true },
+        { href: "/patient/analysis/exercise-recognition", label: "AI 운동 인식", icon: Cpu, matchPrefix: true },
         { href: "/patient/schedule", label: "재활 일정", icon: CalendarDays, matchPrefix: true },
         { href: "/patient/history", label: "수행 기록", icon: History, matchPrefix: true, mobile: true, short: "기록" },
         { href: "/patient/reports", label: "분석 리포트", icon: FileText, matchPrefix: true },

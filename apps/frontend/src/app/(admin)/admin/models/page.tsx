@@ -1,4 +1,5 @@
 import { ModeSwitch } from "@/components/layout/shell-mode";
+import { ClassificationModelsPanel } from "@/features/exercise-classification/models-panel";
 import { PendingFeature } from "@/features/rehab/pending-feature";
 import type { Metadata } from "next";
 import { PageHeader } from "@/components/layout/page-header";
@@ -40,7 +41,20 @@ async function DemoModelsPage() {
   );
 }
 
-/** 시연 모드: STEP 04 가상 화면 · 실제 인증 모드: 개발 예정 안내(가상 결과 미표시) */
+/** 시연 모드: STEP 04 가상 화면 · 실제 인증 모드: STEP 11 운동 분류 모델 레지스트리·실제 평가 산출물(개인정보 없음) */
 export default function ModelsPage() {
-  return <ModeSwitch demo={<DemoModelsPage />} auth={<><PageHeader title="모델 버전 관리" /><PendingFeature title="모델 버전 관리" step="STEP 11·20" description="모델 등록·평가 기록은 실제 학습·평가 이후에만 기록합니다(현재 없음)." /></>} />;
+  return (
+    <ModeSwitch
+      demo={<DemoModelsPage />}
+      auth={
+        <>
+          <PageHeader title="모델 버전 관리" description="자체 학습한 운동 종류 분류 모델의 버전·검증 상태·실제 평가 결과입니다. 모델 파일은 제공하지 않습니다." />
+          <ClassificationModelsPanel />
+          <div className="mt-6">
+            <PendingFeature title="그 밖의 AI 모델" step="STEP 20" description="다른 AI 기능의 모델 등록·평가 기록은 해당 기능 구현 후에만 기록합니다." />
+          </div>
+        </>
+      }
+    />
+  );
 }

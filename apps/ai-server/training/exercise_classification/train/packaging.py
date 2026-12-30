@@ -125,6 +125,12 @@ def write_package(
         "acceptance": evaluation["acceptance"],
         "unknownMotion": evaluation["unknownMotion"],
         "reproducibility": evaluation.get("reproducibility"),
+        # 선택 모델의 Epoch별 학습 기록(Learning Curve 화면용 — 실제 학습 결과)
+        "learningCurve": [
+            {k: h[k] for k in ("epoch", "trainLoss", "validationLoss", "trainAccuracy", "validationAccuracy", "trainMacroF1", "validationMacroF1", "learningRate", "elapsedTimeSeconds")}
+            for h in sel["train"].history
+        ],
+        "testRecordingConfusion": evaluation["recording"].get("confusionMatrix"),
         "experiments": summary["experiments"],
         "dataSources": sources,
         "note": "평가 수치는 Synthetic 데이터에서 측정한 값이며 실제 사람 운동 분류 성능이 아니다."

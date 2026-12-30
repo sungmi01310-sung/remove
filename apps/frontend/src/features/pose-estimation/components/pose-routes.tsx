@@ -19,6 +19,17 @@ export function TherapistExerciseRoute() {
   return <PoseCaptureReal patientId={id} mode="exercise" />;
 }
 
+/** STEP 11 AI 운동 자동 인식: 환자 본인(기록·공개 결과 조회) */
+export function PatientClassifyRoute() {
+  return <PoseCaptureReal mode="classify" />;
+}
+
+/** STEP 11 AI 운동 자동 인식: 담당 치료사(분류 요청·확인·검토·공개) */
+export function TherapistClassifyRoute() {
+  const id = String(useParams<Record<string, string>>().id ?? "");
+  return <PoseCaptureReal patientId={id} mode="classify" />;
+}
+
 /** 치료사: 경로의 환자 ID(클라이언트에서 읽어 실제 UUID 지원) */
 export function TherapistPoseRoute() {
   const id = String(useParams<Record<string, string>>().id ?? "");

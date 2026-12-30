@@ -178,7 +178,7 @@ beforeAll(async () => {
     data: { organizationId: org.id, exerciseTemplateId: tpl.id, exerciseType: 'ELBOW_FLEXION_EXTENSION', definitionVersion: '1.0.0', schemaVersion: '1.0', config: ELBOW.config as object, configurationHash: ELBOW.configurationHash, thresholdSource: 'DEMO_ENGINEERING_CONFIG' },
   });
   const samples = syntheticReferenceSamples(10, 120, 50);
-  const ref = await t.prisma.exerciseReferenceMotion.create({
+  await t.prisma.exerciseReferenceMotion.create({
     data: {
       organizationId: org.id, exerciseTemplateId: tpl.id, definitionId: def.id, exerciseType: 'ELBOW_FLEXION_EXTENSION', referenceVersion: 1, bodySide: 'LEFT', captureView: 'LEFT_SIDE',
       angleMetric: 'ELBOW_FLEXION_PROXY_DEG', angleConvention: 'FLEXION_PROXY_180_MINUS_INTERIOR', coordinateSystem: 'IMAGE_CARTESIAN_PX', samplingIntervalMs: 50, samples,
@@ -187,7 +187,6 @@ beforeAll(async () => {
     },
   });
   templateId = tpl.id;
-  void ref;
 
   const { WorkerModule } = await import('../../src/worker/worker.module.js');
   const { WorkerRuntime } = await import('../../src/worker/worker-runtime.js');

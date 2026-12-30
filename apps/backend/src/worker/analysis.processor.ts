@@ -1,4 +1,4 @@
-import { Injectable, Logger, Optional } from '@nestjs/common';
+import { Inject, Injectable, Logger, Optional } from '@nestjs/common';
 import { UnrecoverableError } from 'bullmq';
 import { createHash } from 'node:crypto';
 import { gzipSync } from 'node:zlib';
@@ -160,7 +160,8 @@ export class AnalysisProcessor {
     private readonly consents: ConsentPolicy,
     private readonly config: AppConfigService,
     private readonly metrics: MetricsService,
-    @Optional() private readonly storage: StorageService | null = null,
+    // STEP 10 fix: 유니온 타입(StorageService | null)은 데코레이터 메타데이터가 Object로 기록돼 DI가 null을 주입했다 → 토큰을 명시
+    @Optional() @Inject(StorageService) private readonly storage: StorageService | null = null,
   ) {}
 
   async process(data: AnalysisQueuePayload): Promise<ProcessOutcome> {

@@ -291,7 +291,7 @@ function validateClassification(p: unknown, exp: NonNullable<ExpectedAttempt['cl
   if (typeof p.inputArtifactHash !== 'string' || !HEX64.test(p.inputArtifactHash) || typeof p.modelWeightsChecksum !== 'string' || !HEX64.test(p.modelWeightsChecksum)) return 'CLASSIFICATION_HASH';
   if (!CLS_STATUSES.has(String(p.classificationStatus))) return 'CLASSIFICATION_STATUS';
   if ((p.classificationStatus === 'CLASSIFIED') !== (p.predictedExerciseType !== null)) return 'CLASSIFICATION_PREDICTION_RULE';
-  if (p.predictedExerciseType !== null && !CLS_CLASSES.has(String(p.predictedExerciseType))) return 'CLASSIFICATION_CLASS';
+  if (p.predictedExerciseType !== null && (typeof p.predictedExerciseType !== 'string' || !CLS_CLASSES.has(p.predictedExerciseType))) return 'CLASSIFICATION_CLASS';
   for (const k of ['predictedScore', 'scoreMargin', 'top2Score', 'windowAgreement'] as const) {
     if (p[k] !== null && !score(p[k])) return 'CLASSIFICATION_SCORE';
   }
@@ -300,7 +300,7 @@ function validateClassification(p: unknown, exp: NonNullable<ExpectedAttempt['cl
   if (!Array.isArray(p.windowPredictions) || p.windowPredictions.length > 400) return 'CLASSIFICATION_WINDOWS';
   for (const w of p.windowPredictions as unknown[]) {
     if (!isObj(w) || !onlyKeys(w, CLS_WINDOW) || !finite(w.windowStartMs) || !finite(w.windowEndMs) || (w.windowStartMs as number) > (w.windowEndMs as number)) return 'CLASSIFICATION_WINDOWS';
-    if (w.predictedClass !== null && !CLS_CLASSES.has(String(w.predictedClass))) return 'CLASSIFICATION_WINDOWS';
+    if (w.predictedClass !== null && (typeof w.predictedClass !== 'string' || !CLS_CLASSES.has(w.predictedClass))) return 'CLASSIFICATION_WINDOWS';
     if (w.score !== null && !score(w.score)) return 'CLASSIFICATION_WINDOWS';
   }
   if (p.modelArchitecture !== 'LSTM' && p.modelArchitecture !== 'CNN1D') return 'CLASSIFICATION_MODEL';
