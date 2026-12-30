@@ -40,21 +40,23 @@ describe('실시간 분석 부하·메모리 측정', () => {
   afterAll(() => t.close());
 
   async function prepare(n: number) {
-    const out: { liveSessionId: string; tk: string }[] = [];
+    const out: { liveSessionId: string; c: Awaited<ReturnType<typeof as>> }[] = [];
     for (let i = 0; i < n; i++) {
       const m = await w.W.f.member(w.W.o.id, 'PATIENT');
       await w.W.f.assign(w.W.o.id, w.W.t1.therapistId!, m.patientId!);
       const c = await as(t, m.email);
       await grantAll(c, LIVE_CONSENTS);
       const { liveSessionId } = await liveSession(c, w.templateId);
-      out.push({ liveSessionId, tk: await ticket(c) });
+      out.push({ liveSessionId, c });
     }
     return out;
   }
 
   async function runLevel(n: number) {
     const clients = await prepare(n);
-    const conns = await Promise.all(clients.map((c) => connect(base, { ticket: c.tk })));
+    // Ticket은 30초·1회용 — 준비(로그인·동의·세션 생성)가 길어도 만료되지 않도록 연결 직전에 발급
+    const tickets = await Promise.all(clients.map((c) => ticket(c.c)));
+    const conns = await Promise.all(clients.map((_, i) => connect(base, { ticket: tickets[i]! })));
     for (let i = 0; i < n; i++) {
       await subscribe(conns[i]!.socket, clients[i]!.liveSessionId);
       await acquire(conns[i]!.socket, clients[i]!.liveSessionId);
@@ -163,9 +165,11 @@ describe('실시간 분석 부하·메모리 측정', () => {
       heapUsedAfterEachRoundMb: samples,
       liveSocketsAfter: gateway.opsStats().connections,
       writerRuntimesAfter: gateway.runtimes.size,
+      sessionMetaCacheAfter: (gateway as unknown as { defCache: Map<string, unknown> }).defCache.size,
       measuredAt: new Date().toISOString(),
     };
     writeFileSync(path.join(OUT_DIR, `memory-${process.env.LIVE_STORE ?? 'memory'}-${process.env.CI ? 'ci' : 'local'}.json`), `${JSON.stringify(report, null, 2)}\n`);
     expect(gateway.runtimes.size).toBe(0);
+    expect((gateway as unknown as { defCache: Map<string, unknown> }).defCache.size).toBe(0);
   });
 });

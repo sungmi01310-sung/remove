@@ -426,6 +426,8 @@ export class LiveAnalysisGateway implements OnGatewayInit, OnGatewayConnection, 
     if (!rt) return;
     rt.end();
     this.runtimes.delete(id);
+    // 세션 메타 캐시는 런타임과 수명을 같이한다(연결 종료 후 남지 않게)
+    this.defCache.delete(id);
     this.metrics.liveActiveSessions.set(this.runtimes.size);
   }
 

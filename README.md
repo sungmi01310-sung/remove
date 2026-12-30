@@ -12,7 +12,7 @@
 
 | 항목 | 상태 |
 |---|---|
-| 진행 단계 | **STEP 12 — AI 보행 분석(Gait Analysis Engine)** (STEP 01~11: 기획·개발 환경·DB·UI·인증·환자 CRM·비동기 AI 파이프라인·실시간 Pose 추정·자세 측정·운동 동작 분석·운동 분류 모델) |
+| 진행 단계 | **STEP 13 — 실시간 AI 운동 분석 & WebSocket 피드백** (STEP 01~12: 기획·개발 환경·DB·UI·인증·환자 CRM·비동기 AI 파이프라인·실시간 Pose 추정·자세 측정·운동 동작 분석·운동 분류 모델·보행 분석) |
 | 구현 코드 | 개발 환경 + DB(Prisma 46 모델·마이그레이션 4개·Seed) + 프론트엔드 UI + 실제 인증(STEP 05) + **실제 환자 관리·재활: 환자 CRM·등록 초대·담당 배정, 치료사 평가·목표, 재활 프로그램(상태 전환·버전·낙관적 잠금)·템플릿, 운동 라이브러리(콘텐츠 버전), 날짜 단위 일정, 수동 운동 기록(멱등)·자기보고·피드백, 운동 이행률·대시보드, 동의 관리, AI 연동 계약.** + **STEP 07 비동기 AI 파이프라인: FastAPI 내부 API(내부 서비스 인증·엔진 레지스트리·동시 실행 제한·지표), Transactional Outbox → Redis/BullMQ → 독립 Worker → FastAPI → PostgreSQL, Idempotency·재시도·timeout·취소·fencing·장애 복구, S3 호환 파일 업로드 검증·서버 경유 다운로드, 작업 상태 폴링 화면.** 실행 엔진은 개발용 PIPELINE_CHECK(NumPy 수치 연산)뿐이며 실제 AI 모델 추론·상담 기록은 미구현(시연 데이터) |
 | 배포 | 없음 |
 | AI 성능 수치 | **아직 측정하지 않음** — 모든 수치는 실제 실험 후 [docs/09-ai-evaluation.md](docs/09-ai-evaluation.md)에 기록 |
@@ -124,7 +124,7 @@ flowchart TB
 | 구분 | 기능 | 우선순위 | 상태 |
 |---|---|---|---|
 | CORE AI 01 | AI 체형 및 자세 분석 | MVP | 🖥 |
-| CORE AI 02 | 실시간 AI 재활 운동 분석 | MVP (제한된 동작 유형) | 🖥 |
+| CORE AI 02 | 실시간 AI 재활 운동 분석 | MVP (제한된 동작 유형) | 🟨 (STEP 13, Socket.IO 실시간 잠정 분석·치료사 확인·확정 분석 연결 — 합성 동작·실제 모델 정지 이미지로 검증, 실제 사람 동작 정확도 미검증) |
 | CORE AI 03 | 딥러닝 동작 분류 모델 | 2차 | ⬜ |
 | CORE AI 04 | AI 보행 분석 | 2차 | 🟨 (STEP 12, 서버 보행 기하·Signal 엔진 — Synthetic·수학 Fixture 검증, 실제 사람 보행 미검증) |
 | CORE AI 05 | AI 치료 상담 기록 자동화 (STT + SOAP 초안) | MVP | 🖥 |
@@ -394,6 +394,31 @@ python scripts/export_gait_fixtures.py --check                                  
 - Synthetic 평가(40개, 엔진 방식 D): Precision 0.992 · Recall 0.969 · F1 0.980(IC Proxy는 실제 접지보다 중앙 −53 ms). **실제 사람 보행 정확도가 아니다.**
 - 문서: [85 개요](docs/85-step12-overview.md) · [86 아키텍처](docs/86-gait-analysis-architecture.md) · [87 촬영 프로토콜](docs/87-gait-capture-protocol.md) · [88 이벤트 검출](docs/88-gait-event-detection-algorithm.md) · [89 Signal 처리](docs/89-gait-signal-processing.md) · [90 주기·좌우 비교](docs/90-gait-cycle-and-symmetry.md) · [91 API](docs/91-gait-analysis-api.md) · [92 평가](docs/92-gait-evaluation.md) · [93 벤치마크](docs/93-gait-benchmark.md) · [94 결과](docs/94-step12-development-result.md)
 
+### 실시간 운동 분석 (STEP 13)
+
+```bash
+yarn test:shared                                         # 스트리밍 엔진·이벤트 검증기 단위 테스트
+yarn workspace @remove/backend test:live                 # 실제 Socket.IO 통합(로컬: LIVE_STORE=memory, 다중 인스턴스는 REDIS_TEST_URL 있을 때)
+yarn workspace @remove/backend test:live-load            # 부하·메모리 측정(자동화 클라이언트) → docs/assets/step13/load
+yarn workspace @remove/backend live:replay --synthetic 5 # 스트림 재생 도구
+```
+
+- 흐름:
+  1. 운동 동작 분석 화면에서 동의 E(실시간 원격 분석)를 하고 "실시간 분석 켜기"를 누른 뒤 기록한다.
+  2. 브라우저 MediaPipe 좌표(숫자)가 일회용 Ticket 인증 WebSocket(`/live-analysis`)으로 전송된다.
+  3. 서버 TypeScript 엔진이 각도·EMA·각속도·반복 상태 머신·품질·피드백을 실시간 잠정 계산한다.
+  4. 담당 치료사는 동의 F가 있을 때만 `/therapist/patients/[id]/live`에서 Metric을 본다(원본 좌표 없음).
+  5. 기록이 끝나면 기존 STEP 10 확정 분석으로 연결한다(멱등).
+- 보안:
+  - Ticket은 30초·1회 사용이고 URL·로그에 남기지 않는다.
+  - Origin 허용 목록, WebSocket만 사용, production은 WSS.
+  - 권한은 DB 재검증·PatientAccessPolicy·동의로 판단하고 Payload의 role 값은 쓰지 않는다. ADMIN은 임상 접근 불가.
+  - 로그아웃·동의 철회·담당 종료 시 즉시 회수한다.
+- 분산: Redis 저장소(Lua 원자 연산), Writer Lease·세대 Fencing, `@socket.io/redis-adapter`, Pub/Sub 회수 신호. 프레임은 DB에 저장하지 않는다.
+- 범위: 진단·처방·자동 강도 조절·위험 예측·정확도 점수 없음. 응급 감시 기능이 아니며 치료사 연결은 의료 감독이 아니다.
+- 로컬 부하 측정(자동화 클라이언트, 동일 프로세스, memory 저장소): 1~100 클라이언트 모두 오류 0, ACK p95 ≤ 6.1 ms. 실제 사용자 수·production 성능이 아니다.
+- 문서: [95 개요](docs/95-step13-overview.md) · [96 아키텍처](docs/96-realtime-analysis-architecture.md) · [97 이벤트 계약](docs/97-websocket-event-contract.md) · [98 인증·권한](docs/98-websocket-authentication.md) · [99 스트리밍 엔진](docs/99-streaming-analysis-engine.md) · [100 Redis 분산 세션](docs/100-redis-distributed-session.md) · [101 재연결·Backpressure](docs/101-reconnection-and-backpressure.md) · [102 API·화면·테스트](docs/102-live-analysis-api.md) · [103 성능](docs/103-realtime-performance-benchmark.md) · [104 결과](docs/104-step13-development-result.md)
+
 ### 프론트엔드 (STEP 04)
 
 - 구조·상태 관리·Demo Repository: [docs/17](docs/17-frontend-architecture.md) · 화면 목록·구현 상태: [docs/18](docs/18-ui-screen-specification.md) · 이미지 자산: [docs/19](docs/19-image-assets.md) · 검증 결과·스크린샷: [docs/20](docs/20-frontend-verification.md)
@@ -462,6 +487,8 @@ python scripts/export_gait_fixtures.py --check                                  
 | 84 | [STEP 11 결과](docs/84-step11-development-result.md) · [Model Card](docs/model-cards/exercise-classifier-syn-v0.1.0.md) | 최종 보고(42개 항목) |
 | 85~93 | [개요](docs/85-step12-overview.md) · [아키텍처](docs/86-gait-analysis-architecture.md) · [촬영 프로토콜](docs/87-gait-capture-protocol.md) · [이벤트 검출](docs/88-gait-event-detection-algorithm.md) · [Signal 처리](docs/89-gait-signal-processing.md) · [주기·좌우 비교](docs/90-gait-cycle-and-symmetry.md) · [API](docs/91-gait-analysis-api.md) · [평가](docs/92-gait-evaluation.md) · [벤치마크](docs/93-gait-benchmark.md) | STEP 12 보행 분석 |
 | 94 | [STEP 12 결과](docs/94-step12-development-result.md) | 최종 보고(39개 항목) |
+| 95~103 | [개요](docs/95-step13-overview.md) · [아키텍처](docs/96-realtime-analysis-architecture.md) · [이벤트 계약](docs/97-websocket-event-contract.md) · [인증·권한](docs/98-websocket-authentication.md) · [스트리밍 엔진](docs/99-streaming-analysis-engine.md) · [Redis 분산 세션](docs/100-redis-distributed-session.md) · [재연결·Backpressure](docs/101-reconnection-and-backpressure.md) · [API·화면·테스트](docs/102-live-analysis-api.md) · [성능](docs/103-realtime-performance-benchmark.md) | STEP 13 실시간 운동 분석 |
+| 104 | [STEP 13 결과](docs/104-step13-development-result.md) | 최종 보고(45개 항목) |
 
 ---
 

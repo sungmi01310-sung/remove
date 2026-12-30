@@ -1,5 +1,6 @@
 import { LIVE_SERVER_EVENTS } from '@remove/shared-types';
 import { PASSWORD } from '../auth/helpers.js';
+import { batch as poseBatch } from '../pose/helpers.js';
 import { frameBatches, repsAngle } from './synthetic-motion.js';
 import {
   acquire,
@@ -414,6 +415,32 @@ describe('실시간 분석 Socket.IO', () => {
     expect(stopAgain.body.data.status).toBe('COMPLETED'); // 멱등
     ws.socket.close();
     mon.socket.close();
+  });
+
+  it('28b 기록 완료 후 담당 치료사의 확정 분석 → 기존 STEP 10 MOTION_ANALYSIS 작업 생성, 다시 요청해도 같은 작업(멱등)', async () => {
+    // 실시간 확인 동의(F) 없이도 담당 치료사는 확정 분석(STEP 10)을 요청할 수 있다
+    const { c, m } = await freshPatient();
+    const { motionSessionId, liveSessionId } = await liveSession(c, w.templateId);
+    // 기존 STEP 08 기록 경로(HTTP 배치 저장)는 그대로 — 실시간 분석과 별개로 기록을 완료한다
+    for (const seq of [1, 2]) expect((await c.post(`/pose-sessions/${motionSessionId}/landmark-batches`, poseBatch(seq))).status).toBeLessThan(300);
+    const stats = { inferenceFrameCount: 20, detectedFrameCount: 20, droppedFrameCount: 0, recordedFrameCount: 20, averageInferenceFps: 20, averageInferenceDurationMs: 9, p95InferenceDurationMs: 11, averageRenderFps: 20, segmentCount: 1 };
+    expect((await c.post(`/pose-sessions/${motionSessionId}/complete`, { lastSequenceNumber: 2, clientStats: stats })).status).toBe(200);
+    // 실시간 세션이 진행 중이면 확정 분석 거부(먼저 종료)
+    expect((await w.t1.post(`/live-analysis/sessions/${liveSessionId}/final-analysis`)).status).toBe(409);
+    expect((await c.post(`/live-analysis/sessions/${liveSessionId}/stop`, {})).status).toBe(200);
+    expect((await w.t2.post(`/live-analysis/sessions/${liveSessionId}/final-analysis`)).status).toBe(404); // 비담당
+    const a = await w.t1.post(`/live-analysis/sessions/${liveSessionId}/final-analysis`);
+    expect(a.status).toBe(202);
+    const job = await t.prisma.aIJob.findUniqueOrThrow({ where: { id: a.body.data.aiJobId } });
+    expect(job).toMatchObject({ jobType: 'MOTION_ANALYSIS', motionSessionId, patientId: m.patientId });
+    const again = await w.t1.post(`/live-analysis/sessions/${liveSessionId}/final-analysis`);
+    expect(again.body.data.aiJobId).toBe(a.body.data.aiJobId);
+    expect(await t.prisma.aIJob.count({ where: { motionSessionId, jobType: 'MOTION_ANALYSIS' } })).toBe(1);
+    // 요약(잠정 결과 포함)은 실시간 확인 동의(F)가 없으면 치료사에게 열리지 않는다 — 환자 본인은 확인
+    expect((await w.t1.get(`/live-analysis/sessions/${liveSessionId}/summary`)).status).toBe(404);
+    const ps = await c.get(`/live-analysis/sessions/${liveSessionId}/summary`);
+    expect(ps.body.data.final).toMatchObject({ aiJobId: a.body.data.aiJobId, stage: 'FINAL_ANALYSIS_PENDING', repetitionCount: null });
+    expect(await t.prisma.auditLog.count({ where: { action: 'LIVE_FINAL_ANALYSIS_REQUESTED', resourceId: liveSessionId } })).toBe(1);
   });
 
   it('29 연결당 Batch Rate Limit 초과분은 RATE_LIMIT_EXCEEDED(드롭 카운트)', async () => {

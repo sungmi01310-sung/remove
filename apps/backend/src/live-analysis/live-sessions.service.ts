@@ -265,10 +265,16 @@ export class LiveSessionsService {
 
   /** 확정 분석(STEP 10 MOTION_ANALYSIS) — 담당 치료사만, 같은 세션은 같은 작업(기존 작업 서비스의 멱등 규칙) */
   async requestFinalAnalysis(ctx: AuthContext, id: string, requestId: string): Promise<{ aiJobId: string; replayed: boolean }> {
-    const { row } = await this.loadAccessible(ctx, id, requestId);
     if (ctx.role !== 'THERAPIST') throw AuthErrors.roleForbidden();
+    // 확정 분석은 STEP 10 경로: 실시간 확인 동의(F)가 아니라 담당 관계(WRITE_CLINICAL)·분석 동의로 판단(기존 작업 서비스가 다시 확인)
+    const row = await this.findRow(ctx.organizationId, id);
+    if (!row) {
+      await this.policy.deny(ctx, id, 'LIVE_FINAL_ANALYSIS', requestId, 'LiveAnalysisSession');
+      throw AuthErrors.notFound();
+    }
+    await this.policy.resolve(ctx, row.patientId, 'WRITE_CLINICAL', requestId);
     if (OPEN_STATUSES.includes(row.status)) throw liveErr('LIVE_SESSION_NOT_ACTIVE', HttpStatus.CONFLICT, 'STOP_BEFORE_FINAL_ANALYSIS');
-    const accepted = await this.aiJobs.createPatientJob(ctx, Object.assign(new CreateAnalysisJobDto(), { analysisType: 'MOTION_ANALYSIS' as const, patientId: row.patientId, motionSessionId: row.motionSessionId }), `live-final:${row.id}`, requestId);
+    const accepted = await this.aiJobs.createPatientJob(ctx, Object.assign(new CreateAnalysisJobDto(), { analysisType: 'MOTION_ANALYSIS' as const, patientId: row.patientId, motionSessionId: row.motionSessionId }), `live-final-${row.id}`, requestId);
     if (row.finalAiJobId !== accepted.job.id) {
       await this.prisma.$transaction(async (tx) => {
         await tx.liveAnalysisSession.update({ where: { id: row.id }, data: { finalAiJobId: accepted.job.id } });
