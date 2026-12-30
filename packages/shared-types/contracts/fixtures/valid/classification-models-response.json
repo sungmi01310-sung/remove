@@ -18,7 +18,7 @@
         "trainingDataSource": [
           "SYNTHETIC"
         ],
-        "packageChecksum": "26959e9e5abd7a1ba4289a5c9479f2957c90015244d5fe7473115af34e9b8041",
+        "packageChecksum": "1e3ca37e27d617e4fade48cd0a5a12fd5598dc7be77fa7c8831b5f2ae3f349e7",
         "verification": "OK",
         "serving": false,
         "metadata": {
@@ -26,7 +26,7 @@
           "modelName": "remove-exercise-classifier",
           "modelVersion": "0.1.0",
           "architecture": "CNN1D",
-          "trainingRunId": "20261230T020947Z-890463a2/EXP06-cnn1d-full",
+          "trainingRunId": "20261230T023717Z-890463a2/EXP06-cnn1d-full",
           "trainingDatasetVersion": "syn-v0.1.0",
           "datasetManifestHash": "f27413391e795eea72e6c855f85c79f2f2ac90262f5a18420eab97d85db01860",
           "splitManifestHash": "396fe631dea4cdc295d3184862d9f11bbe7e57033364f925d027953af6283387",
@@ -60,7 +60,7 @@
           "leakageChecksPassed": true,
           "unknownMotionEvaluated": true,
           "realHumanEvaluation": "NOT_PERFORMED",
-          "createdAt": "2026-12-30T02:11:57+00:00",
+          "createdAt": "2026-12-30T02:39:39+00:00",
           "promotionStatus": "EXPERIMENTAL",
           "approvalNote": "SYNTHETIC TRAINING ONLY — NOT VALIDATED FOR REAL HUMAN MOTION CLASSIFICATION"
         },
@@ -286,13 +286,232 @@
               5
             ]
           },
+          "learningCurve": [
+            {
+              "epoch": 1,
+              "trainLoss": 1.14451,
+              "validationLoss": 0.691513,
+              "trainAccuracy": 0.489073,
+              "validationAccuracy": 0.683938,
+              "trainMacroF1": 0.485584,
+              "validationMacroF1": 0.687219,
+              "learningRate": 0.001,
+              "elapsedTimeSeconds": 0.4461
+            },
+            {
+              "epoch": 2,
+              "trainLoss": 0.632435,
+              "validationLoss": 0.389996,
+              "trainAccuracy": 0.736562,
+              "validationAccuracy": 0.875648,
+              "trainMacroF1": 0.747912,
+              "validationMacroF1": 0.886988,
+              "learningRate": 0.001,
+              "elapsedTimeSeconds": 0.4602
+            },
+            {
+              "epoch": 3,
+              "trainLoss": 0.365904,
+              "validationLoss": 0.337853,
+              "trainAccuracy": 0.836385,
+              "validationAccuracy": 0.880829,
+              "trainMacroF1": 0.847648,
+              "validationMacroF1": 0.890286,
+              "learningRate": 0.001,
+              "elapsedTimeSeconds": 0.4532
+            },
+            {
+              "epoch": 4,
+              "trainLoss": 0.264595,
+              "validationLoss": 0.299285,
+              "trainAccuracy": 0.88482,
+              "validationAccuracy": 0.88601,
+              "trainMacroF1": 0.893231,
+              "validationMacroF1": 0.893072,
+              "learningRate": 0.001,
+              "elapsedTimeSeconds": 0.4661
+            },
+            {
+              "epoch": 5,
+              "trainLoss": 0.170929,
+              "validationLoss": 0.272255,
+              "trainAccuracy": 0.939161,
+              "validationAccuracy": 0.906736,
+              "trainMacroF1": 0.942119,
+              "validationMacroF1": 0.913179,
+              "learningRate": 0.001,
+              "elapsedTimeSeconds": 0.4541
+            },
+            {
+              "epoch": 6,
+              "trainLoss": 0.133821,
+              "validationLoss": 0.300716,
+              "trainAccuracy": 0.944477,
+              "validationAccuracy": 0.88601,
+              "trainMacroF1": 0.947671,
+              "validationMacroF1": 0.890644,
+              "learningRate": 0.001,
+              "elapsedTimeSeconds": 0.4534
+            },
+            {
+              "epoch": 7,
+              "trainLoss": 0.109764,
+              "validationLoss": 0.346644,
+              "trainAccuracy": 0.962788,
+              "validationAccuracy": 0.860104,
+              "trainMacroF1": 0.965016,
+              "validationMacroF1": 0.866405,
+              "learningRate": 0.001,
+              "elapsedTimeSeconds": 0.4648
+            },
+            {
+              "epoch": 8,
+              "trainLoss": 0.072398,
+              "validationLoss": 0.306263,
+              "trainAccuracy": 0.976964,
+              "validationAccuracy": 0.901554,
+              "trainMacroF1": 0.978434,
+              "validationMacroF1": 0.906926,
+              "learningRate": 0.001,
+              "elapsedTimeSeconds": 0.4558
+            },
+            {
+              "epoch": 9,
+              "trainLoss": 0.070852,
+              "validationLoss": 0.310746,
+              "trainAccuracy": 0.972239,
+              "validationAccuracy": 0.896373,
+              "trainMacroF1": 0.973191,
+              "validationMacroF1": 0.902323,
+              "learningRate": 0.001,
+              "elapsedTimeSeconds": 0.4725
+            },
+            {
+              "epoch": 10,
+              "trainLoss": 0.040586,
+              "validationLoss": 0.370559,
+              "trainAccuracy": 0.989368,
+              "validationAccuracy": 0.901554,
+              "trainMacroF1": 0.989413,
+              "validationMacroF1": 0.906926,
+              "learningRate": 0.0005,
+              "elapsedTimeSeconds": 0.4566
+            },
+            {
+              "epoch": 11,
+              "trainLoss": 0.026709,
+              "validationLoss": 0.420532,
+              "trainAccuracy": 0.995275,
+              "validationAccuracy": 0.896373,
+              "trainMacroF1": 0.995281,
+              "validationMacroF1": 0.900106,
+              "learningRate": 0.0005,
+              "elapsedTimeSeconds": 0.4512
+            },
+            {
+              "epoch": 12,
+              "trainLoss": 0.024914,
+              "validationLoss": 0.36781,
+              "trainAccuracy": 0.995275,
+              "validationAccuracy": 0.906736,
+              "trainMacroF1": 0.995492,
+              "validationMacroF1": 0.912375,
+              "learningRate": 0.0005,
+              "elapsedTimeSeconds": 0.4522
+            }
+          ],
+          "testRecordingConfusion": {
+            "labels": [
+              "ELBOW_FLEXION_EXTENSION",
+              "KNEE_FLEXION_EXTENSION",
+              "LATERAL_ARM_RAISE",
+              "IDLE",
+              "OTHER_MOTION"
+            ],
+            "rows": "actual",
+            "columns": "predicted",
+            "counts": [
+              [
+                10,
+                1,
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                11,
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                12,
+                0,
+                0
+              ],
+              [
+                0,
+                2,
+                1,
+                9,
+                0
+              ],
+              [
+                1,
+                0,
+                0,
+                1,
+                10
+              ]
+            ],
+            "rowNormalized": [
+              [
+                0.833333,
+                0.083333,
+                0.0,
+                0.083333,
+                0.0
+              ],
+              [
+                0.0,
+                0.916667,
+                0.0,
+                0.083333,
+                0.0
+              ],
+              [
+                0.0,
+                0.0,
+                1.0,
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.166667,
+                0.083333,
+                0.75,
+                0.0
+              ],
+              [
+                0.083333,
+                0.0,
+                0.0,
+                0.083333,
+                0.833333
+              ]
+            ]
+          },
           "experiments": [
             {
               "id": "EXP01-dummy",
               "kind": "DUMMY",
               "featureSet": "WINDOW_SUMMARY_STATISTICS",
-              "trainSeconds": 0.0037,
-              "inferenceMsPerWindow": 0.00026,
+              "trainSeconds": 0.0038,
+              "inferenceMsPerWindow": 0.00041,
               "modelSizeBytes": 525,
               "parameterCount": null,
               "validationMacroF1": 0.084898,
@@ -304,8 +523,8 @@
               "id": "EXP02-random-forest",
               "kind": "RANDOM_FOREST",
               "featureSet": "WINDOW_SUMMARY_STATISTICS",
-              "trainSeconds": 1.4112,
-              "inferenceMsPerWindow": 0.092,
+              "trainSeconds": 1.4321,
+              "inferenceMsPerWindow": 0.09262,
               "modelSizeBytes": 3519682,
               "parameterCount": null,
               "validationMacroF1": 0.948212,
@@ -318,14 +537,14 @@
               "kind": "TORCH",
               "featureSet": "COORDS",
               "featureDimension": 24,
-              "trainSeconds": 12.409,
+              "trainSeconds": 13.146,
               "epochs": 19,
               "bestEpoch": 12,
               "stoppedEarly": true,
-              "inferenceMsPerWindow": 0.0705,
+              "inferenceMsPerWindow": 0.06864,
               "modelSizeBytes": 294673,
               "parameterCount": 72645,
-              "peakPythonMemoryKiB": 68248.8,
+              "peakPythonMemoryKiB": 68249.8,
               "classWeights": [
                 1.110164,
                 1.022961,
@@ -350,14 +569,14 @@
               "kind": "TORCH",
               "featureSet": "ANGLES",
               "featureDimension": 6,
-              "trainSeconds": 19.397,
+              "trainSeconds": 21.34,
               "epochs": 29,
               "bestEpoch": 22,
               "stoppedEarly": true,
-              "inferenceMsPerWindow": 0.06291,
+              "inferenceMsPerWindow": 0.06485,
               "modelSizeBytes": 290065,
               "parameterCount": 71493,
-              "peakPythonMemoryKiB": 680.9,
+              "peakPythonMemoryKiB": 639.1,
               "classWeights": [
                 1.110164,
                 1.022961,
@@ -382,14 +601,14 @@
               "kind": "TORCH",
               "featureSet": "COORDS_ANGLES",
               "featureDimension": 30,
-              "trainSeconds": 17.455,
+              "trainSeconds": 18.909,
               "epochs": 26,
               "bestEpoch": 19,
               "stoppedEarly": true,
-              "inferenceMsPerWindow": 0.06532,
+              "inferenceMsPerWindow": 0.06625,
               "modelSizeBytes": 296209,
               "parameterCount": 73029,
-              "peakPythonMemoryKiB": 400.5,
+              "peakPythonMemoryKiB": 406.6,
               "classWeights": [
                 1.110164,
                 1.022961,
@@ -414,14 +633,14 @@
               "kind": "TORCH",
               "featureSet": "FULL",
               "featureDimension": 78,
-              "trainSeconds": 13.542,
+              "trainSeconds": 14.685,
               "epochs": 20,
               "bestEpoch": 13,
               "stoppedEarly": true,
-              "inferenceMsPerWindow": 0.06894,
+              "inferenceMsPerWindow": 0.0739,
               "modelSizeBytes": 308497,
               "parameterCount": 76101,
-              "peakPythonMemoryKiB": 393.5,
+              "peakPythonMemoryKiB": 392.3,
               "classWeights": [
                 1.110164,
                 1.022961,
@@ -446,14 +665,14 @@
               "kind": "TORCH",
               "featureSet": "FULL",
               "featureDimension": 78,
-              "trainSeconds": 5.236,
+              "trainSeconds": 5.491,
               "epochs": 12,
               "bestEpoch": 5,
               "stoppedEarly": true,
-              "inferenceMsPerWindow": 0.049,
+              "inferenceMsPerWindow": 0.05203,
               "modelSizeBytes": 269565,
               "parameterCount": 66757,
-              "peakPythonMemoryKiB": 469.3,
+              "peakPythonMemoryKiB": 508.4,
               "classWeights": [
                 1.110164,
                 1.022961,

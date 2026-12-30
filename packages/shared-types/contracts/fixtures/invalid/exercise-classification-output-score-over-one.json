@@ -12,7 +12,7 @@
     "classificationSource": "SERVER_TRAINED_MODEL",
     "classificationModelId": "exercise-classifier-syn-v0.1.0",
     "classificationModelVersion": "0.1.0",
-    "classificationModelChecksum": "26959e9e5abd7a1ba4289a5c9479f2957c90015244d5fe7473115af34e9b8041",
+    "classificationModelChecksum": "1e3ca37e27d617e4fade48cd0a5a12fd5598dc7be77fa7c8831b5f2ae3f349e7",
     "modelWeightsChecksum": "3182ac2b92744134d983d3c25003b6abb9c96c2ecf855b0a2240d7f805504a7d",
     "modelArchitecture": "CNN1D",
     "modelStatus": "EXPERIMENTAL",

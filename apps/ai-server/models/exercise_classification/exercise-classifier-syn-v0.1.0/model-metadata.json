@@ -3,7 +3,7 @@
  "modelName": "remove-exercise-classifier",
  "modelVersion": "0.1.0",
  "architecture": "CNN1D",
- "trainingRunId": "20261230T020947Z-890463a2/EXP06-cnn1d-full",
+ "trainingRunId": "20261230T023717Z-890463a2/EXP06-cnn1d-full",
  "trainingDatasetVersion": "syn-v0.1.0",
  "datasetManifestHash": "f27413391e795eea72e6c855f85c79f2f2ac90262f5a18420eab97d85db01860",
  "splitManifestHash": "396fe631dea4cdc295d3184862d9f11bbe7e57033364f925d027953af6283387",
@@ -43,13 +43,13 @@
   "processor": "",
   "numpy": "2.4.6",
   "device": "cpu",
-  "gitCommit": "9fda200a4dba85db33eb5893f7f0c0628ab2351c",
+  "gitCommit": "9a0e817e0547952443d5f7be4a6e2b01164981da",
   "torch": "2.16.0+cpu",
   "sklearn": "1.9.1",
   "cudaAvailable": false,
   "torchThreads": 2
  },
- "createdAt": "2026-12-30T02:11:57+00:00",
+ "createdAt": "2026-12-30T02:39:39+00:00",
  "promotionStatus": "EXPERIMENTAL",
  "approvalNote": "SYNTHETIC TRAINING ONLY — NOT VALIDATED FOR REAL HUMAN MOTION CLASSIFICATION"
 }

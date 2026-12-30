@@ -10,71 +10,71 @@
  },
  "repeats": 50,
  "warmup": 5,
- "coldStartMs": 6.538,
- "modelLoadMs": 3.961,
- "warmupMs": 1.037,
+ "coldStartMs": 7.091,
+ "modelLoadMs": 4.309,
+ "warmupMs": 1.132,
  "weightsBytes": 269589,
  "session": {
   "frames": 463,
   "durationS": 20.0,
   "windows": 9,
   "total": {
-   "p50Ms": 6.5537,
-   "p95Ms": 6.6642,
-   "meanMs": 6.5627,
-   "maxMs": 6.6802
+   "p50Ms": 6.6603,
+   "p95Ms": 7.0023,
+   "meanMs": 6.7787,
+   "maxMs": 9.8142
   },
   "preprocessing": {
-   "p50Ms": 5.546,
-   "p95Ms": 5.62,
-   "meanMs": 5.5511,
-   "maxMs": 5.644
+   "p50Ms": 5.5155,
+   "p95Ms": 5.679,
+   "meanMs": 5.629,
+   "maxMs": 8.673
   },
   "forward": {
-   "p50Ms": 0.843,
-   "p95Ms": 0.932,
-   "meanMs": 0.8548,
-   "maxMs": 0.951
+   "p50Ms": 0.9735,
+   "p95Ms": 1.055,
+   "meanMs": 0.9889,
+   "maxMs": 1.417
   },
   "postprocessing": {
    "p50Ms": 0.143,
-   "p95Ms": 0.165,
-   "meanMs": 0.1466,
-   "maxMs": 0.174
+   "p95Ms": 0.167,
+   "meanMs": 0.1497,
+   "maxMs": 0.277
   }
  },
  "batchForward": [
   {
    "batch": 1,
-   "p50Ms": 0.2597,
-   "p95Ms": 0.2872,
-   "meanMs": 0.2665,
-   "maxMs": 0.3551,
-   "throughputWindowsPerS": 3850.6
+   "p50Ms": 0.2688,
+   "p95Ms": 0.2954,
+   "meanMs": 0.2741,
+   "maxMs": 0.307,
+   "throughputWindowsPerS": 3720.2
   },
   {
    "batch": 8,
-   "p50Ms": 0.72,
-   "p95Ms": 0.7416,
-   "meanMs": 0.7178,
-   "maxMs": 0.7583,
-   "throughputWindowsPerS": 11111.1
+   "p50Ms": 0.7202,
+   "p95Ms": 0.7309,
+   "meanMs": 0.7172,
+   "maxMs": 0.7354,
+   "throughputWindowsPerS": 11108.0
   },
   {
    "batch": 16,
-   "p50Ms": 1.0183,
-   "p95Ms": 1.0578,
-   "meanMs": 1.0237,
-   "maxMs": 1.0744,
-   "throughputWindowsPerS": 15712.5
+   "p50Ms": 1.0301,
+   "p95Ms": 1.0554,
+   "meanMs": 1.0338,
+   "maxMs": 1.0991,
+   "throughputWindowsPerS": 15532.5
   },
   {
    "batch": 32,
-   "p50Ms": 1.8052,
-   "p95Ms": 2.2593,
-   "meanMs": 1.8643,
-   "maxMs": 2.373,
-   "throughputWindowsPerS": 17726.6
+   "p50Ms": 1.7046,
+   "p95Ms": 1.754,
+   "meanMs": 1.7127,
+   "maxMs": 1.8143,
+   "throughputWindowsPerS": 18772.7
   }
  ],
  "architectureComparison": [
@@ -83,40 +83,40 @@
    "batch": 1,
    "parameterCount": 76101,
    "stateDictBytes": 309049,
-   "p50Ms": 0.5264,
-   "p95Ms": 0.5463,
-   "meanMs": 0.5237,
-   "maxMs": 0.5515
+   "p50Ms": 0.5378,
+   "p95Ms": 0.5665,
+   "meanMs": 0.5375,
+   "maxMs": 0.6107
   },
   {
    "architecture": "LSTM",
    "batch": 32,
    "parameterCount": 76101,
    "stateDictBytes": 309049,
-   "p50Ms": 2.7296,
-   "p95Ms": 3.4372,
-   "meanMs": 2.9316,
-   "maxMs": 3.4509
+   "p50Ms": 2.7642,
+   "p95Ms": 3.3978,
+   "meanMs": 2.9145,
+   "maxMs": 3.4888
   },
   {
    "architecture": "CNN1D",
    "batch": 1,
    "parameterCount": 66757,
    "stateDictBytes": 269781,
-   "p50Ms": 0.2181,
-   "p95Ms": 0.2441,
-   "meanMs": 0.2234,
-   "maxMs": 0.2504
+   "p50Ms": 0.2274,
+   "p95Ms": 0.2555,
+   "meanMs": 0.2316,
+   "maxMs": 0.2934
   },
   {
    "architecture": "CNN1D",
    "batch": 32,
    "parameterCount": 66757,
    "stateDictBytes": 269781,
-   "p50Ms": 1.8246,
-   "p95Ms": 2.318,
-   "meanMs": 1.9409,
-   "maxMs": 2.3326
+   "p50Ms": 1.6707,
+   "p95Ms": 1.969,
+   "meanMs": 1.7095,
+   "maxMs": 1.9961
   }
  ],
  "gpu": "NOT_MEASURED (CUDA 미사용)"
