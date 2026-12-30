@@ -111,9 +111,9 @@ export function GaitLiveStatus({ live, inferenceFps, protocol }: { live: LiveFra
       <div className="flex flex-col gap-2 text-[13px]" data-testid="gait-live-status">
         <div className="flex flex-wrap items-center gap-2">
           <span className="text-ink-3">왼발(발목·뒤꿈치·발끝)</span>
-          <Badge tone={tone(left)} data-testid="gait-left-foot">{live ? `${left.visible}/${left.total} 보임` : "—"}</Badge>
+          <span data-testid="gait-left-foot"><Badge tone={tone(left)}>{live ? `${left.visible}/${left.total} 보임` : "—"}</Badge></span>
           <span className="ml-2 text-ink-3">오른발</span>
-          <Badge tone={tone(right)} data-testid="gait-right-foot">{live ? `${right.visible}/${right.total} 보임` : "—"}</Badge>
+          <span data-testid="gait-right-foot"><Badge tone={tone(right)}>{live ? `${right.visible}/${right.total} 보임` : "—"}</Badge></span>
         </div>
         <p className="text-ink-2">
           촬영 방향 {GAIT_VIEW_LABEL[protocol.captureView]} · 진행 {DIRECTION_LABEL[protocol.walkingDirection]} · 추론 FPS {inferenceFps ? inferenceFps.toFixed(1) : "—"}

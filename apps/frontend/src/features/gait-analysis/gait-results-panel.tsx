@@ -118,7 +118,7 @@ function GaitResultDetailView({ id, isTherapist, subject, hasHistory }: { id: st
       <dl className="grid grid-cols-2 gap-x-4 gap-y-2 text-[13px] md:grid-cols-4">
         <Item k="분석 시각" v={formatDateTime(d.createdAt)} />
         <Item k="촬영 · 진행 · 모드" v={`${GAIT_VIEW_LABEL[d.captureView].split("(")[0]} · ${DIRECTION_LABEL[d.walkingDirection].split("(")[0]} · ${MODE_LABEL[d.walkingMode].split("(")[0]}`} />
-        <Item k="데이터 품질" v={<Badge tone={QUALITY_TONE[d.qualityStatus]} data-testid="gait-quality">{QUALITY_LABEL[d.qualityStatus]}</Badge>} />
+        <Item k="데이터 품질" v={<span data-testid="gait-quality"><Badge tone={QUALITY_TONE[d.qualityStatus]}>{QUALITY_LABEL[d.qualityStatus]}</Badge></span>} />
         <Item k="검토 · 공개" v={`${REVIEW_LABEL[d.reviewStatus]} · ${d.publication === "PUBLISHED" ? "공개" : "비공개"}`} />
         <Item k="추정 걸음 수" v={<span data-testid="gait-step-count">{d.estimatedStepCount ?? "미확정"}</span>} />
         <Item k="평균 Step Time" v={d.meanStepTimeMs !== null ? `${r1(d.meanStepTimeMs, 0)} ms` : "—"} />
@@ -130,9 +130,11 @@ function GaitResultDetailView({ id, isTherapist, subject, hasHistory }: { id: st
         <Item k="좌표 출처 · 알고리즘" v={`${a.inputSource === "CLIENT_MODEL" ? "브라우저 모델" : a.inputSource} · ${a.algorithmVersion}`} />
       </dl>
       {a.insufficientReasons.length ? (
-        <Alert tone="warning" title="보행 이벤트를 검출하지 않았습니다." data-testid="gait-insufficient">
-          사유: {a.insufficientReasons.map(gaitFlag).join(", ")}. 측정하지 않은 값은 비워 두며 0이나 임의 수치로 채우지 않습니다.
-        </Alert>
+        <div data-testid="gait-insufficient">
+          <Alert tone="warning" title="보행 이벤트를 검출하지 않았습니다.">
+            사유: {a.insufficientReasons.map(gaitFlag).join(", ")}. 측정하지 않은 값은 비워 두며 0이나 임의 수치로 채우지 않습니다.
+          </Alert>
+        </div>
       ) : null}
       <div className="flex flex-wrap gap-1.5" data-testid="gait-flags">
         {a.qualityFlags.map((f) => (

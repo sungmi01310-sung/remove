@@ -12,7 +12,7 @@
 
 | 항목 | 상태 |
 |---|---|
-| 진행 단계 | **STEP 11 — PyTorch 운동 종류 분류 모델·ML 파이프라인** (STEP 01~10 완료: 기획·개발 환경·DB·UI·인증·환자 CRM·비동기 AI 파이프라인·실시간 Pose 추정·자세 측정·운동 동작 분석) |
+| 진행 단계 | **STEP 12 — AI 보행 분석(Gait Analysis Engine)** (STEP 01~11: 기획·개발 환경·DB·UI·인증·환자 CRM·비동기 AI 파이프라인·실시간 Pose 추정·자세 측정·운동 동작 분석·운동 분류 모델) |
 | 구현 코드 | 개발 환경 + DB(Prisma 46 모델·마이그레이션 4개·Seed) + 프론트엔드 UI + 실제 인증(STEP 05) + **실제 환자 관리·재활: 환자 CRM·등록 초대·담당 배정, 치료사 평가·목표, 재활 프로그램(상태 전환·버전·낙관적 잠금)·템플릿, 운동 라이브러리(콘텐츠 버전), 날짜 단위 일정, 수동 운동 기록(멱등)·자기보고·피드백, 운동 이행률·대시보드, 동의 관리, AI 연동 계약.** + **STEP 07 비동기 AI 파이프라인: FastAPI 내부 API(내부 서비스 인증·엔진 레지스트리·동시 실행 제한·지표), Transactional Outbox → Redis/BullMQ → 독립 Worker → FastAPI → PostgreSQL, Idempotency·재시도·timeout·취소·fencing·장애 복구, S3 호환 파일 업로드 검증·서버 경유 다운로드, 작업 상태 폴링 화면.** 실행 엔진은 개발용 PIPELINE_CHECK(NumPy 수치 연산)뿐이며 실제 AI 모델 추론·상담 기록은 미구현(시연 데이터) |
 | 배포 | 없음 |
 | AI 성능 수치 | **아직 측정하지 않음** — 모든 수치는 실제 실험 후 [docs/09-ai-evaluation.md](docs/09-ai-evaluation.md)에 기록 |
@@ -126,7 +126,7 @@ flowchart TB
 | CORE AI 01 | AI 체형 및 자세 분석 | MVP | 🖥 |
 | CORE AI 02 | 실시간 AI 재활 운동 분석 | MVP (제한된 동작 유형) | 🖥 |
 | CORE AI 03 | 딥러닝 동작 분류 모델 | 2차 | ⬜ |
-| CORE AI 04 | AI 보행 분석 | 2차 | 🖥 |
+| CORE AI 04 | AI 보행 분석 | 2차 | 🟨 (STEP 12, 서버 보행 기하·Signal 엔진 — Synthetic·수학 Fixture 검증, 실제 사람 보행 미검증) |
 | CORE AI 05 | AI 치료 상담 기록 자동화 (STT + SOAP 초안) | MVP | 🖥 |
 | CORE AI 06 | RAG 기반 재활 정보 어시스턴트 | 2차 | 🖥 |
 | CORE AI 07 | LangGraph AI Workflow | 2차 | ⬜ |
@@ -373,6 +373,27 @@ python -m pytest tests/ml                                                       
 - 결과(Synthetic Test): Random Forest Macro F1 0.918 > 1D CNN 0.829 > LSTM 0.800 — 실제 사람 운동 분류 성능 아님.
 - 문서: [74 개요](docs/74-step11-overview.md) · [75 아키텍처](docs/75-exercise-classification-architecture.md) · [76 데이터셋](docs/76-training-dataset-design.md) · [77 Feature](docs/77-feature-engineering.md) · [78 LSTM·CNN](docs/78-pytorch-lstm-model.md) · [79 학습](docs/79-model-training-pipeline.md) · [80 평가](docs/80-model-evaluation-and-experiments.md) · [81 레지스트리·서빙](docs/81-model-registry-and-serving.md) · [82 API](docs/82-exercise-classification-api.md) · [83 벤치마크](docs/83-model-benchmark.md) · [84 결과](docs/84-step11-development-result.md) · [Model Card](docs/model-cards/exercise-classifier-syn-v0.1.0.md)
 
+### 보행 분석 (STEP 12)
+
+```bash
+cd apps/ai-server
+python -m pytest tests/unit/test_gait_math_fixtures.py tests/unit/test_gait_signals.py tests/integration/test_gait_engine.py tests/integration/test_gait_api.py
+python scripts/gait_evaluate.py --out ../../docs/assets/step12/evaluation      # Synthetic 평가(방법 A~D·필터 비교)
+python scripts/gait_benchmark.py --out ../../docs/assets/step12/benchmark-gait.json
+python scripts/export_gait_fixtures.py --check                                  # 계약 Fixture·파이프라인 입력 재현성
+```
+
+- 화면: 환자 `/patient/gait`, 치료사 `/therapist/gait` → `/therapist/patients/[id]/analysis/gait`. 흐름은 다음과 같다.
+  1. 측면·진행 방향·보행 모드를 선택하고 발 추적 상태를 확인한다.
+  2. 30 FPS로 좌표를 기록한다(영상 전송 없음).
+  3. 치료사가 `보행 분석 요청`을 누르면 FastAPI `gait-analysis`가 분석한다.
+  4. 결과: 그래프 8종·이벤트 Timeline·주기·좌우 비교·이전 결과 비교. 검토 후 공개한다.
+  - 시연 모드 화면(STEP 04)은 그대로다.
+- 엔진: 신체 상대 발 좌표(Zeni 2008 방식을 MediaPipe 골반 중심으로 변형)와 Autocorrelation·FFT 주기 추정으로 IC/FO **Proxy** 이벤트를 찾는다. 발별 상태 머신, Step·Stride·Cadence·Stance/Swing Proxy, 101점 시간 정규화, 좌우 Symmetry Index를 계산한다.
+- 측정 범위: 진단·낙상 위험·정상 판정·점수 없음. cm·m/s는 공간 보정이 없어 비활성. 실제 관측 FPS가 12 미만이면 검출하지 않는다.
+- Synthetic 평가(40개, 엔진 방식 D): Precision 0.992 · Recall 0.969 · F1 0.980(IC Proxy는 실제 접지보다 중앙 −53 ms). **실제 사람 보행 정확도가 아니다.**
+- 문서: [85 개요](docs/85-step12-overview.md) · [86 아키텍처](docs/86-gait-analysis-architecture.md) · [87 촬영 프로토콜](docs/87-gait-capture-protocol.md) · [88 이벤트 검출](docs/88-gait-event-detection-algorithm.md) · [89 Signal 처리](docs/89-gait-signal-processing.md) · [90 주기·좌우 비교](docs/90-gait-cycle-and-symmetry.md) · [91 API](docs/91-gait-analysis-api.md) · [92 평가](docs/92-gait-evaluation.md) · [93 벤치마크](docs/93-gait-benchmark.md) · [94 결과](docs/94-step12-development-result.md)
+
 ### 프론트엔드 (STEP 04)
 
 - 구조·상태 관리·Demo Repository: [docs/17](docs/17-frontend-architecture.md) · 화면 목록·구현 상태: [docs/18](docs/18-ui-screen-specification.md) · 이미지 자산: [docs/19](docs/19-image-assets.md) · 검증 결과·스크린샷: [docs/20](docs/20-frontend-verification.md)
@@ -439,6 +460,8 @@ python -m pytest tests/ml                                                       
 | 73 | [STEP 10 결과](docs/73-step10-development-result.md) | 최종 보고(28개 항목) |
 | 74~83 | [개요](docs/74-step11-overview.md) · [아키텍처](docs/75-exercise-classification-architecture.md) · [데이터셋](docs/76-training-dataset-design.md) · [Feature](docs/77-feature-engineering.md) · [LSTM·CNN](docs/78-pytorch-lstm-model.md) · [학습](docs/79-model-training-pipeline.md) · [평가](docs/80-model-evaluation-and-experiments.md) · [레지스트리·서빙](docs/81-model-registry-and-serving.md) · [API](docs/82-exercise-classification-api.md) · [벤치마크](docs/83-model-benchmark.md) | STEP 11 운동 분류 모델 |
 | 84 | [STEP 11 결과](docs/84-step11-development-result.md) · [Model Card](docs/model-cards/exercise-classifier-syn-v0.1.0.md) | 최종 보고(42개 항목) |
+| 85~93 | [개요](docs/85-step12-overview.md) · [아키텍처](docs/86-gait-analysis-architecture.md) · [촬영 프로토콜](docs/87-gait-capture-protocol.md) · [이벤트 검출](docs/88-gait-event-detection-algorithm.md) · [Signal 처리](docs/89-gait-signal-processing.md) · [주기·좌우 비교](docs/90-gait-cycle-and-symmetry.md) · [API](docs/91-gait-analysis-api.md) · [평가](docs/92-gait-evaluation.md) · [벤치마크](docs/93-gait-benchmark.md) | STEP 12 보행 분석 |
+| 94 | [STEP 12 결과](docs/94-step12-development-result.md) | 최종 보고(39개 항목) |
 
 ---
 
