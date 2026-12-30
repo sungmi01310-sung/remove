@@ -396,6 +396,57 @@ test.describe("STEP 08 실시간 Pose (실제 모델 · 가짜 카메라)", () =
     await ac.close();
   });
 
+  test("11 AI 보행 분석: 보행 프로토콜 선택 → 30 FPS 기록 → 실제 보행 엔진 → 품질 차단 결과 표시(정지 이미지) → 검토·공개 → 환자 조회", async ({ page, browser }) => {
+    test.skip(process.env.E2E_POSTURE_PIPELINE !== "1", "BLOCKED(로컬): Redis·FastAPI·Worker·S3 저장소 필요 — CI pose-e2e 잡에서 실행");
+    test.setTimeout(240_000);
+    // 가짜 카메라 입력은 정지 이미지(공식 테스트 이미지)이며 실효 추론 FPS도 낮다 → 실제 엔진이 보행 이벤트를 검출하지 않고
+    // INSUFFICIENT_DATA/NOT_ANALYZABLE을 반환해야 한다(품질 차단 경로 검증). 실제 보행 이벤트 검출은 파이프라인 E2E 07(Synthetic 좌표)에서 검증.
+    await login(page, "patient03.demo@example.test");
+    await setConsents(page, ["CAMERA", "AI_PROCESSING", "LANDMARK_DATA_STORAGE"]);
+    const patientId = ((await (await apiCall(page, "GET", "/patients/me")).json()).data.id) as string;
+    const tc = await browser.newContext();
+    const tp = await tc.newPage();
+    await login(tp, "therapist.demo@example.test");
+    await tp.goto("/therapist/gait");
+    await expect(tp.getByTestId("gait-patient-picker")).toBeVisible({ timeout: 30_000 });
+    await tp.goto(`/therapist/patients/${patientId}/analysis/gait`);
+    await expect(tp.getByTestId("gait-setup")).toBeVisible();
+    await tp.getByTestId("gait-view").selectOption("LEFT_SIDE");
+    await tp.getByTestId("gait-direction").selectOption("IMAGE_RIGHT_TO_LEFT");
+    await tp.getByTestId("gait-mode").selectOption("OVERGROUND");
+    await startCameraAndTrack(tp);
+    await expect(tp.getByTestId("gait-live-status")).toBeVisible();
+    await tp.getByTestId("rec-start").click();
+    await expect(tp.getByTestId("pose-recording")).toHaveAttribute("data-state", "RECORDING");
+    await expect(tp.getByTestId("pose-recording-stats")).toContainText("기록 FPS 30");
+    await tp.waitForTimeout(6500);
+    await tp.getByTestId("rec-finish").click();
+    await expect(tp.getByTestId("rec-completed")).toBeVisible({ timeout: 60_000 });
+    await shot(tp, "step12-01-gait-capture");
+    await tp.getByTestId("request-gait").first().click();
+    await expect(tp.getByTestId("gait-request").first()).toContainText("완료", { timeout: 90_000 });
+    const detail = tp.getByTestId("gait-result-detail");
+    await expect(detail).toBeVisible({ timeout: 30_000 });
+    // 실제 엔진 결과: 정지 이미지 → 걸음 수 미확정(0으로 채우지 않음), 사유 표시
+    await expect(tp.getByTestId("gait-quality")).toHaveText(/데이터 부족|분석 불가|지원하지 않는 촬영 조건/);
+    await expect(tp.getByTestId("gait-step-count")).toHaveText("미확정");
+    await expect(tp.getByTestId("gait-insufficient")).toBeVisible();
+    await expect(tp.getByTestId("gait-limitations")).toContainText("cm·m/s");
+    const gaitText = (await tp.getByTestId("gait-results").innerText()).replace(/정상 여부를 판정하지 않으며|회복·악화·치료 효과를 뜻하지 않음/g, "");
+    expect(gaitText).not.toMatch(/정상 보행|비정상|진단합니다|낙상 위험이|처방|점수/);
+    await shot(tp, "step12-02-gait-result-quality-blocked");
+    await tp.getByTestId("gait-review-approve").click();
+    await expect(detail).toContainText("검토 완료");
+    await tp.getByTestId("gait-publish").click();
+    await expect(tp.getByTestId("gait-publish")).toHaveText("공개됨");
+    await shot(tp, "step12-03-therapist-review-publish");
+    await tc.close();
+    await page.goto("/patient/gait");
+    await expect(page.getByTestId("gait-result-detail")).toBeVisible({ timeout: 30_000 });
+    await expect(page.getByTestId("gait-review")).toHaveCount(0);
+    await shot(page, "step12-04-patient-published-gait");
+  });
+
   test("07 치료사: 환자 동의는 읽기 전용 · ADMIN은 좌표 기록 API에 접근할 수 없다", async ({ page, browser }) => {
     // 환자 ID 확인(앞 시나리오가 동의를 바꾼 patient01과 분리 — E2E는 서버 시각이 고정돼 같은 시각의 동의 이력이 생기지 않게 한다)
     await login(page, "patient03.demo@example.test");

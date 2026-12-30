@@ -1,5 +1,5 @@
 import { ModeSwitch } from "@/components/layout/shell-mode";
-import { PendingFeature } from "@/features/rehab/pending-feature";
+import { PatientGaitRoute } from "@/features/pose-estimation/components/pose-routes";
 import type { Metadata } from "next";
 import { PageHeader } from "@/components/layout/page-header";
 import { DemoBadge } from "@/components/ui/demo-notice";
@@ -20,7 +20,7 @@ async function DemoPatientGaitPage() {
   );
 }
 
-/** 시연 모드: STEP 04 가상 화면 · 실제 인증 모드: 개발 예정 안내(가상 결과 미표시) */
+/** 시연 모드: STEP 04 가상 화면(변경 없음) · 실제 인증 모드: STEP 12 실제 보행 기록·공개 결과(가상 결과 미표시) */
 export default function PatientGaitPage() {
-  return <ModeSwitch demo={<DemoPatientGaitPage />} auth={<><PageHeader title="AI 보행 분석" /><PendingFeature title="AI 보행 분석" step="STEP 12" description="보행 분석은 아직 연결되지 않았습니다." /></>} />;
+  return <ModeSwitch demo={<DemoPatientGaitPage />} auth={<><PageHeader title="AI 보행 분석" description="측면에서 걷는 모습의 관절 좌표를 기록하면 치료사가 서버 보행 분석 결과를 검토해 공개합니다. 영상은 이 기기에서만 처리되며 서버로 전송되지 않습니다." /><PatientGaitRoute /></>} />;
 }

@@ -1,5 +1,5 @@
 import { ModeSwitch } from "@/components/layout/shell-mode";
-import { PendingFeature } from "@/features/rehab/pending-feature";
+import { GaitPatientPicker } from "@/features/gait-analysis/gait-patient-picker";
 import type { Metadata } from "next";
 import { PageHeader } from "@/components/layout/page-header";
 import { DemoBadge } from "@/components/ui/demo-notice";
@@ -23,7 +23,7 @@ async function DemoTherapistGaitPage() {
   );
 }
 
-/** 시연 모드: STEP 04 가상 화면 · 실제 인증 모드: 개발 예정 안내(가상 결과 미표시) */
+/** 시연 모드: STEP 04 가상 화면(변경 없음) · 실제 인증 모드: STEP 12 담당 환자 선택 → 환자별 보행 분석 화면 */
 export default function TherapistGaitPage() {
-  return <ModeSwitch demo={<DemoTherapistGaitPage />} auth={<><PageHeader title="AI 보행 분석" /><PendingFeature title="AI 보행 분석" step="STEP 12" description="보행 분석은 아직 연결되지 않았습니다." /></>} />;
+  return <ModeSwitch demo={<DemoTherapistGaitPage />} auth={<><PageHeader title="AI 보행 분석" description="측면 보행 좌표를 서버에서 분석해 보행 이벤트·시간·좌우 차이를 추정합니다. 진단 결과는 제공하지 않습니다." /><GaitPatientPicker /></>} />;
 }

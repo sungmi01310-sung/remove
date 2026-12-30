@@ -2,7 +2,7 @@
  * STEP 09 자세 측정 표시 라벨. 측정값은 영상 투영(2D) 기준 기하 값이며 진단·정상 범위가 아니다.
  * 표시 반올림은 화면에서만 한다(저장 값은 원본 정밀도).
  */
-import type { PostureCaptureView } from "@remove/shared-types";
+import type { PoseSessionView } from "@remove/shared-types";
 
 export const METRIC_LABEL: Record<string, { name: string; sign: string }> = {
   SHOULDER_TILT_DEG: { name: "어깨선 기울기", sign: "+ 왼쪽 어깨 Landmark가 영상상 높음" },
@@ -18,7 +18,7 @@ export const METRIC_LABEL: Record<string, { name: string; sign: string }> = {
   SIDE_TRUNK_LEAN_DEG: { name: "몸통 기울기(측면)", sign: "영상 수직 기준, + 전방" },
 };
 
-export const VIEW_LABEL: Record<PostureCaptureView, string> = { FRONT: "정면", LEFT_SIDE: "왼쪽 측면", RIGHT_SIDE: "오른쪽 측면", UNKNOWN: "미지정" };
+export const VIEW_LABEL: Record<PoseSessionView["captureView"], string> = { FRONT: "정면", BACK: "후면", LEFT_SIDE: "왼쪽 측면", RIGHT_SIDE: "오른쪽 측면", UNKNOWN: "미지정" };
 export const METRIC_STATUS_LABEL = { AVAILABLE: "측정됨", LIMITED: "제한적", UNAVAILABLE: "측정 불가" } as const;
 export const SESSION_STATUS_LABEL = { SUFFICIENT_DATA: "데이터 충분", PARTIAL_DATA: "일부 측정", INSUFFICIENT_DATA: "데이터 부족" } as const;
 export const REVIEW_LABEL = { NOT_REVIEWED: "검토 전", REVIEWED: "검토 완료", REJECTED: "검토 제외" } as const;

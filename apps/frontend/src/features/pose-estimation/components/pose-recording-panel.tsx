@@ -13,6 +13,8 @@ import { POSE_MODEL_FILE_VERSION, POSE_MODEL_NAME, POSE_RECORDING_CONFIG, POSE_S
 import { LandmarkCollector } from "../services/landmark-collector";
 import { LandmarkUploader, type UploaderState } from "../services/landmark-uploader";
 import type { RecordingSlotContext } from "./pose-workbench";
+import { GAIT_RECORDING_FPS } from "@/features/gait-analysis/labels";
+import type { GaitProtocol } from "@/features/gait-analysis/gait-setup";
 
 type RecState = "IDLE" | "STARTING" | "RECORDING" | "FINISHING" | "COMPLETED" | "CANCELLED" | "FAILED";
 
@@ -60,7 +62,10 @@ export function PoseRecordingPanel({
   onSessionDone,
   exerciseMode = false,
   exercise,
+  gait = null,
 }: {
+  /** STEP 12 보행 기록: 촬영 프로토콜(촬영 방향·진행 방향·보행 모드)을 세션에 저장, 30 FPS로 기록 */
+  gait?: GaitProtocol | null;
   ctx: RecordingSlotContext;
   /** STEP 10 운동 촬영 모드: 운동·측면·촬영 방향을 선택해야 기록할 수 있다(세션에 저장 → 서버가 분석 정의 결정) */
   exerciseMode?: boolean;
@@ -83,7 +88,8 @@ export function PoseRecordingPanel({
   const [captureView, setCaptureView] = useState<PostureCaptureView>("UNKNOWN");
   const [facing, setFacing] = useState<FacingDirection>("UNKNOWN");
   // 운동 촬영 모드에서는 운동 선택에 따른 촬영 방향을 쓴다(사용자가 고른 운동·측면 조합)
-  const effectiveView: PostureCaptureView = exerciseMode ? (exercise?.captureView ?? "UNKNOWN") : captureView;
+  const effectiveView: PostureCaptureView | "BACK" = gait ? gait.captureView : exerciseMode ? (exercise?.captureView ?? "UNKNOWN") : captureView;
+  const recordingFps = gait ? GAIT_RECORDING_FPS : POSE_RECORDING_CONFIG.recordingFps;
   const collectorRef = useRef<LandmarkCollector | null>(null);
   const uploaderRef = useRef<LandmarkUploader | null>(null);
   const sessionIdRef = useRef<string | null>(null);
@@ -220,10 +226,11 @@ export function PoseRecordingPanel({
           executionPath: engine.executionPath,
         },
         capture,
-        recordingFps: POSE_RECORDING_CONFIG.recordingFps,
+        recordingFps,
         captureView: effectiveView,
-        facingDirection: effectiveView === "LEFT_SIDE" || effectiveView === "RIGHT_SIDE" ? facing : "UNKNOWN",
+        facingDirection: !gait && (effectiveView === "LEFT_SIDE" || effectiveView === "RIGHT_SIDE") ? facing : "UNKNOWN",
         ...(exerciseMode && exercise ? { exerciseTemplateId: exercise.exerciseTemplateId, analyzedBodySide: exercise.analyzedBodySide } : {}),
+        ...(gait ? { walkingDirection: gait.walkingDirection, walkingMode: gait.walkingMode } : {}),
       });
       if (stateRef.current !== "STARTING") {
         // 시작 요청 중 취소·이탈
@@ -234,7 +241,7 @@ export function PoseRecordingPanel({
       setSession(created);
       const collector = new LandmarkCollector(
         {
-          recordingFps: POSE_RECORDING_CONFIG.recordingFps,
+          recordingFps,
           maxBatchFrames: POSE_RECORDING_CONFIG.maxBatchFrames,
           maxBatchIntervalMs: POSE_RECORDING_CONFIG.maxBatchIntervalMs,
           maxPendingBatches: POSE_RECORDING_CONFIG.maxPendingBatches,
@@ -288,7 +295,7 @@ export function PoseRecordingPanel({
       setError(errorText((e as { code?: string }).code));
       setRec("IDLE");
     }
-  }, [effectiveView, exercise, exerciseMode, facing, finish, patientId, refreshStats, setRec, teardown]);
+  }, [effectiveView, exercise, exerciseMode, facing, finish, gait, patientId, recordingFps, refreshStats, setRec, teardown]);
 
   const cancel = useCallback(async () => {
     const id = sessionIdRef.current;
@@ -371,7 +378,7 @@ export function PoseRecordingPanel({
         {error ? <Alert tone="danger" title={error} /> : null}
         {warning ? <Alert tone="warning" title={warning} /> : null}
         <div className="grid gap-2 sm:grid-cols-2">
-          {exerciseMode ? null : (
+          {exerciseMode || gait ? null : (
           <label className="flex flex-col gap-1 text-[13px] font-semibold text-ink-2">
             촬영 방향(자세 분석 기준)
             <Select
@@ -388,7 +395,7 @@ export function PoseRecordingPanel({
             />
           </label>
           )}
-          {effectiveView === "LEFT_SIDE" || effectiveView === "RIGHT_SIDE" ? (
+          {!gait && (effectiveView === "LEFT_SIDE" || effectiveView === "RIGHT_SIDE") ? (
             <label className="flex flex-col gap-1 text-[13px] font-semibold text-ink-2">
               대상자가 바라보는 방향(원본 영상 기준)
               <Select
@@ -414,7 +421,7 @@ export function PoseRecordingPanel({
         </div>
         {stats ? (
           <dl className="grid grid-cols-2 gap-2 text-[13px]" data-testid="pose-recording-stats">
-            <dt className="text-ink-3">기록 프레임(기록 FPS {POSE_RECORDING_CONFIG.recordingFps})</dt>
+            <dt className="text-ink-3">기록 프레임(기록 FPS {recordingFps})</dt>
             <dd className="tabular-nums" data-testid="rec-frames">{stats.recordedFrames}</dd>
             <dt className="text-ink-3">전송 완료 배치</dt>
             <dd className="tabular-nums" data-testid="rec-sent">{stats.sentBatches}</dd>

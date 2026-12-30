@@ -5,6 +5,10 @@ import { useCallback, useState } from "react";
 import { ClassificationRequest } from "@/features/exercise-classification/classification-request";
 import { ClassificationResultsPanel } from "@/features/exercise-classification/classification-results-panel";
 import { classificationApi, classificationKeys } from "@/features/exercise-classification/api";
+import { GaitAnalysisRequest } from "@/features/gait-analysis/gait-analysis-request";
+import { GaitResultsPanel } from "@/features/gait-analysis/gait-results-panel";
+import { GAIT_LANDMARKS, GaitLiveStatus, GaitSetup, type GaitProtocol } from "@/features/gait-analysis/gait-setup";
+import { DIRECTION_LABEL } from "@/features/gait-analysis/labels";
 import { exerciseApi, exerciseKeys } from "../api/exercise.api";
 import { EXERCISE_LABEL, SIDE_LABEL } from "../constants/exercise-labels";
 import { ExerciseAnalysisRequest } from "./exercise-analysis-request";
@@ -34,7 +38,7 @@ const STATUS_LABEL: Record<PoseSessionView["status"], string> = { STARTING: "준
  * - 치료사: 담당 환자의 동의 상태를 확인만 하고(대신 동의 불가), 동의가 있으면 환자를 기록한다.
  * 기관이 바뀌면(Membership 변경) 컴포넌트를 다시 만들어 이전 기관의 카메라·기록 상태를 남기지 않는다.
  */
-export type PoseCaptureMode = "posture" | "exercise" | "classify";
+export type PoseCaptureMode = "posture" | "exercise" | "classify" | "gait";
 
 export function PoseCaptureReal({ patientId, mode = "posture" }: { patientId?: string; mode?: PoseCaptureMode }) {
   const { membership } = useOrg();
@@ -45,6 +49,9 @@ function PoseCaptureInner({ patientId, mode }: { patientId?: string; mode: PoseC
   const exerciseMode = mode === "exercise";
   // STEP 11: 운동을 고르지 않고 기록 → 서버 학습 모델이 운동 종류를 추정(치료사 확인 필요)
   const classifyMode = mode === "classify";
+  // STEP 12: 보행 촬영 — 촬영 프로토콜(측면·진행 방향·보행 모드)을 세션에 저장하고 서버 보행 엔진으로 분석
+  const gaitMode = mode === "gait";
+  const [gaitProtocol, setGaitProtocol] = useState<GaitProtocol>({ captureView: "LEFT_SIDE", walkingDirection: "IMAGE_RIGHT_TO_LEFT", walkingMode: "OVERGROUND" });
   const { orgId, membership } = useOrg();
   const qc = useQueryClient();
   const isTherapist = membership?.role === "THERAPIST";
@@ -102,14 +109,16 @@ function PoseCaptureInner({ patientId, mode }: { patientId?: string; mode: PoseC
           <p className="text-sm text-ink-3">지원 운동 목록 확인 중…</p>
         )
       ) : null}
+      {gaitMode ? <GaitSetup value={gaitProtocol} onChange={setGaitProtocol} disabled={recordingActive} /> : null}
       <PoseWorkbench
-        highlightJoints={resolved?.landmarks}
+        highlightJoints={gaitMode ? GAIT_LANDMARKS : resolved?.landmarks}
         canStartCamera={cameraAllowed}
         blockedReason={cameraAllowed ? undefined : isTherapist ? "환자의 카메라 사용(A)·AI 처리(B) 동의가 있어야 카메라를 켤 수 있습니다." : "카메라 사용(A)과 AI 처리(B)에 동의하면 카메라를 켤 수 있습니다."}
         lockModel={recordingActive}
         recordingSlot={(ctx) => (
           <>
             {exerciseMode ? <ExerciseLiveAngle live={ctx.live} item={resolved?.item ?? null} landmarks={resolved?.landmarks ?? null} /> : null}
+            {gaitMode ? <GaitLiveStatus live={ctx.live} inferenceFps={ctx.cameraLive ? ctx.perf().inferenceFps : null} protocol={gaitProtocol} /> : null}
             <PoseRecordingPanel
               ctx={ctx}
               patientId={patientId}
@@ -119,6 +128,7 @@ function PoseCaptureInner({ patientId, mode }: { patientId?: string; mode: PoseC
               onSessionDone={onSessionDone}
               exerciseMode={exerciseMode}
               exercise={resolved?.selection ?? null}
+              gait={gaitMode ? gaitProtocol : null}
             />
           </>
         )}
@@ -141,7 +151,8 @@ function PoseCaptureInner({ patientId, mode }: { patientId?: string; mode: PoseC
                   <th className="py-2 pr-3 font-medium">평균 추론 FPS(클라이언트 보고)</th>
                   <th className="py-2 pr-3 font-medium">촬영 방향</th>
                   {exerciseMode ? <th className="py-2 pr-3 font-medium">운동 · 측면</th> : null}
-                  {isTherapist ? <th className="py-2 pr-3 font-medium">{exerciseMode ? "동작 분석" : classifyMode ? "AI 운동 인식" : "자세 분석"}</th> : null}
+                  {gaitMode ? <th className="py-2 pr-3 font-medium">진행 방향</th> : null}
+                  {isTherapist ? <th className="py-2 pr-3 font-medium">{exerciseMode ? "동작 분석" : classifyMode ? "AI 운동 인식" : gaitMode ? "보행 분석" : "자세 분석"}</th> : null}
                 </tr>
               </thead>
               <tbody className="divide-y divide-line">
@@ -159,6 +170,12 @@ function PoseCaptureInner({ patientId, mode }: { patientId?: string; mode: PoseC
                     <td className="py-2 pr-3 tabular-nums">{s.clientStats ? s.clientStats.averageInferenceFps : "—"}</td>
                     <td className="py-2 pr-3">{VIEW_LABEL[s.captureView]}</td>
                     {exerciseMode ? <td className="py-2 pr-3">{s.exerciseTemplateId && s.analyzedBodySide ? `${exerciseName(catalog.data, s.exerciseTemplateId)} · ${SIDE_LABEL[s.analyzedBodySide]}` : "—"}</td> : null}
+                    {gaitMode ? <td className="py-2 pr-3">{s.walkingDirection ? DIRECTION_LABEL[s.walkingDirection].split("(")[0] : "—"}</td> : null}
+                    {isTherapist && gaitMode ? (
+                      <td className="py-2 pr-3">
+                        {s.status === "COMPLETED" && patientId && s.walkingDirection ? <GaitAnalysisRequest patientId={patientId} motionSessionId={s.id} onDone={onSessionDone} /> : <span className="text-[12px] text-ink-3">{s.walkingDirection ? "—" : "보행 기록 아님"}</span>}
+                      </td>
+                    ) : null}
                     {isTherapist && exerciseMode ? (
                       <td className="py-2 pr-3">
                         {s.status === "COMPLETED" && patientId && s.exerciseTemplateId && s.analyzedBodySide ? <ExerciseAnalysisRequest patientId={patientId} motionSessionId={s.id} onDone={onSessionDone} /> : <span className="text-[12px] text-ink-3">{s.exerciseTemplateId ? "—" : "운동 미지정"}</span>}
@@ -169,7 +186,7 @@ function PoseCaptureInner({ patientId, mode }: { patientId?: string; mode: PoseC
                         {s.status === "COMPLETED" && patientId ? <ClassificationRequest patientId={patientId} motionSessionId={s.id} disabledReason={modelBlocked} onDone={onSessionDone} /> : <span className="text-[12px] text-ink-3">—</span>}
                       </td>
                     ) : null}
-                    {isTherapist && !exerciseMode && !classifyMode ? (
+                    {isTherapist && !exerciseMode && !classifyMode && !gaitMode ? (
                       <td className="py-2 pr-3">
                         {s.status === "COMPLETED" && patientId ? <PostureAnalysisRequest patientId={patientId} motionSessionId={s.id} captureView={s.captureView} onDone={onSessionDone} /> : <span className="text-[12px] text-ink-3">—</span>}
                       </td>
@@ -182,7 +199,7 @@ function PoseCaptureInner({ patientId, mode }: { patientId?: string; mode: PoseC
         )}
       </Panel>
       {classifyMode && modelBlocked && models.data ? <Alert tone="warning" title="AI 운동 인식 모델을 사용할 수 없습니다.">{modelBlocked}. 기존 운동 동작 분석(운동 직접 선택)은 그대로 사용할 수 있습니다.</Alert> : null}
-      {exerciseMode ? <ExerciseResultsPanel patientId={patientId} isTherapist={isTherapist} /> : classifyMode ? <ClassificationResultsPanel patientId={patientId} isTherapist={isTherapist} /> : <PostureResultsPanel patientId={patientId} isTherapist={isTherapist} />}
+      {exerciseMode ? <ExerciseResultsPanel patientId={patientId} isTherapist={isTherapist} /> : classifyMode ? <ClassificationResultsPanel patientId={patientId} isTherapist={isTherapist} /> : gaitMode ? <GaitResultsPanel patientId={patientId} isTherapist={isTherapist} /> : <PostureResultsPanel patientId={patientId} isTherapist={isTherapist} />}
     </div>
   );
 }
