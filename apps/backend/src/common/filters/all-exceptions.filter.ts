@@ -86,6 +86,10 @@ const DEFAULT_MESSAGES: Record<ErrorCode, string> = {
   EXERCISE_REVIEW_REQUIRED: '치료사 검토 후에 공개할 수 있습니다.',
   EXERCISE_ALREADY_PUBLISHED: '이미 공개된 결과입니다.',
   EXERCISE_TIME_SERIES_UNAVAILABLE: '분석 시계열을 불러올 수 없습니다.',
+  CLASSIFICATION_SESSION_NOT_ANALYZABLE: '운동 분류에 사용할 수 없는 기록입니다.',
+  MODEL_UNAVAILABLE: '운동 분류 모델을 사용할 수 없습니다.',
+  CLASSIFICATION_REVIEW_REQUIRED: '검토를 완료한 분류 결과만 공개할 수 있습니다.',
+  CLASSIFICATION_ALREADY_PUBLISHED: '이미 공개된 분류 결과입니다.',
 };
 
 /**

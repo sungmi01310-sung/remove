@@ -87,6 +87,11 @@ export class CreateAnalysisJobDto implements CreateAnalysisJobRequest {
   @IsOptional()
   @IsUUID()
   referenceMotionId?: string;
+
+  @ApiPropertyOptional({ description: 'MOTION_ANALYSIS(STEP 11): 운동이 지정되지 않은 세션을 치료사가 확인한 분류 결과의 운동·측면으로 분석' })
+  @IsOptional()
+  @IsUUID()
+  classificationConfirmationId?: string;
 }
 
 export class ListAiJobsQueryDto {

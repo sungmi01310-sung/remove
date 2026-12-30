@@ -23,6 +23,7 @@ import { AppConfigService } from '../config/app-config.service.js';
 import { ConsentPolicy } from '../consents/consent.policy.js';
 import { PrismaService } from '../database/prisma.service.js';
 import type { Prisma } from '../generated/prisma/client.js';
+import { AiIntegrationService } from '../integrations/ai/ai-integration.service.js';
 import { MetricsService } from '../metrics/metrics.service.js';
 import { OUTBOX_EVENT_AI_JOB_REQUESTED, type AnalysisQueuePayload } from '../queue/queue.constants.js';
 import { AiJobErrors } from './ai-job-errors.js';
@@ -36,6 +37,8 @@ const REQUIRED_CONSENTS: Partial<Record<AIJobType, ConsentType[]>> = {
   POSTURE_ANALYSIS: ['CAMERA', 'AI_PROCESSING', 'LANDMARK_DATA_STORAGE'],
   // STEP 10: 저장된 좌표로 서버에서 관절 각도·반복 분석
   MOTION_ANALYSIS: ['CAMERA', 'AI_PROCESSING', 'LANDMARK_DATA_STORAGE'],
+  // STEP 11: 저장된 좌표로 서버 학습 모델이 운동 종류 분류
+  EXERCISE_CLASSIFICATION: ['CAMERA', 'AI_PROCESSING', 'LANDMARK_DATA_STORAGE'],
   GAIT_ANALYSIS: ['CAMERA', 'AI_PROCESSING'],
   TRANSCRIPTION: ['AUDIO_RECORDING', 'AI_PROCESSING'],
   NOTE_GENERATION: ['AUDIO_RECORDING', 'AI_PROCESSING'],
@@ -47,7 +50,7 @@ const REQUIRED_CONSENTS: Partial<Record<AIJobType, ConsentType[]>> = {
  * 권한·동의 확인 후 AI_ENGINE_UNAVAILABLE로 거부되며, 가짜 작업·결과를 만들지 않는다.
  */
 /** 실제 엔진이 구현·테스트된 환자 분석 유형(STEP 09: POSTURE_ANALYSIS — 좌표 기록 세션 기반) */
-export const SUPPORTED_PATIENT_JOB_TYPES: ReadonlySet<AIJobType> = new Set<AIJobType>(['POSTURE_ANALYSIS', 'MOTION_ANALYSIS']);
+export const SUPPORTED_PATIENT_JOB_TYPES: ReadonlySet<AIJobType> = new Set<AIJobType>(['POSTURE_ANALYSIS', 'MOTION_ANALYSIS', 'EXERCISE_CLASSIFICATION']);
 
 const MAX_POINTS = 64;
 
@@ -74,6 +77,11 @@ const exerciseNotSupported = (reason: string) =>
 const motionAnalysisInProgress = () =>
   new AppException('RESOURCE_CONFLICT', '이미 진행 중인 분석이 있습니다. 완료된 뒤 다시 요청해주세요.', HttpStatus.CONFLICT, [{ field: 'motionSessionId', reason: 'ANALYSIS_IN_PROGRESS' }]);
 
+const classificationNotAnalyzable = (reason: string) =>
+  new AppException('CLASSIFICATION_SESSION_NOT_ANALYZABLE', '운동 분류에 사용할 수 없는 기록입니다.', HttpStatus.UNPROCESSABLE_ENTITY, [{ field: 'motionSessionId', reason }]);
+/** 모델 없음·검증 실패·PyTorch 미설치 등(세부 사유 코드 포함, 내부 경로·파일명 없음) */
+const modelUnavailable = (reason: string) =>
+  new AppException('MODEL_UNAVAILABLE', '운동 분류 모델을 사용할 수 없습니다. 운동을 직접 선택해 주세요.', HttpStatus.UNPROCESSABLE_ENTITY, [{ field: 'analysisType', reason }]);
 const sha256 = (text: string) => createHash('sha256').update(text).digest('hex');
 const iso = (d: Date | null | undefined) => (d ? d.toISOString() : null);
 
@@ -95,6 +103,7 @@ export class AiJobsService {
     private readonly consents: ConsentPolicy,
     private readonly config: AppConfigService,
     private readonly metrics: MetricsService,
+    private readonly ai: AiIntegrationService,
   ) {}
 
   // ── 생성 ────────────────────────────────────────────
@@ -141,6 +150,7 @@ export class AiJobsService {
     if (!SUPPORTED_PATIENT_JOB_TYPES.has(dto.analysisType)) throw AiJobErrors.engineUnavailable(dto.analysisType);
     if (dto.analysisType === 'POSTURE_ANALYSIS') return this.createPostureJob(ctx, dto, _idempotencyKey, requestId);
     if (dto.analysisType === 'MOTION_ANALYSIS') return this.createExerciseMotionJob(ctx, dto, _idempotencyKey, requestId);
+    if (dto.analysisType === 'EXERCISE_CLASSIFICATION') return this.createClassificationJob(ctx, dto, _idempotencyKey, requestId);
     throw AiJobErrors.engineUnavailable(dto.analysisType); // 방어 코드: 지원 유형의 실행 경로 미구현
   }
 
@@ -208,20 +218,36 @@ export class AiJobsService {
     if (!session) throw AuthErrors.notFound();
     if (session.status !== 'COMPLETED') throw exerciseNotAnalyzable('SESSION_NOT_COMPLETED');
     if (session._count.seriesArtifacts === 0) throw exerciseNotAnalyzable('NO_STORED_LANDMARKS');
-    if (!session.exerciseTemplateId) throw exerciseNotAnalyzable('EXERCISE_NOT_SELECTED');
-    if (session.analyzedBodySide !== 'LEFT' && session.analyzedBodySide !== 'RIGHT') throw exerciseNotAnalyzable('BODY_SIDE_NOT_SELECTED');
+    // STEP 11: 운동이 지정되지 않은 세션은 치료사가 확인한 분류 결과(추가만 가능한 이력)의 운동·측면을 쓴다.
+    //   AI 예측만으로는 지정되지 않으며, 세션 행은 바꾸지 않는다.
+    let exerciseTemplateId = session.exerciseTemplateId;
+    let analyzedBodySide = session.analyzedBodySide;
+    let classificationConfirmationId: string | null = null;
+    if (dto.classificationConfirmationId) {
+      if (session.exerciseTemplateId) throw DomainErrors.validation('classificationConfirmationId', 'session_already_has_exercise');
+      const c = await this.prisma.exerciseClassificationConfirmation.findFirst({
+        where: { id: dto.classificationConfirmationId, organizationId: ctx.organizationId, analysisResult: { motionSessionId: session.id, patientId: dto.patientId } },
+        select: { id: true, decision: true, exerciseTemplateId: true, analyzedBodySide: true },
+      });
+      if (!c || c.decision === 'REJECTED_PREDICTION' || !c.exerciseTemplateId) throw DomainErrors.validation('classificationConfirmationId', 'confirmation_not_usable');
+      exerciseTemplateId = c.exerciseTemplateId;
+      analyzedBodySide = c.analyzedBodySide;
+      classificationConfirmationId = c.id;
+    }
+    if (!exerciseTemplateId) throw exerciseNotAnalyzable('EXERCISE_NOT_SELECTED');
+    if (analyzedBodySide !== 'LEFT' && analyzedBodySide !== 'RIGHT') throw exerciseNotAnalyzable('BODY_SIDE_NOT_SELECTED');
     if (!session.captureView || session.captureView === 'UNKNOWN') throw exerciseNotAnalyzable('CAPTURE_VIEW_UNKNOWN');
 
     const definition = await this.prisma.exerciseAnalysisDefinition.findFirst({
-      where: { organizationId: ctx.organizationId, exerciseTemplateId: session.exerciseTemplateId, retiredAt: null },
+      where: { organizationId: ctx.organizationId, exerciseTemplateId, retiredAt: null },
       select: { id: true, exerciseType: true, config: true },
     });
     if (!definition) throw exerciseNotSupported('NO_ACTIVE_DEFINITION');
     const cfg = (definition.config ?? {}) as { supportedSides?: string[]; supportedCaptureViews?: Record<string, string[]> };
-    if (!cfg.supportedSides?.includes(session.analyzedBodySide)) throw exerciseNotSupported('SIDE_NOT_SUPPORTED');
-    if (!cfg.supportedCaptureViews?.[session.analyzedBodySide]?.includes(session.captureView)) throw exerciseNotSupported('VIEW_NOT_SUPPORTED_FOR_SIDE');
+    if (!cfg.supportedSides?.includes(analyzedBodySide)) throw exerciseNotSupported('SIDE_NOT_SUPPORTED');
+    if (!cfg.supportedCaptureViews?.[analyzedBodySide]?.includes(session.captureView)) throw exerciseNotSupported('VIEW_NOT_SUPPORTED_FOR_SIDE');
 
-    const usable = { organizationId: ctx.organizationId, definitionId: definition.id, bodySide: session.analyzedBodySide, captureView: session.captureView, retiredAt: null, approvalStatus: { in: ['APPROVED', 'TECHNICAL_DEMO_ONLY'] } };
+    const usable = { organizationId: ctx.organizationId, definitionId: definition.id, bodySide: analyzedBodySide, captureView: session.captureView, retiredAt: null, approvalStatus: { in: ['APPROVED', 'TECHNICAL_DEMO_ONLY'] } };
     let referenceMotionId: string | null = null;
     if (dto.referenceMotionId) {
       const ref = await this.prisma.exerciseReferenceMotion.findFirst({ where: { ...usable, id: dto.referenceMotionId }, select: { id: true } });
@@ -243,7 +269,7 @@ export class AiJobsService {
       });
       const same = candidates.find((j) => {
         const p = (j.inputPayload ?? {}) as Record<string, unknown>;
-        return p.definitionId === definition.id && (p.referenceMotionId ?? null) === referenceMotionId && p.analyzedBodySide === session.analyzedBodySide;
+        return p.definitionId === definition.id && (p.referenceMotionId ?? null) === referenceMotionId && p.analyzedBodySide === analyzedBodySide && (p.classificationConfirmationId ?? null) === classificationConfirmationId;
       });
       if (same) return { job: this.toView(same), replayed: true };
     }
@@ -261,7 +287,8 @@ export class AiJobsService {
           definitionId: definition.id,
           exerciseType: definition.exerciseType,
           referenceMotionId,
-          analyzedBodySide: session.analyzedBodySide,
+          analyzedBodySide,
+          classificationConfirmationId,
           algorithmVersion: EXERCISE_MOTION_ALGORITHM_VERSION,
           reanalyze: Boolean(dto.reanalyze),
           nonce: dto.reanalyze ? randomUUID() : undefined,
@@ -271,6 +298,58 @@ export class AiJobsService {
       });
     } catch (error) {
       // 동시 요청이 부분 유니크 인덱스(세션당 진행 중 하나)에 걸린 경우
+      if (isUniqueViolation(error)) throw motionAnalysisInProgress();
+      throw error;
+    }
+  }
+
+  /**
+   * STEP 11 운동 종류 분류 작업. 완료된 좌표 기록 세션만, 서버 설정의 사용 가능 모델을 작업에 고정(pinning)한다.
+   * - 모델이 없거나 검증 실패면 422 MODEL_UNAVAILABLE(가짜 결과·랜덤 가중치 없음). 클라이언트는 모델을 지정할 수 없다
+   * - 같은 세션·같은 모델(패키지 체크섬)의 진행 중/성공 작업이 있으면 그 작업 반환. reanalyze=true면 새 작업
+   * - 세션당 진행 중 분석은 하나(409)
+   */
+  private async createClassificationJob(ctx: AuthContext, dto: CreateAnalysisJobDto, idempotencyKey: string | undefined, requestId: string): Promise<AnalysisJobAccepted> {
+    if (!dto.motionSessionId || dto.assessmentId || dto.inputFileId || dto.referenceMotionId || dto.classificationConfirmationId) throw DomainErrors.validation('motionSessionId', 'classification_requires_motion_session_only');
+    const session = await this.prisma.motionSession.findFirst({
+      where: { id: dto.motionSessionId, organizationId: ctx.organizationId, patientId: dto.patientId, sessionKind: 'POSE_CAPTURE' },
+      select: { id: true, status: true, _count: { select: { seriesArtifacts: { where: { deletedAt: null, batchId: { not: null } } } } } },
+    });
+    if (!session) throw AuthErrors.notFound();
+    if (session.status !== 'COMPLETED') throw classificationNotAnalyzable('SESSION_NOT_COMPLETED');
+    if (session._count.seriesArtifacts === 0) throw classificationNotAnalyzable('NO_STORED_LANDMARKS');
+    let models;
+    try {
+      models = await this.ai.getClassificationModels(requestId);
+    } catch {
+      throw modelUnavailable('AI_SERVER_UNREACHABLE');
+    }
+    if (!models.available || !models.activeModelId || !models.activePackageChecksum) throw modelUnavailable(models.unavailableReason ?? 'MODEL_UNAVAILABLE');
+    const pinned = { modelId: models.activeModelId, modelPackageChecksum: models.activePackageChecksum, modelVersion: models.activeModelVersion, modelStatus: models.activeStatus };
+    if (!dto.reanalyze) {
+      const candidates = await this.prisma.aIJob.findMany({
+        where: { organizationId: ctx.organizationId, motionSessionId: session.id, jobType: 'EXERCISE_CLASSIFICATION', status: { notIn: ['FAILED', 'CANCELLED'] } },
+        orderBy: { createdAt: 'desc' },
+        take: 20,
+        include: { result: { select: { id: true } }, pipelineCheckResult: { select: { id: true } }, serverPoseResult: { select: { id: true } } },
+      });
+      const same = candidates.find((j) => ((j.inputPayload ?? {}) as Record<string, unknown>).modelPackageChecksum === pinned.modelPackageChecksum);
+      if (same) return { job: this.toView(same), replayed: true };
+    }
+    const active = await this.prisma.aIJob.findFirst({ where: { organizationId: ctx.organizationId, motionSessionId: session.id, status: { in: [...AI_JOB_ACTIVE_STATUSES] } }, select: { id: true } });
+    if (active) throw motionAnalysisInProgress();
+    try {
+      return await this.createJob(ctx, {
+        jobType: 'EXERCISE_CLASSIFICATION',
+        patientId: dto.patientId,
+        inputFileId: null,
+        motionSessionId: session.id,
+        configVersion: pinned.modelVersion ?? pinned.modelId.slice(0, 40),
+        inputPayload: { motionSessionId: session.id, ...pinned, reanalyze: Boolean(dto.reanalyze), nonce: dto.reanalyze ? randomUUID() : undefined },
+        idempotencyKey,
+        requestId,
+      });
+    } catch (error) {
       if (isUniqueViolation(error)) throw motionAnalysisInProgress();
       throw error;
     }

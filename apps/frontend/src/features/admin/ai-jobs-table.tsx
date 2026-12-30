@@ -10,7 +10,7 @@ import type { AIJobRecord } from "@/types/domain";
 import { formatDateTime } from "@/utils/format";
 
 export const JOB_TYPE_LABEL: Record<AIJobRecord["jobType"], string> = {
-  POSTURE_ANALYSIS: "자세 분석", MOTION_ANALYSIS: "운동 분석", GAIT_ANALYSIS: "보행 분석", TRANSCRIPTION: "음성 인식", NOTE_GENERATION: "치료 일지 초안", KNOWLEDGE_INDEXING: "문서 색인", REPORT_GENERATION: "리포트 생성", PIPELINE_CHECK: "파이프라인 점검", POSE_ESTIMATION: "서버 자세 추론(테스트)",
+  POSTURE_ANALYSIS: "자세 분석", MOTION_ANALYSIS: "운동 분석", GAIT_ANALYSIS: "보행 분석", TRANSCRIPTION: "음성 인식", NOTE_GENERATION: "치료 일지 초안", KNOWLEDGE_INDEXING: "문서 색인", REPORT_GENERATION: "리포트 생성", PIPELINE_CHECK: "파이프라인 점검", POSE_ESTIMATION: "서버 자세 추론(테스트)", EXERCISE_CLASSIFICATION: "운동 종류 분류",
 };
 
 /** AI 작업 모니터링 — 대상 ID만 표시하고 결과 본문·환자 정보는 표시하지 않는다. */

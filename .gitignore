@@ -91,3 +91,5 @@ apps/ai-server/datasets/manifests/*
 apps/ai-server/datasets/splits/*
 !apps/ai-server/datasets/splits/syn-*.json
 apps/ai-server/experiments/
+# STEP 11: Synthetic 전용 EXPERIMENTAL 테스트 모델 가중치만 예외(개인정보 없음, 약 270KB — CI 실제 추론 E2E용)
+!apps/ai-server/models/exercise_classification/*/weights.pt

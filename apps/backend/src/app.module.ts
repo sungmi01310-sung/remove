@@ -34,6 +34,7 @@ import { StorageModule } from './storage/storage.module.js';
 import { PoseSessionsModule } from './pose-sessions/pose-sessions.module.js';
 import { PostureResultsModule } from './posture-results/posture-results.module.js';
 import { ExerciseAnalysisModule } from './exercise-analysis/exercise-analysis.module.js';
+import { ExerciseClassificationModule } from './exercise-classification/exercise-classification.module.js';
 
 @Module({
   imports: [
@@ -72,6 +73,7 @@ import { ExerciseAnalysisModule } from './exercise-analysis/exercise-analysis.mo
     // STEP 09 자세 측정 결과(검토·공개·비교)
     PostureResultsModule,
     ExerciseAnalysisModule,
+    ExerciseClassificationModule,
   ],
   providers: [
     { provide: APP_FILTER, useClass: AllExceptionsFilter },

@@ -1,9 +1,9 @@
-import { EXERCISE_CONTRACT_KEYS, EXERCISE_MOTION_ENGINE_NAME, EXERCISE_QUALITY_STATUSES, EXERCISE_REPETITION_STATUSES, EXERCISE_TYPES, POSE_LANDMARK_COUNT, POSE_MODEL_FILE_VERSION, POSE_MODEL_NAME, POSE_MODEL_SHA256, POSE_QUALITY_FLAGS, type AnalysisExecuteResponse, type PoseModelVariant } from '@remove/shared-types';
+import { CLASSIFICATION_CLASSES, CLASSIFICATION_CONTRACT_KEYS, CLASSIFICATION_ENGINE_NAME, CLASSIFICATION_STATUSES, EXERCISE_CONTRACT_KEYS, EXERCISE_MOTION_ENGINE_NAME, EXERCISE_QUALITY_STATUSES, EXERCISE_REPETITION_STATUSES, EXERCISE_TYPES, POSE_LANDMARK_COUNT, POSE_MODEL_FILE_VERSION, POSE_MODEL_NAME, POSE_MODEL_SHA256, POSE_QUALITY_FLAGS, type AnalysisExecuteResponse, type PoseModelVariant } from '@remove/shared-types';
 
 const UNITS = new Set(['deg', 'count', 'normalized_coordinate', 'bytes', 'ms']);
 const DEVICES = new Set(['cpu', 'cuda', 'mps']);
 const CODE = /^[A-Z][A-Z0-9_]{1,63}$/;
-const TOP_KEYS = new Set(['schemaVersion', 'requestId', 'jobId', 'attemptId', 'analysisType', 'status', 'source', 'engine', 'metrics', 'qualityFlags', 'warnings', 'execution', 'pose', 'posture', 'exerciseMotion']);
+const TOP_KEYS = new Set(['schemaVersion', 'requestId', 'jobId', 'attemptId', 'analysisType', 'status', 'source', 'engine', 'metrics', 'qualityFlags', 'warnings', 'execution', 'pose', 'posture', 'exerciseMotion', 'exerciseClassification']);
 const POSE_KEYS = new Set(['inferenceSource', 'modelName', 'modelVariant', 'modelFileVersion', 'modelChecksum', 'sdkVersion', 'frameWidth', 'frameHeight', 'detectedPoseCount', 'normalized', 'world', 'qualityFlags', 'inferenceDurationMs']);
 const POSE_FLAGS = new Set<string>(POSE_QUALITY_FLAGS);
 /** 개발·테스트 진단 유형(환자 데이터 아님) — 결과 출처 SYNTHETIC_TEST */
@@ -19,6 +19,8 @@ export interface ExpectedAttempt {
   postureRequired?: boolean;
   /** STEP 10: 좌표 세션 기반 MOTION_ANALYSIS 작업이면 exerciseMotion 블록 필수(세션·정의 해시·측면이 요청과 같아야 함) */
   exercise?: { motionSessionId: string; definitionHash: string; analyzedBodySide: string; exerciseType: string; referenceId: string | null };
+  /** STEP 11: EXERCISE_CLASSIFICATION 작업이면 exerciseClassification 블록 필수(세션·고정한 모델 ID·패키지 체크섬·좌표 출처가 요청과 같아야 함) */
+  classification?: { motionSessionId: string; modelId: string; modelPackageChecksum: string; landmarkSource: string };
 }
 
 type Result = { ok: true; value: AnalysisExecuteResponse } | { ok: false; reason: string };
@@ -66,6 +68,13 @@ export function validateExecuteResponse(data: unknown, expected: ExpectedAttempt
     if (!isObj(data.engine) || data.engine.kind !== 'GEOMETRY_ALGORITHM' || data.engine.name !== EXERCISE_MOTION_ENGINE_NAME) return { ok: false, reason: 'ENGINE_KIND' };
   } else if (data.exerciseMotion !== undefined && data.exerciseMotion !== null) {
     return { ok: false, reason: 'UNEXPECTED_EXERCISE_MOTION' };
+  }
+  if (expected.classification) {
+    const reason = validateClassification(data.exerciseClassification, expected.classification);
+    if (reason) return { ok: false, reason };
+    if (!isObj(data.engine) || data.engine.kind !== 'AI_MODEL' || data.engine.name !== CLASSIFICATION_ENGINE_NAME || data.engine.modelName !== expected.classification.modelId) return { ok: false, reason: 'ENGINE_KIND' };
+  } else if (data.exerciseClassification !== undefined && data.exerciseClassification !== null) {
+    return { ok: false, reason: 'UNEXPECTED_CLASSIFICATION' };
   }
 
   const e = data.engine;
@@ -179,21 +188,23 @@ const EX_REP_STATUS = new Set<string>(EXERCISE_REPETITION_STATUSES);
 const EX_TYPES = new Set<string>(EXERCISE_TYPES);
 /** 결과 어디에도 있어서는 안 되는 키(점수·진단·정상 판정·처방) */
 const BANNED_KEYS = new Set(['score', 'scores', 'diagnosis', 'isNormal', 'normal', 'abnormal', 'prescription', 'confidence', 'accuracy', 'grade']);
+/** STEP 11 분류 결과: Window별 Softmax 점수(score)는 계약 필드(확률·의료적 확신도 아님). 진단·처방·신뢰도 필드는 여전히 금지 */
+const CLS_BANNED_KEYS = new Set(['diagnosis', 'isNormal', 'normal', 'abnormal', 'prescription', 'confidence', 'accuracy', 'grade', 'treatment']);
 const MAX_TS_FRAMES = 200_000;
 
-function findBannedKey(v: unknown, depth = 0): string | null {
+function findBannedKey(v: unknown, depth = 0, banned: ReadonlySet<string> = BANNED_KEYS): string | null {
   if (depth > 8) return null;
   if (Array.isArray(v)) {
     for (const x of v.length > 64 ? v.slice(0, 64) : v) {
-      const r = findBannedKey(x, depth + 1);
+      const r = findBannedKey(x, depth + 1, banned);
       if (r) return r;
     }
     return null;
   }
   if (isObj(v)) {
     for (const [k, x] of Object.entries(v)) {
-      if (BANNED_KEYS.has(k)) return k;
-      const r = findBannedKey(x, depth + 1);
+      if (banned.has(k)) return k;
+      const r = findBannedKey(x, depth + 1, banned);
       if (r) return r;
     }
   }
@@ -259,5 +270,41 @@ function validateExerciseMotion(p: unknown, exp: NonNullable<ExpectedAttempt['ex
     if ((ts[k] as unknown[]).some((v) => !numOrNull(v) || (v !== null && ((v as number) < -1 || (v as number) > 181)))) return 'EXERCISE_TIME_SERIES_VALUE';
   }
   if (!Array.isArray(p.limitations) || !p.limitations.includes('NOT_A_DIAGNOSIS')) return 'EXERCISE_LIMITATIONS';
+  return null;
+}
+
+const CLS_TOP = new Set<string>(CLASSIFICATION_CONTRACT_KEYS.ExerciseClassificationOutput);
+const CLS_WINDOW = new Set<string>(CLASSIFICATION_CONTRACT_KEYS.WindowPrediction);
+const CLS_CLASSES = new Set<string>(CLASSIFICATION_CLASSES);
+const CLS_STATUSES = new Set<string>(CLASSIFICATION_STATUSES);
+const CLS_ACTIONS = new Set(['CONFIRM_EXERCISE_TYPE', 'RECORD_MORE_DATA', 'SELECT_EXERCISE_MANUALLY', 'REVIEW_REQUIRED']);
+const score = (v: unknown) => typeof v === 'number' && Number.isFinite(v) && v >= 0 && v <= 1;
+
+/** STEP 11 분류 결과: 출처 분리·모델 고정·점수 범위·확정 규칙(CLASSIFIED일 때만 예측 클래스)·진단 필드 없음 */
+function validateClassification(p: unknown, exp: NonNullable<ExpectedAttempt['classification']>): string | null {
+  if (!isObj(p) || !onlyKeys(p, CLS_TOP)) return 'CLASSIFICATION_SHAPE';
+  if ((p.schemaVersion ?? '1.0') !== '1.0' || (p.engineName ?? CLASSIFICATION_ENGINE_NAME) !== CLASSIFICATION_ENGINE_NAME) return 'CLASSIFICATION_SHAPE';
+  if ((p.classificationSource ?? 'SERVER_TRAINED_MODEL') !== 'SERVER_TRAINED_MODEL') return 'CLASSIFICATION_PROVENANCE';
+  if (p.motionSessionId !== exp.motionSessionId) return 'CLASSIFICATION_SESSION_MISMATCH';
+  if (p.inputSource !== exp.landmarkSource) return 'CLASSIFICATION_PROVENANCE';
+  if (p.classificationModelId !== exp.modelId || p.classificationModelChecksum !== exp.modelPackageChecksum) return 'CLASSIFICATION_MODEL_MISMATCH';
+  if (typeof p.inputArtifactHash !== 'string' || !HEX64.test(p.inputArtifactHash) || typeof p.modelWeightsChecksum !== 'string' || !HEX64.test(p.modelWeightsChecksum)) return 'CLASSIFICATION_HASH';
+  if (!CLS_STATUSES.has(String(p.classificationStatus))) return 'CLASSIFICATION_STATUS';
+  if ((p.classificationStatus === 'CLASSIFIED') !== (p.predictedExerciseType !== null)) return 'CLASSIFICATION_PREDICTION_RULE';
+  if (p.predictedExerciseType !== null && !CLS_CLASSES.has(String(p.predictedExerciseType))) return 'CLASSIFICATION_CLASS';
+  for (const k of ['predictedScore', 'scoreMargin', 'top2Score', 'windowAgreement'] as const) {
+    if (p[k] !== null && !score(p[k])) return 'CLASSIFICATION_SCORE';
+  }
+  if (!isObj(p.classScores) || Object.entries(p.classScores).some(([k, v]) => !CLS_CLASSES.has(k) || !score(v))) return 'CLASSIFICATION_SCORE';
+  if (!CLS_ACTIONS.has(String(p.recommendedNextAction))) return 'CLASSIFICATION_ACTION';
+  if (!Array.isArray(p.windowPredictions) || p.windowPredictions.length > 400) return 'CLASSIFICATION_WINDOWS';
+  for (const w of p.windowPredictions as unknown[]) {
+    if (!isObj(w) || !onlyKeys(w, CLS_WINDOW) || !finite(w.windowStartMs) || !finite(w.windowEndMs) || (w.windowStartMs as number) > (w.windowEndMs as number)) return 'CLASSIFICATION_WINDOWS';
+    if (w.predictedClass !== null && !CLS_CLASSES.has(String(w.predictedClass))) return 'CLASSIFICATION_WINDOWS';
+    if (w.score !== null && !score(w.score)) return 'CLASSIFICATION_WINDOWS';
+  }
+  if (p.modelArchitecture !== 'LSTM' && p.modelArchitecture !== 'CNN1D') return 'CLASSIFICATION_MODEL';
+  if (!['EXPERIMENTAL', 'DEMO_APPROVED', 'ACTIVE'].includes(String(p.modelStatus))) return 'CLASSIFICATION_MODEL';
+  if (findBannedKey(p, 0, CLS_BANNED_KEYS)) return 'CLASSIFICATION_BANNED_FIELD';
   return null;
 }

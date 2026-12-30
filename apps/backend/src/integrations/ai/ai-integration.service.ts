@@ -1,5 +1,5 @@
 import { Inject, Injectable, Logger, Optional } from '@nestjs/common';
-import { REQUEST_ID_HEADER, type AnalysisExecuteRequest, type AnalysisExecuteResponse, type CapabilitiesResponse } from '@remove/shared-types';
+import { REQUEST_ID_HEADER, type AnalysisExecuteRequest, type AnalysisExecuteResponse, type CapabilitiesResponse, type ClassificationModelsResponse } from '@remove/shared-types';
 import { AppConfigService } from '../../config/app-config.service.js';
 import {
   AiServerError,
@@ -100,6 +100,13 @@ export class AiIntegrationService {
   async getCapabilities(requestId: string): Promise<CapabilitiesResponse> {
     const { data } = await this.request<CapabilitiesResponse>('/internal/v1/capabilities', { requestId, internal: true });
     if (!data || !Array.isArray(data.capabilities)) throw new AiServerError('INVALID_OUTPUT');
+    return data;
+  }
+
+  /** STEP 11: 운동 분류 모델 상태·레지스트리(가중치 없음). 작업 생성 시 모델 고정·모델 정보 화면에 사용 */
+  async getClassificationModels(requestId: string): Promise<ClassificationModelsResponse> {
+    const { data } = await this.request<ClassificationModelsResponse>('/internal/v1/models/exercise-classification', { requestId, internal: true });
+    if (!data || typeof data.available !== 'boolean' || !Array.isArray(data.models)) throw new AiServerError('INVALID_OUTPUT');
     return data;
   }
 
