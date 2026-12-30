@@ -1,0 +1,49 @@
+"""분류 엔진 비활성 경로(PyTorch 없이 검증): 모델 미지정·PyTorch 미설치·설정 비활성·production의 EXPERIMENTAL 차단.
+모델이 없으면 랜덤 가중치로 대체하지 않고 사용 불가 사유 코드를 보고한다. STEP 07~10 엔진은 영향을 받지 않는다."""
+
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+import pytest
+
+from app.core.config import Settings
+from app.engines.exercise_classification import ExerciseClassificationEngine
+from app.engines.registry import build_registry
+from tests.ml.test_ml_registry import make_package
+
+
+def _settings(tmp: Path, **kw: object) -> Settings:
+    return Settings(AI_EXERCISE_CLASSIFICATION_MODEL_DIR=str(tmp), **kw)  # type: ignore[arg-type]
+
+
+def test_not_configured_by_default_and_other_engines_unaffected(tmp_path: Path) -> None:
+    reg = build_registry(Settings())
+    eng, ok, reason = reg.status("EXERCISE_CLASSIFICATION")
+    assert eng is not None and ok is False and reason == "MODEL_NOT_CONFIGURED"
+    for t in ("POSTURE_ANALYSIS", "MOTION_ANALYSIS", "PIPELINE_CHECK"):
+        assert reg.status(t)[1] is True
+
+
+def test_torch_not_installed_is_reported(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    make_package(tmp_path)
+    monkeypatch.setitem(sys.modules, "torch", None)  # import torch → ImportError
+    s = _settings(
+        tmp_path, AI_EXERCISE_CLASSIFICATION_MODEL_ID="m-test-1", AI_EXERCISE_CLASSIFICATION_ALLOW_EXPERIMENTAL=True
+    )
+    assert ExerciseClassificationEngine(s).health_check() == (False, "TORCH_NOT_INSTALLED")
+
+
+def test_disabled_and_production_policies(tmp_path: Path) -> None:
+    make_package(tmp_path)
+    s = _settings(tmp_path, AI_EXERCISE_CLASSIFICATION_MODEL_ID="m-test-1", AI_EXERCISE_CLASSIFICATION_ENABLED=False)
+    assert ExerciseClassificationEngine(s).health_check() == (False, "DISABLED_BY_CONFIG")
+    s = _settings(
+        tmp_path,
+        AI_EXERCISE_CLASSIFICATION_MODEL_ID="m-test-1",
+        AI_EXERCISE_CLASSIFICATION_ALLOW_EXPERIMENTAL=True,
+        APP_ENV="production",
+        AI_INTERNAL_SERVICE_TOKEN="x" * 40,
+    )
+    assert ExerciseClassificationEngine(s).health_check() == (False, "EXPERIMENTAL_MODEL_NOT_ALLOWED")

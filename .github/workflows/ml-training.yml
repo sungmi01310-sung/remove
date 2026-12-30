@@ -1,0 +1,61 @@
+# STEP 11 운동 분류 모델 전체 학습(수동 실행 전용 — CI에서 매번 대규모 학습을 하지 않는다)
+# Synthetic 데이터셋 생성 → 검증 → 참여자 단위 Split → 실험(Dummy·RF·LSTM·CNN) → 선택·보정·평가 → 패키지 → 검증 → 벤치마크 → 계약 Fixture
+# 결과는 Artifact로만 업로드한다(개인정보 없음 — Synthetic). 커밋은 개발자가 내려받아 검토 후 수행한다.
+name: ML Training
+
+on:
+  workflow_dispatch:
+    inputs:
+      config:
+        description: experiments config
+        default: training/exercise_classification/configs/experiments.yaml
+
+permissions:
+  contents: read
+
+jobs:
+  train:
+    name: Exercise classifier training (CPU)
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: apps/ai-server
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version-file: .python-version
+          cache: pip
+          cache-dependency-path: |
+            apps/ai-server/requirements.txt
+            apps/ai-server/requirements-train.txt
+      - name: MediaPipe 런타임 시스템 라이브러리
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libegl1 libgles2 libgl1
+      - run: python -m pip install -r requirements.txt -r requirements-train.txt
+      - name: 기존 패키지 제거(같은 모델 ID 재학습 시)
+        run: rm -rf models/exercise_classification/exercise-classifier-syn-v0.1.0 models/exercise_classification/registry.json
+      - name: Synthetic 데이터셋 생성·검증·분할
+        run: |
+          python -m training.exercise_classification.cli dataset:generate-synthetic --version syn-v0.1.0 --seed 20270110 --participants 40 --recordings-per-class 2
+          python -m training.exercise_classification.cli dataset:validate --version syn-v0.1.0
+          python -m training.exercise_classification.cli dataset:split --version syn-v0.1.0 --seed 20270111
+      - name: 실험 실행(학습·평가·패키지)
+        run: python -m training.exercise_classification.cli model:run-experiments --config "${{ inputs.config }}" | tee "$RUNNER_TEMP/run.json"
+      - name: 패키지 검증·벤치마크·계약 Fixture
+        run: |
+          python -m training.exercise_classification.cli model:verify --model-id exercise-classifier-syn-v0.1.0
+          python -m training.exercise_classification.cli model:benchmark --model-id exercise-classifier-syn-v0.1.0 --repeats 50 --warmup 5 --out experiments/benchmark-inference.json
+          python scripts/export_classification_fixtures.py --model-id exercise-classifier-syn-v0.1.0
+      - name: 결과 정리(가중치 체크포인트 중 선택 모델 외 제외)
+        run: |
+          mkdir -p "$RUNNER_TEMP/out/experiments"
+          rsync -a --exclude '*.pt' experiments/ "$RUNNER_TEMP/out/experiments/"
+          cp -r models/exercise_classification "$RUNNER_TEMP/out/models"
+          mkdir -p "$RUNNER_TEMP/out/datasets" && cp -r datasets/manifests datasets/splits "$RUNNER_TEMP/out/datasets/"
+          mkdir -p "$RUNNER_TEMP/out/fixtures" && cp ../../packages/shared-types/contracts/fixtures/valid/exercise-classification-*.json ../../packages/shared-types/contracts/fixtures/invalid/exercise-classification-*.json "$RUNNER_TEMP/out/fixtures/"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ml-training-results
+          path: ${{ runner.temp }}/out
+          retention-days: 30

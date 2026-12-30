@@ -14,6 +14,7 @@ from collections.abc import Callable
 
 from app.core.config import Settings
 from app.engines.base import AnalysisEngine
+from app.engines.exercise_classification import ExerciseClassificationEngine
 from app.engines.exercise_motion import ExerciseMotionAnalysisEngine
 from app.engines.pipeline_check import PipelineCheckEngine
 from app.engines.pose_estimation import PoseEstimationEngine
@@ -31,6 +32,7 @@ ANALYSIS_TYPES = (
     "KNOWLEDGE_INDEXING",
     "REPORT_GENERATION",
     "POSE_ESTIMATION",
+    "EXERCISE_CLASSIFICATION",
 )
 
 
@@ -85,4 +87,6 @@ def build_registry(settings: Settings) -> EngineRegistry:
     registry.register_factory("POSTURE_ANALYSIS", lambda: PostureAnalysisEngine(settings))
     # STEP 10: 저장된 좌표 기반 운동 동작 분석(관절 각도·반복·DTW, 학습 모델 없음)
     registry.register_factory("MOTION_ANALYSIS", lambda: ExerciseMotionAnalysisEngine(settings))
+    # STEP 11 운동 종류 분류(학습 모델). 모델이 지정·검증되지 않으면 available=false(사유 코드)
+    registry.register_factory("EXERCISE_CLASSIFICATION", lambda: ExerciseClassificationEngine(settings))
     return registry

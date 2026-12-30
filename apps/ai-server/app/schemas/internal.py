@@ -15,6 +15,7 @@ from uuid import UUID
 from pydantic import Field
 
 from app.schemas.contracts import ContractModel
+from app.schemas.exercise_classification import ExerciseClassificationInput, ExerciseClassificationOutput
 from app.schemas.exercise_motion import ExerciseMotionAnalysisInput, ExerciseMotionAnalysisOutput
 from app.schemas.posture import PostureAnalysisInput, PostureAnalysisOutput
 
@@ -30,6 +31,7 @@ AnalysisType = Literal[
     "KNOWLEDGE_INDEXING",
     "REPORT_GENERATION",
     "POSE_ESTIMATION",
+    "EXERCISE_CLASSIFICATION",
 ]
 EngineKindLiteral = Literal["NUMERIC_CHECK", "AI_MODEL", "GEOMETRY_ALGORITHM"]
 ResultSourceLiteral = Literal["SYNTHETIC_TEST", "PATIENT_DATA"]
@@ -84,6 +86,8 @@ class AnalysisExecuteRequest(ContractModel):
     posture_input: PostureAnalysisInput | None = None
     # MOTION_ANALYSIS 전용(STEP 10): 좌표 chunk 참조 + 운동·측면·촬영 방향 + 분석 정의/Reference 스냅샷
     exercise_input: ExerciseMotionAnalysisInput | None = None
+    # EXERCISE_CLASSIFICATION 전용(STEP 11): 좌표 chunk 참조 + 작업 생성 시 고정한 모델 ID·패키지 체크섬
+    classification_input: ExerciseClassificationInput | None = None
 
 
 class AnalysisMetric(ContractModel):
@@ -164,6 +168,8 @@ class AnalysisExecuteResponse(ContractModel):
     posture: PostureAnalysisOutput | None = None
     # MOTION_ANALYSIS 전용(STEP 10)
     exercise_motion: ExerciseMotionAnalysisOutput | None = None
+    # EXERCISE_CLASSIFICATION 전용(STEP 11)
+    exercise_classification: ExerciseClassificationOutput | None = None
 
 
 class Capability(ContractModel):
@@ -195,4 +201,6 @@ INTERNAL_CONTRACT_MODELS: dict[str, type[ContractModel]] = {
     "PostureAnalysisOutput": PostureAnalysisOutput,
     "ExerciseMotionAnalysisInput": ExerciseMotionAnalysisInput,
     "ExerciseMotionAnalysisOutput": ExerciseMotionAnalysisOutput,
+    "ExerciseClassificationInput": ExerciseClassificationInput,
+    "ExerciseClassificationOutput": ExerciseClassificationOutput,
 }

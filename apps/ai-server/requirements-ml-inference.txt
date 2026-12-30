@@ -1,0 +1,4 @@
+# STEP 11 운동 분류 모델 추론(선택). 운영 FastAPI 기본 이미지에는 포함하지 않는다 — 설치하지 않으면 엔진은 TORCH_NOT_INSTALLED로 비활성.
+# CPU 전용 PyTorch(CUDA 미포함). 설치: python -m pip install -r requirements-ml-inference.txt
+--extra-index-url https://download.pytorch.org/whl/cpu
+torch==2.16.0+cpu

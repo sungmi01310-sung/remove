@@ -79,3 +79,15 @@ apps/frontend/public/wasm/
 apps/ai-server/models/pose/
 apps/ai-server/tests/fixtures/pose/
 apps/frontend/e2e/fixtures/pose/
+
+# STEP 11 운동 분류 학습 데이터·실험 결과(좌표는 사람과 관련된 정보일 수 있어 커밋 금지).
+# 공개 가능한 것은 Synthetic 데이터셋의 Manifest·Split Manifest뿐(실제 데이터 Manifest는 검토 전 커밋 금지).
+apps/ai-server/datasets/*
+!apps/ai-server/datasets/README.md
+!apps/ai-server/datasets/manifests/
+apps/ai-server/datasets/manifests/*
+!apps/ai-server/datasets/manifests/syn-*.json
+!apps/ai-server/datasets/splits/
+apps/ai-server/datasets/splits/*
+!apps/ai-server/datasets/splits/syn-*.json
+apps/ai-server/experiments/

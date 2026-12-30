@@ -44,6 +44,9 @@ ErrorCode = Literal[
     "EXERCISE_ANALYSIS_NOT_SUPPORTED",
     "ARTIFACT_CHECKSUM_MISMATCH",
     "ANALYSIS_INVARIANT_VIOLATION",
+    # STEP 11 운동 종류 분류(학습 모델) — 모델 없음·검증 실패·고정한 모델과 다름(재시도 불가)
+    "MODEL_UNAVAILABLE",
+    "MODEL_VERSION_MISMATCH",
 ]
 # 향후 AI 단계 예약 코드(현재 미사용): POSE_DETECTION_FAILED, LOW_CONFIDENCE, INVALID_MOTION_SEQUENCE,
 # MODEL_NOT_READY, TRANSCRIPTION_FAILED, RAG_RETRIEVAL_FAILED
@@ -83,6 +86,8 @@ _MESSAGES: dict[ErrorCode, str] = {
     "EXERCISE_ANALYSIS_NOT_SUPPORTED": "지원하지 않는 운동 분석 요청입니다.",
     "ARTIFACT_CHECKSUM_MISMATCH": "분석 아티팩트의 체크섬이 일치하지 않습니다.",
     "ANALYSIS_INVARIANT_VIOLATION": "분석 알고리즘의 내부 일관성 검사에 실패했습니다.",
+    "MODEL_UNAVAILABLE": "운동 분류 모델을 사용할 수 없습니다.",
+    "MODEL_VERSION_MISMATCH": "작업에 고정된 모델 버전과 서버 모델이 다릅니다.",
 }
 
 

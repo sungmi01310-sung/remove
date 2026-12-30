@@ -56,6 +56,20 @@ class Settings(BaseSettings):
     posture_analysis_enabled: bool = Field(default=True, alias="AI_POSTURE_ANALYSIS_ENABLED")
     # STEP 10 운동 동작 분석 엔진(관절 각도·반복·DTW, 학습 모델 없음). 기본 활성
     exercise_motion_analysis_enabled: bool = Field(default=True, alias="AI_EXERCISE_MOTION_ANALYSIS_ENABLED")
+    # STEP 11 운동 종류 분류(학습된 PyTorch 모델). 모델 ID를 지정하지 않으면 MODEL_UNAVAILABLE(기본).
+    # EXPERIMENTAL(Synthetic 전용) 모델은 개발·테스트에서만 명시적으로 허용(production 불가).
+    exercise_classification_enabled: bool = Field(default=True, alias="AI_EXERCISE_CLASSIFICATION_ENABLED")
+    exercise_classification_model_id: str | None = Field(default=None, alias="AI_EXERCISE_CLASSIFICATION_MODEL_ID")
+    exercise_classification_model_dir: str = Field(
+        default="models/exercise_classification", alias="AI_EXERCISE_CLASSIFICATION_MODEL_DIR"
+    )
+    exercise_classification_allow_experimental: bool = Field(
+        default=False, alias="AI_EXERCISE_CLASSIFICATION_ALLOW_EXPERIMENTAL"
+    )
+    exercise_classification_device: Literal["cpu", "cuda"] = Field(
+        default="cpu", alias="AI_EXERCISE_CLASSIFICATION_DEVICE"
+    )
+    exercise_classification_threads: int = Field(default=2, ge=1, le=16, alias="AI_EXERCISE_CLASSIFICATION_THREADS")
     max_pose_image_pixels: int = Field(default=4096 * 4096, ge=64 * 64, alias="AI_POSE_MAX_IMAGE_PIXELS")
 
     # ── Object Storage (S3 호환: MinIO/RustFS) ─

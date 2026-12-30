@@ -20,9 +20,12 @@ from app.core.config import Settings
 from app.core.exceptions import AppError
 from app.core.metrics import AiMetrics
 from app.engines.base import AnalysisEngine, EngineInputError, EngineOutput
+from app.engines.exercise_classification import ClassificationJob, ModelVersionMismatch
 from app.engines.exercise_motion import ExerciseJob
 from app.engines.posture_analysis import PostureJob
 from app.engines.registry import EngineRegistry
+from app.ml.exercise_classification.package import ModelUnavailable
+from app.schemas.exercise_classification import ExerciseClassificationInput, ExerciseClassificationOutput
 from app.schemas.exercise_motion import ExerciseMotionAnalysisInput, ExerciseMotionAnalysisOutput
 from app.schemas.internal import (
     AnalysisExecuteRequest,
@@ -86,6 +89,16 @@ class InferenceService:
         except TimeoutError as exc:
             outcome, error_code = "timeout", "INFERENCE_TIMEOUT"
             raise AppError("INFERENCE_TIMEOUT", status_code=504, retryable=True) from exc
+        except ModelUnavailable as exc:
+            # 모델 없음·검증 실패(랜덤 가중치로 대체하지 않음) — 재시도 불가, 세부 사유는 로그에만
+            outcome, error_code = "model_unavailable", "MODEL_UNAVAILABLE"
+            logger.warning(
+                "model_unavailable", extra={"event": "MODEL_UNAVAILABLE", "reason": exc.code, "jobId": str(req.job_id)}
+            )
+            raise AppError("MODEL_UNAVAILABLE", status_code=422, retryable=False) from exc
+        except ModelVersionMismatch as exc:
+            outcome, error_code = "model_version_mismatch", "MODEL_VERSION_MISMATCH"
+            raise AppError("MODEL_VERSION_MISMATCH", status_code=422, retryable=False) from exc
         except ExerciseAnalysisError as exc:
             # 운동 분석 전용 코드(정의 해시 불일치·Reference 체크섬 불일치·불변식 위반) — 재시도 불가
             outcome, error_code = "input_invalid", exc.code
@@ -124,6 +137,7 @@ class InferenceService:
 
         finished = time.time()
         info = engine.info
+        cls = output.exercise_classification
         if output.posture is not None:
             self._record_posture(output.posture, time.perf_counter() - perf)
         if output.exercise_motion is not None:
@@ -138,9 +152,10 @@ class InferenceService:
                 name=info.engine_name,
                 version=info.engine_version,
                 kind=info.kind,
-                model_name=info.model_name,
-                model_version=info.model_version,
-                device=self._settings.device,
+                # 학습 모델 엔진은 실제 실행한 모델 ID·버전·장치를 기록(STEP 11)
+                model_name=str(cls["classificationModelId"]) if cls else info.model_name,
+                model_version=str(cls["classificationModelVersion"]) if cls else info.model_version,
+                device=cls["inferenceDevice"] if cls else self._settings.device,  # type: ignore[arg-type]
             ),
             metrics=[AnalysisMetric(code=m.code, value=m.value, unit=m.unit) for m in output.metrics],  # type: ignore[arg-type]
             quality_flags=output.quality_flags,
@@ -150,6 +165,11 @@ class InferenceService:
             exercise_motion=(
                 ExerciseMotionAnalysisOutput.model_validate(output.exercise_motion)
                 if output.exercise_motion is not None
+                else None
+            ),
+            exercise_classification=(
+                ExerciseClassificationOutput.model_validate(output.exercise_classification)
+                if output.exercise_classification is not None
                 else None
             ),
             execution=ExecutionInfo(
@@ -205,6 +225,11 @@ class InferenceService:
             posture_input = req.posture_input
             chunks = await asyncio.to_thread(self._read_chunks, posture_input, str(req.organization_id))
             return await asyncio.to_thread(engine.run, PostureJob(posture_input, chunks), None)
+        if req.classification_input is not None:
+            # STEP 11: 같은 방식으로 좌표 chunk를 검증 후 읽는다
+            cls_input = req.classification_input
+            chunks = await asyncio.to_thread(self._read_chunks, cls_input, str(req.organization_id))
+            return await asyncio.to_thread(engine.run, ClassificationJob(cls_input, chunks), None)
         if req.exercise_input is not None:
             # STEP 10: 같은 방식으로 좌표 chunk를 검증 후 읽는다(엔진은 저장소 경로를 직접 다루지 않음)
             exercise_input = req.exercise_input
@@ -216,7 +241,9 @@ class InferenceService:
         return await asyncio.to_thread(engine.run, req.input, file_bytes)
 
     def _read_chunks(
-        self, posture_input: PostureAnalysisInput | ExerciseMotionAnalysisInput, organization_id: str
+        self,
+        posture_input: PostureAnalysisInput | ExerciseMotionAnalysisInput | ExerciseClassificationInput,
+        organization_id: str,
     ) -> list[tuple[int, bytes]]:
         sid = str(posture_input.motion_session_id)
         return [

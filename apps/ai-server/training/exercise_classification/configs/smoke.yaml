@@ -1,0 +1,32 @@
+# CI Smoke Test: 작은 Synthetic 데이터셋, 짧은 학습(성능 검증 아님 — 파이프라인이 실제로 동작하는지만 확인)
+dataset:
+  version: smoke-v0.0.1
+  splitSeed: 1
+  ratios: [0.6, 0.2, 0.2]
+  allowRecordingLevelSplit: false
+sequence: {}
+augmentation:
+  enabled: true
+  seed: 3
+  copiesPerRecording: 1
+  transforms:
+    coordinateNoise: { enabled: true, probability: 1.0, stdPx: 1.0 }
+    horizontalFlip: { enabled: true, probability: 0.5 }
+device: cpu
+reproducibilityCheck: true
+defaults:
+  seed: 1
+  batchSize: 16
+  learningRate: 0.003
+  weightDecay: 0.0001
+  maxEpochs: 4
+  patience: 3
+  gradClipNorm: 1.0
+  classWeighting: train_inverse_frequency
+experiments:
+  - { id: SMOKE-dummy, kind: DUMMY, params: {}, smoke: true }
+  - { id: SMOKE-rf, kind: RANDOM_FOREST, params: { nEstimators: 20 }, smoke: true }
+  - { id: SMOKE-lstm, kind: TORCH, featureSet: FULL, smoke: true, model: { architecture: LSTM, projectionSize: 16, hiddenSize: 16, numLayers: 2, dropout: 0.1 } }
+  - { id: SMOKE-cnn, kind: TORCH, featureSet: FULL, smoke: true, model: { architecture: CNN1D, channels: [16, 32], kernelSize: 3, dropout: 0.1 } }
+package:
+  enabled: false

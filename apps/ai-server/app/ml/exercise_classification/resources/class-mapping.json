@@ -1,0 +1,11 @@
+{
+  "classMappingVersion": "1.0.0",
+  "description": "STEP 11 운동 종류 분류 학습 클래스(고정 순서). UNKNOWN·INSUFFICIENT_DATA·NO_POSE는 학습 클래스가 아니라 사후 판정 상태다.",
+  "classes": [
+    { "index": 0, "code": "ELBOW_FLEXION_EXTENSION", "label": "팔꿈치 굽힘·폄" },
+    { "index": 1, "code": "KNEE_FLEXION_EXTENSION", "label": "무릎 굽힘·폄" },
+    { "index": 2, "code": "LATERAL_ARM_RAISE", "label": "팔 옆으로 들어 올리기" },
+    { "index": 3, "code": "IDLE", "label": "정지·준비 상태" },
+    { "index": 4, "code": "OTHER_MOTION", "label": "기타 움직임(학습 데이터에 포함된 유형)" }
+  ]
+}

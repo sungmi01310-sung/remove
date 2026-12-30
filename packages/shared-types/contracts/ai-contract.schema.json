@@ -165,7 +165,8 @@
             "NOTE_GENERATION",
             "KNOWLEDGE_INDEXING",
             "REPORT_GENERATION",
-            "POSE_ESTIMATION"
+            "POSE_ESTIMATION",
+            "EXERCISE_CLASSIFICATION"
           ],
           "title": "Analysistype",
           "type": "string"
@@ -180,6 +181,17 @@
           "minimum": 1,
           "title": "Attemptnumber",
           "type": "integer"
+        },
+        "classificationInput": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ExerciseClassificationInput"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
         },
         "exerciseInput": {
           "anyOf": [
@@ -289,7 +301,8 @@
             "NOTE_GENERATION",
             "KNOWLEDGE_INDEXING",
             "REPORT_GENERATION",
-            "POSE_ESTIMATION"
+            "POSE_ESTIMATION",
+            "EXERCISE_CLASSIFICATION"
           ],
           "title": "Analysistype",
           "type": "string"
@@ -304,6 +317,17 @@
         },
         "execution": {
           "$ref": "#/$defs/ExecutionInfo"
+        },
+        "exerciseClassification": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ExerciseClassificationOutput"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
         },
         "exerciseMotion": {
           "anyOf": [
@@ -684,7 +708,8 @@
             "NOTE_GENERATION",
             "KNOWLEDGE_INDEXING",
             "REPORT_GENERATION",
-            "POSE_ESTIMATION"
+            "POSE_ESTIMATION",
+            "EXERCISE_CLASSIFICATION"
           ],
           "title": "Type",
           "type": "string"
@@ -816,6 +841,115 @@
         "subjectJumpCount"
       ],
       "title": "CaptureProtocolSummary",
+      "type": "object"
+    },
+    "ClassificationObservationSummary": {
+      "additionalProperties": false,
+      "properties": {
+        "acceptedWindows": {
+          "title": "Acceptedwindows",
+          "type": "integer"
+        },
+        "candidateWindows": {
+          "title": "Candidatewindows",
+          "type": "integer"
+        },
+        "detectedFrames": {
+          "title": "Detectedframes",
+          "type": "integer"
+        },
+        "noPoseFrames": {
+          "title": "Noposeframes",
+          "type": "integer"
+        },
+        "observedFps": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Observedfps"
+        },
+        "recordingDurationMs": {
+          "title": "Recordingdurationms",
+          "type": "number"
+        },
+        "rejectedWindows": {
+          "additionalProperties": {
+            "type": "integer"
+          },
+          "title": "Rejectedwindows",
+          "type": "object"
+        },
+        "totalFrames": {
+          "title": "Totalframes",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "totalFrames",
+        "detectedFrames",
+        "noPoseFrames",
+        "recordingDurationMs",
+        "observedFps",
+        "candidateWindows",
+        "acceptedWindows",
+        "rejectedWindows"
+      ],
+      "title": "ClassificationObservationSummary",
+      "type": "object"
+    },
+    "DecisionThresholdsView": {
+      "additionalProperties": false,
+      "properties": {
+        "minScoreMargin": {
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Minscoremargin",
+          "type": "number"
+        },
+        "minTop1Score": {
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Mintop1Score",
+          "type": "number"
+        },
+        "minWindowAgreement": {
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Minwindowagreement",
+          "type": "number"
+        },
+        "mixedMinShare": {
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Mixedminshare",
+          "type": "number"
+        },
+        "source": {
+          "pattern": "^[A-Z][A-Z0-9_]{1,63}$",
+          "title": "Source",
+          "type": "string"
+        },
+        "unknownBelowScore": {
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Unknownbelowscore",
+          "type": "number"
+        }
+      },
+      "required": [
+        "minTop1Score",
+        "minScoreMargin",
+        "unknownBelowScore",
+        "minWindowAgreement",
+        "mixedMinShare",
+        "source"
+      ],
+      "title": "DecisionThresholdsView",
       "type": "object"
     },
     "DtwAlignment": {
@@ -1025,6 +1159,424 @@
         }
       },
       "title": "ExecutionOptions",
+      "type": "object"
+    },
+    "ExerciseClassificationInput": {
+      "additionalProperties": false,
+      "properties": {
+        "captureView": {
+          "enum": [
+            "FRONT",
+            "LEFT_SIDE",
+            "RIGHT_SIDE",
+            "UNKNOWN"
+          ],
+          "title": "Captureview",
+          "type": "string"
+        },
+        "chunks": {
+          "items": {
+            "$ref": "#/$defs/PoseChunkRef"
+          },
+          "maxItems": 1000,
+          "minItems": 1,
+          "title": "Chunks",
+          "type": "array"
+        },
+        "coordinateSchemaVersion": {
+          "maxLength": 40,
+          "minLength": 1,
+          "title": "Coordinateschemaversion",
+          "type": "string"
+        },
+        "landmarkSource": {
+          "enum": [
+            "CLIENT_MODEL",
+            "SERVER_MODEL",
+            "SYNTHETIC_TEST"
+          ],
+          "title": "Landmarksource",
+          "type": "string"
+        },
+        "modelId": {
+          "pattern": "^[a-z0-9][a-z0-9.-]{2,79}$",
+          "title": "Modelid",
+          "type": "string"
+        },
+        "modelPackageChecksum": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Modelpackagechecksum",
+          "type": "string"
+        },
+        "motionSessionId": {
+          "format": "uuid",
+          "title": "Motionsessionid",
+          "type": "string"
+        },
+        "poseModel": {
+          "$ref": "#/$defs/PoseModelInfo"
+        }
+      },
+      "required": [
+        "motionSessionId",
+        "captureView",
+        "landmarkSource",
+        "coordinateSchemaVersion",
+        "poseModel",
+        "chunks",
+        "modelId",
+        "modelPackageChecksum"
+      ],
+      "title": "ExerciseClassificationInput",
+      "type": "object"
+    },
+    "ExerciseClassificationOutput": {
+      "additionalProperties": false,
+      "properties": {
+        "classScores": {
+          "additionalProperties": {
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "type": "number"
+          },
+          "propertyNames": {
+            "enum": [
+              "ELBOW_FLEXION_EXTENSION",
+              "KNEE_FLEXION_EXTENSION",
+              "LATERAL_ARM_RAISE",
+              "IDLE",
+              "OTHER_MOTION"
+            ]
+          },
+          "title": "Classscores",
+          "type": "object"
+        },
+        "classificationModelChecksum": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Classificationmodelchecksum",
+          "type": "string"
+        },
+        "classificationModelId": {
+          "title": "Classificationmodelid",
+          "type": "string"
+        },
+        "classificationModelVersion": {
+          "maxLength": 40,
+          "minLength": 1,
+          "title": "Classificationmodelversion",
+          "type": "string"
+        },
+        "classificationSource": {
+          "const": "SERVER_TRAINED_MODEL",
+          "default": "SERVER_TRAINED_MODEL",
+          "title": "Classificationsource",
+          "type": "string"
+        },
+        "classificationStatus": {
+          "enum": [
+            "CLASSIFIED",
+            "UNCERTAIN",
+            "UNKNOWN",
+            "MIXED_MOTION",
+            "INSUFFICIENT_DATA",
+            "NO_POSE",
+            "UNSUPPORTED_PROTOCOL"
+          ],
+          "title": "Classificationstatus",
+          "type": "string"
+        },
+        "datasetVersion": {
+          "maxLength": 40,
+          "minLength": 1,
+          "title": "Datasetversion",
+          "type": "string"
+        },
+        "engineName": {
+          "const": "exercise-classification",
+          "default": "exercise-classification",
+          "title": "Enginename",
+          "type": "string"
+        },
+        "evaluationStatus": {
+          "pattern": "^[A-Z][A-Z0-9_]{1,63}$",
+          "title": "Evaluationstatus",
+          "type": "string"
+        },
+        "featureSchemaHash": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Featureschemahash",
+          "type": "string"
+        },
+        "featureSet": {
+          "pattern": "^[A-Z][A-Z0-9_]{1,63}$",
+          "title": "Featureset",
+          "type": "string"
+        },
+        "featureVersion": {
+          "maxLength": 40,
+          "minLength": 1,
+          "title": "Featureversion",
+          "type": "string"
+        },
+        "inferenceDevice": {
+          "enum": [
+            "cpu",
+            "cuda"
+          ],
+          "title": "Inferencedevice",
+          "type": "string"
+        },
+        "inferenceTimeMs": {
+          "minimum": 0,
+          "title": "Inferencetimems",
+          "type": "number"
+        },
+        "inputArtifactHash": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Inputartifacthash",
+          "type": "string"
+        },
+        "inputPoseModelVersion": {
+          "maxLength": 40,
+          "minLength": 1,
+          "title": "Inputposemodelversion",
+          "type": "string"
+        },
+        "inputSource": {
+          "enum": [
+            "CLIENT_MODEL",
+            "SERVER_MODEL",
+            "SYNTHETIC_TEST"
+          ],
+          "title": "Inputsource",
+          "type": "string"
+        },
+        "limitations": {
+          "items": {
+            "pattern": "^[A-Z][A-Z0-9_]{1,63}$",
+            "type": "string"
+          },
+          "title": "Limitations",
+          "type": "array"
+        },
+        "modelArchitecture": {
+          "enum": [
+            "LSTM",
+            "CNN1D"
+          ],
+          "title": "Modelarchitecture",
+          "type": "string"
+        },
+        "modelStatus": {
+          "enum": [
+            "EXPERIMENTAL",
+            "DEMO_APPROVED",
+            "ACTIVE"
+          ],
+          "title": "Modelstatus",
+          "type": "string"
+        },
+        "modelWeightsChecksum": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Modelweightschecksum",
+          "type": "string"
+        },
+        "motionSessionId": {
+          "format": "uuid",
+          "title": "Motionsessionid",
+          "type": "string"
+        },
+        "observationSummary": {
+          "$ref": "#/$defs/ClassificationObservationSummary"
+        },
+        "predictedExerciseType": {
+          "anyOf": [
+            {
+              "enum": [
+                "ELBOW_FLEXION_EXTENSION",
+                "KNEE_FLEXION_EXTENSION",
+                "LATERAL_ARM_RAISE",
+                "IDLE",
+                "OTHER_MOTION"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Predictedexercisetype"
+        },
+        "predictedScore": {
+          "anyOf": [
+            {
+              "maximum": 1.0,
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Predictedscore"
+        },
+        "qualityFlags": {
+          "items": {
+            "pattern": "^[A-Z][A-Z0-9_]{1,63}$",
+            "type": "string"
+          },
+          "title": "Qualityflags",
+          "type": "array"
+        },
+        "recommendedNextAction": {
+          "enum": [
+            "CONFIRM_EXERCISE_TYPE",
+            "RECORD_MORE_DATA",
+            "SELECT_EXERCISE_MANUALLY",
+            "REVIEW_REQUIRED"
+          ],
+          "title": "Recommendednextaction",
+          "type": "string"
+        },
+        "schemaVersion": {
+          "const": "1.0",
+          "default": "1.0",
+          "title": "Schemaversion",
+          "type": "string"
+        },
+        "scoreCalibrationStatus": {
+          "pattern": "^[A-Z][A-Z0-9_]{1,63}$",
+          "title": "Scorecalibrationstatus",
+          "type": "string"
+        },
+        "scoreMargin": {
+          "anyOf": [
+            {
+              "maximum": 1.0,
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Scoremargin"
+        },
+        "temperature": {
+          "exclusiveMinimum": 0,
+          "maximum": 100,
+          "title": "Temperature",
+          "type": "number"
+        },
+        "thresholds": {
+          "$ref": "#/$defs/DecisionThresholdsView"
+        },
+        "timingsMs": {
+          "additionalProperties": {
+            "type": "number"
+          },
+          "title": "Timingsms",
+          "type": "object"
+        },
+        "top2Class": {
+          "anyOf": [
+            {
+              "enum": [
+                "ELBOW_FLEXION_EXTENSION",
+                "KNEE_FLEXION_EXTENSION",
+                "LATERAL_ARM_RAISE",
+                "IDLE",
+                "OTHER_MOTION"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Top2Class"
+        },
+        "top2Score": {
+          "anyOf": [
+            {
+              "maximum": 1.0,
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Top2Score"
+        },
+        "trainingDataSource": {
+          "items": {
+            "pattern": "^[A-Z][A-Z0-9_]{1,63}$",
+            "type": "string"
+          },
+          "title": "Trainingdatasource",
+          "type": "array"
+        },
+        "windowAgreement": {
+          "anyOf": [
+            {
+              "maximum": 1.0,
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Windowagreement"
+        },
+        "windowPredictions": {
+          "items": {
+            "$ref": "#/$defs/WindowPrediction"
+          },
+          "maxItems": 400,
+          "title": "Windowpredictions",
+          "type": "array"
+        }
+      },
+      "required": [
+        "motionSessionId",
+        "inputSource",
+        "inputPoseModelVersion",
+        "inputArtifactHash",
+        "classificationModelId",
+        "classificationModelVersion",
+        "classificationModelChecksum",
+        "modelWeightsChecksum",
+        "modelArchitecture",
+        "modelStatus",
+        "trainingDataSource",
+        "datasetVersion",
+        "evaluationStatus",
+        "featureVersion",
+        "featureSet",
+        "featureSchemaHash",
+        "classificationStatus",
+        "predictedExerciseType",
+        "predictedScore",
+        "scoreMargin",
+        "top2Class",
+        "top2Score",
+        "windowAgreement",
+        "scoreCalibrationStatus",
+        "temperature",
+        "thresholds",
+        "classScores",
+        "windowPredictions",
+        "observationSummary",
+        "qualityFlags",
+        "limitations",
+        "recommendedNextAction",
+        "inferenceDevice",
+        "inferenceTimeMs",
+        "timingsMs"
+      ],
+      "title": "ExerciseClassificationOutput",
       "type": "object"
     },
     "ExerciseDefinitionSnapshot": {
@@ -5213,6 +5765,88 @@
       ],
       "title": "VelocityStats",
       "type": "object"
+    },
+    "WindowPrediction": {
+      "additionalProperties": false,
+      "properties": {
+        "decision": {
+          "anyOf": [
+            {
+              "enum": [
+                "CLASSIFIED",
+                "UNCERTAIN",
+                "UNKNOWN"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Decision"
+        },
+        "observedRatio": {
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Observedratio",
+          "type": "number"
+        },
+        "predictedClass": {
+          "anyOf": [
+            {
+              "enum": [
+                "ELBOW_FLEXION_EXTENSION",
+                "KNEE_FLEXION_EXTENSION",
+                "LATERAL_ARM_RAISE",
+                "IDLE",
+                "OTHER_MOTION"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Predictedclass"
+        },
+        "qualityStatus": {
+          "pattern": "^[A-Z][A-Z0-9_]{1,63}$",
+          "title": "Qualitystatus",
+          "type": "string"
+        },
+        "score": {
+          "anyOf": [
+            {
+              "maximum": 1.0,
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Score"
+        },
+        "windowEndMs": {
+          "title": "Windowendms",
+          "type": "number"
+        },
+        "windowStartMs": {
+          "title": "Windowstartms",
+          "type": "number"
+        }
+      },
+      "required": [
+        "windowStartMs",
+        "windowEndMs",
+        "observedRatio",
+        "qualityStatus",
+        "predictedClass",
+        "score",
+        "decision"
+      ],
+      "title": "WindowPrediction",
+      "type": "object"
     }
   },
   "$id": "https://remove.local/schemas/ai-contract.schema.json",
@@ -5225,6 +5859,8 @@
     "AnalysisExecuteRequest",
     "AnalysisExecuteResponse",
     "CapabilitiesResponse",
+    "ExerciseClassificationInput",
+    "ExerciseClassificationOutput",
     "ExerciseMotionAnalysisInput",
     "ExerciseMotionAnalysisOutput",
     "GaitAnalysisResult",

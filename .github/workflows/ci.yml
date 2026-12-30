@@ -7,6 +7,8 @@ on:
   pull_request:
   push:
     branches: [main, develop]
+  # STEP 11: 작업 브랜치에서 PR 없이 전체 CI를 수동 실행(로컬 Windows에서 PyTorch 실행 불가 — 스마트 앱 컨트롤)
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -237,6 +239,7 @@ jobs:
           cache-dependency-path: |
             apps/ai-server/requirements.txt
             apps/ai-server/requirements-dev.txt
+            apps/ai-server/requirements-train.txt
       - uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
@@ -247,7 +250,8 @@ jobs:
       # mediapipe(Linux)는 그래픽 런타임 라이브러리(libEGL·GLES)를 로드한다(CPU delegate여도 필요)
       - name: MediaPipe 런타임 시스템 라이브러리
         run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libegl1 libgles2 libgl1
-      - run: python -m pip install -r requirements.txt -r requirements-dev.txt
+      # STEP 11: 학습·추론 테스트용 CPU PyTorch + scikit-learn(운영 기본 이미지에는 포함하지 않음)
+      - run: python -m pip install -r requirements.txt -r requirements-dev.txt -r requirements-train.txt
       - run: python -m ruff check .
       - run: python -m ruff format --check .
       - run: python scripts/export_contract_schema.py --check
@@ -255,6 +259,14 @@ jobs:
         run: python -m pytest -rs
         env:
           POSE_REAL_MODEL_REQUIRED: "1"
+      # STEP 11: 실제 PyTorch 학습 Smoke(작은 Synthetic 데이터셋 — 성능 검증 아님, CLI가 끝까지 동작하는지 확인)
+      - name: ML 학습 Smoke (CLI · CPU)
+        run: |
+          python -m training.exercise_classification.cli dataset:generate-synthetic --version smoke-v0.0.1 --seed 5 --participants 8 --recordings-per-class 1
+          python -m training.exercise_classification.cli dataset:validate --version smoke-v0.0.1
+          python -m training.exercise_classification.cli dataset:split --version smoke-v0.0.1 --seed 1
+          python -m training.exercise_classification.cli model:run-experiments --config training/exercise_classification/configs/smoke.yaml --smoke
+          python -m training.exercise_classification.cli model:verify --model-id exercise-classifier-syn-v0.1.0
 
   # STEP 08: 실제 브라우저(Chromium) + 가짜 카메라(공식 테스트 이미지) + 실제 MediaPipe 모델 + S3 호환 저장소
   pose-e2e:

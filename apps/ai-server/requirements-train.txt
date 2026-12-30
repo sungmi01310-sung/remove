@@ -1,0 +1,4 @@
+# STEP 11 학습 전용 의존성(학습·평가·Baseline). requirements.txt(numpy·scipy·matplotlib·pyyaml 포함)와 함께 설치한다.
+# python -m pip install -r requirements.txt -r requirements-dev.txt -r requirements-train.txt
+-r requirements-ml-inference.txt
+scikit-learn==1.9.1

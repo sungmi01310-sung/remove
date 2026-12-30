@@ -35,6 +35,8 @@ class EngineOutput:
     posture: dict[str, Any] | None = None
     # MOTION_ANALYSIS 전용(STEP 10): ExerciseMotionAnalysisOutput 필드(dict, camelCase)
     exercise_motion: dict[str, Any] | None = None
+    # EXERCISE_CLASSIFICATION 전용(STEP 11): ExerciseClassificationOutput 필드(dict, camelCase)
+    exercise_classification: dict[str, Any] | None = None
 
 
 @dataclass(frozen=True)

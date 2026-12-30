@@ -163,7 +163,18 @@ def test_capabilities_report_implemented_engines_by_default(internal_client: Tes
     assert by_type["MOTION_ANALYSIS"]["engineKind"] == "GEOMETRY_ALGORITHM"
     assert by_type["MOTION_ANALYSIS"]["engineName"] == "exercise-motion-analysis"
     assert by_type["MOTION_ANALYSIS"]["requiresStorage"] is True
-    implemented = ("PIPELINE_CHECK", "POSE_ESTIMATION", "POSTURE_ANALYSIS", "MOTION_ANALYSIS")
+    # STEP 11 EXERCISE_CLASSIFICATION(학습 모델): 엔진은 등록, 모델 미지정이면 사용 불가(랜덤 가중치 대체 없음)
+    assert by_type["EXERCISE_CLASSIFICATION"]["available"] is False
+    assert by_type["EXERCISE_CLASSIFICATION"]["unavailableReason"] == "MODEL_NOT_CONFIGURED"
+    assert by_type["EXERCISE_CLASSIFICATION"]["engineKind"] == "AI_MODEL"
+    assert by_type["EXERCISE_CLASSIFICATION"]["engineName"] == "exercise-classification"
+    implemented = (
+        "PIPELINE_CHECK",
+        "POSE_ESTIMATION",
+        "POSTURE_ANALYSIS",
+        "MOTION_ANALYSIS",
+        "EXERCISE_CLASSIFICATION",
+    )
     others = [e for t, e in by_type.items() if t not in implemented]
     assert len(others) == 5 and all(e["available"] is False for e in others)
     # 미구현 유형은 엔진 클래스 자체가 없다(엔진 이름·버전 null)
