@@ -192,6 +192,10 @@ jobs:
           AI_EXERCISE_CLASSIFICATION_ALLOW_EXPERIMENTAL: "true"
           # STEP 14: CI는 가장 작은 다국어 모델(whisper-tiny)로 실제 전사 — 정확도 기준 모델 아님
           AI_STT_MODEL_ID: whisper-tiny
+          # STEP 15: CI에는 LLM 모델이 없어 Mock Provider(규칙 추출기)로 파이프라인 경로만 검증 — 결과는 isMock=true, 확정 불가
+          AI_LLM_ENABLED: "true"
+          AI_LLM_PROVIDER: mock
+          AI_LLM_MODEL_ID: mock-rule-extractor
         run: |
           python -m pip install -r requirements.txt -r requirements-ml-inference.txt -r requirements-stt.txt
           nohup python -m uvicorn app.main:app --host 127.0.0.1 --port 8000 > "$RUNNER_TEMP/ai-server.log" 2>&1 &
@@ -211,6 +215,7 @@ jobs:
           PIPELINE_STORAGE_SECRET_KEY: ${{ env.CI_STORAGE_PASSWORD }}
           PIPELINE_STORAGE_BUCKET: remove-test
           PIPELINE_STT_MODEL_ID: whisper-tiny
+          PIPELINE_NOTE_MODEL_ID: mock-rule-extractor
         run: yarn workspace @remove/backend test:pipeline
       - name: FastAPI 단독 HTTP 벤치마크 (합성 좌표, 실제 uvicorn)
         working-directory: apps/ai-server
