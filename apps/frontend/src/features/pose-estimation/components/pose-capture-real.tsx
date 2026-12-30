@@ -2,6 +2,12 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useCallback, useState } from "react";
+import { exerciseApi, exerciseKeys } from "../api/exercise.api";
+import { EXERCISE_LABEL, SIDE_LABEL } from "../constants/exercise-labels";
+import { ExerciseAnalysisRequest } from "./exercise-analysis-request";
+import { ExerciseLiveAngle } from "./exercise-live-angle";
+import { ExerciseResultsPanel } from "./exercise-results-panel";
+import { ExerciseSetup, resolveSelection, type ExerciseSelection } from "./exercise-setup";
 import type { ConsentType, PoseSessionView } from "@remove/shared-types";
 import { Alert } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
@@ -25,12 +31,15 @@ const STATUS_LABEL: Record<PoseSessionView["status"], string> = { STARTING: "준
  * - 치료사: 담당 환자의 동의 상태를 확인만 하고(대신 동의 불가), 동의가 있으면 환자를 기록한다.
  * 기관이 바뀌면(Membership 변경) 컴포넌트를 다시 만들어 이전 기관의 카메라·기록 상태를 남기지 않는다.
  */
-export function PoseCaptureReal({ patientId }: { patientId?: string }) {
+export type PoseCaptureMode = "posture" | "exercise";
+
+export function PoseCaptureReal({ patientId, mode = "posture" }: { patientId?: string; mode?: PoseCaptureMode }) {
   const { membership } = useOrg();
-  return <PoseCaptureInner key={membership?.id ?? "none"} patientId={patientId} />;
+  return <PoseCaptureInner key={membership?.id ?? "none"} patientId={patientId} mode={mode} />;
 }
 
-function PoseCaptureInner({ patientId }: { patientId?: string }) {
+function PoseCaptureInner({ patientId, mode }: { patientId?: string; mode: PoseCaptureMode }) {
+  const exerciseMode = mode === "exercise";
   const { orgId, membership } = useOrg();
   const qc = useQueryClient();
   const isTherapist = membership?.role === "THERAPIST";
@@ -44,6 +53,10 @@ function PoseCaptureInner({ patientId }: { patientId?: string }) {
     queryFn: () => (patientId ? poseApi.forPatient(patientId) : poseApi.mine()),
   });
   const [recordingActive, setRecordingActive] = useState(false);
+  // STEP 10: 운동 촬영 모드 — 서버 카탈로그(사용 중 분석 정의가 지원하는 조합)에서 운동·측면·촬영 방향 선택
+  const catalog = useQuery({ queryKey: exerciseKeys.catalog(orgId), queryFn: exerciseApi.catalog, enabled: exerciseMode });
+  const [exerciseSel, setExerciseSel] = useState<Partial<ExerciseSelection>>({});
+  const resolved = exerciseMode && catalog.data ? resolveSelection(catalog.data, exerciseSel) : null;
 
   const change = useMutation({
     mutationFn: ({ type, grant }: { type: ConsentType; grant: boolean }) => (grant ? poseApi.grant(type) : poseApi.revoke(type)),
@@ -72,12 +85,34 @@ function PoseCaptureInner({ patientId }: { patientId?: string }) {
         onGrant={(type) => change.mutate({ type, grant: true })}
         onRevoke={(type) => change.mutate({ type, grant: false })}
       />
+      {exerciseMode ? (
+        catalog.isError ? (
+          <Alert tone="danger" title="지원 운동 목록을 불러오지 못했습니다." />
+        ) : catalog.data ? (
+          <ExerciseSetup catalog={catalog.data} value={exerciseSel} onChange={setExerciseSel} disabled={recordingActive} />
+        ) : (
+          <p className="text-sm text-ink-3">지원 운동 목록 확인 중…</p>
+        )
+      ) : null}
       <PoseWorkbench
+        highlightJoints={resolved?.landmarks}
         canStartCamera={cameraAllowed}
         blockedReason={cameraAllowed ? undefined : isTherapist ? "환자의 카메라 사용(A)·AI 처리(B) 동의가 있어야 카메라를 켤 수 있습니다." : "카메라 사용(A)과 AI 처리(B)에 동의하면 카메라를 켤 수 있습니다."}
         lockModel={recordingActive}
         recordingSlot={(ctx) => (
-          <PoseRecordingPanel ctx={ctx} patientId={patientId} canRecord={canRecord} cameraAllowed={cameraAllowed} onActiveChange={setRecordingActive} onSessionDone={onSessionDone} />
+          <>
+            {exerciseMode ? <ExerciseLiveAngle live={ctx.live} item={resolved?.item ?? null} landmarks={resolved?.landmarks ?? null} /> : null}
+            <PoseRecordingPanel
+              ctx={ctx}
+              patientId={patientId}
+              canRecord={canRecord}
+              cameraAllowed={cameraAllowed}
+              onActiveChange={setRecordingActive}
+              onSessionDone={onSessionDone}
+              exerciseMode={exerciseMode}
+              exercise={resolved?.selection ?? null}
+            />
+          </>
         )}
       />
       <Panel title="최근 좌표 기록" description="저장된 기록의 메타데이터입니다. 성능 값은 기록한 브라우저가 보고한 값입니다.">
@@ -97,7 +132,8 @@ function PoseCaptureInner({ patientId }: { patientId?: string }) {
                   <th className="py-2 pr-3 font-medium">저장 프레임</th>
                   <th className="py-2 pr-3 font-medium">평균 추론 FPS(클라이언트 보고)</th>
                   <th className="py-2 pr-3 font-medium">촬영 방향</th>
-                  {isTherapist ? <th className="py-2 pr-3 font-medium">자세 분석</th> : null}
+                  {exerciseMode ? <th className="py-2 pr-3 font-medium">운동 · 측면</th> : null}
+                  {isTherapist ? <th className="py-2 pr-3 font-medium">{exerciseMode ? "동작 분석" : "자세 분석"}</th> : null}
                 </tr>
               </thead>
               <tbody className="divide-y divide-line">
@@ -114,7 +150,13 @@ function PoseCaptureInner({ patientId }: { patientId?: string }) {
                     <td className="py-2 pr-3 tabular-nums">{s.storedFrameCount}</td>
                     <td className="py-2 pr-3 tabular-nums">{s.clientStats ? s.clientStats.averageInferenceFps : "—"}</td>
                     <td className="py-2 pr-3">{VIEW_LABEL[s.captureView]}</td>
-                    {isTherapist ? (
+                    {exerciseMode ? <td className="py-2 pr-3">{s.exerciseTemplateId && s.analyzedBodySide ? `${exerciseName(catalog.data, s.exerciseTemplateId)} · ${SIDE_LABEL[s.analyzedBodySide]}` : "—"}</td> : null}
+                    {isTherapist && exerciseMode ? (
+                      <td className="py-2 pr-3">
+                        {s.status === "COMPLETED" && patientId && s.exerciseTemplateId && s.analyzedBodySide ? <ExerciseAnalysisRequest patientId={patientId} motionSessionId={s.id} onDone={onSessionDone} /> : <span className="text-[12px] text-ink-3">{s.exerciseTemplateId ? "—" : "운동 미지정"}</span>}
+                      </td>
+                    ) : null}
+                    {isTherapist && !exerciseMode ? (
                       <td className="py-2 pr-3">
                         {s.status === "COMPLETED" && patientId ? <PostureAnalysisRequest patientId={patientId} motionSessionId={s.id} captureView={s.captureView} onDone={onSessionDone} /> : <span className="text-[12px] text-ink-3">—</span>}
                       </td>
@@ -126,7 +168,12 @@ function PoseCaptureInner({ patientId }: { patientId?: string }) {
           </div>
         )}
       </Panel>
-      <PostureResultsPanel patientId={patientId} isTherapist={isTherapist} />
+      {exerciseMode ? <ExerciseResultsPanel patientId={patientId} isTherapist={isTherapist} /> : <PostureResultsPanel patientId={patientId} isTherapist={isTherapist} />}
     </div>
   );
+}
+
+function exerciseName(catalog: { exerciseTemplateId: string; exerciseName: string; exerciseType: keyof typeof EXERCISE_LABEL }[] | undefined, id: string): string {
+  const c = catalog?.find((x) => x.exerciseTemplateId === id);
+  return c ? c.exerciseName : "운동(목록 외)";
 }

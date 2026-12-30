@@ -1,0 +1,2762 @@
+{
+ "description": "STEP 10 관절 각도 TS/Python parity Fixture. 합성 좌표(seed 고정), 기대값은 서버 compute_joint_angles 결과.",
+ "seed": 20270110,
+ "tolerance": 1e-09,
+ "fillerLandmark": [
+  0.5,
+  0.5,
+  -0.1,
+  0.95,
+  0.95
+ ],
+ "groups": [
+  {
+   "exerciseType": "ELBOW_FLEXION_EXTENSION",
+   "side": "LEFT",
+   "primaryMetric": "ELBOW_FLEXION_PROXY_DEG",
+   "requiredLandmarks": [
+    11,
+    13,
+    15
+   ],
+   "minVisibility": 0.5,
+   "minPresence": 0.5,
+   "minVectorLengthRatio": 0.02,
+   "cases": [
+    {
+     "label": "random_0",
+     "frameWidth": 1280,
+     "frameHeight": 720,
+     "joints": [
+      [
+       0.817163,
+       0.883269,
+       -0.1,
+       0.710866,
+       0.95
+      ],
+      [
+       0.844586,
+       0.145692,
+       -0.1,
+       0.852841,
+       0.95
+      ],
+      [
+       0.160792,
+       0.786583,
+       -0.1,
+       0.906538,
+       0.95
+      ]
+     ],
+     "expectedInteriorAngle": 58.419867199547724,
+     "expectedPrimaryAngle": 121.58013280045228,
+     "expectedReason": "OK"
+    },
+    {
+     "label": "random_1",
+     "frameWidth": 720,
+     "frameHeight": 1280,
+     "joints": [
+      [
+       0.608729,
+       0.94006,
+       -0.1,
+       0.747802,
+       0.95
+      ],
+      [
+       0.686721,
+       0.43613,
+       -0.1,
+       0.570555,
+       0.95
+      ],
+      [
+       0.941606,
+       0.31208,
+       -0.1,
+       0.581439,
+       0.95
+      ]
+     ],
+     "expectedInteriorAngle": 135.84267705572873,
+     "expectedPrimaryAngle": 44.15732294427127,
+     "expectedReason": "OK"
+    },
+    {
+     "label": "random_2",
+     "frameWidth": 640,
+     "frameHeight": 480,
+     "joints": [
+      [
+       0.094782,
+       0.932977,
+       -0.1,
+       0.571101,
+       0.95
+      ],
+      [
+       0.22658,
+       0.874213,
+       -0.1,
+       0.620961,
+       0.95
+      ],
+      [
+       0.107841,
+       0.621471,
+       -0.1,
+       0.809982,
+       0.95
+      ]
+     ],
+     "expectedInteriorAngle": 76.42663248877905,
+     "expectedPrimaryAngle": 103.57336751122095,
+     "expectedReason": "OK"
+    },
+    {
+     "label": "random_3",
+     "frameWidth": 1920,
+     "frameHeight": 1080,
+     "joints": [
+      [
+       0.823986,
+       0.564571,
+       -0.1,
+       0.736025,
+       0.95
+      ],
+      [
+       0.066908,
+       0.85761,
+       -0.1,
+       0.739353,
+       0.95
+      ],
+      [
+       0.824101,
+       0.710233,
+       -0.1,
+       0.937964,
+       0.95
+      ]
+     ],
+     "expectedInteriorAngle": 6.034988079742161,
+     "expectedPrimaryAngle": 173.96501192025784,
+     "expectedReason": "OK"
+    },
+    {
+     "label": "random_4",
+     "frameWidth": 1280,
+     "frameHeight": 720,
+     "joints": [
+      [
+       0.169443,
+       0.898533,
+       -0.1,
+       0.831491,
+       0.95
+      ],
+      [
+       0.894255,
+       0.764434,
+       -0.1,
+       0.994808,
+       0.95
+      ],
+      [
+       0.896427,
+       0.486053,
+       -0.1,
+       0.608004,
+       0.95
+      ]
+     ],
+     "expectedInteriorAngle": 96.73602533832067,
+     "expectedPrimaryAngle": 83.26397466167933,
+     "expectedReason": "OK"
+    },
+    {
+     "label": "random_5",
+     "frameWidth": 720,
+     "frameHeight": 1280,
+     "joints": [
+      [
+       0.666422,
+       0.224284,
+       -0.1,
+       0.740139,
+       0.95
+      ],
+      [
+       0.606062,
+       0.5465,
+       -0.1,
+       0.857543,
+       0.95
+      ],
+      [
+       0.832891,
+       0.813347,
+       -0.1,
+       0.588439,
+       0.95
+      ]
+     ],
+     "expectedInteriorAngle": 148.43031517082912,
+     "expectedPrimaryAngle": 31.569684829170882,
+     "expectedReason": "OK"
+    },
+    {
+     "label": "random_6",
+     "frameWidth": 640,
+     "frameHeight": 480,
+     "joints": [
+      [
+       0.481476,
+       0.350224,
+       -0.1,
+       0.697779,
+       0.95
+      ],
+      [
+       0.271106,
+       0.257423,
+       -0.1,
+       0.599086,
+       0.95
+      ],
+      [
+       0.419274,
+       0.454773,
+       -0.1,
+       0.550609,
+       0.95
+      ]
+     ],
+     "expectedInteriorAngle": 26.663161591253964,
+     "expectedPrimaryAngle": 153.33683840874605,
+     "expectedReason": "OK"
+    },
+    {
+     "label": "random_7",
+     "frameWidth": 1920,
+     "frameHeight": 1080,
+     "joints": [
+      [
+       0.684442,
+       0.731079,
+       -0.1,
+       0.812275,
+       0.95
+      ],
+      [
+       0.385397,
+       0.415638,
+       -0.1,
+       0.659697,
+       0.95
+      ],
+      [
+       0.863212,
+       0.412702,
+       -0.1,
+       0.647148,
+       0.95
+      ]
+     ],
+     "expectedInteriorAngle": 30.880413777088112,
+     "expectedPrimaryAngle": 149.1195862229119,
+     "expectedReason": "OK"
+    },
+    {
+     "label": "near_straight",
+     "frameWidth": 1280,
+     "frameHeight": 720,
+     "joints": [
+      [
+       0.5,
+       0.2,
+       -0.1,
+       0.95,
+       0.95
+      ],
+      [
+       0.5,
+       0.5,
+       -0.1,
+       0.95,
+       0.95
+      ],
+      [
+       0.500001,
+       0.8,
+       -0.1,
+       0.95,
+       0.95
+      ]
+     ],
+     "expectedInteriorAngle": 179.99966046945474,
+     "expectedPrimaryAngle": 0.0003395305452613684,
+     "expectedReason": "OK"
+    },
+    {
+     "label": "near_folded",
+     "frameWidth": 1280,
+     "frameHeight": 720,
+     "joints": [
+      [
+       0.5,
+       0.2,
+       -0.1,
+       0.95,
+       0.95
+      ],
+      [
+       0.5,
+       0.5,
+       -0.1,
+       0.95,
+       0.95
+      ],
+      [
+       0.51,
+       0.21,
+       -0.1,
+       0.95,
+       0.95
+      ]
+     ],
+     "expectedInteriorAngle": 3.5079949757338245,
+     "expectedPrimaryAngle": 176.49200502426618,
+     "expectedReason": "OK"
+    },
+    {
+     "label": "visibility_null",
+     "frameWidth": 1280,
+     "frameHeight": 720,
+     "joints": [
+      [
+       0.4,
+       0.3,
+       -0.1,
+       null,
+       null
+      ],
+      [
+       0.5,
+       0.5,
+       -0.1,
+       null,
+       null
+      ],
+      [
+       0.7,
+       0.55,
+       -0.1,
+       null,
+       null
+      ]
+     ],
+     "expectedInteriorAngle": 139.63826819386307,
+     "expectedPrimaryAngle": 40.36173180613693,
+     "expectedReason": "OK"
+    },
+    {
+     "label": "low_visibility",
+     "frameWidth": 1280,
+     "frameHeight": 720,
+     "joints": [
+      [
+       0.4,
+       0.3,
+       -0.1,
+       0.95,
+       0.95
+      ],
+      [
+       0.5,
+       0.5,
+       -0.1,
+       0.3,
+       0.95
+      ],
+      [
+       0.7,
+       0.55,
+       -0.1,
+       0.95,
+       0.95
+      ]
+     ],
+     "expectedInteriorAngle": null,
+     "expectedPrimaryAngle": null,
+     "expectedReason": "LOW_VISIBILITY"
+    },
+    {
+     "label": "out_of_frame",
+     "frameWidth": 1280,
+     "frameHeight": 720,
+     "joints": [
+      [
+       0.4,
+       0.3,
+       -0.1,
+       0.95,
+       0.95
+      ],
+      [
+       0.5,
+       0.5,
+       -0.1,
+       0.95,
+       0.95
+      ],
+      [
+       1.05,
+       0.55,
+       -0.1,
+       0.95,
+       0.95
+      ]
+     ],
+     "expectedInteriorAngle": null,
+     "expectedPrimaryAngle": null,
+     "expectedReason": "OUT_OF_FRAME"
+    },
+    {
+     "label": "short_vector",
+     "frameWidth": 1280,
+     "frameHeight": 720,
+     "joints": [
+      [
+       0.4,
+       0.3,
+       -0.1,
+       0.95,
+       0.95
+      ],
+      [
+       0.5,
+       0.5,
+       -0.1,
+       0.95,
+       0.95
+      ],
+      [
+       0.505,
+       0.505,
+       -0.1,
+       0.95,
+       0.95
+      ]
+     ],
+     "expectedInteriorAngle": null,
+     "expectedPrimaryAngle": null,
+     "expectedReason": "SHORT_VECTOR"
+    },
+    {
+     "label": "no_pose",
+     "frameWidth": 1280,
+     "frameHeight": 720,
+     "joints": null,
+     "expectedInteriorAngle": null,
+     "expectedPrimaryAngle": null,
+     "expectedReason": "NO_POSE"
+    }
+   ]
+  },
+  {
+   "exerciseType": "ELBOW_FLEXION_EXTENSION",
+   "side": "RIGHT",
+   "primaryMetric": "ELBOW_FLEXION_PROXY_DEG",
+   "requiredLandmarks": [
+    12,
+    14,
+    16
+   ],
+   "minVisibility": 0.5,
+   "minPresence": 0.5,
+   "minVectorLengthRatio": 0.02,
+   "cases": [
+    {
+     "label": "random_0",
+     "frameWidth": 1280,
+     "frameHeight": 720,
+     "joints": [
+      [
+       0.3843,
+       0.361759,
+       -0.1,
+       0.854409,
+       0.95
+      ],
+      [
+       0.119483,
+       0.218744,
+       -0.1,
+       0.789944,
+       0.95
+      ],
+      [
+       0.118387,
+       0.570406,
+       -0.1,
+       0.695697,
+       0.95
+      ]
+     ],
+     "expectedInteriorAngle": 73.41975540836717,
+     "expectedPrimaryAngle": 106.58024459163283,
+     "expectedReason": "OK"
+    },
+    {
+     "label": "random_1",
+     "frameWidth": 720,
+     "frameHeight": 1280,
+     "joints": [
+      [
+       0.425798,
+       0.81945,
+       -0.1,
+       0.929398,
+       0.95
+      ],
+      [
+       0.566837,
+       0.259074,
+       -0.1,
+       0.864468,
+       0.95
+      ],
+      [
+       0.857333,
+       0.859749,
+       -0.1,
+       0.974108,
+       0.95
+      ]
+     ],
+     "expectedInteriorAngle": 23.27615618053494,
+     "expectedPrimaryAngle": 156.72384381946506,
+     "expectedReason": "OK"
+    },
+    {
+     "label": "random_2",
+     "frameWidth": 640,
+     "frameHeight": 480,
+     "joints": [
+      [
+       0.280404,
+       0.30713,
+       -0.1,
+       0.746609,
+       0.95
+      ],
+      [
+       0.342217,
+       0.285078,
+       -0.1,
+       0.906563,
+       0.95
+      ],
+      [
+       0.59119,
+       0.378182,
+       -0.1,
+       0.823897,
+       0.95
+      ]
+     ],
+     "expectedInteriorAngle": 149.35363221939681,
+     "expectedPrimaryAngle": 30.646367780603185,
+     "expectedReason": "OK"
+    },
+    {
+     "label": "random_3",
+     "frameWidth": 1920,
+     "frameHeight": 1080,
+     "joints": [
+      [
+       0.651557,
+       0.505364,
+       -0.1,
+       0.738856,
+       0.95
+      ],
+      [
+       0.390198,
+       0.478916,
+       -0.1,
+       0.710937,
+       0.95
+      ],
+      [
+       0.63884,
+       0.681242,
+       -0.1,
+       0.842408,
+       0.95
+      ]
+     ],
+     "expectedInteriorAngle": 21.33665141883593,
+     "expectedPrimaryAngle": 158.66334858116406,
+     "expectedReason": "OK"
+    },
+    {
+     "label": "random_4",
+     "frameWidth": 1280,
+     "frameHeight": 720,
+     "joints": [
+      [
+       0.190447,
+       0.26274,
+       -0.1,
+       0.774445,
+       0.95
+      ],
+      [
+       0.321758,
+       0.45928,
+       -0.1,
+       0.806228,
+       0.95
+      ],
+      [
+       0.42267,
+       0.625332,
+       -0.1,
+       0.575816,
+       0.95
+      ]
+     ],
+     "expectedInteriorAngle": 177.30741932221207,
+     "expectedPrimaryAngle": 2.69258067778793,
+     "expectedReason": "OK"
+    },
+    {
+     "label": "random_5",
+     "frameWidth": 720,
+     "frameHeight": 1280,
+     "joints": [
+      [
+       0.228351,
+       0.547796,
+       -0.1,
+       0.904054,
+       0.95
+      ],
+      [
+       0.547184,
+       0.393688,
+       -0.1,
+       0.717677,
+       0.95
+      ],
+      [
+       0.362588,
+       0.405736,
+       -0.1,
+       0.616701,
+       0.95
+      ]
+     ],
+     "expectedInteriorAngle": 34.053682549403625,
+     "expectedPrimaryAngle": 145.94631745059638,
+     "expectedReason": "OK"
+    },
+    {
+     "label": "random_6",
+     "frameWidth": 640,
+     "frameHeight": 480,
+     "joints": [
+      [
+       0.454034,
+       0.202493,
+       -0.1,
+       0.553739,
+       0.95
+      ],
+      [
+       0.884487,
+       0.533437,
+       -0.1,
+       0.682414,
+       0.95
+      ],
+      [
+       0.151747,
+       0.207579,
+       -0.1,
+       0.832435,
+       0.95
+      ]
+     ],
+     "expectedInteriorAngle": 11.523346641277112,
+     "expectedPrimaryAngle": 168.4766533587229,
+     "expectedReason": "OK"
+    },
+    {
+     "label": "random_7",
+     "frameWidth": 1920,
+     "frameHeight": 1080,
+     "joints": [
+      [
+       0.921423,
+       0.492131,
+       -0.1,
+       0.603447,
+       0.95
+      ],
+      [
+       0.208566,
+       0.363453,
+       -0.1,
+       0.763506,
+       0.95
+      ],
+      [
+       0.641089,
+       0.90763,
+       -0.1,
+       0.606408,
+       0.95
+      ]
+     ],
+     "expectedInteriorAngle": 29.489537952433636,
+     "expectedPrimaryAngle": 150.51046204756636,
+     "expectedReason": "OK"
+    },
+    {
+     "label": "near_straight",
+     "frameWidth": 1280,
+     "frameHeight": 720,
+     "joints": [
+      [
+       0.5,
+       0.2,
+       -0.1,
+       0.95,
+       0.95
+      ],
+      [
+       0.5,
+       0.5,
+       -0.1,
+       0.95,
+       0.95
+      ],
+      [
+       0.500001,
+       0.8,
+       -0.1,
+       0.95,
+       0.95
+      ]
+     ],
+     "expectedInteriorAngle": 179.99966046945474,
+     "expectedPrimaryAngle": 0.0003395305452613684,
+     "expectedReason": "OK"
+    },
+    {
+     "label": "near_folded",
+     "frameWidth": 1280,
+     "frameHeight": 720,
+     "joints": [
+      [
+       0.5,
+       0.2,
+       -0.1,
+       0.95,
+       0.95
+      ],
+      [
+       0.5,
+       0.5,
+       -0.1,
+       0.95,
+       0.95
+      ],
+      [
+       0.51,
+       0.21,
+       -0.1,
+       0.95,
+       0.95
+      ]
+     ],
+     "expectedInteriorAngle": 3.5079949757338245,
+     "expectedPrimaryAngle": 176.49200502426618,
+     "expectedReason": "OK"
+    },
+    {
+     "label": "visibility_null",
+     "frameWidth": 1280,
+     "frameHeight": 720,
+     "joints": [
+      [
+       0.4,
+       0.3,
+       -0.1,
+       null,
+       null
+      ],
+      [
+       0.5,
+       0.5,
+       -0.1,
+       null,
+       null
+      ],
+      [
+       0.7,
+       0.55,
+       -0.1,
+       null,
+       null
+      ]
+     ],
+     "expectedInteriorAngle": 139.63826819386307,
+     "expectedPrimaryAngle": 40.36173180613693,
+     "expectedReason": "OK"
+    },
+    {
+     "label": "low_visibility",
+     "frameWidth": 1280,
+     "frameHeight": 720,
+     "joints": [
+      [
+       0.4,
+       0.3,
+       -0.1,
+       0.95,
+       0.95
+      ],
+      [
+       0.5,
+       0.5,
+       -0.1,
+       0.3,
+       0.95
+      ],
+      [
+       0.7,
+       0.55,
+       -0.1,
+       0.95,
+       0.95
+      ]
+     ],
+     "expectedInteriorAngle": null,
+     "expectedPrimaryAngle": null,
+     "expectedReason": "LOW_VISIBILITY"
+    },
+    {
+     "label": "out_of_frame",
+     "frameWidth": 1280,
+     "frameHeight": 720,
+     "joints": [
+      [
+       0.4,
+       0.3,
+       -0.1,
+       0.95,
+       0.95
+      ],
+      [
+       0.5,
+       0.5,
+       -0.1,
+       0.95,
+       0.95
+      ],
+      [
+       1.05,
+       0.55,
+       -0.1,
+       0.95,
+       0.95
+      ]
+     ],
+     "expectedInteriorAngle": null,
+     "expectedPrimaryAngle": null,
+     "expectedReason": "OUT_OF_FRAME"
+    },
+    {
+     "label": "short_vector",
+     "frameWidth": 1280,
+     "frameHeight": 720,
+     "joints": [
+      [
+       0.4,
+       0.3,
+       -0.1,
+       0.95,
+       0.95
+      ],
+      [
+       0.5,
+       0.5,
+       -0.1,
+       0.95,
+       0.95
+      ],
+      [
+       0.505,
+       0.505,
+       -0.1,
+       0.95,
+       0.95
+      ]
+     ],
+     "expectedInteriorAngle": null,
+     "expectedPrimaryAngle": null,
+     "expectedReason": "SHORT_VECTOR"
+    },
+    {
+     "label": "no_pose",
+     "frameWidth": 1280,
+     "frameHeight": 720,
+     "joints": null,
+     "expectedInteriorAngle": null,
+     "expectedPrimaryAngle": null,
+     "expectedReason": "NO_POSE"
+    }
+   ]
+  },
+  {
+   "exerciseType": "KNEE_FLEXION_EXTENSION",
+   "side": "LEFT",
+   "primaryMetric": "KNEE_FLEXION_PROXY_DEG",
+   "requiredLandmarks": [
+    23,
+    25,
+    27
+   ],
+   "minVisibility": 0.5,
+   "minPresence": 0.5,
+   "minVectorLengthRatio": 0.02,
+   "cases": [
+    {
+     "label": "random_0",
+     "frameWidth": 1280,
+     "frameHeight": 720,
+     "joints": [
+      [
+       0.755167,
+       0.169455,
+       -0.1,
+       0.641926,
+       0.95
+      ],
+      [
+       0.912546,
+       0.46663,
+       -0.1,
+       0.714245,
+       0.95
+      ],
+      [
+       0.130367,
+       0.668218,
+       -0.1,
+       0.920543,
+       0.95
+      ]
+     ],
+     "expectedInteriorAngle": 54.97518404227078,
+     "expectedPrimaryAngle": 125.02481595772922,
+     "expectedReason": "OK"
+    },
+    {
+     "label": "random_1",
+     "frameWidth": 720,
+     "frameHeight": 1280,
+     "joints": [
+      [
+       0.938379,
+       0.452506,
+       -0.1,
+       0.835578,
+       0.95
+      ],
+      [
+       0.535603,
+       0.430428,
+       -0.1,
+       0.677089,
+       0.95
+      ],
+      [
+       0.782912,
+       0.94278,
+       -0.1,
+       0.714138,
+       0.95
+      ]
+     ],
+     "expectedInteriorAngle": 69.24374998125468,
+     "expectedPrimaryAngle": 110.75625001874532,
+     "expectedReason": "OK"
+    },
+    {
+     "label": "random_2",
+     "frameWidth": 640,
+     "frameHeight": 480,
+     "joints": [
+      [
+       0.219561,
+       0.220618,
+       -0.1,
+       0.921467,
+       0.95
+      ],
+      [
+       0.948872,
+       0.736112,
+       -0.1,
+       0.717877,
+       0.95
+      ],
+      [
+       0.528079,
+       0.809794,
+       -0.1,
+       0.914423,
+       0.95
+      ]
+     ],
+     "expectedInteriorAngle": 35.41051355675372,
+     "expectedPrimaryAngle": 144.58948644324627,
+     "expectedReason": "OK"
+    },
+    {
+     "label": "random_3",
+     "frameWidth": 1920,
+     "frameHeight": 1080,
+     "joints": [
+      [
+       0.522823,
+       0.913111,
+       -0.1,
+       0.670799,
+       0.95
+      ],
+      [
+       0.289605,
+       0.279892,
+       -0.1,
+       0.594002,
+       0.95
+      ],
+      [
+       0.197181,
+       0.307842,
+       -0.1,
+       0.649755,
+       0.95
+      ]
+     ],
+     "expectedInteriorAngle": 113.5614376363659,
+     "expectedPrimaryAngle": 66.4385623636341,
+     "expectedReason": "OK"
+    },
+    {
+     "label": "random_4",
+     "frameWidth": 1280,
+     "frameHeight": 720,
+     "joints": [
+      [
+       0.936849,
+       0.594665,
+       -0.1,
+       0.822503,
+       0.95
+      ],
+      [
+       0.843977,
+       0.136514,
+       -0.1,
+       0.642447,
+       0.95
+      ],
+      [
+       0.79014,
+       0.363655,
+       -0.1,
+       0.58252,
+       0.95
+      ]
+     ],
+     "expectedInteriorAngle": 42.666911117947876,
+     "expectedPrimaryAngle": 137.33308888205212,
+     "expectedReason": "OK"
+    },
+    {
+     "label": "random_5",
+     "frameWidth": 720,
+     "frameHeight": 1280,
+     "joints": [
+      [
+       0.885434,
+       0.153557,
+       -0.1,
+       0.950515,
+       0.95
+      ],
+      [
+       0.900334,
+       0.886442,
+       -0.1,
+       0.708437,
+       0.95
+      ],
+      [
+       0.568465,
+       0.240156,
+       -0.1,
+       0.666941,
+       0.95
+      ]
+     ],
+     "expectedInteriorAngle": 15.45587939226581,
+     "expectedPrimaryAngle": 164.5441206077342,
+     "expectedReason": "OK"
+    },
+    {
+     "label": "random_6",
+     "frameWidth": 640,
+     "frameHeight": 480,
+     "joints": [
+      [
+       0.737654,
+       0.067777,
+       -0.1,
+       0.920651,
+       0.95
+      ],
+      [
+       0.539213,
+       0.666238,
+       -0.1,
+       0.950512,
+       0.95
+      ],
+      [
+       0.342978,
+       0.7221,
+       -0.1,
+       0.775462,
+       0.95
+      ]
+     ],
+     "expectedInteriorAngle": 125.90269362331884,
+     "expectedPrimaryAngle": 54.09730637668116,
+     "expectedReason": "OK"
+    },
+    {
+     "label": "random_7",
+     "frameWidth": 1920,
+     "frameHeight": 1080,
+     "joints": [
+      [
+       0.210697,
+       0.419794,
+       -0.1,
+       0.980119,
+       0.95
+      ],
+      [
+       0.22989,
+       0.699074,
+       -0.1,
+       0.73503,
+       0.95
+      ],
+      [
+       0.43144,
+       0.788975,
+       -0.1,
+       0.747394,
+       0.95
+      ]
+     ],
+     "expectedInteriorAngle": 111.05043931507984,
+     "expectedPrimaryAngle": 68.94956068492016,
+     "expectedReason": "OK"
+    },
+    {
+     "label": "near_straight",
+     "frameWidth": 1280,
+     "frameHeight": 720,
+     "joints": [
+      [
+       0.5,
+       0.2,
+       -0.1,
+       0.95,
+       0.95
+      ],
+      [
+       0.5,
+       0.5,
+       -0.1,
+       0.95,
+       0.95
+      ],
+      [
+       0.500001,
+       0.8,
+       -0.1,
+       0.95,
+       0.95
+      ]
+     ],
+     "expectedInteriorAngle": 179.99966046945474,
+     "expectedPrimaryAngle": 0.0003395305452613684,
+     "expectedReason": "OK"
+    },
+    {
+     "label": "near_folded",
+     "frameWidth": 1280,
+     "frameHeight": 720,
+     "joints": [
+      [
+       0.5,
+       0.2,
+       -0.1,
+       0.95,
+       0.95
+      ],
+      [
+       0.5,
+       0.5,
+       -0.1,
+       0.95,
+       0.95
+      ],
+      [
+       0.51,
+       0.21,
+       -0.1,
+       0.95,
+       0.95
+      ]
+     ],
+     "expectedInteriorAngle": 3.5079949757338245,
+     "expectedPrimaryAngle": 176.49200502426618,
+     "expectedReason": "OK"
+    },
+    {
+     "label": "visibility_null",
+     "frameWidth": 1280,
+     "frameHeight": 720,
+     "joints": [
+      [
+       0.4,
+       0.3,
+       -0.1,
+       null,
+       null
+      ],
+      [
+       0.5,
+       0.5,
+       -0.1,
+       null,
+       null
+      ],
+      [
+       0.7,
+       0.55,
+       -0.1,
+       null,
+       null
+      ]
+     ],
+     "expectedInteriorAngle": 139.63826819386307,
+     "expectedPrimaryAngle": 40.36173180613693,
+     "expectedReason": "OK"
+    },
+    {
+     "label": "low_visibility",
+     "frameWidth": 1280,
+     "frameHeight": 720,
+     "joints": [
+      [
+       0.4,
+       0.3,
+       -0.1,
+       0.95,
+       0.95
+      ],
+      [
+       0.5,
+       0.5,
+       -0.1,
+       0.3,
+       0.95
+      ],
+      [
+       0.7,
+       0.55,
+       -0.1,
+       0.95,
+       0.95
+      ]
+     ],
+     "expectedInteriorAngle": null,
+     "expectedPrimaryAngle": null,
+     "expectedReason": "LOW_VISIBILITY"
+    },
+    {
+     "label": "out_of_frame",
+     "frameWidth": 1280,
+     "frameHeight": 720,
+     "joints": [
+      [
+       0.4,
+       0.3,
+       -0.1,
+       0.95,
+       0.95
+      ],
+      [
+       0.5,
+       0.5,
+       -0.1,
+       0.95,
+       0.95
+      ],
+      [
+       1.05,
+       0.55,
+       -0.1,
+       0.95,
+       0.95
+      ]
+     ],
+     "expectedInteriorAngle": null,
+     "expectedPrimaryAngle": null,
+     "expectedReason": "OUT_OF_FRAME"
+    },
+    {
+     "label": "short_vector",
+     "frameWidth": 1280,
+     "frameHeight": 720,
+     "joints": [
+      [
+       0.4,
+       0.3,
+       -0.1,
+       0.95,
+       0.95
+      ],
+      [
+       0.5,
+       0.5,
+       -0.1,
+       0.95,
+       0.95
+      ],
+      [
+       0.505,
+       0.505,
+       -0.1,
+       0.95,
+       0.95
+      ]
+     ],
+     "expectedInteriorAngle": null,
+     "expectedPrimaryAngle": null,
+     "expectedReason": "SHORT_VECTOR"
+    },
+    {
+     "label": "no_pose",
+     "frameWidth": 1280,
+     "frameHeight": 720,
+     "joints": null,
+     "expectedInteriorAngle": null,
+     "expectedPrimaryAngle": null,
+     "expectedReason": "NO_POSE"
+    }
+   ]
+  },
+  {
+   "exerciseType": "KNEE_FLEXION_EXTENSION",
+   "side": "RIGHT",
+   "primaryMetric": "KNEE_FLEXION_PROXY_DEG",
+   "requiredLandmarks": [
+    24,
+    26,
+    28
+   ],
+   "minVisibility": 0.5,
+   "minPresence": 0.5,
+   "minVectorLengthRatio": 0.02,
+   "cases": [
+    {
+     "label": "random_0",
+     "frameWidth": 1280,
+     "frameHeight": 720,
+     "joints": [
+      [
+       0.122123,
+       0.697844,
+       -0.1,
+       0.739976,
+       0.95
+      ],
+      [
+       0.674556,
+       0.635397,
+       -0.1,
+       0.823058,
+       0.95
+      ],
+      [
+       0.21151,
+       0.632529,
+       -0.1,
+       0.575179,
+       0.95
+      ]
+     ],
+     "expectedInteriorAngle": 3.8378700770164675,
+     "expectedPrimaryAngle": 176.16212992298352,
+     "expectedReason": "OK"
+    },
+    {
+     "label": "random_1",
+     "frameWidth": 720,
+     "frameHeight": 1280,
+     "joints": [
+      [
+       0.410853,
+       0.642153,
+       -0.1,
+       0.550572,
+       0.95
+      ],
+      [
+       0.217905,
+       0.770182,
+       -0.1,
+       0.693159,
+       0.95
+      ],
+      [
+       0.736227,
+       0.75736,
+       -0.1,
+       0.782196,
+       0.95
+      ]
+     ],
+     "expectedInteriorAngle": 47.193136624071194,
+     "expectedPrimaryAngle": 132.8068633759288,
+     "expectedReason": "OK"
+    },
+    {
+     "label": "random_2",
+     "frameWidth": 640,
+     "frameHeight": 480,
+     "joints": [
+      [
+       0.201453,
+       0.343996,
+       -0.1,
+       0.579043,
+       0.95
+      ],
+      [
+       0.110685,
+       0.79168,
+       -0.1,
+       0.704722,
+       0.95
+      ],
+      [
+       0.192991,
+       0.50684,
+       -0.1,
+       0.799862,
+       0.95
+      ]
+     ],
+     "expectedInteriorAngle": 5.942971509763622,
+     "expectedPrimaryAngle": 174.05702849023638,
+     "expectedReason": "OK"
+    },
+    {
+     "label": "random_3",
+     "frameWidth": 1920,
+     "frameHeight": 1080,
+     "joints": [
+      [
+       0.13011,
+       0.219825,
+       -0.1,
+       0.735305,
+       0.95
+      ],
+      [
+       0.47786,
+       0.239467,
+       -0.1,
+       0.933925,
+       0.95
+      ],
+      [
+       0.27537,
+       0.504386,
+       -0.1,
+       0.724745,
+       0.95
+      ]
+     ],
+     "expectedInteriorAngle": 38.1699610698728,
+     "expectedPrimaryAngle": 141.83003893012722,
+     "expectedReason": "OK"
+    },
+    {
+     "label": "random_4",
+     "frameWidth": 1280,
+     "frameHeight": 720,
+     "joints": [
+      [
+       0.752865,
+       0.89489,
+       -0.1,
+       0.621988,
+       0.95
+      ],
+      [
+       0.584282,
+       0.884367,
+       -0.1,
+       0.786976,
+       0.95
+      ],
+      [
+       0.840206,
+       0.354438,
+       -0.1,
+       0.831316,
+       0.95
+      ]
+     ],
+     "expectedInteriorAngle": 51.36283076474707,
+     "expectedPrimaryAngle": 128.63716923525294,
+     "expectedReason": "OK"
+    },
+    {
+     "label": "random_5",
+     "frameWidth": 720,
+     "frameHeight": 1280,
+     "joints": [
+      [
+       0.769523,
+       0.552054,
+       -0.1,
+       0.813237,
+       0.95
+      ],
+      [
+       0.557024,
+       0.83826,
+       -0.1,
+       0.701255,
+       0.95
+      ],
+      [
+       0.200579,
+       0.065826,
+       -0.1,
+       0.876221,
+       0.95
+      ]
+     ],
+     "expectedInteriorAngle": 37.218411016287824,
+     "expectedPrimaryAngle": 142.78158898371217,
+     "expectedReason": "OK"
+    },
+    {
+     "label": "random_6",
+     "frameWidth": 640,
+     "frameHeight": 480,
+     "joints": [
+      [
+       0.399397,
+       0.884162,
+       -0.1,
+       0.639633,
+       0.95
+      ],
+      [
+       0.326362,
+       0.573461,
+       -0.1,
+       0.568485,
+       0.95
+      ],
+      [
+       0.822599,
+       0.640481,
+       -0.1,
+       0.721548,
+       0.95
+      ]
+     ],
+     "expectedInteriorAngle": 66.81405454802722,
+     "expectedPrimaryAngle": 113.18594545197278,
+     "expectedReason": "OK"
+    },
+    {
+     "label": "random_7",
+     "frameWidth": 1920,
+     "frameHeight": 1080,
+     "joints": [
+      [
+       0.569024,
+       0.092984,
+       -0.1,
+       0.998431,
+       0.95
+      ],
+      [
+       0.576067,
+       0.70478,
+       -0.1,
+       0.673647,
+       0.95
+      ],
+      [
+       0.467861,
+       0.368635,
+       -0.1,
+       0.990867,
+       0.95
+      ]
+     ],
+     "expectedInteriorAngle": 28.608838681388956,
+     "expectedPrimaryAngle": 151.39116131861104,
+     "expectedReason": "OK"
+    },
+    {
+     "label": "near_straight",
+     "frameWidth": 1280,
+     "frameHeight": 720,
+     "joints": [
+      [
+       0.5,
+       0.2,
+       -0.1,
+       0.95,
+       0.95
+      ],
+      [
+       0.5,
+       0.5,
+       -0.1,
+       0.95,
+       0.95
+      ],
+      [
+       0.500001,
+       0.8,
+       -0.1,
+       0.95,
+       0.95
+      ]
+     ],
+     "expectedInteriorAngle": 179.99966046945474,
+     "expectedPrimaryAngle": 0.0003395305452613684,
+     "expectedReason": "OK"
+    },
+    {
+     "label": "near_folded",
+     "frameWidth": 1280,
+     "frameHeight": 720,
+     "joints": [
+      [
+       0.5,
+       0.2,
+       -0.1,
+       0.95,
+       0.95
+      ],
+      [
+       0.5,
+       0.5,
+       -0.1,
+       0.95,
+       0.95
+      ],
+      [
+       0.51,
+       0.21,
+       -0.1,
+       0.95,
+       0.95
+      ]
+     ],
+     "expectedInteriorAngle": 3.5079949757338245,
+     "expectedPrimaryAngle": 176.49200502426618,
+     "expectedReason": "OK"
+    },
+    {
+     "label": "visibility_null",
+     "frameWidth": 1280,
+     "frameHeight": 720,
+     "joints": [
+      [
+       0.4,
+       0.3,
+       -0.1,
+       null,
+       null
+      ],
+      [
+       0.5,
+       0.5,
+       -0.1,
+       null,
+       null
+      ],
+      [
+       0.7,
+       0.55,
+       -0.1,
+       null,
+       null
+      ]
+     ],
+     "expectedInteriorAngle": 139.63826819386307,
+     "expectedPrimaryAngle": 40.36173180613693,
+     "expectedReason": "OK"
+    },
+    {
+     "label": "low_visibility",
+     "frameWidth": 1280,
+     "frameHeight": 720,
+     "joints": [
+      [
+       0.4,
+       0.3,
+       -0.1,
+       0.95,
+       0.95
+      ],
+      [
+       0.5,
+       0.5,
+       -0.1,
+       0.3,
+       0.95
+      ],
+      [
+       0.7,
+       0.55,
+       -0.1,
+       0.95,
+       0.95
+      ]
+     ],
+     "expectedInteriorAngle": null,
+     "expectedPrimaryAngle": null,
+     "expectedReason": "LOW_VISIBILITY"
+    },
+    {
+     "label": "out_of_frame",
+     "frameWidth": 1280,
+     "frameHeight": 720,
+     "joints": [
+      [
+       0.4,
+       0.3,
+       -0.1,
+       0.95,
+       0.95
+      ],
+      [
+       0.5,
+       0.5,
+       -0.1,
+       0.95,
+       0.95
+      ],
+      [
+       1.05,
+       0.55,
+       -0.1,
+       0.95,
+       0.95
+      ]
+     ],
+     "expectedInteriorAngle": null,
+     "expectedPrimaryAngle": null,
+     "expectedReason": "OUT_OF_FRAME"
+    },
+    {
+     "label": "short_vector",
+     "frameWidth": 1280,
+     "frameHeight": 720,
+     "joints": [
+      [
+       0.4,
+       0.3,
+       -0.1,
+       0.95,
+       0.95
+      ],
+      [
+       0.5,
+       0.5,
+       -0.1,
+       0.95,
+       0.95
+      ],
+      [
+       0.505,
+       0.505,
+       -0.1,
+       0.95,
+       0.95
+      ]
+     ],
+     "expectedInteriorAngle": null,
+     "expectedPrimaryAngle": null,
+     "expectedReason": "SHORT_VECTOR"
+    },
+    {
+     "label": "no_pose",
+     "frameWidth": 1280,
+     "frameHeight": 720,
+     "joints": null,
+     "expectedInteriorAngle": null,
+     "expectedPrimaryAngle": null,
+     "expectedReason": "NO_POSE"
+    }
+   ]
+  },
+  {
+   "exerciseType": "LATERAL_ARM_RAISE",
+   "side": "LEFT",
+   "primaryMetric": "SHOULDER_ELEVATION_PROXY_DEG",
+   "requiredLandmarks": [
+    23,
+    11,
+    13
+   ],
+   "minVisibility": 0.5,
+   "minPresence": 0.5,
+   "minVectorLengthRatio": 0.02,
+   "cases": [
+    {
+     "label": "random_0",
+     "frameWidth": 1280,
+     "frameHeight": 720,
+     "joints": [
+      [
+       0.663868,
+       0.877477,
+       -0.1,
+       0.696693,
+       0.95
+      ],
+      [
+       0.750832,
+       0.428463,
+       -0.1,
+       0.806951,
+       0.95
+      ],
+      [
+       0.65139,
+       0.789486,
+       -0.1,
+       0.816223,
+       0.95
+      ]
+     ],
+     "expectedInteriorAngle": 7.0906709963477486,
+     "expectedPrimaryAngle": 7.0906709963477486,
+     "expectedReason": "OK"
+    },
+    {
+     "label": "random_1",
+     "frameWidth": 720,
+     "frameHeight": 1280,
+     "joints": [
+      [
+       0.428312,
+       0.947063,
+       -0.1,
+       0.849146,
+       0.95
+      ],
+      [
+       0.28265,
+       0.155203,
+       -0.1,
+       0.769307,
+       0.95
+      ],
+      [
+       0.701866,
+       0.737991,
+       -0.1,
+       0.940169,
+       0.95
+      ]
+     ],
+     "expectedInteriorAngle": 16.12189918306716,
+     "expectedPrimaryAngle": 16.12189918306716,
+     "expectedReason": "OK"
+    },
+    {
+     "label": "random_2",
+     "frameWidth": 640,
+     "frameHeight": 480,
+     "joints": [
+      [
+       0.590537,
+       0.07195,
+       -0.1,
+       0.634341,
+       0.95
+      ],
+      [
+       0.555683,
+       0.649266,
+       -0.1,
+       0.778529,
+       0.95
+      ],
+      [
+       0.838501,
+       0.852542,
+       -0.1,
+       0.633874,
+       0.95
+      ]
+     ],
+     "expectedInteriorAngle": 113.72531368735895,
+     "expectedPrimaryAngle": 113.72531368735895,
+     "expectedReason": "OK"
+    },
+    {
+     "label": "random_3",
+     "frameWidth": 1920,
+     "frameHeight": 1080,
+     "joints": [
+      [
+       0.51815,
+       0.729529,
+       -0.1,
+       0.603329,
+       0.95
+      ],
+      [
+       0.889565,
+       0.423265,
+       -0.1,
+       0.984952,
+       0.95
+      ],
+      [
+       0.157959,
+       0.78093,
+       -0.1,
+       0.564501,
+       0.95
+      ]
+     ],
+     "expectedInteriorAngle": 9.50741425687171,
+     "expectedPrimaryAngle": 9.50741425687171,
+     "expectedReason": "OK"
+    },
+    {
+     "label": "random_4",
+     "frameWidth": 1280,
+     "frameHeight": 720,
+     "joints": [
+      [
+       0.259183,
+       0.158591,
+       -0.1,
+       0.857388,
+       0.95
+      ],
+      [
+       0.233492,
+       0.478225,
+       -0.1,
+       0.765865,
+       0.95
+      ],
+      [
+       0.17204,
+       0.848915,
+       -0.1,
+       0.86154,
+       0.95
+      ]
+     ],
+     "expectedInteriorAngle": 171.7109653870259,
+     "expectedPrimaryAngle": 171.7109653870259,
+     "expectedReason": "OK"
+    },
+    {
+     "label": "random_5",
+     "frameWidth": 720,
+     "frameHeight": 1280,
+     "joints": [
+      [
+       0.689681,
+       0.230473,
+       -0.1,
+       0.631311,
+       0.95
+      ],
+      [
+       0.936105,
+       0.06548,
+       -0.1,
+       0.90698,
+       0.95
+      ],
+      [
+       0.194436,
+       0.823132,
+       -0.1,
+       0.803001,
+       0.95
+      ]
+     ],
+     "expectedInteriorAngle": 11.195537535008208,
+     "expectedPrimaryAngle": 11.195537535008208,
+     "expectedReason": "OK"
+    },
+    {
+     "label": "random_6",
+     "frameWidth": 640,
+     "frameHeight": 480,
+     "joints": [
+      [
+       0.945498,
+       0.545706,
+       -0.1,
+       0.605956,
+       0.95
+      ],
+      [
+       0.448153,
+       0.143133,
+       -0.1,
+       0.863224,
+       0.95
+      ],
+      [
+       0.361249,
+       0.825947,
+       -0.1,
+       0.693895,
+       0.95
+      ]
+     ],
+     "expectedInteriorAngle": 68.3699828533771,
+     "expectedPrimaryAngle": 68.3699828533771,
+     "expectedReason": "OK"
+    },
+    {
+     "label": "random_7",
+     "frameWidth": 1920,
+     "frameHeight": 1080,
+     "joints": [
+      [
+       0.356656,
+       0.625267,
+       -0.1,
+       0.670285,
+       0.95
+      ],
+      [
+       0.841974,
+       0.33511,
+       -0.1,
+       0.551454,
+       0.95
+      ],
+      [
+       0.766972,
+       0.505072,
+       -0.1,
+       0.569073,
+       0.95
+      ]
+     ],
+     "expectedInteriorAngle": 33.29757674585786,
+     "expectedPrimaryAngle": 33.29757674585786,
+     "expectedReason": "OK"
+    },
+    {
+     "label": "near_straight",
+     "frameWidth": 1280,
+     "frameHeight": 720,
+     "joints": [
+      [
+       0.5,
+       0.2,
+       -0.1,
+       0.95,
+       0.95
+      ],
+      [
+       0.5,
+       0.5,
+       -0.1,
+       0.95,
+       0.95
+      ],
+      [
+       0.500001,
+       0.8,
+       -0.1,
+       0.95,
+       0.95
+      ]
+     ],
+     "expectedInteriorAngle": 179.99966046945474,
+     "expectedPrimaryAngle": 179.99966046945474,
+     "expectedReason": "OK"
+    },
+    {
+     "label": "near_folded",
+     "frameWidth": 1280,
+     "frameHeight": 720,
+     "joints": [
+      [
+       0.5,
+       0.2,
+       -0.1,
+       0.95,
+       0.95
+      ],
+      [
+       0.5,
+       0.5,
+       -0.1,
+       0.95,
+       0.95
+      ],
+      [
+       0.51,
+       0.21,
+       -0.1,
+       0.95,
+       0.95
+      ]
+     ],
+     "expectedInteriorAngle": 3.5079949757338245,
+     "expectedPrimaryAngle": 3.5079949757338245,
+     "expectedReason": "OK"
+    },
+    {
+     "label": "visibility_null",
+     "frameWidth": 1280,
+     "frameHeight": 720,
+     "joints": [
+      [
+       0.4,
+       0.3,
+       -0.1,
+       null,
+       null
+      ],
+      [
+       0.5,
+       0.5,
+       -0.1,
+       null,
+       null
+      ],
+      [
+       0.7,
+       0.55,
+       -0.1,
+       null,
+       null
+      ]
+     ],
+     "expectedInteriorAngle": 139.63826819386307,
+     "expectedPrimaryAngle": 139.63826819386307,
+     "expectedReason": "OK"
+    },
+    {
+     "label": "low_visibility",
+     "frameWidth": 1280,
+     "frameHeight": 720,
+     "joints": [
+      [
+       0.4,
+       0.3,
+       -0.1,
+       0.95,
+       0.95
+      ],
+      [
+       0.5,
+       0.5,
+       -0.1,
+       0.3,
+       0.95
+      ],
+      [
+       0.7,
+       0.55,
+       -0.1,
+       0.95,
+       0.95
+      ]
+     ],
+     "expectedInteriorAngle": null,
+     "expectedPrimaryAngle": null,
+     "expectedReason": "LOW_VISIBILITY"
+    },
+    {
+     "label": "out_of_frame",
+     "frameWidth": 1280,
+     "frameHeight": 720,
+     "joints": [
+      [
+       0.4,
+       0.3,
+       -0.1,
+       0.95,
+       0.95
+      ],
+      [
+       0.5,
+       0.5,
+       -0.1,
+       0.95,
+       0.95
+      ],
+      [
+       1.05,
+       0.55,
+       -0.1,
+       0.95,
+       0.95
+      ]
+     ],
+     "expectedInteriorAngle": null,
+     "expectedPrimaryAngle": null,
+     "expectedReason": "OUT_OF_FRAME"
+    },
+    {
+     "label": "short_vector",
+     "frameWidth": 1280,
+     "frameHeight": 720,
+     "joints": [
+      [
+       0.4,
+       0.3,
+       -0.1,
+       0.95,
+       0.95
+      ],
+      [
+       0.5,
+       0.5,
+       -0.1,
+       0.95,
+       0.95
+      ],
+      [
+       0.505,
+       0.505,
+       -0.1,
+       0.95,
+       0.95
+      ]
+     ],
+     "expectedInteriorAngle": null,
+     "expectedPrimaryAngle": null,
+     "expectedReason": "SHORT_VECTOR"
+    },
+    {
+     "label": "no_pose",
+     "frameWidth": 1280,
+     "frameHeight": 720,
+     "joints": null,
+     "expectedInteriorAngle": null,
+     "expectedPrimaryAngle": null,
+     "expectedReason": "NO_POSE"
+    }
+   ]
+  },
+  {
+   "exerciseType": "LATERAL_ARM_RAISE",
+   "side": "RIGHT",
+   "primaryMetric": "SHOULDER_ELEVATION_PROXY_DEG",
+   "requiredLandmarks": [
+    24,
+    12,
+    14
+   ],
+   "minVisibility": 0.5,
+   "minPresence": 0.5,
+   "minVectorLengthRatio": 0.02,
+   "cases": [
+    {
+     "label": "random_0",
+     "frameWidth": 1280,
+     "frameHeight": 720,
+     "joints": [
+      [
+       0.243726,
+       0.58637,
+       -0.1,
+       0.592731,
+       0.95
+      ],
+      [
+       0.668141,
+       0.574864,
+       -0.1,
+       0.5682,
+       0.95
+      ],
+      [
+       0.114116,
+       0.881699,
+       -0.1,
+       0.714668,
+       0.95
+      ]
+     ],
+     "expectedInteriorAngle": 16.42964496494754,
+     "expectedPrimaryAngle": 16.42964496494754,
+     "expectedReason": "OK"
+    },
+    {
+     "label": "random_1",
+     "frameWidth": 720,
+     "frameHeight": 1280,
+     "joints": [
+      [
+       0.186195,
+       0.211219,
+       -0.1,
+       0.638129,
+       0.95
+      ],
+      [
+       0.865546,
+       0.701141,
+       -0.1,
+       0.867553,
+       0.95
+      ],
+      [
+       0.919123,
+       0.517262,
+       -0.1,
+       0.745084,
+       0.95
+      ]
+     ],
+     "expectedInteriorAngle": 47.2617290494897,
+     "expectedPrimaryAngle": 47.2617290494897,
+     "expectedReason": "OK"
+    },
+    {
+     "label": "random_2",
+     "frameWidth": 640,
+     "frameHeight": 480,
+     "joints": [
+      [
+       0.174951,
+       0.43802,
+       -0.1,
+       0.781784,
+       0.95
+      ],
+      [
+       0.400533,
+       0.947424,
+       -0.1,
+       0.773059,
+       0.95
+      ],
+      [
+       0.211037,
+       0.658196,
+       -0.1,
+       0.697434,
+       0.95
+      ]
+     ],
+     "expectedInteriorAngle": 10.579942161939458,
+     "expectedPrimaryAngle": 10.579942161939458,
+     "expectedReason": "OK"
+    },
+    {
+     "label": "random_3",
+     "frameWidth": 1920,
+     "frameHeight": 1080,
+     "joints": [
+      [
+       0.806059,
+       0.905894,
+       -0.1,
+       0.898026,
+       0.95
+      ],
+      [
+       0.482399,
+       0.802939,
+       -0.1,
+       0.620567,
+       0.95
+      ],
+      [
+       0.179449,
+       0.851154,
+       -0.1,
+       0.924904,
+       0.95
+      ]
+     ],
+     "expectedInteriorAngle": 164.7398281251289,
+     "expectedPrimaryAngle": 164.7398281251289,
+     "expectedReason": "OK"
+    },
+    {
+     "label": "random_4",
+     "frameWidth": 1280,
+     "frameHeight": 720,
+     "joints": [
+      [
+       0.835092,
+       0.283077,
+       -0.1,
+       0.754317,
+       0.95
+      ],
+      [
+       0.729495,
+       0.866481,
+       -0.1,
+       0.708609,
+       0.95
+      ],
+      [
+       0.506319,
+       0.44299,
+       -0.1,
+       0.921243,
+       0.95
+      ]
+     ],
+     "expectedInteriorAngle": 60.97042758343407,
+     "expectedPrimaryAngle": 60.97042758343407,
+     "expectedReason": "OK"
+    },
+    {
+     "label": "random_5",
+     "frameWidth": 720,
+     "frameHeight": 1280,
+     "joints": [
+      [
+       0.818701,
+       0.687048,
+       -0.1,
+       0.781088,
+       0.95
+      ],
+      [
+       0.787471,
+       0.500547,
+       -0.1,
+       0.665379,
+       0.95
+      ],
+      [
+       0.432831,
+       0.847036,
+       -0.1,
+       0.786581,
+       0.95
+      ]
+     ],
+     "expectedInteriorAngle": 35.3113553224913,
+     "expectedPrimaryAngle": 35.3113553224913,
+     "expectedReason": "OK"
+    },
+    {
+     "label": "random_6",
+     "frameWidth": 640,
+     "frameHeight": 480,
+     "joints": [
+      [
+       0.67548,
+       0.402104,
+       -0.1,
+       0.590298,
+       0.95
+      ],
+      [
+       0.568805,
+       0.797286,
+       -0.1,
+       0.853827,
+       0.95
+      ],
+      [
+       0.557562,
+       0.909958,
+       -0.1,
+       0.579468,
+       0.95
+      ]
+     ],
+     "expectedInteriorAngle": 167.7837761362345,
+     "expectedPrimaryAngle": 167.7837761362345,
+     "expectedReason": "OK"
+    },
+    {
+     "label": "random_7",
+     "frameWidth": 1920,
+     "frameHeight": 1080,
+     "joints": [
+      [
+       0.484388,
+       0.31127,
+       -0.1,
+       0.730079,
+       0.95
+      ],
+      [
+       0.930299,
+       0.827963,
+       -0.1,
+       0.615367,
+       0.95
+      ],
+      [
+       0.398272,
+       0.47351,
+       -0.1,
+       0.893509,
+       0.95
+      ]
+     ],
+     "expectedInteriorAngle": 12.552119262559263,
+     "expectedPrimaryAngle": 12.552119262559263,
+     "expectedReason": "OK"
+    },
+    {
+     "label": "near_straight",
+     "frameWidth": 1280,
+     "frameHeight": 720,
+     "joints": [
+      [
+       0.5,
+       0.2,
+       -0.1,
+       0.95,
+       0.95
+      ],
+      [
+       0.5,
+       0.5,
+       -0.1,
+       0.95,
+       0.95
+      ],
+      [
+       0.500001,
+       0.8,
+       -0.1,
+       0.95,
+       0.95
+      ]
+     ],
+     "expectedInteriorAngle": 179.99966046945474,
+     "expectedPrimaryAngle": 179.99966046945474,
+     "expectedReason": "OK"
+    },
+    {
+     "label": "near_folded",
+     "frameWidth": 1280,
+     "frameHeight": 720,
+     "joints": [
+      [
+       0.5,
+       0.2,
+       -0.1,
+       0.95,
+       0.95
+      ],
+      [
+       0.5,
+       0.5,
+       -0.1,
+       0.95,
+       0.95
+      ],
+      [
+       0.51,
+       0.21,
+       -0.1,
+       0.95,
+       0.95
+      ]
+     ],
+     "expectedInteriorAngle": 3.5079949757338245,
+     "expectedPrimaryAngle": 3.5079949757338245,
+     "expectedReason": "OK"
+    },
+    {
+     "label": "visibility_null",
+     "frameWidth": 1280,
+     "frameHeight": 720,
+     "joints": [
+      [
+       0.4,
+       0.3,
+       -0.1,
+       null,
+       null
+      ],
+      [
+       0.5,
+       0.5,
+       -0.1,
+       null,
+       null
+      ],
+      [
+       0.7,
+       0.55,
+       -0.1,
+       null,
+       null
+      ]
+     ],
+     "expectedInteriorAngle": 139.63826819386307,
+     "expectedPrimaryAngle": 139.63826819386307,
+     "expectedReason": "OK"
+    },
+    {
+     "label": "low_visibility",
+     "frameWidth": 1280,
+     "frameHeight": 720,
+     "joints": [
+      [
+       0.4,
+       0.3,
+       -0.1,
+       0.95,
+       0.95
+      ],
+      [
+       0.5,
+       0.5,
+       -0.1,
+       0.3,
+       0.95
+      ],
+      [
+       0.7,
+       0.55,
+       -0.1,
+       0.95,
+       0.95
+      ]
+     ],
+     "expectedInteriorAngle": null,
+     "expectedPrimaryAngle": null,
+     "expectedReason": "LOW_VISIBILITY"
+    },
+    {
+     "label": "out_of_frame",
+     "frameWidth": 1280,
+     "frameHeight": 720,
+     "joints": [
+      [
+       0.4,
+       0.3,
+       -0.1,
+       0.95,
+       0.95
+      ],
+      [
+       0.5,
+       0.5,
+       -0.1,
+       0.95,
+       0.95
+      ],
+      [
+       1.05,
+       0.55,
+       -0.1,
+       0.95,
+       0.95
+      ]
+     ],
+     "expectedInteriorAngle": null,
+     "expectedPrimaryAngle": null,
+     "expectedReason": "OUT_OF_FRAME"
+    },
+    {
+     "label": "short_vector",
+     "frameWidth": 1280,
+     "frameHeight": 720,
+     "joints": [
+      [
+       0.4,
+       0.3,
+       -0.1,
+       0.95,
+       0.95
+      ],
+      [
+       0.5,
+       0.5,
+       -0.1,
+       0.95,
+       0.95
+      ],
+      [
+       0.505,
+       0.505,
+       -0.1,
+       0.95,
+       0.95
+      ]
+     ],
+     "expectedInteriorAngle": null,
+     "expectedPrimaryAngle": null,
+     "expectedReason": "SHORT_VECTOR"
+    },
+    {
+     "label": "no_pose",
+     "frameWidth": 1280,
+     "frameHeight": 720,
+     "joints": null,
+     "expectedInteriorAngle": null,
+     "expectedPrimaryAngle": null,
+     "expectedReason": "NO_POSE"
+    }
+   ]
+  }
+ ]
+}

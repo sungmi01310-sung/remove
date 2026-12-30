@@ -209,6 +209,14 @@ jobs:
           path: apps/backend/test-results/posture-pipeline-timings.json
           if-no-files-found: ignore
           retention-days: 14
+      - name: 운동 동작 분석 파이프라인 측정 시간 (STEP 10)
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: exercise-pipeline-timings
+          path: apps/backend/test-results/exercise-pipeline-timings.json
+          if-no-files-found: ignore
+          retention-days: 14
       - name: AI 서버 로그 (실패 시)
         if: failure()
         run: tail -n 200 "$RUNNER_TEMP/ai-server.log" || true

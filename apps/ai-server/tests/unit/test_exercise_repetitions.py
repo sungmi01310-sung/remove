@@ -1,7 +1,7 @@
 """반복 인식 시나리오 01–14(합성 좌표 → 전체 엔진). 반복 기준은 DEMO_ENGINEERING_CONFIG(임상 기준 아님).
 
 각 시나리오는 기대 반복 수·상태를 수학적으로 정할 수 있게 설계했다.
-실제 MediaPipe 좌표 검증은 별도(test_real_pose_motion).
+실제 MediaPipe 좌표(정지 이미지) 검증은 별도(tests/integration/test_exercise_real_static_landmarks.py).
 """
 
 from __future__ import annotations

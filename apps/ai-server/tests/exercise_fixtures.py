@@ -2,7 +2,8 @@
 
 - 관절 각도 θ(t)를 먼저 정하고, 세 관절 좌표를 Cartesian 픽셀(X 오른쪽 +, Y 위쪽 +)로 배치해
   STEP 08 배치 형식(정규화 x = X/W, y = −Y/H)으로 만든다.
-- 실제 MediaPipe 출력이 아니다(합성 데이터). 실제 좌표 검증은 test_real_pose_motion.py에서 따로 한다.
+- 실제 MediaPipe 출력이 아니다(합성 데이터).
+  실제 좌표(정지 이미지) 검증: tests/integration/test_exercise_real_static_landmarks.py
 """
 
 from __future__ import annotations

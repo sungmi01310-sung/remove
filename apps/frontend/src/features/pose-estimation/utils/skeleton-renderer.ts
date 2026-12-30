@@ -8,6 +8,7 @@ import { POSE_QUALITY_CONFIG } from "../constants/pose-config";
 import { computeDisplayRect, toCanvasPoint, type ObjectFit } from "./coordinate-transform";
 
 const PRIMARY = "#1664e8";
+const HIGHLIGHT = "#e8710a";
 
 export interface RenderOptions {
   videoWidth: number;
@@ -19,6 +20,8 @@ export interface RenderOptions {
   dpr: number;
   showSkeleton: boolean;
   showPoints: boolean;
+  /** STEP 10: 측정에 쓰는 관절(예: 어깨·팔꿈치·손목) — 측정 부위 표시일 뿐 판정 아님 */
+  highlight?: readonly number[];
 }
 
 export function renderSkeleton(ctx: CanvasRenderingContext2D, landmarks: PoseLandmarkTuple[] | null, o: RenderOptions): void {
@@ -52,6 +55,27 @@ export function renderSkeleton(ctx: CanvasRenderingContext2D, landmarks: PoseLan
       ctx.fill();
       ctx.lineWidth = 2 * o.dpr;
       ctx.strokeStyle = good ? PRIMARY : "rgba(22,100,232,0.35)";
+      ctx.stroke();
+    }
+  }
+  // 측정 관절 강조: 세 관절(A-B-C)을 잇는 두 선분 + 큰 점(주황). 가시성이 낮으면 강조하지 않는다
+  const hl = o.highlight;
+  if (hl && hl.length === 3 && hl.every((i) => i < pts.length && vis(i))) {
+    ctx.lineWidth = 5 * o.dpr;
+    ctx.lineCap = "round";
+    ctx.strokeStyle = HIGHLIGHT;
+    ctx.beginPath();
+    ctx.moveTo(pts[hl[0]!]!.x, pts[hl[0]!]!.y);
+    ctx.lineTo(pts[hl[1]!]!.x, pts[hl[1]!]!.y);
+    ctx.lineTo(pts[hl[2]!]!.x, pts[hl[2]!]!.y);
+    ctx.stroke();
+    for (const i of hl) {
+      ctx.beginPath();
+      ctx.arc(pts[i]!.x, pts[i]!.y, 7 * o.dpr, 0, Math.PI * 2);
+      ctx.fillStyle = "#ffffff";
+      ctx.fill();
+      ctx.lineWidth = 3 * o.dpr;
+      ctx.strokeStyle = HIGHLIGHT;
       ctx.stroke();
     }
   }

@@ -57,7 +57,7 @@ type VideoWithRvfc = HTMLVideoElement & {
 export function usePoseEstimation(
   videoRef: RefObject<HTMLVideoElement | null>,
   canvasRef: RefObject<HTMLCanvasElement | null>,
-  opts: { mirrored: boolean; fit: ObjectFit; showSkeleton: boolean; showPoints: boolean; smoothing: number; onFrame?: (f: PoseFrameRecord) => void },
+  opts: { mirrored: boolean; fit: ObjectFit; showSkeleton: boolean; showPoints: boolean; highlight?: readonly number[]; smoothing: number; onFrame?: (f: PoseFrameRecord) => void },
 ) {
   const [modelState, setModelState] = useState<ModelState>("NOT_LOADED");
   const [engineInfo, setEngineInfo] = useState<PoseEngineInfo | null>(null);
@@ -206,7 +206,7 @@ export function usePoseEstimation(
         }
         const ctx = c.getContext("2d");
         if (ctx) {
-          renderSkeleton(ctx, displayRef.current, { videoWidth: v.videoWidth, videoHeight: v.videoHeight, boxWidth: boxW, boxHeight: boxH, fit: o.fit, mirrored: o.mirrored, dpr, showSkeleton: o.showSkeleton, showPoints: o.showPoints });
+          renderSkeleton(ctx, displayRef.current, { videoWidth: v.videoWidth, videoHeight: v.videoHeight, boxWidth: boxW, boxHeight: boxH, fit: o.fit, mirrored: o.mirrored, dpr, showSkeleton: o.showSkeleton, showPoints: o.showPoints, highlight: o.highlight });
           p.renderTimes.push(performance.now());
         }
       }

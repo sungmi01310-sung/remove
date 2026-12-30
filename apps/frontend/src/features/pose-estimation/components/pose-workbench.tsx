@@ -45,6 +45,8 @@ export interface RecordingSlotContext {
   engine: ReturnType<typeof usePoseEstimation>["engineInfo"];
   capture: { width: number; height: number; frameRate: number | null; mirrored: boolean } | null;
   stopAll: () => void;
+  /** 초당 4회 갱신되는 최신 추론 프레임(STEP 10 실시간 각도 미리보기용 — 화면 표시 전용) */
+  live: LiveFrame | null;
 }
 
 /** 기록 패널 렌더러(컨텍스트를 JSX props로 전달 — 렌더 중 Ref 값을 읽지 않음) */
@@ -65,9 +67,11 @@ export interface PoseWorkbenchProps {
   canStartCamera: boolean;
   blockedReason?: string;
   showInspectorDefault?: boolean;
+  /** STEP 10: Skeleton에서 강조할 측정 관절 3개(A-B-C) */
+  highlightJoints?: readonly number[];
 }
 
-export function PoseWorkbench({ recordingSlot, canStartCamera, blockedReason, showInspectorDefault = false, lockModel = false, forceMainThread = false, preferGpu = true, initialVariant }: PoseWorkbenchProps) {
+export function PoseWorkbench({ recordingSlot, canStartCamera, blockedReason, showInspectorDefault = false, lockModel = false, forceMainThread = false, preferGpu = true, initialVariant, highlightJoints }: PoseWorkbenchProps) {
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const frameCbRef = useRef<((f: PoseFrameRecord) => void) | null>(null);
@@ -93,6 +97,7 @@ export function PoseWorkbench({ recordingSlot, canStartCamera, blockedReason, sh
     fit: "contain",
     showSkeleton,
     showPoints,
+    highlight: highlightJoints,
     smoothing: 0.6,
     onFrame: (f) => frameCbRef.current?.(f),
   });
@@ -282,6 +287,7 @@ export function PoseWorkbench({ recordingSlot, canStartCamera, blockedReason, sh
             engine: info,
             capture,
             stopAll,
+            live,
               }}
             />
           ) : null}

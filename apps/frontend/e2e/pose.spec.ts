@@ -234,6 +234,83 @@ test.describe("STEP 08 실시간 Pose (실제 모델 · 가짜 카메라)", () =
     await shot(page, "step09-12-patient-published-result");
   });
 
+  test("09 운동 동작 분석: 운동·측면 선택 → 측정 관절 강조·임시 각도 → 기록 → 실제 Python 분석 → 그래프·반복 목록 → 검토·공개 → 환자 조회", async ({ page, browser }) => {
+    test.skip(process.env.E2E_POSTURE_PIPELINE !== "1", "BLOCKED(로컬): Redis·FastAPI·Worker·S3 저장소 필요 — CI pose-e2e 잡에서 실행");
+    test.setTimeout(240_000);
+    // 가짜 카메라 입력은 '정지 이미지'(공식 테스트 이미지)다 → 실제 반복 동작이 없으므로 반복 수는 0회 또는 판정 불가여야 한다.
+    // (정지 이미지를 움직임으로 꾸미지 않는다. 반복 인식 정확도는 합성 좌표 테스트·파이프라인 E2E 05에서 검증)
+    await login(page, "patient03.demo@example.test");
+    await setConsents(page, ["CAMERA", "AI_PROCESSING", "LANDMARK_DATA_STORAGE"]);
+    const me = await (await apiCall(page, "GET", "/patients/me")).json();
+    const patientId = me.data.id as string;
+    const tc = await browser.newContext();
+    const tp = await tc.newPage();
+    await login(tp, "therapist.demo@example.test");
+    const catalog = (await (await apiCall(tp, "GET", "/exercise-analysis/catalog")).json()).data as Array<{ exerciseTemplateId: string; exerciseType: string }>;
+    const lateral = catalog.find((c) => c.exerciseType === "LATERAL_ARM_RAISE");
+    expect(lateral, "Seed의 데모 운동 분석 정의(옆으로 팔 들기)").toBeTruthy();
+    await tp.goto(`/therapist/patients/${patientId}/analysis/exercise`);
+    await tp.getByTestId("exercise-select").selectOption(lateral!.exerciseTemplateId);
+    await tp.getByTestId("exercise-side").selectOption("LEFT");
+    await expect(tp.getByTestId("exercise-view")).toHaveValue("FRONT"); // 정의가 허용한 유일한 촬영 방향
+    await expect(tp.getByTestId("exercise-metric-info")).toContainText("23–11–13");
+    await startCameraAndTrack(tp);
+    // 임시 각도 미리보기: 값 또는 측정 불가 사유(둘 중 하나) — 「임시」 표시
+    const live = tp.getByTestId("exercise-live-angle");
+    await expect(live).toContainText("임시");
+    await expect(live).not.toHaveAttribute("data-reason", "NO_FRAME", { timeout: 10_000 });
+    await shot(tp, "step10-01-exercise-capture-live-angle");
+    await tp.getByTestId("rec-start").click();
+    await expect(tp.getByTestId("pose-recording")).toHaveAttribute("data-state", "RECORDING");
+    await tp.waitForTimeout(8500);
+    await tp.getByTestId("rec-finish").click();
+    await expect(tp.getByTestId("rec-completed")).toBeVisible({ timeout: 60_000 });
+    const sessions = (await (await apiCall(tp, "GET", `/patients/${patientId}/pose-sessions`)).json()).data as Array<{ exerciseTemplateId: string | null; analyzedBodySide: string | null; captureView: string }>;
+    expect(sessions[0]).toMatchObject({ exerciseTemplateId: lateral!.exerciseTemplateId, analyzedBodySide: "LEFT", captureView: "FRONT" });
+    // 분석 요청 → 폴링 → 결과
+    await tp.getByTestId("request-exercise-analysis").first().click();
+    await expect(tp.getByTestId("exercise-request").first()).toContainText("완료", { timeout: 90_000 });
+    const detail = tp.getByTestId("exercise-result-detail");
+    await expect(detail).toBeVisible({ timeout: 30_000 });
+    await expect(tp.getByTestId("exercise-rep-count")).toHaveText(/^(0회|판정 불가)$/);
+    await expect(detail).toContainText("서버 기하 계산");
+    await expect(tp.getByTestId("exercise-limitations")).toContainText("각도계 측정값이 아님");
+    await expect(tp.getByTestId("exercise-results")).not.toContainText(/점수|정상 범위|비정상|회복률|처방/);
+    await shot(tp, "step10-02-exercise-analysis-result");
+    // 검토 → 공개
+    await tp.getByTestId("exercise-review-approve").click();
+    await expect(detail).toContainText("검토 완료");
+    await tp.getByTestId("exercise-publish").click();
+    await expect(tp.getByTestId("exercise-publish")).toHaveText("공개됨");
+    await shot(tp, "step10-03-exercise-therapist-review");
+    await tc.close();
+    // 환자: 공개된 결과 조회(검토 기능 없음)
+    await page.goto("/patient/analysis/exercise");
+    await expect(page.getByTestId("exercise-result-detail")).toBeVisible({ timeout: 30_000 });
+    await expect(page.getByTestId("exercise-review")).toHaveCount(0);
+    await shot(page, "step10-04-patient-published-exercise-result");
+  });
+
+  test("09a 운동 촬영 화면(환자): 서버 카탈로그 운동 선택 → 측정 관절 강조 → 실제 모델 좌표로 임시 각도 표시(기록 동의 없으면 미리보기만)", async ({ page }) => {
+    await login(page, "patient03.demo@example.test");
+    await setConsents(page, ["CAMERA", "AI_PROCESSING"]);
+    await page.goto("/patient/analysis/exercise");
+    const res = await apiCall(page, "GET", "/exercise-analysis/catalog");
+    expect(res.status(), await res.text()).toBe(200);
+    const catalog = (await res.json()).data as Array<{ exerciseTemplateId: string; exerciseType: string }>;
+    const lateral = catalog.find((c) => c.exerciseType === "LATERAL_ARM_RAISE")!;
+    await page.getByTestId("exercise-select").selectOption(lateral.exerciseTemplateId);
+    await page.getByTestId("exercise-side").selectOption("LEFT");
+    await expect(page.getByTestId("exercise-view")).toHaveValue("FRONT");
+    // 좌표 저장 동의(C)가 없으면 기록 버튼은 비활성 — 미리보기만
+    await startCameraAndTrack(page);
+    const live = page.getByTestId("exercise-live-angle");
+    await expect(live).toHaveAttribute("data-reason", "OK", { timeout: 10_000 });
+    await expect(page.getByTestId("live-angle-value")).toHaveText(/^\d+°$/);
+    await expect(page.getByTestId("rec-start")).toBeDisabled();
+    await shot(page, "step10-00-exercise-live-angle-patient");
+  });
+
   test("07 치료사: 환자 동의는 읽기 전용 · ADMIN은 좌표 기록 API에 접근할 수 없다", async ({ page, browser }) => {
     // 환자 ID 확인(앞 시나리오가 동의를 바꾼 patient01과 분리 — E2E는 서버 시각이 고정돼 같은 시각의 동의 이력이 생기지 않게 한다)
     await login(page, "patient03.demo@example.test");

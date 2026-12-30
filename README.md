@@ -12,7 +12,7 @@
 
 | 항목 | 상태 |
 |---|---|
-| 진행 단계 | **STEP 09 — 자세 측정 알고리즘(좌표 기반 기하·강건 통계)** (STEP 01~08 완료: 기획·개발 환경·DB·UI·인증·환자 CRM·비동기 AI 파이프라인·실시간 Pose 추정) |
+| 진행 단계 | **STEP 10 — 관절 각도·재활 운동 동작 분석(반복 인식·DTW)** (STEP 01~09 완료: 기획·개발 환경·DB·UI·인증·환자 CRM·비동기 AI 파이프라인·실시간 Pose 추정·자세 측정) |
 | 구현 코드 | 개발 환경 + DB(Prisma 46 모델·마이그레이션 4개·Seed) + 프론트엔드 UI + 실제 인증(STEP 05) + **실제 환자 관리·재활: 환자 CRM·등록 초대·담당 배정, 치료사 평가·목표, 재활 프로그램(상태 전환·버전·낙관적 잠금)·템플릿, 운동 라이브러리(콘텐츠 버전), 날짜 단위 일정, 수동 운동 기록(멱등)·자기보고·피드백, 운동 이행률·대시보드, 동의 관리, AI 연동 계약.** + **STEP 07 비동기 AI 파이프라인: FastAPI 내부 API(내부 서비스 인증·엔진 레지스트리·동시 실행 제한·지표), Transactional Outbox → Redis/BullMQ → 독립 Worker → FastAPI → PostgreSQL, Idempotency·재시도·timeout·취소·fencing·장애 복구, S3 호환 파일 업로드 검증·서버 경유 다운로드, 작업 상태 폴링 화면.** 실행 엔진은 개발용 PIPELINE_CHECK(NumPy 수치 연산)뿐이며 실제 AI 모델 추론·상담 기록은 미구현(시연 데이터) |
 | 배포 | 없음 |
 | AI 성능 수치 | **아직 측정하지 않음** — 모든 수치는 실제 실험 후 [docs/09-ai-evaluation.md](docs/09-ai-evaluation.md)에 기록 |
@@ -138,6 +138,7 @@ flowchart TB
 | PLATFORM | 비동기 AI 파이프라인(Queue·Worker·Outbox·Object Storage) | MVP 기반 | ✅ (STEP 07, PIPELINE_CHECK로 전 구간 검증) |
 | CORE AI | 실시간 자세 추정·관절 좌표 추출(MediaPipe Pose Landmarker) | MVP | ✅ (STEP 08, 브라우저 실제 모델 추론·좌표 기록) |
 | CORE AI | 자세 측정(정면·측면 기하 Metric 11종, 강건 통계, 품질, 검토·공개·비교) | MVP | ✅ (STEP 09, 서버 Python 분석 — 진단·점수 없음) |
+| CORE AI | 관절 각도·운동 동작 분석(팔꿈치·무릎·팔 옆으로 들기: 각도 시계열·평활·각속도·상태 머신 반복 인식·DTW 기준 비교) | MVP | ✅ (STEP 10, 서버 Python 분석 — 점수·처방 없음, 실제 동작 영상 검증은 미수행) |
 
 > 🖥 표시는 STEP 04에서 **화면과 상호작용만** 가상 데이터로 구현했다는 뜻이다. AI 추론·저장·인증은 연결되지 않았다. 화면별 상태: [docs/18](docs/18-ui-screen-specification.md).
 
@@ -340,6 +341,20 @@ python apps/ai-server/scripts/benchmark_posture.py           # 단계별 실측(
 - 영상 투영 기반 기하 측정값이며 질환 진단·정상 판정·점수·처방이 아니다. 측정할 수 없는 항목은 0이 아니라 '측정 불가'.
 - 문서: [54 아키텍처](docs/54-posture-analysis-architecture.md) · [55 좌표계](docs/55-posture-coordinate-system.md) · [56 알고리즘](docs/56-posture-metric-algorithms.md) · [57 품질·통계](docs/57-posture-quality-and-robust-statistics.md) · [58 촬영 프로토콜](docs/58-posture-capture-protocol.md) · [59 API](docs/59-posture-analysis-api.md) · [60 검토·비교](docs/60-posture-review-and-comparison.md) · [61 검증](docs/61-posture-algorithm-validation.md) · [62 벤치마크](docs/62-posture-performance-benchmark.md) · [63 결과](docs/63-step09-development-result.md)
 
+### 운동 동작 분석 (STEP 10)
+
+```powershell
+yarn workspace @remove/backend test:pose                     # MOTION_ANALYSIS 작업·결과·정의·기준·검토·공개·비교(실제 PostgreSQL)
+yarn workspace @remove/backend test:pipeline                 # 실제 Redis·FastAPI·RustFS E2E(운동 분석 05 포함, PIPELINE_* 환경변수)
+cd apps/ai-server; python -m pytest tests                    # 각도·시계열·상태 머신·DTW·시나리오·TS/Python parity
+python apps/ai-server/scripts/evaluate_smoothing.py          # 평활 방법 MAE/RMSE 비교(고정 seed)
+python apps/ai-server/scripts/benchmark_exercise.py          # 100/300/1000/6000프레임·DTW 실측
+```
+
+- 환자 `/patient/analysis/exercise`, 치료사 `/therapist/patients/[id]/analysis/exercise`: 운동·측정 쪽·촬영 방향 선택(서버 카탈로그) → 측정 관절 강조·임시 각도 미리보기 → 좌표 기록 → 치료사 `동작 분석 요청` → FastAPI `exercise-motion-analysis` → 그래프 A~F·반복 목록·기준 동작 DTW 비교 → 검토·공개 → 이전 결과 비교.
+- 영상 평면 2D 각도(PROJECTED_2D_ANGLE)이며 각도계 측정·정상 판정·점수·처방이 아니다. 반복 인식 기준은 엔지니어링 설정. 운동 수행 기록·재활 계획을 자동으로 바꾸지 않는다.
+- 문서: [64 개요](docs/64-exercise-motion-analysis-overview.md) · [65 아키텍처](docs/65-exercise-analysis-architecture.md) · [66 관절 각도](docs/66-joint-angle-algorithm.md) · [67 시계열](docs/67-motion-time-series-processing.md) · [68 상태 머신](docs/68-repetition-state-machine.md) · [69 기준 동작·DTW](docs/69-reference-motion-and-dtw.md) · [70 API](docs/70-exercise-analysis-api.md) · [71 검증](docs/71-exercise-algorithm-evaluation.md) · [72 벤치마크](docs/72-exercise-performance-benchmark.md) · [73 결과](docs/73-step10-development-result.md)
+
 ### 프론트엔드 (STEP 04)
 
 - 구조·상태 관리·Demo Repository: [docs/17](docs/17-frontend-architecture.md) · 화면 목록·구현 상태: [docs/18](docs/18-ui-screen-specification.md) · 이미지 자산: [docs/19](docs/19-image-assets.md) · 검증 결과·스크린샷: [docs/20](docs/20-frontend-verification.md)
@@ -402,6 +417,8 @@ python apps/ai-server/scripts/benchmark_posture.py           # 단계별 실측(
 | 53 | [STEP 08 결과](docs/53-step08-development-result.md) | 최종 보고(17개 항목) |
 | 54~62 | [아키텍처](docs/54-posture-analysis-architecture.md) · [좌표계](docs/55-posture-coordinate-system.md) · [알고리즘](docs/56-posture-metric-algorithms.md) · [품질·통계](docs/57-posture-quality-and-robust-statistics.md) · [촬영 프로토콜](docs/58-posture-capture-protocol.md) · [API](docs/59-posture-analysis-api.md) · [검토·비교](docs/60-posture-review-and-comparison.md) · [검증](docs/61-posture-algorithm-validation.md) · [벤치마크](docs/62-posture-performance-benchmark.md) | STEP 09 자세 측정 |
 | 63 | [STEP 09 결과](docs/63-step09-development-result.md) | 최종 보고(20개 항목) |
+| 64~72 | [개요](docs/64-exercise-motion-analysis-overview.md) · [아키텍처](docs/65-exercise-analysis-architecture.md) · [관절 각도](docs/66-joint-angle-algorithm.md) · [시계열](docs/67-motion-time-series-processing.md) · [상태 머신](docs/68-repetition-state-machine.md) · [기준 동작·DTW](docs/69-reference-motion-and-dtw.md) · [API](docs/70-exercise-analysis-api.md) · [검증](docs/71-exercise-algorithm-evaluation.md) · [벤치마크](docs/72-exercise-performance-benchmark.md) | STEP 10 운동 동작 분석 |
+| 73 | [STEP 10 결과](docs/73-step10-development-result.md) | 최종 보고(28개 항목) |
 
 ---
 

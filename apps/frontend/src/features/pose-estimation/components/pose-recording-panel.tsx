@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
-import type { FacingDirection, PoseClientStats, PoseFrameRecord, PoseSessionView, PostureCaptureView } from "@remove/shared-types";
+import type { AnalyzedBodySide, ExerciseCaptureView, FacingDirection, PoseClientStats, PoseFrameRecord, PoseSessionView, PostureCaptureView } from "@remove/shared-types";
 import { Alert } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -58,8 +58,13 @@ export function PoseRecordingPanel({
   cameraAllowed,
   onActiveChange,
   onSessionDone,
+  exerciseMode = false,
+  exercise,
 }: {
   ctx: RecordingSlotContext;
+  /** STEP 10 운동 촬영 모드: 운동·측면·촬영 방향을 선택해야 기록할 수 있다(세션에 저장 → 서버가 분석 정의 결정) */
+  exerciseMode?: boolean;
+  exercise?: { exerciseTemplateId: string; analyzedBodySide: AnalyzedBodySide; captureView: ExerciseCaptureView } | null;
   /** 치료사가 담당 환자를 기록할 때 */
   patientId?: string;
   /** 좌표 저장 동의(C) */
@@ -77,6 +82,8 @@ export function PoseRecordingPanel({
   // STEP 09 촬영 프로토콜(사용자 선택 — 서버가 FRONT/SIDE를 가정하지 않음)
   const [captureView, setCaptureView] = useState<PostureCaptureView>("UNKNOWN");
   const [facing, setFacing] = useState<FacingDirection>("UNKNOWN");
+  // 운동 촬영 모드에서는 운동 선택에 따른 촬영 방향을 쓴다(사용자가 고른 운동·측면 조합)
+  const effectiveView: PostureCaptureView = exerciseMode ? (exercise?.captureView ?? "UNKNOWN") : captureView;
   const collectorRef = useRef<LandmarkCollector | null>(null);
   const uploaderRef = useRef<LandmarkUploader | null>(null);
   const sessionIdRef = useRef<string | null>(null);
@@ -214,8 +221,9 @@ export function PoseRecordingPanel({
         },
         capture,
         recordingFps: POSE_RECORDING_CONFIG.recordingFps,
-        captureView,
-        facingDirection: captureView === "LEFT_SIDE" || captureView === "RIGHT_SIDE" ? facing : "UNKNOWN",
+        captureView: effectiveView,
+        facingDirection: effectiveView === "LEFT_SIDE" || effectiveView === "RIGHT_SIDE" ? facing : "UNKNOWN",
+        ...(exerciseMode && exercise ? { exerciseTemplateId: exercise.exerciseTemplateId, analyzedBodySide: exercise.analyzedBodySide } : {}),
       });
       if (stateRef.current !== "STARTING") {
         // 시작 요청 중 취소·이탈
@@ -280,7 +288,7 @@ export function PoseRecordingPanel({
       setError(errorText((e as { code?: string }).code));
       setRec("IDLE");
     }
-  }, [captureView, facing, finish, patientId, refreshStats, setRec, teardown]);
+  }, [effectiveView, exercise, exerciseMode, facing, finish, patientId, refreshStats, setRec, teardown]);
 
   const cancel = useCallback(async () => {
     const id = sessionIdRef.current;
@@ -355,7 +363,7 @@ export function PoseRecordingPanel({
   );
 
   const active = state === "STARTING" || state === "RECORDING" || state === "FINISHING";
-  const ready = ctx.cameraLive && ctx.modelReady && Boolean(ctx.engine);
+  const ready = ctx.cameraLive && ctx.modelReady && Boolean(ctx.engine) && (!exerciseMode || Boolean(exercise));
   return (
     <Panel title="좌표 기록" description="관절 좌표(숫자)만 서버에 저장합니다. 영상은 저장하지 않습니다.">
       <div className="flex flex-col gap-3" data-testid="pose-recording" data-state={state}>
@@ -363,6 +371,7 @@ export function PoseRecordingPanel({
         {error ? <Alert tone="danger" title={error} /> : null}
         {warning ? <Alert tone="warning" title={warning} /> : null}
         <div className="grid gap-2 sm:grid-cols-2">
+          {exerciseMode ? null : (
           <label className="flex flex-col gap-1 text-[13px] font-semibold text-ink-2">
             촬영 방향(자세 분석 기준)
             <Select
@@ -378,7 +387,8 @@ export function PoseRecordingPanel({
               ]}
             />
           </label>
-          {captureView === "LEFT_SIDE" || captureView === "RIGHT_SIDE" ? (
+          )}
+          {effectiveView === "LEFT_SIDE" || effectiveView === "RIGHT_SIDE" ? (
             <label className="flex flex-col gap-1 text-[13px] font-semibold text-ink-2">
               대상자가 바라보는 방향(원본 영상 기준)
               <Select
@@ -444,7 +454,7 @@ export function PoseRecordingPanel({
             </Button>
           )}
         </div>
-        {!ready && !active ? <p className="text-[12px] text-ink-3">카메라를 켜고 모델이 준비되면 기록할 수 있습니다.</p> : null}
+        {!ready && !active ? <p className="text-[12px] text-ink-3">{exerciseMode && !exercise ? "운동·측정 측면·촬영 방향을 먼저 선택하세요." : "카메라를 켜고 모델이 준비되면 기록할 수 있습니다."}</p> : null}
       </div>
     </Panel>
   );

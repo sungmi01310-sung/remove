@@ -59,6 +59,7 @@ export function PatientDetailReal({ patientId }: { patientId: string }) {
               <div className="flex flex-wrap items-center gap-2">
                 <StatusPill entry={PATIENT_STATUS[p.status]} />
                 <ButtonLink href={`/therapist/patients/${p.patientId}/analysis/pose`} size="sm" variant="secondary" data-testid="pose-capture-link">실시간 자세 인식</ButtonLink>
+                <ButtonLink href={`/therapist/patients/${p.patientId}/analysis/exercise`} size="sm" variant="secondary" data-testid="exercise-capture-link">운동 동작 분석</ButtonLink>
                 <ButtonLink href={`/therapist/patients/${p.patientId}/plans/new`} size="sm" data-testid="create-plan-link">프로그램 생성</ButtonLink>
               </div>
             </div>

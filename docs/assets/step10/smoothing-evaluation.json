@@ -1,0 +1,449 @@
+{
+ "description": "합성 반복 신호(10°→120°, 5회) + 고정 seed 잡음. 참값 대비 MAE/RMSE(°). 실제 사람 동작 아님.",
+ "seed": 20270110,
+ "smoothingConfig": {
+  "method": "SAVITZKY_GOLAY",
+  "windowMs": 300,
+  "polyOrder": 2,
+  "resampleIntervalMs": 33,
+  "medianWindow": 5,
+  "emaTauMs": 120,
+  "fallback": "MEDIAN"
+ },
+ "results": [
+  {
+   "timing": "30fps_uniform",
+   "noise": "none",
+   "frames": 494,
+   "methods": {
+    "RAW": {
+     "mae": 0.0,
+     "rmse": 0.0
+    },
+    "MEDIAN": {
+     "mae": 0.0,
+     "rmse": 0.0
+    },
+    "EMA": {
+     "mae": 6.8828,
+     "rmse": 9.396
+    },
+    "SAVITZKY_GOLAY": {
+     "mae": 0.0624,
+     "rmse": 0.1046
+    }
+   }
+  },
+  {
+   "timing": "30fps_uniform",
+   "noise": "gaussian_2deg",
+   "frames": 494,
+   "methods": {
+    "RAW": {
+     "mae": 1.5611,
+     "rmse": 1.9408
+    },
+    "MEDIAN": {
+     "mae": 1.1391,
+     "rmse": 1.439
+    },
+    "EMA": {
+     "mae": 7.1863,
+     "rmse": 9.6103
+    },
+    "SAVITZKY_GOLAY": {
+     "mae": 0.7815,
+     "rmse": 0.9565
+    }
+   }
+  },
+  {
+   "timing": "30fps_uniform",
+   "noise": "gaussian_5deg",
+   "frames": 494,
+   "methods": {
+    "RAW": {
+     "mae": 3.6846,
+     "rmse": 4.5726
+    },
+    "MEDIAN": {
+     "mae": 2.3063,
+     "rmse": 2.8979
+    },
+    "EMA": {
+     "mae": 7.4334,
+     "rmse": 9.7053
+    },
+    "SAVITZKY_GOLAY": {
+     "mae": 1.6993,
+     "rmse": 2.1394
+    }
+   }
+  },
+  {
+   "timing": "30fps_uniform",
+   "noise": "spike_5pct_25deg",
+   "frames": 494,
+   "methods": {
+    "RAW": {
+     "mae": 1.2146,
+     "rmse": 5.5104
+    },
+    "MEDIAN": {
+     "mae": 0.3326,
+     "rmse": 1.2507
+    },
+    "EMA": {
+     "mae": 7.4719,
+     "rmse": 9.9185
+    },
+    "SAVITZKY_GOLAY": {
+     "mae": 1.4818,
+     "rmse": 2.8106
+    }
+   }
+  },
+  {
+   "timing": "15fps_uniform",
+   "noise": "none",
+   "frames": 247,
+   "methods": {
+    "RAW": {
+     "mae": 0.0,
+     "rmse": 0.0
+    },
+    "MEDIAN": {
+     "mae": 0.0,
+     "rmse": 0.0
+    },
+    "EMA": {
+     "mae": 5.9243,
+     "rmse": 8.0954
+    },
+    "SAVITZKY_GOLAY": {
+     "mae": 0.1235,
+     "rmse": 0.206
+    }
+   }
+  },
+  {
+   "timing": "15fps_uniform",
+   "noise": "gaussian_2deg",
+   "frames": 247,
+   "methods": {
+    "RAW": {
+     "mae": 1.5698,
+     "rmse": 1.9285
+    },
+    "MEDIAN": {
+     "mae": 1.2768,
+     "rmse": 1.5904
+    },
+    "EMA": {
+     "mae": 6.1734,
+     "rmse": 8.2304
+    },
+    "SAVITZKY_GOLAY": {
+     "mae": 1.017,
+     "rmse": 1.2618
+    }
+   }
+  },
+  {
+   "timing": "15fps_uniform",
+   "noise": "gaussian_5deg",
+   "frames": 247,
+   "methods": {
+    "RAW": {
+     "mae": 3.8811,
+     "rmse": 4.8826
+    },
+    "MEDIAN": {
+     "mae": 2.8927,
+     "rmse": 3.736
+    },
+    "EMA": {
+     "mae": 6.7734,
+     "rmse": 8.9059
+    },
+    "SAVITZKY_GOLAY": {
+     "mae": 2.4767,
+     "rmse": 3.1587
+    }
+   }
+  },
+  {
+   "timing": "15fps_uniform",
+   "noise": "spike_5pct_25deg",
+   "frames": 247,
+   "methods": {
+    "RAW": {
+     "mae": 1.2146,
+     "rmse": 5.5104
+    },
+    "MEDIAN": {
+     "mae": 0.6099,
+     "rmse": 2.2651
+    },
+    "EMA": {
+     "mae": 6.1537,
+     "rmse": 8.3739
+    },
+    "SAVITZKY_GOLAY": {
+     "mae": 1.3568,
+     "rmse": 3.4343
+    }
+   }
+  },
+  {
+   "timing": "30fps_irregular",
+   "noise": "none",
+   "frames": 494,
+   "methods": {
+    "RAW": {
+     "mae": 0.0,
+     "rmse": 0.0
+    },
+    "MEDIAN": {
+     "mae": 0.0,
+     "rmse": 0.0
+    },
+    "EMA": {
+     "mae": 6.8031,
+     "rmse": 9.2624
+    },
+    "SAVITZKY_GOLAY": {
+     "mae": 0.0608,
+     "rmse": 0.0858
+    }
+   }
+  },
+  {
+   "timing": "30fps_irregular",
+   "noise": "gaussian_2deg",
+   "frames": 494,
+   "methods": {
+    "RAW": {
+     "mae": 1.477,
+     "rmse": 1.8312
+    },
+    "MEDIAN": {
+     "mae": 1.0693,
+     "rmse": 1.383
+    },
+    "EMA": {
+     "mae": 6.9414,
+     "rmse": 9.3528
+    },
+    "SAVITZKY_GOLAY": {
+     "mae": 0.6722,
+     "rmse": 0.863
+    }
+   }
+  },
+  {
+   "timing": "30fps_irregular",
+   "noise": "gaussian_5deg",
+   "frames": 494,
+   "methods": {
+    "RAW": {
+     "mae": 3.9159,
+     "rmse": 5.0197
+    },
+    "MEDIAN": {
+     "mae": 2.2986,
+     "rmse": 3.1115
+    },
+    "EMA": {
+     "mae": 7.1907,
+     "rmse": 9.4079
+    },
+    "SAVITZKY_GOLAY": {
+     "mae": 1.8789,
+     "rmse": 2.3908
+    }
+   }
+  },
+  {
+   "timing": "30fps_irregular",
+   "noise": "spike_5pct_25deg",
+   "frames": 494,
+   "methods": {
+    "RAW": {
+     "mae": 1.2146,
+     "rmse": 5.5104
+    },
+    "MEDIAN": {
+     "mae": 0.277,
+     "rmse": 1.2605
+    },
+    "EMA": {
+     "mae": 7.4028,
+     "rmse": 9.6275
+    },
+    "SAVITZKY_GOLAY": {
+     "mae": 1.2691,
+     "rmse": 2.5453
+    }
+   }
+  }
+ ],
+ "nonImprovements": [
+  {
+   "timing": "30fps_uniform",
+   "noise": "gaussian_2deg",
+   "method": "EMA",
+   "method_metrics": {
+    "mae": 7.1863,
+    "rmse": 9.6103
+   },
+   "raw_metrics": {
+    "mae": 1.5611,
+    "rmse": 1.9408
+   }
+  },
+  {
+   "timing": "30fps_uniform",
+   "noise": "gaussian_5deg",
+   "method": "EMA",
+   "method_metrics": {
+    "mae": 7.4334,
+    "rmse": 9.7053
+   },
+   "raw_metrics": {
+    "mae": 3.6846,
+    "rmse": 4.5726
+   }
+  },
+  {
+   "timing": "30fps_uniform",
+   "noise": "spike_5pct_25deg",
+   "method": "EMA",
+   "method_metrics": {
+    "mae": 7.4719,
+    "rmse": 9.9185
+   },
+   "raw_metrics": {
+    "mae": 1.2146,
+    "rmse": 5.5104
+   }
+  },
+  {
+   "timing": "30fps_uniform",
+   "noise": "spike_5pct_25deg",
+   "method": "SAVITZKY_GOLAY",
+   "method_metrics": {
+    "mae": 1.4818,
+    "rmse": 2.8106
+   },
+   "raw_metrics": {
+    "mae": 1.2146,
+    "rmse": 5.5104
+   }
+  },
+  {
+   "timing": "15fps_uniform",
+   "noise": "gaussian_2deg",
+   "method": "EMA",
+   "method_metrics": {
+    "mae": 6.1734,
+    "rmse": 8.2304
+   },
+   "raw_metrics": {
+    "mae": 1.5698,
+    "rmse": 1.9285
+   }
+  },
+  {
+   "timing": "15fps_uniform",
+   "noise": "gaussian_5deg",
+   "method": "EMA",
+   "method_metrics": {
+    "mae": 6.7734,
+    "rmse": 8.9059
+   },
+   "raw_metrics": {
+    "mae": 3.8811,
+    "rmse": 4.8826
+   }
+  },
+  {
+   "timing": "15fps_uniform",
+   "noise": "spike_5pct_25deg",
+   "method": "EMA",
+   "method_metrics": {
+    "mae": 6.1537,
+    "rmse": 8.3739
+   },
+   "raw_metrics": {
+    "mae": 1.2146,
+    "rmse": 5.5104
+   }
+  },
+  {
+   "timing": "15fps_uniform",
+   "noise": "spike_5pct_25deg",
+   "method": "SAVITZKY_GOLAY",
+   "method_metrics": {
+    "mae": 1.3568,
+    "rmse": 3.4343
+   },
+   "raw_metrics": {
+    "mae": 1.2146,
+    "rmse": 5.5104
+   }
+  },
+  {
+   "timing": "30fps_irregular",
+   "noise": "gaussian_2deg",
+   "method": "EMA",
+   "method_metrics": {
+    "mae": 6.9414,
+    "rmse": 9.3528
+   },
+   "raw_metrics": {
+    "mae": 1.477,
+    "rmse": 1.8312
+   }
+  },
+  {
+   "timing": "30fps_irregular",
+   "noise": "gaussian_5deg",
+   "method": "EMA",
+   "method_metrics": {
+    "mae": 7.1907,
+    "rmse": 9.4079
+   },
+   "raw_metrics": {
+    "mae": 3.9159,
+    "rmse": 5.0197
+   }
+  },
+  {
+   "timing": "30fps_irregular",
+   "noise": "spike_5pct_25deg",
+   "method": "EMA",
+   "method_metrics": {
+    "mae": 7.4028,
+    "rmse": 9.6275
+   },
+   "raw_metrics": {
+    "mae": 1.2146,
+    "rmse": 5.5104
+   }
+  },
+  {
+   "timing": "30fps_irregular",
+   "noise": "spike_5pct_25deg",
+   "method": "SAVITZKY_GOLAY",
+   "method_metrics": {
+    "mae": 1.2691,
+    "rmse": 2.5453
+   },
+   "raw_metrics": {
+    "mae": 1.2146,
+    "rmse": 5.5104
+   }
+  }
+ ]
+}
