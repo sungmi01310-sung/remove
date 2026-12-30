@@ -95,6 +95,10 @@ const DEFAULT_MESSAGES: Record<ErrorCode, string> = {
   GAIT_REVIEW_REQUIRED: '검토를 마친 보행 분석 결과만 공개할 수 있습니다.',
   GAIT_ALREADY_PUBLISHED: '이미 공개된 보행 분석 결과입니다.',
   GAIT_TIME_SERIES_UNAVAILABLE: '보행 분석 시계열을 불러올 수 없습니다.',
+  LIVE_ANALYSIS_DISABLED: '실시간 분석 기능이 비활성화되어 있습니다.',
+  LIVE_SESSION_NOT_ELIGIBLE: '이 기록은 실시간 분석에 사용할 수 없습니다.',
+  LIVE_SESSION_NOT_ACTIVE: '진행 중인 실시간 분석 세션이 아닙니다.',
+  LIVE_STORE_UNAVAILABLE: '실시간 세션 저장소에 연결할 수 없습니다. 잠시 후 다시 시도해주세요.',
 };
 
 /**

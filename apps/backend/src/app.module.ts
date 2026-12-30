@@ -36,6 +36,8 @@ import { PostureResultsModule } from './posture-results/posture-results.module.j
 import { ExerciseAnalysisModule } from './exercise-analysis/exercise-analysis.module.js';
 import { ExerciseClassificationModule } from './exercise-classification/exercise-classification.module.js';
 import { GaitAnalysisModule } from './gait-analysis/gait-analysis.module.js';
+import { LiveAnalysisModule } from './live-analysis/live-analysis.module.js';
+import { LiveBusModule } from './live-analysis/live-bus.js';
 
 @Module({
   imports: [
@@ -76,6 +78,8 @@ import { GaitAnalysisModule } from './gait-analysis/gait-analysis.module.js';
     ExerciseAnalysisModule,
     ExerciseClassificationModule,
     GaitAnalysisModule,
+    LiveBusModule,
+    LiveAnalysisModule,
   ],
   providers: [
     { provide: APP_FILTER, useClass: AllExceptionsFilter },

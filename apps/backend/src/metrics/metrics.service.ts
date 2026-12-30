@@ -100,6 +100,24 @@ export class MetricsService {
   readonly queueDelayed = new Gauge({ name: 'remove_analysis_queue_delayed', help: 'BullMQ 지연(백오프) 작업 수(수집 시점)', registers: [this.registry] });
   readonly queueFailed = new Gauge({ name: 'remove_analysis_queue_failed', help: 'BullMQ 실패 보관 작업 수(수집 시점)', registers: [this.registry] });
 
+  // ── STEP 13 실시간 분석(Socket.IO). Label에 세션·사용자·환자 ID를 넣지 않는다 ──
+  readonly liveConnections = new Gauge({ name: 'remove_live_socket_connections', help: '현재 인스턴스의 실시간 Socket 연결 수', labelNames: ['role'] as const, registers: [this.registry] });
+  readonly liveActiveSessions = new Gauge({ name: 'remove_live_active_sessions', help: '현재 인스턴스가 Writer로 처리 중인 실시간 세션 수', registers: [this.registry] });
+  readonly liveConnectRejected = new Counter({ name: 'remove_live_socket_rejected_total', help: '거부된 Socket 연결 수', labelNames: ['reason'] as const, registers: [this.registry] });
+  readonly liveFramesAccepted = new Counter({ name: 'remove_live_frames_accepted_total', help: '엔진이 처리한 프레임 수', registers: [this.registry] });
+  readonly liveFramesDropped = new Counter({ name: 'remove_live_frames_dropped_total', help: '버린 프레임 수(Backpressure·오래된 세대·Rate Limit)', labelNames: ['reason'] as const, registers: [this.registry] });
+  readonly liveBatchesRejected = new Counter({ name: 'remove_live_batches_rejected_total', help: '거부된 Batch 수', labelNames: ['reason'] as const, registers: [this.registry] });
+  readonly liveDuplicateBatches = new Counter({ name: 'remove_live_duplicate_batches_total', help: '중복(재전송) Batch 수', registers: [this.registry] });
+  readonly liveSequenceGaps = new Counter({ name: 'remove_live_sequence_gaps_total', help: '누락된 Sequence 수(생성하지 않고 공백으로 처리)', registers: [this.registry] });
+  readonly liveBatchProcessing = new Histogram({
+    name: 'remove_live_batch_processing_seconds',
+    help: '서버의 Batch 처리 시간(검증+엔진, 초)',
+    buckets: [0.0005, 0.001, 0.0025, 0.005, 0.01, 0.025, 0.05, 0.1, 0.25],
+    registers: [this.registry],
+  });
+  readonly liveRevocations = new Counter({ name: 'remove_live_revocations_total', help: '권한 회수로 끊은 Socket 수', labelNames: ['reason'] as const, registers: [this.registry] });
+  readonly liveWriterTakeovers = new Counter({ name: 'remove_live_writer_takeovers_total', help: 'Writer 교체(세대 증가) 수', registers: [this.registry] });
+
   /** 시도 결과를 종류별 카운터로 기록 */
   recordOutcome(jobType: string, outcome: string): void {
     const labels = { job_type: jobType };

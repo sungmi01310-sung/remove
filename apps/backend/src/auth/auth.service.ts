@@ -1,5 +1,5 @@
 import { randomBytes } from 'node:crypto';
-import { HttpStatus, Injectable } from '@nestjs/common';
+import { HttpStatus, Injectable, Optional } from '@nestjs/common';
 import type { AuthMembershipView, AuthSessionResponse, SessionView } from '@remove/shared-types';
 import { AuditService } from '../audit/audit.service.js';
 import { AppException } from '../common/errors/app-exception.js';
@@ -15,6 +15,7 @@ import type { AuthContext } from './interfaces/auth-context.interface.js';
 import { checkPasswordPolicy, PasswordService } from './services/password.service.js';
 import { describeDevice, type RequestMeta } from './services/request-meta.js';
 import { isUsableMembership, SessionService, type IssuedTokens } from './services/session.service.js';
+import { LiveBus } from '../live-analysis/live-bus.js';
 
 /** 시연용 약관·개인정보 안내 문서 버전(실제 의료기관 동의서 아님) */
 export const DEMO_POLICY_VERSION = 'demo-2026-12';
@@ -55,6 +56,8 @@ export class AuthService {
     private readonly audit: AuditService,
     private readonly rateLimit: RateLimitService,
     private readonly config: AppConfigService,
+    /** STEP 13: 세션 폐기 시 실시간 Socket 재검증 신호(없으면 주기 재검증만) */
+    @Optional() private readonly liveBus?: LiveBus,
   ) {}
 
   /**
@@ -170,6 +173,7 @@ export class AuthService {
       }
       return changed;
     });
+    if (revoked) this.liveBus?.publish({ kind: 'AUTH_SESSION_REVOKED', authSessionId: sessionId });
     return { revoked };
   }
 
@@ -179,6 +183,7 @@ export class AuthService {
       await this.audit.write(tx, { action: 'LOGOUT_ALL', actorUserId: ctx.userId, organizationId: ctx.organizationId, resourceType: 'User', resourceId: ctx.userId, requestId: meta.requestId, metadata: { sessions: n } });
       return n;
     });
+    this.liveBus?.publish({ kind: 'USER_SESSIONS_REVOKED', userId: ctx.userId });
     return { revokedSessions: count };
   }
 
@@ -207,6 +212,7 @@ export class AuthService {
       await this.sessions.revokeSession(sessionId, 'SESSION_REVOKED', tx);
       await this.audit.write(tx, { action: 'SESSION_REVOKED', actorUserId: ctx.userId, organizationId: ctx.organizationId, resourceType: 'AuthSession', resourceId: sessionId, requestId: meta.requestId });
     });
+    this.liveBus?.publish({ kind: 'AUTH_SESSION_REVOKED', authSessionId: sessionId });
     return { revoked: true, current: sessionId === ctx.sessionId };
   }
 
@@ -227,6 +233,7 @@ export class AuthService {
       await this.audit.write(tx, { action: 'PASSWORD_CHANGED', actorUserId: ctx.userId, organizationId: ctx.organizationId, resourceType: 'User', resourceId: ctx.userId, requestId: meta.requestId, metadata: { revokedSessions: n } });
       return n;
     });
+    this.liveBus?.publish({ kind: 'USER_SESSIONS_REVOKED', userId: ctx.userId });
     return { reauthenticationRequired: true, revokedSessions: revoked };
   }
 
@@ -250,6 +257,8 @@ export class AuthService {
       });
       return issued;
     });
+    // 기관 전환: 같은 AuthSession의 이전 기관 컨텍스트로 연결된 Socket은 재검증에서 거부된다
+    this.liveBus?.publish({ kind: 'AUTH_SESSION_REVOKED', authSessionId: ctx.sessionId });
     return { tokens, response: await this.sessionResponse(ctx.userId, tokens.sessionId) };
   }
 }

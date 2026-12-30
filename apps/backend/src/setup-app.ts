@@ -7,6 +7,7 @@ import { AUTH_COOKIE, CSRF_HEADER, IDEMPOTENCY_KEY_HEADER, REQUEST_ID_HEADER } f
 import { createAccessLogMiddleware } from './common/middleware/access-log.middleware.js';
 import { requestIdMiddleware } from './common/middleware/request-id.middleware.js';
 import { createValidationPipe } from './common/validation.js';
+import { LiveIoAdapter } from './live-analysis/live-io.adapter.js';
 import { AppConfigService } from './config/app-config.service.js';
 import { createHttpMetricsMiddleware } from './metrics/http-metrics.middleware.js';
 import { MetricsService } from './metrics/metrics.service.js';
@@ -46,6 +47,9 @@ export function setupApp(app: INestApplication, logger: LoggerService) {
     exposedHeaders: [REQUEST_ID_HEADER],
     maxAge: 600,
   });
+
+  // STEP 13 실시간 분석 Socket.IO(WebSocket 전송만, Origin 허용 목록, Redis Adapter는 LIVE_STORE=redis일 때)
+  app.useWebSocketAdapter(new LiveIoAdapter(app, config));
 
   if (config.swaggerEnabled) {
     const document = SwaggerModule.createDocument(
@@ -89,6 +93,8 @@ export function setupApp(app: INestApplication, logger: LoggerService) {
         .addTag('Pose Sessions', '브라우저 MediaPipe 추론 좌표 배치 저장(원본 영상 미전송) — 동의 3종·모델 체크섬 확인·batchId 멱등')
         // ── STEP 09 자세 측정 ──
         .addTag('Posture Results', '좌표 기반 기하 자세 측정 결과 — 치료사 검토·환자 공개·과거 비교(진단·점수 없음)')
+        // ── STEP 13 실시간 운동 분석 ──
+        .addTag('Live Analysis', '실시간 잠정 분석(Socket.IO /live-analysis) — 일회용 Ticket·세션·종료·확정 분석 연결. 진단·응급 감시 아님')
         .addTag('Files', '서명 URL 업로드 → 서버 검증(크기·SHA-256·형식) → 서버 경유 다운로드')
         .build(),
     );

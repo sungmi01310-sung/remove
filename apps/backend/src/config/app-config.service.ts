@@ -204,6 +204,35 @@ export class AppConfigService {
     return this.config.get('AI_POSE_ENGINE_ENABLED', { infer: true }) === true && !this.isProduction;
   }
 
+  // ── STEP 13 실시간 운동 분석 ──
+  get liveAnalysisEnabled(): boolean {
+    return this.config.get('LIVE_ANALYSIS_ENABLED', { infer: true }) !== false;
+  }
+  get liveStore(): 'redis' | 'memory' {
+    return this.config.get('LIVE_STORE', { infer: true }) ?? 'memory';
+  }
+  get liveSocketTicketTtlMs(): number {
+    return this.config.get('LIVE_SOCKET_TICKET_TTL_SECONDS', { infer: true }) * 1000;
+  }
+  get liveSessionMaxMs(): number {
+    return this.config.get('LIVE_SESSION_MAX_SECONDS', { infer: true }) * 1000;
+  }
+  get liveWriterLeaseMs(): number {
+    return this.config.get('LIVE_WRITER_LEASE_MS', { infer: true });
+  }
+  get liveMaxBatchesPerSecond(): number {
+    return this.config.get('LIVE_MAX_BATCHES_PER_SECOND', { infer: true });
+  }
+  get liveQueueMaxBatches(): number {
+    return this.config.get('LIVE_QUEUE_MAX_BATCHES', { infer: true });
+  }
+  get liveMaxConnectionsPerUser(): number {
+    return this.config.get('LIVE_MAX_CONNECTIONS_PER_USER', { infer: true });
+  }
+  get liveInstanceId(): string | undefined {
+    return this.config.get('LIVE_INSTANCE_ID', { infer: true }) ?? undefined;
+  }
+
   get exposeDevInvitationToken(): boolean {
     return this.config.get('EXPOSE_DEV_INVITATION_TOKEN', { infer: true }) === true && !this.isProduction;
   }

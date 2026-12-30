@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Optional } from '@nestjs/common';
 import { CONSENT_TYPES, type ConsentType, type ConsentView } from '@remove/shared-types';
 import { AuditService, auditActor } from '../audit/audit.service.js';
 import type { AuthContext } from '../auth/interfaces/auth-context.interface.js';
@@ -8,6 +8,7 @@ import { isUniqueViolation } from '../common/errors/domain-errors.js';
 import { ClockService } from '../common/time/clock.service.js';
 import { PrismaService } from '../database/prisma.service.js';
 import { POSE_RECORDING_CONSENTS, PoseSessionsService } from '../pose-sessions/pose-sessions.service.js';
+import { LiveBus } from '../live-analysis/live-bus.js';
 
 /** 동의 이력: 철회는 같은 행 REVOKED(grantedAt 보존, 트리거로 되돌림 금지), 재동의는 새 행. */
 @Injectable()
@@ -18,6 +19,7 @@ export class ConsentsService {
     private readonly audit: AuditService,
     private readonly clock: ClockService,
     private readonly poseSessions: PoseSessionsService,
+    @Optional() private readonly liveBus?: LiveBus,
   ) {}
 
   async status(ctx: AuthContext, patientId: string): Promise<ConsentView[]> {
@@ -74,6 +76,8 @@ export class ConsentsService {
       // STEP 08: 좌표 기록에 필요한 동의가 철회되면 진행 중 기록을 즉시 중단(이후 배치는 거부)
       if ((POSE_RECORDING_CONSENTS as readonly string[]).includes(type)) await this.poseSessions.cancelActiveForConsentRevocation(tx, ctx.organizationId, patientId);
     });
+    // STEP 13: 실시간 분석·모니터링 Socket은 커밋 후 다시 검증(철회된 동의로 계속 전송·구독하지 못하게)
+    this.liveBus?.publish({ kind: 'PATIENT_ACCESS_CHANGED', organizationId: ctx.organizationId, patientId, reason: 'CONSENT_REVOKED' });
     return this.status(ctx, patientId);
   }
 }

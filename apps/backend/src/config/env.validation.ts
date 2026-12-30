@@ -343,6 +343,65 @@ export class EnvironmentVariables {
   @IsBoolean()
   AI_POSE_ENGINE_ENABLED?: boolean;
 
+  // ── 실시간 운동 분석 (STEP 13, Socket.IO) ─────────────
+  /** 실시간 분석(Socket 연결·세션 생성) 기능. 동의·권한 검증은 별도로 항상 수행 */
+  @IsOptional()
+  @Transform(toBool)
+  @IsBoolean()
+  LIVE_ANALYSIS_ENABLED?: boolean;
+
+  /** 실시간 세션 상태·Ticket·Writer Lease 저장소. production·다중 인스턴스는 redis만 허용(memory는 단일 인스턴스 개발·테스트용) */
+  @IsOptional()
+  @IsIn(['redis', 'memory'])
+  LIVE_STORE?: 'redis' | 'memory';
+
+  /** 일회용 Socket Ticket 유효 시간(초) */
+  @Transform(intOr(30))
+  @IsInt()
+  @Min(5)
+  @Max(120)
+  LIVE_SOCKET_TICKET_TTL_SECONDS = 30;
+
+  /** 실시간 세션 최대 길이(초) — 지나면 EXPIRED */
+  @Transform(intOr(900))
+  @IsInt()
+  @Min(30)
+  @Max(3600)
+  LIVE_SESSION_MAX_SECONDS = 900;
+
+  /** Writer Lease 유효 시간(ms) — Batch·Heartbeat마다 연장, 만료되면 다른 연결이 넘겨받을 수 있다 */
+  @Transform(intOr(10000))
+  @IsInt()
+  @Min(2000)
+  @Max(60000)
+  LIVE_WRITER_LEASE_MS = 10000;
+
+  /** 연결당 초당 최대 Frame Batch 수(초과분은 RATE_LIMIT_EXCEEDED로 거부) */
+  @Transform(intOr(20))
+  @IsInt()
+  @Min(1)
+  @Max(100)
+  LIVE_MAX_BATCHES_PER_SECOND = 20;
+
+  /** 세션당 처리 대기 Batch 상한(초과 시 오래된 Batch부터 버리고 카운트 — 최신 우선) */
+  @Transform(intOr(8))
+  @IsInt()
+  @Min(1)
+  @Max(64)
+  LIVE_QUEUE_MAX_BATCHES = 8;
+
+  /** 사용자(Membership)·인스턴스당 동시 Socket 연결 수 */
+  @Transform(intOr(4))
+  @IsInt()
+  @Min(1)
+  @Max(20)
+  LIVE_MAX_CONNECTIONS_PER_USER = 4;
+
+  /** 인스턴스 식별자(로그·지표용, 비밀 아님). 미설정 시 hostname+pid */
+  @IsOptional()
+  @IsString()
+  LIVE_INSTANCE_ID?: string;
+
   // ── Required ─────────────────────────────
   /** Access Token 서명 키(HS256). 최소 32자, 무작위 값 */
   @IsString()
@@ -423,6 +482,9 @@ export function validateEnv(raw: Record<string, unknown>): EnvironmentVariables 
     throw new Error('AI_INTERNAL_SERVICE_TOKEN에 예시 값을 사용할 수 없습니다. 무작위 값을 생성하세요.');
   }
   config.POSE_RECORDING_ENABLED ??= true;
+  config.LIVE_ANALYSIS_ENABLED ??= true;
+  config.LIVE_STORE ??= prod ? 'redis' : 'memory';
+  if (prod && config.LIVE_STORE !== 'redis') throw new Error('production에서는 LIVE_STORE=redis만 허용됩니다(다중 인스턴스 세션 상태·Ticket 공유).');
   config.AI_POSE_ENGINE_ENABLED ??= false;
   if (prod && config.AI_POSE_ENGINE_ENABLED) throw new Error('production에서는 AI_POSE_ENGINE_ENABLED=true를 사용할 수 없습니다(개발·테스트 전용 진단 추론).');
   const storageKeys = [config.OBJECT_STORAGE_ENDPOINT, config.OBJECT_STORAGE_ACCESS_KEY, config.OBJECT_STORAGE_SECRET_KEY];

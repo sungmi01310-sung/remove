@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Optional } from '@nestjs/common';
 import type { CareAssignmentView, TherapistOption } from '@remove/shared-types';
 import { AuditService, auditActor } from '../audit/audit.service.js';
 import type { AuthContext } from '../auth/interfaces/auth-context.interface.js';
@@ -8,6 +8,7 @@ import { DomainErrors, isUniqueViolation } from '../common/errors/domain-errors.
 import { ClockService } from '../common/time/clock.service.js';
 import { PrismaService } from '../database/prisma.service.js';
 import type { CreateCareAssignmentDto, EndCareAssignmentDto } from './dto/care-assignment.dto.js';
+import { LiveBus } from '../live-analysis/live-bus.js';
 
 const VIEW_SELECT = { id: true, patientId: true, status: true, assignedAt: true, endedAt: true, endReason: true, therapist: { select: { id: true, displayName: true } } } as const;
 
@@ -26,6 +27,7 @@ export class CareAssignmentsService {
     private readonly policy: PatientAccessPolicy,
     private readonly audit: AuditService,
     private readonly clock: ClockService,
+    @Optional() private readonly liveBus?: LiveBus,
   ) {}
 
   async history(ctx: AuthContext, patientId: string, requestId?: string): Promise<CareAssignmentView[]> {
@@ -77,6 +79,7 @@ export class CareAssignmentsService {
         await this.audit.write(tx, { ...auditActor(ctx, requestId), action: 'CARE_ASSIGNMENT_CREATED', resourceType: 'CareAssignment', resourceId: created.id, metadata: { patientId, therapistId: therapist.id, replaced: Boolean(dto.replaceAssignmentId) } });
         return created.id;
       });
+      if (dto.replaceAssignmentId) this.liveBus?.publish({ kind: 'PATIENT_ACCESS_CHANGED', organizationId: ctx.organizationId, patientId, reason: 'ASSIGNMENT_CHANGED' });
       return this.view(await this.prisma.careAssignment.findUniqueOrThrow({ where: { id }, select: VIEW_SELECT }));
     } catch (e) {
       if (isUniqueViolation(e, 'care_assignments_active_pair_key') || isUniqueViolation(e)) throw DomainErrors.assignmentExists();
@@ -97,6 +100,7 @@ export class CareAssignmentsService {
       if (r.count !== 1) throw DomainErrors.conflict();
       await this.audit.write(tx, { ...auditActor(ctx, requestId), action: 'CARE_ASSIGNMENT_ENDED', resourceType: 'CareAssignment', resourceId: assignmentId, metadata: { patientId, reason: dto.reasonCode ?? 'ADMIN_ENDED' } });
     });
+    this.liveBus?.publish({ kind: 'PATIENT_ACCESS_CHANGED', organizationId: ctx.organizationId, patientId, reason: 'ASSIGNMENT_CHANGED' });
     return this.view(await this.prisma.careAssignment.findUniqueOrThrow({ where: { id: assignmentId }, select: VIEW_SELECT }));
   }
 

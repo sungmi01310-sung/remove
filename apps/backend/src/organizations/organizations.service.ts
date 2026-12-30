@@ -1,7 +1,8 @@
-import { HttpStatus, Injectable } from '@nestjs/common';
+import { HttpStatus, Injectable, Optional } from '@nestjs/common';
 import { AuditService } from '../audit/audit.service.js';
 import type { AuthContext } from '../auth/interfaces/auth-context.interface.js';
 import { SessionService } from '../auth/services/session.service.js';
+import { LiveBus } from '../live-analysis/live-bus.js';
 import { AppException } from '../common/errors/app-exception.js';
 import { AuthErrors } from '../common/errors/auth-errors.js';
 import { PrismaService } from '../database/prisma.service.js';
@@ -16,6 +17,7 @@ export class OrganizationsService {
     private readonly prisma: PrismaService,
     private readonly audit: AuditService,
     private readonly sessions: SessionService,
+    @Optional() private readonly liveBus?: LiveBus,
   ) {}
 
   async overview(ctx: AuthContext) {
@@ -55,7 +57,7 @@ export class OrganizationsService {
     if (!target) throw AuthErrors.notFound();
     if (target.id === ctx.membershipId) throw new AppException('AUTH_FORBIDDEN', '자신의 기관 권한은 변경할 수 없습니다.', HttpStatus.FORBIDDEN);
     if (target.status === status) return { membershipId, status, revokedSessions: 0 };
-    return this.prisma.$transaction(async (tx) => {
+    const result = await this.prisma.$transaction(async (tx) => {
       await tx.membership.update({ where: { id: target.id }, data: { status } });
       let revoked = 0;
       if (status === 'INACTIVE') {
@@ -73,6 +75,8 @@ export class OrganizationsService {
       });
       return { membershipId, status, revokedSessions: revoked };
     });
+    this.liveBus?.publish({ kind: 'MEMBERSHIP_CHANGED', membershipId: target.id });
+    return result;
   }
 
   /** 기관 감사 로그(최근 100건). 메타데이터는 기록 시점에 민감 정보가 제거되어 있다. */
