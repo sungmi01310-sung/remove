@@ -1,0 +1,199 @@
+{
+  "kind": "AUTOMATED_SYNTHETIC_CLIENTS",
+  "note": "자동화 클라이언트(실제 사용자 아님). 서버·클라이언트 동일 프로세스, 단일 PC. 실행한 단계만 기록",
+  "store": "memory",
+  "environment": {
+    "node": "v24.20.0",
+    "platform": "win32",
+    "cpus": 12,
+    "cpuModel": "AMD Ryzen 5 5600 6-Core Processor              ",
+    "totalMemMb": 32682.2,
+    "ci": false
+  },
+  "perClient": {
+    "fps": 10,
+    "framesPerBatch": 5,
+    "batchesPerSecond": 2,
+    "landmarks": 33
+  },
+  "durationPerLevelMs": 20000,
+  "stopRule": "errorRate > 1% 또는 ACK p95 > 500 ms",
+  "stoppedAt": null,
+  "results": [
+    {
+      "clients": 1,
+      "durationMs": 20003,
+      "batchesSent": 40,
+      "batchesAccepted": 40,
+      "errors": 0,
+      "errorRate": 0,
+      "framesPerSecondAccepted": 10,
+      "ackRttMs": {
+        "p50": 1.28,
+        "p95": 6.09,
+        "p99": 6.11,
+        "max": 6.11
+      },
+      "serverProcessingMs": {
+        "p50": 0.1,
+        "p95": 0.57,
+        "p99": 1.2
+      },
+      "backpressureDroppedFrames": 0,
+      "memoryMb": {
+        "rssBefore": 398.2,
+        "rssAfter": 215.7,
+        "heapUsedBefore": 124.7,
+        "heapUsedAfter": 126.8
+      },
+      "writerRuntimesDuring": 1,
+      "writerRuntimesAfterDisconnect": 0
+    },
+    {
+      "clients": 5,
+      "durationMs": 20404,
+      "batchesSent": 200,
+      "batchesAccepted": 200,
+      "errors": 0,
+      "errorRate": 0,
+      "framesPerSecondAccepted": 49,
+      "ackRttMs": {
+        "p50": 0.93,
+        "p95": 5.62,
+        "p99": 8.22,
+        "max": 8.35
+      },
+      "serverProcessingMs": {
+        "p50": 0.07,
+        "p95": 0.12,
+        "p99": 0.17
+      },
+      "backpressureDroppedFrames": 0,
+      "memoryMb": {
+        "rssBefore": 292.8,
+        "rssAfter": 232,
+        "heapUsedBefore": 126.3,
+        "heapUsedAfter": 136.6
+      },
+      "writerRuntimesDuring": 5,
+      "writerRuntimesAfterDisconnect": 0
+    },
+    {
+      "clients": 10,
+      "durationMs": 20458,
+      "batchesSent": 400,
+      "batchesAccepted": 400,
+      "errors": 0,
+      "errorRate": 0,
+      "framesPerSecondAccepted": 97.8,
+      "ackRttMs": {
+        "p50": 0.84,
+        "p95": 5.23,
+        "p99": 5.89,
+        "max": 7.96
+      },
+      "serverProcessingMs": {
+        "p50": 0.06,
+        "p95": 0.09,
+        "p99": 0.12
+      },
+      "backpressureDroppedFrames": 0,
+      "memoryMb": {
+        "rssBefore": 302.1,
+        "rssAfter": 246.5,
+        "heapUsedBefore": 127.9,
+        "heapUsedAfter": 136.8
+      },
+      "writerRuntimesDuring": 10,
+      "writerRuntimesAfterDisconnect": 0
+    },
+    {
+      "clients": 25,
+      "durationMs": 20492,
+      "batchesSent": 1000,
+      "batchesAccepted": 1000,
+      "errors": 0,
+      "errorRate": 0,
+      "framesPerSecondAccepted": 244,
+      "ackRttMs": {
+        "p50": 0.63,
+        "p95": 4.53,
+        "p99": 5.57,
+        "max": 8.44
+      },
+      "serverProcessingMs": {
+        "p50": 0.04,
+        "p95": 0.06,
+        "p99": 0.09
+      },
+      "backpressureDroppedFrames": 0,
+      "memoryMb": {
+        "rssBefore": 327.6,
+        "rssAfter": 279.5,
+        "heapUsedBefore": 129.5,
+        "heapUsedAfter": 147.5
+      },
+      "writerRuntimesDuring": 25,
+      "writerRuntimesAfterDisconnect": 0
+    },
+    {
+      "clients": 50,
+      "durationMs": 20501,
+      "batchesSent": 2001,
+      "batchesAccepted": 2001,
+      "errors": 0,
+      "errorRate": 0,
+      "framesPerSecondAccepted": 488,
+      "ackRttMs": {
+        "p50": 0.77,
+        "p95": 4.5,
+        "p99": 5.92,
+        "max": 8.5
+      },
+      "serverProcessingMs": {
+        "p50": 0.04,
+        "p95": 0.23,
+        "p99": 0.45
+      },
+      "backpressureDroppedFrames": 0,
+      "memoryMb": {
+        "rssBefore": 373.4,
+        "rssAfter": 337.5,
+        "heapUsedBefore": 131.8,
+        "heapUsedAfter": 150.4
+      },
+      "writerRuntimesDuring": 50,
+      "writerRuntimesAfterDisconnect": 0
+    },
+    {
+      "clients": 100,
+      "durationMs": 20495,
+      "batchesSent": 4000,
+      "batchesAccepted": 4000,
+      "errors": 0,
+      "errorRate": 0,
+      "framesPerSecondAccepted": 975.8,
+      "ackRttMs": {
+        "p50": 1.1,
+        "p95": 6.1,
+        "p99": 8.93,
+        "max": 15.19
+      },
+      "serverProcessingMs": {
+        "p50": 0.18,
+        "p95": 0.43,
+        "p99": 0.72
+      },
+      "backpressureDroppedFrames": 0,
+      "memoryMb": {
+        "rssBefore": 401.6,
+        "rssAfter": 350.3,
+        "heapUsedBefore": 134.7,
+        "heapUsedAfter": 189.1
+      },
+      "writerRuntimesDuring": 100,
+      "writerRuntimesAfterDisconnect": 0
+    }
+  ],
+  "measuredAt": "2026-12-30T06:14:21.968Z"
+}

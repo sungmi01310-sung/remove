@@ -7,7 +7,7 @@ on:
   pull_request:
   push:
     # step11: 작업 브랜치에서 PR 없이 전체 CI 실행(로컬 Windows에서 PyTorch 실행 불가 — 스마트 앱 컨트롤)
-    branches: [main, develop, step11, step12]
+    branches: [main, develop, step11, step12, step13]
   workflow_dispatch:
 
 permissions:
@@ -118,6 +118,8 @@ jobs:
         run: yarn workspace @remove/backend test:pipeline-db
       - name: Pose 좌표 기록 API 통합 테스트 (STEP 08, 실제 PostgreSQL · 저장소는 메모리 테스트 더블)
         run: yarn workspace @remove/backend test:pose
+      - name: 실시간 분석 Socket.IO 통합 테스트 (STEP 13, 단일 인스턴스 · LIVE_STORE=memory)
+        run: yarn workspace @remove/backend test:live
       - run: yarn workspace @remove/backend build
 
   # STEP 07: 실제 PostgreSQL + Redis(BullMQ) + FastAPI(uvicorn) + S3 호환 저장소(RustFS) 전 구간 E2E
@@ -383,7 +385,7 @@ jobs:
           nohup node apps/backend/dist/worker.main.js > "$RUNNER_TEMP/worker.log" 2>&1 &
           sleep 3
       - run: yarn workspace @remove/frontend exec playwright install --with-deps chromium
-      - name: Pose E2E (시나리오 01~07 + 미검출)
+      - name: Pose E2E (시나리오 01~07 + 미검출) + STEP 13 실시간 분석(live)
         env:
           E2E_STORAGE_ENDPOINT: http://127.0.0.1:9000
           E2E_STORAGE_ACCESS_KEY: ${{ env.CI_STORAGE_USER }}
@@ -396,7 +398,7 @@ jobs:
           E2E_AI_INTERNAL_TOKEN: ${{ env.CI_INTERNAL_TOKEN }}
         run: |
           mkdir -p "$RUNNER_TEMP/step-shots"
-          E2E_SCREENSHOT_DIR="$RUNNER_TEMP/step-shots" yarn workspace @remove/frontend exec playwright test --project=pose --project=pose-nopose
+          E2E_SCREENSHOT_DIR="$RUNNER_TEMP/step-shots" yarn workspace @remove/frontend exec playwright test --project=pose --project=pose-nopose --project=live
       - uses: actions/upload-artifact@v7
         if: always()
         with:
@@ -415,6 +417,59 @@ jobs:
           name: pose-e2e-results
           path: apps/frontend/test-results
           retention-days: 7
+
+  live-realtime:
+    name: Live Realtime (STEP 13 · Redis 저장소 · 다중 인스턴스 · 부하·메모리)
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: remove_ci
+          POSTGRES_PASSWORD: remove_ci_only
+          POSTGRES_DB: remove_test
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U remove_ci -d remove_test"
+          --health-interval 5s --health-timeout 3s --health-retries 20
+      redis:
+        image: redis:7.4-alpine
+        ports: [6379:6379]
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s --health-timeout 3s --health-retries 20
+    env:
+      DATABASE_URL: postgresql://remove_ci:remove_ci_only@127.0.0.1:5432/remove_test?schema=public
+      TEST_DATABASE_URL: postgresql://remove_ci:remove_ci_only@127.0.0.1:5432/remove_test?schema=public
+      REDIS_URL: redis://127.0.0.1:6379
+      REDIS_TEST_URL: redis://127.0.0.1:6379
+      LIVE_STORE: redis
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+      - run: corepack enable
+      - run: yarn install --immutable
+      - run: yarn build:shared
+      - run: yarn db:generate
+      - run: yarn db:migrate:deploy
+      - name: Redis 저장소 계약 테스트(Lua 원자 연산 · Ticket 1회 사용 · Writer Fencing)
+        run: yarn workspace @remove/backend exec vitest run src/live-analysis
+      - name: 실시간 분석 Socket.IO 통합 + 다중 인스턴스(Nest 앱 2개 · Redis Adapter · Pub/Sub 회수)
+        run: yarn workspace @remove/backend test:live
+      - name: 부하·메모리 측정(자동화 클라이언트 1·5·10·25·50·100, 불안정 시 중단)
+        env:
+          LIVE_LOAD_DURATION_MS: "15000"
+        run: yarn workspace @remove/backend test:live-load
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: live-load-results
+          path: docs/assets/step13/load
+          if-no-files-found: ignore
+          retention-days: 14
 
   docker:
     name: Docker (compose config · image build)

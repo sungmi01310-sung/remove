@@ -1,0 +1,65 @@
+{
+  "exerciseType": "ELBOW_FLEXION_EXTENSION",
+  "batches": 26,
+  "acks": {
+    "ACCEPTED": 23,
+    "DUPLICATE": 2
+  },
+  "provisionalRepetitionCount": 4,
+  "observedMovementRange": {
+    "minAngle": 10,
+    "maxAngle": 116.46431962043584,
+    "unit": "DEGREE"
+  },
+  "missingSequenceCount": 3,
+  "duplicateBatchCount": 2,
+  "repetitions": [
+    {
+      "status": "COMPLETED",
+      "countedNumber": 1,
+      "segmentId": 0,
+      "startedAtMs": 2400,
+      "endedAtMs": 3900,
+      "amplitudeDeg": 102.9,
+      "reasons": []
+    },
+    {
+      "status": "COMPLETED",
+      "countedNumber": 2,
+      "segmentId": 0,
+      "startedAtMs": 4400,
+      "endedAtMs": 5900,
+      "amplitudeDeg": 102.9,
+      "reasons": []
+    },
+    {
+      "status": "COMPLETED",
+      "countedNumber": 3,
+      "segmentId": 0,
+      "startedAtMs": 6400,
+      "endedAtMs": 7900,
+      "amplitudeDeg": 102.9,
+      "reasons": []
+    },
+    {
+      "status": "COMPLETED",
+      "countedNumber": 4,
+      "segmentId": 0,
+      "startedAtMs": 8400,
+      "endedAtMs": 9900,
+      "amplitudeDeg": 102.9,
+      "reasons": []
+    },
+    {
+      "status": "INTERRUPTED",
+      "countedNumber": null,
+      "segmentId": 0,
+      "startedAtMs": 10400,
+      "endedAtMs": 10900,
+      "amplitudeDeg": 70.9,
+      "reasons": [
+        "SEQUENCE_GAP"
+      ]
+    }
+  ]
+}

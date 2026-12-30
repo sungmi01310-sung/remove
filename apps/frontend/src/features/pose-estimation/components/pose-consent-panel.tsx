@@ -18,6 +18,12 @@ export const POSE_CONSENT_ITEMS: Array<{ key: string; type: ConsentType; title: 
   { key: "C", type: "LANDMARK_DATA_STORAGE", title: "좌표 데이터 저장", description: "기록을 시작하면 관절 좌표(숫자)만 서버에 저장합니다. 동의하지 않으면 화면 미리보기만 가능합니다." },
 ];
 
+/** STEP 13 실시간 분석 동의(운동 동작 분석 화면에서만 표시). E 없이 F만으로는 아무것도 전송되지 않는다 */
+export const LIVE_CONSENT_ITEMS: Array<{ key: string; type: ConsentType; title: string; description: string }> = [
+  { key: "E", type: "LIVE_REMOTE_ANALYSIS", title: "실시간 원격 분석", description: "기록 중 관절 좌표(숫자)를 서버로 보내 관절 각도·반복을 실시간으로 잠정 계산합니다. 영상은 보내지 않으며, 동의하지 않으면 브라우저 미리보기만 동작합니다." },
+  { key: "F", type: "LIVE_THERAPIST_MONITORING", title: "담당 치료사 실시간 확인", description: "담당 치료사가 실시간 잠정 결과(각도·반복·측정 품질)를 볼 수 있습니다. 원본 좌표·영상은 보이지 않습니다. 응급 감시·의료 감독 서비스가 아닙니다." },
+];
+
 export type ConsentStatusMap = Partial<Record<ConsentType, boolean>>;
 
 export function consentMap(list: ConsentView[] | undefined): ConsentStatusMap {
@@ -32,7 +38,10 @@ export function PoseConsentPanel({
   busy,
   onGrant,
   onRevoke,
+  liveItems = false,
 }: {
+  /** STEP 13: 실시간 분석 동의(E·F) 표시 */
+  liveItems?: boolean;
   status: ConsentStatusMap;
   /** 환자 본인만 변경 가능(치료사는 환자 동의 상태 확인만) */
   editable: boolean;
@@ -46,7 +55,7 @@ export function PoseConsentPanel({
       description={editable ? "항목별로 따로 동의하거나 철회할 수 있습니다. 철회하면 진행 중인 처리·기록이 즉시 중단됩니다." : "환자 본인이 동의한 항목입니다. 치료사는 동의를 대신할 수 없습니다."}
     >
       <ul className="flex flex-col divide-y divide-line" data-testid="pose-consents">
-        {POSE_CONSENT_ITEMS.map((item) => {
+        {(liveItems ? [...POSE_CONSENT_ITEMS, ...LIVE_CONSENT_ITEMS] : POSE_CONSENT_ITEMS).map((item) => {
           const granted = status[item.type] === true;
           return (
             <li key={item.type} className="flex flex-wrap items-start justify-between gap-3 py-3" data-testid={`consent-${item.type}`} data-granted={granted}>

@@ -1,7 +1,7 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useCallback, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import { ClassificationRequest } from "@/features/exercise-classification/classification-request";
 import { ClassificationResultsPanel } from "@/features/exercise-classification/classification-results-panel";
 import { classificationApi, classificationKeys } from "@/features/exercise-classification/api";
@@ -29,6 +29,8 @@ import { PoseWorkbench } from "./pose-workbench";
 import { PostureAnalysisRequest } from "./posture-analysis-request";
 import { PostureResultsPanel } from "./posture-results-panel";
 import { VIEW_LABEL } from "../constants/posture-labels";
+import { LiveAnalysisPanel } from "@/features/live-analysis/live-analysis-panel";
+import type { PoseFrameRecord } from "@remove/shared-types";
 
 const STATUS_LABEL: Record<PoseSessionView["status"], string> = { STARTING: "준비", RECORDING: "기록 중", COMPLETED: "완료", CANCELLED: "취소", FAILED: "중단" };
 
@@ -65,6 +67,13 @@ function PoseCaptureInner({ patientId, mode }: { patientId?: string; mode: PoseC
     queryFn: () => (patientId ? poseApi.forPatient(patientId) : poseApi.mine()),
   });
   const [recordingActive, setRecordingActive] = useState(false);
+  // STEP 13 실시간 분석: 기록 중인 세션 ID와 프레임 전달 통로(패널이 등록 — 렌더 중 Ref를 읽지 않음)
+  const [recordingSessionId, setRecordingSessionId] = useState<string | null>(null);
+  const liveTapRef = useRef<((f: PoseFrameRecord) => void) | null>(null);
+  const registerLiveTap = useCallback((fn: ((f: PoseFrameRecord) => void) | null) => {
+    liveTapRef.current = fn;
+  }, []);
+  const onRecordedFrame = useCallback((f: PoseFrameRecord) => liveTapRef.current?.(f), []);
   // STEP 10: 운동 촬영 모드 — 서버 카탈로그(사용 중 분석 정의가 지원하는 조합)에서 운동·측면·촬영 방향 선택
   const catalog = useQuery({ queryKey: exerciseKeys.catalog(orgId), queryFn: exerciseApi.catalog, enabled: exerciseMode });
   const [exerciseSel, setExerciseSel] = useState<Partial<ExerciseSelection>>({});
@@ -99,6 +108,7 @@ function PoseCaptureInner({ patientId, mode }: { patientId?: string; mode: PoseC
         busy={change.isPending}
         onGrant={(type) => change.mutate({ type, grant: true })}
         onRevoke={(type) => change.mutate({ type, grant: false })}
+        liveItems={exerciseMode}
       />
       {exerciseMode ? (
         catalog.isError ? (
@@ -129,7 +139,10 @@ function PoseCaptureInner({ patientId, mode }: { patientId?: string; mode: PoseC
               exerciseMode={exerciseMode}
               exercise={resolved?.selection ?? null}
               gait={gaitMode ? gaitProtocol : null}
+              onRecordingSession={exerciseMode ? setRecordingSessionId : undefined}
+              onRecordedFrame={exerciseMode ? onRecordedFrame : undefined}
             />
+            {exerciseMode ? <LiveAnalysisPanel recordingSessionId={recordingSessionId} remoteConsent={status.LIVE_REMOTE_ANALYSIS === true} monitoringConsent={status.LIVE_THERAPIST_MONITORING === true} registerTap={registerLiveTap} /> : null}
           </>
         )}
       />

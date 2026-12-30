@@ -63,7 +63,13 @@ export function PoseRecordingPanel({
   exerciseMode = false,
   exercise,
   gait = null,
+  onRecordingSession,
+  onRecordedFrame,
 }: {
+  /** STEP 13: 기록 중인 세션 ID 알림(기록 중이 아니면 null) — 실시간 분석 패널이 사용 */
+  onRecordingSession?: (sessionId: string | null) => void;
+  /** STEP 13: 기록 대상 프레임을 실시간 분석에도 전달(동의·사용자 선택 시에만 패널이 전송). 기존 배치 저장은 그대로 */
+  onRecordedFrame?: (f: PoseFrameRecord) => void;
   /** STEP 12 보행 기록: 촬영 프로토콜(촬영 방향·진행 방향·보행 모드)을 세션에 저장, 30 FPS로 기록 */
   gait?: GaitProtocol | null;
   ctx: RecordingSlotContext;
@@ -99,8 +105,10 @@ export function PoseRecordingPanel({
   const renderSamplesRef = useRef<number[]>([]);
   const timeRef = useRef<{ startRaw: number | null; lastRaw: number | null; base: number; index: number; segments: number }>({ startRaw: null, lastRaw: null, base: 0, index: 0, segments: 1 });
   const ctxRef = useRef(ctx);
+  const tapRef = useRef(onRecordedFrame);
   useLayoutEffect(() => {
     ctxRef.current = ctx;
+    tapRef.current = onRecordedFrame;
   });
 
   const setRec = useCallback(
@@ -108,8 +116,9 @@ export function PoseRecordingPanel({
       stateRef.current = s;
       setState(s);
       onActiveChange(s === "STARTING" || s === "RECORDING" || s === "FINISHING");
+      onRecordingSession?.(s === "RECORDING" ? sessionIdRef.current : null);
     },
-    [onActiveChange],
+    [onActiveChange, onRecordingSession],
   );
 
   const refreshStats = useCallback(() => {
@@ -278,6 +287,7 @@ export function PoseRecordingPanel({
         t.lastRaw = f.relativeTimeMs;
         const rel = Math.round((f.relativeTimeMs - t.startRaw + t.base) * 10) / 10;
         const frame: PoseFrameRecord = { ...f, frameIndex: t.index++, relativeTimeMs: Math.max(0, rel) };
+        tapRef.current?.(frame);
         if (collector.offer(frame) && collector.pending.length > 0) void uploader.kick();
         if (collector.overflow && stateRef.current === "RECORDING") {
           void finish("네트워크 전송이 늦어 버퍼 한도에 도달했습니다. 기록을 자동으로 멈추고 지금까지의 좌표를 저장합니다.");
