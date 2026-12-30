@@ -1,0 +1,39 @@
+{
+  "model": "GaitAnalysisInput",
+  "reason": "지원하지 않는 보행 모드 값 거부",
+  "schemaDetectable": true,
+  "payload": {
+    "motionSessionId": "01940000-0000-7000-8000-0000000000ee",
+    "captureView": "LEFT_SIDE",
+    "walkingDirection": "IMAGE_LEFT_TO_RIGHT",
+    "walkingMode": "RUNNING",
+    "cameraMirrored": false,
+    "captureProtocolVersion": "1.0",
+    "algorithmVersion": "1.0.0",
+    "landmarkSource": "SYNTHETIC_TEST",
+    "coordinateSchemaVersion": "1.0",
+    "poseModel": {
+      "name": "mediapipe-pose-landmarker",
+      "variant": "FULL",
+      "version": "float16/1",
+      "checksum": "4eaa5eb7a98365221087693fcc286334cf0858e2eb6e15b506aa4a7ecdcec4ad",
+      "sdkVersion": "0.10.22"
+    },
+    "chunks": [
+      {
+        "bucket": "remove-private",
+        "key": "organizations/01940000-0000-7000-8000-000000000001/motion-sessions/01940000-0000-7000-8000-0000000000ee/chunks/000001-01940000-0000-7000-8000-000000000001-5f20a8753e82.json.gz",
+        "sizeBytes": 23322,
+        "sha256": "5f20a8753e820965c277fb99022443ac1aeb8c106ebf0dabe767f88a0e9dbb5f",
+        "sequenceNumber": 1
+      },
+      {
+        "bucket": "remove-private",
+        "key": "organizations/01940000-0000-7000-8000-000000000001/motion-sessions/01940000-0000-7000-8000-0000000000ee/chunks/000002-01940000-0000-7000-8000-000000000002-6b0a0fe6c335.json.gz",
+        "sizeBytes": 23310,
+        "sha256": "6b0a0fe6c335132d63ef6e9f170ba727e216f23979c0640f76972cf15ecbe1ad",
+        "sequenceNumber": 2
+      }
+    ]
+  }
+}

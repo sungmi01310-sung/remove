@@ -19,7 +19,11 @@ def test_build_registry_registers_only_implemented_engine() -> None:
     # STEP 10: MOTION_ANALYSIS 구현(운동 동작 기하 분석) — 등록·실행 가능
     engine, ok, _ = reg.status("MOTION_ANALYSIS")
     assert ok is True and engine is not None and engine.info.engine_name == "exercise-motion-analysis"
-    for t in ("GAIT_ANALYSIS", "TRANSCRIPTION", "REPORT_GENERATION"):
+    # STEP 12: GAIT_ANALYSIS 구현(보행 기하·Signal 알고리즘)
+    engine, ok, _ = reg.status("GAIT_ANALYSIS")
+    assert ok is True and engine is not None and engine.info.engine_name == "gait-analysis"
+    assert engine.info.kind == "GEOMETRY_ALGORITHM"
+    for t in ("TRANSCRIPTION", "REPORT_GENERATION", "KNOWLEDGE_INDEXING"):
         engine, ok, reason = reg.status(t)
         assert engine is None and ok is False and reason == "NOT_IMPLEMENTED"
 

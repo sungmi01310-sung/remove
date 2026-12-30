@@ -1,0 +1,312 @@
+{
+  "dataType": "SYNTHETIC_LANDMARK_SEQUENCE",
+  "realHumanParticipants": 0,
+  "realRecordings": 0,
+  "truthSource": "SYNTHETIC_GENERATOR_TRUTH",
+  "developmentSeeds": [
+    1000,
+    1019
+  ],
+  "evaluationSeeds": [
+    2000,
+    2039
+  ],
+  "evaluationRecordingCount": 40,
+  "toleranceMs": 150.0,
+  "edgeExcludeMs": 500.0,
+  "algorithmConfigHash": "7f1829c048ee4cabb654fe323d53706b2892bcccf2fdc6aa51f2ba94b0bef34a",
+  "environment": {
+    "python": "3.11.18",
+    "numpy": "2.4.6",
+    "platform": "Windows-10-10.0.26300-SP0"
+  },
+  "disclaimer": "Synthetic 수학 모델 기반 알고리즘 일관성 검증 — 실제 사람 보행 정확도가 아니다",
+  "methodComparison": [
+    {
+      "method": "A_RAW_PEAK",
+      "recordingCount": 40,
+      "analyzableRecordingCount": 40,
+      "analyzableSessionCoverage": 1.0,
+      "rejectedSessionCount": 0,
+      "events": {
+        "tp": 973,
+        "fp": 43,
+        "fn": 25,
+        "precision": 0.9576771653543307,
+        "recall": 0.9749498997995992,
+        "f1": 0.9662363455809334
+      },
+      "eventDetectionFailureRate": 0.0,
+      "initialContactMeanAbsErrorMsMedianOverRecordings": 56.51559580473011,
+      "initialContactSignedBiasMsMedian": -55.27061972765985,
+      "footOffMeanAbsErrorMsMedianOverRecordings": 55.19048159220341,
+      "footOffSignedBiasMsMedian": 54.52001793651107,
+      "stepCountMeanAbsoluteError": 0.5,
+      "cadenceMeanAbsoluteError": 1.0486165092307522,
+      "validCycleCountTotal": 489,
+      "processingTimeMsMedian": 45.714749954640865,
+      "rejectedEventCount": 0,
+      "processingTimeMsP95": 64.28684999700634
+    },
+    {
+      "method": "B_SMOOTHED_PEAK",
+      "recordingCount": 40,
+      "analyzableRecordingCount": 40,
+      "analyzableSessionCoverage": 1.0,
+      "rejectedSessionCount": 0,
+      "events": {
+        "tp": 967,
+        "fp": 8,
+        "fn": 31,
+        "precision": 0.9917948717948718,
+        "recall": 0.968937875751503,
+        "f1": 0.9802331474911303
+      },
+      "eventDetectionFailureRate": 0.0,
+      "initialContactMeanAbsErrorMsMedianOverRecordings": 52.80036209715182,
+      "initialContactSignedBiasMsMedian": -52.80036209715182,
+      "footOffMeanAbsErrorMsMedianOverRecordings": 53.66601236040448,
+      "footOffSignedBiasMsMedian": 51.763565591469145,
+      "stepCountMeanAbsoluteError": 0.4,
+      "cadenceMeanAbsoluteError": 0.5921510935415825,
+      "validCycleCountTotal": 456,
+      "processingTimeMsMedian": 46.12720001023263,
+      "rejectedEventCount": 0,
+      "processingTimeMsP95": 58.8534299051389
+    },
+    {
+      "method": "C_SMOOTHED_PEAK_VELOCITY",
+      "recordingCount": 40,
+      "analyzableRecordingCount": 40,
+      "analyzableSessionCoverage": 1.0,
+      "rejectedSessionCount": 0,
+      "events": {
+        "tp": 967,
+        "fp": 8,
+        "fn": 31,
+        "precision": 0.9917948717948718,
+        "recall": 0.968937875751503,
+        "f1": 0.9802331474911303
+      },
+      "eventDetectionFailureRate": 0.0,
+      "initialContactMeanAbsErrorMsMedianOverRecordings": 52.80036209715182,
+      "initialContactSignedBiasMsMedian": -52.80036209715182,
+      "footOffMeanAbsErrorMsMedianOverRecordings": 53.66601236040448,
+      "footOffSignedBiasMsMedian": 51.763565591469145,
+      "stepCountMeanAbsoluteError": 0.4,
+      "cadenceMeanAbsoluteError": 0.5921510935415825,
+      "validCycleCountTotal": 456,
+      "processingTimeMsMedian": 46.33475001901388,
+      "rejectedEventCount": 0,
+      "processingTimeMsP95": 58.06885501369833
+    },
+    {
+      "method": "D_FULL",
+      "recordingCount": 40,
+      "analyzableRecordingCount": 40,
+      "analyzableSessionCoverage": 1.0,
+      "rejectedSessionCount": 0,
+      "events": {
+        "tp": 967,
+        "fp": 8,
+        "fn": 31,
+        "precision": 0.9917948717948718,
+        "recall": 0.968937875751503,
+        "f1": 0.9802331474911303
+      },
+      "eventDetectionFailureRate": 0.0,
+      "initialContactMeanAbsErrorMsMedianOverRecordings": 52.80036209715182,
+      "initialContactSignedBiasMsMedian": -52.80036209715182,
+      "footOffMeanAbsErrorMsMedianOverRecordings": 53.66601236040448,
+      "footOffSignedBiasMsMedian": 51.763565591469145,
+      "stepCountMeanAbsoluteError": 0.4,
+      "cadenceMeanAbsoluteError": 0.5921510935415825,
+      "validCycleCountTotal": 456,
+      "processingTimeMsMedian": 47.56035003811121,
+      "rejectedEventCount": 1,
+      "processingTimeMsP95": 58.207154949195676
+    }
+  ],
+  "developmentSetEngineMethod": {
+    "recordingCount": 20,
+    "analyzableRecordingCount": 20,
+    "analyzableSessionCoverage": 1.0,
+    "rejectedSessionCount": 0,
+    "events": {
+      "tp": 485,
+      "fp": 3,
+      "fn": 25,
+      "precision": 0.9938524590163934,
+      "recall": 0.9509803921568627,
+      "f1": 0.971943887775551
+    },
+    "eventDetectionFailureRate": 0.0,
+    "initialContactMeanAbsErrorMsMedianOverRecordings": 52.18436593112483,
+    "initialContactSignedBiasMsMedian": -52.18436593112483,
+    "footOffMeanAbsErrorMsMedianOverRecordings": 47.84722656134589,
+    "footOffSignedBiasMsMedian": 47.84722656134589,
+    "stepCountMeanAbsoluteError": 0.65,
+    "cadenceMeanAbsoluteError": 0.5644785584964808,
+    "validCycleCountTotal": 224,
+    "processingTimeMsMedian": 44.41690014209598,
+    "rejectedEventCount": 7,
+    "processingTimeMsP95": 50.783775153104216
+  },
+  "stressSeeds": [
+    3000,
+    3029
+  ],
+  "stressMethodComparison": [
+    {
+      "method": "A_RAW_PEAK",
+      "recordingCount": 30,
+      "analyzableRecordingCount": 30,
+      "analyzableSessionCoverage": 1.0,
+      "rejectedSessionCount": 0,
+      "events": {
+        "tp": 654,
+        "fp": 113,
+        "fn": 94,
+        "precision": 0.8526727509778357,
+        "recall": 0.8743315508021391,
+        "f1": 0.8633663366336634
+      },
+      "eventDetectionFailureRate": 0.0,
+      "initialContactMeanAbsErrorMsMedianOverRecordings": 54.67236348477766,
+      "initialContactSignedBiasMsMedian": -47.112378541481505,
+      "footOffMeanAbsErrorMsMedianOverRecordings": 56.56624502021833,
+      "footOffSignedBiasMsMedian": 46.803433590004154,
+      "stepCountMeanAbsoluteError": 1.4666666666666666,
+      "cadenceMeanAbsoluteError": 4.959782390374581,
+      "validCycleCountTotal": 305,
+      "processingTimeMsMedian": 44.571799924597144,
+      "rejectedEventCount": 0,
+      "processingTimeMsP95": 57.79388496885076
+    },
+    {
+      "method": "B_SMOOTHED_PEAK",
+      "recordingCount": 30,
+      "analyzableRecordingCount": 30,
+      "analyzableSessionCoverage": 1.0,
+      "rejectedSessionCount": 0,
+      "events": {
+        "tp": 653,
+        "fp": 25,
+        "fn": 95,
+        "precision": 0.9631268436578171,
+        "recall": 0.8729946524064172,
+        "f1": 0.9158485273492286
+      },
+      "eventDetectionFailureRate": 0.0,
+      "initialContactMeanAbsErrorMsMedianOverRecordings": 54.20694302243834,
+      "initialContactSignedBiasMsMedian": -46.58948650530506,
+      "footOffMeanAbsErrorMsMedianOverRecordings": 52.10147407489663,
+      "footOffSignedBiasMsMedian": 46.030129241795564,
+      "stepCountMeanAbsoluteError": 1.3,
+      "cadenceMeanAbsoluteError": 1.9729407245193447,
+      "validCycleCountTotal": 273,
+      "processingTimeMsMedian": 42.147699976339936,
+      "rejectedEventCount": 0,
+      "processingTimeMsP95": 46.40641501173377
+    },
+    {
+      "method": "C_SMOOTHED_PEAK_VELOCITY",
+      "recordingCount": 30,
+      "analyzableRecordingCount": 30,
+      "analyzableSessionCoverage": 1.0,
+      "rejectedSessionCount": 0,
+      "events": {
+        "tp": 653,
+        "fp": 25,
+        "fn": 95,
+        "precision": 0.9631268436578171,
+        "recall": 0.8729946524064172,
+        "f1": 0.9158485273492286
+      },
+      "eventDetectionFailureRate": 0.0,
+      "initialContactMeanAbsErrorMsMedianOverRecordings": 54.20694302243834,
+      "initialContactSignedBiasMsMedian": -46.58948650530506,
+      "footOffMeanAbsErrorMsMedianOverRecordings": 52.10147407489663,
+      "footOffSignedBiasMsMedian": 46.030129241795564,
+      "stepCountMeanAbsoluteError": 1.3,
+      "cadenceMeanAbsoluteError": 1.9729407245193447,
+      "validCycleCountTotal": 273,
+      "processingTimeMsMedian": 43.1049499893561,
+      "rejectedEventCount": 0,
+      "processingTimeMsP95": 56.167144968640045
+    },
+    {
+      "method": "D_FULL",
+      "recordingCount": 30,
+      "analyzableRecordingCount": 30,
+      "analyzableSessionCoverage": 1.0,
+      "rejectedSessionCount": 0,
+      "events": {
+        "tp": 639,
+        "fp": 22,
+        "fn": 109,
+        "precision": 0.9667170953101362,
+        "recall": 0.8542780748663101,
+        "f1": 0.9070262597586941
+      },
+      "eventDetectionFailureRate": 0.0,
+      "initialContactMeanAbsErrorMsMedianOverRecordings": 53.309085314978645,
+      "initialContactSignedBiasMsMedian": -47.12277305618562,
+      "footOffMeanAbsErrorMsMedianOverRecordings": 52.10147407489663,
+      "footOffSignedBiasMsMedian": 45.9251550033397,
+      "stepCountMeanAbsoluteError": 1.6333333333333333,
+      "cadenceMeanAbsoluteError": 1.7361972412472753,
+      "validCycleCountTotal": 267,
+      "processingTimeMsMedian": 42.94465004932135,
+      "rejectedEventCount": 23,
+      "processingTimeMsP95": 46.2399449548684
+    }
+  ],
+  "filterComparison": [
+    {
+      "filter": "RAW",
+      "matched": 239,
+      "falsePeaks": 10,
+      "missingEvents": 6,
+      "meanSignedShiftMs": -54.17289981258997,
+      "meanAbsoluteErrorMs": 55.75332235648901,
+      "note": "EMA는 인과 필터(지연) — 오프라인 기본값 아님. BUTTERWORTH는 padlen 미달 run에 Median 대체"
+    },
+    {
+      "filter": "MEDIAN",
+      "matched": 239,
+      "falsePeaks": 5,
+      "missingEvents": 6,
+      "meanSignedShiftMs": -53.16871571217156,
+      "meanAbsoluteErrorMs": 54.29477027732974,
+      "note": "EMA는 인과 필터(지연) — 오프라인 기본값 아님. BUTTERWORTH는 padlen 미달 run에 Median 대체"
+    },
+    {
+      "filter": "EMA",
+      "matched": 238,
+      "falsePeaks": 1,
+      "missingEvents": 7,
+      "meanSignedShiftMs": 52.50228378527803,
+      "meanAbsoluteErrorMs": 52.60529249458337,
+      "note": "EMA는 인과 필터(지연) — 오프라인 기본값 아님. BUTTERWORTH는 padlen 미달 run에 Median 대체"
+    },
+    {
+      "filter": "SAVITZKY_GOLAY",
+      "matched": 239,
+      "falsePeaks": 4,
+      "missingEvents": 6,
+      "meanSignedShiftMs": -52.875828682882855,
+      "meanAbsoluteErrorMs": 53.761019953855666,
+      "note": "EMA는 인과 필터(지연) — 오프라인 기본값 아님. BUTTERWORTH는 padlen 미달 run에 Median 대체"
+    },
+    {
+      "filter": "BUTTERWORTH",
+      "matched": 239,
+      "falsePeaks": 3,
+      "missingEvents": 6,
+      "meanSignedShiftMs": -53.21055671635566,
+      "meanAbsoluteErrorMs": 53.928383970592066,
+      "note": "EMA는 인과 필터(지연) — 오프라인 기본값 아님. BUTTERWORTH는 padlen 미달 run에 Median 대체"
+    }
+  ]
+}

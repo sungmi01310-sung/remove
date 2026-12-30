@@ -22,11 +22,13 @@ from app.core.metrics import AiMetrics
 from app.engines.base import AnalysisEngine, EngineInputError, EngineOutput
 from app.engines.exercise_classification import ClassificationJob, ModelVersionMismatch
 from app.engines.exercise_motion import ExerciseJob
+from app.engines.gait_analysis import GaitJob
 from app.engines.posture_analysis import PostureJob
 from app.engines.registry import EngineRegistry
 from app.ml.exercise_classification.package import ModelUnavailable
 from app.schemas.exercise_classification import ExerciseClassificationInput, ExerciseClassificationOutput
 from app.schemas.exercise_motion import ExerciseMotionAnalysisInput, ExerciseMotionAnalysisOutput
+from app.schemas.gait import GaitAnalysisInput, GaitAnalysisOutput
 from app.schemas.internal import (
     AnalysisExecuteRequest,
     AnalysisExecuteResponse,
@@ -172,6 +174,7 @@ class InferenceService:
                 if output.exercise_classification is not None
                 else None
             ),
+            gait=GaitAnalysisOutput.model_validate(output.gait) if output.gait is not None else None,
             execution=ExecutionInfo(
                 duration_ms=round((time.perf_counter() - perf) * 1000, 3),
                 started_at=_iso(started),
@@ -230,6 +233,11 @@ class InferenceService:
             cls_input = req.classification_input
             chunks = await asyncio.to_thread(self._read_chunks, cls_input, str(req.organization_id))
             return await asyncio.to_thread(engine.run, ClassificationJob(cls_input, chunks), None)
+        if req.gait_input is not None:
+            # STEP 12: 같은 방식으로 좌표 chunk를 검증 후 읽는다(MediaPipe를 다시 실행하지 않음)
+            gait_input = req.gait_input
+            chunks = await asyncio.to_thread(self._read_chunks, gait_input, str(req.organization_id))
+            return await asyncio.to_thread(engine.run, GaitJob(gait_input, chunks), None)
         if req.exercise_input is not None:
             # STEP 10: 같은 방식으로 좌표 chunk를 검증 후 읽는다(엔진은 저장소 경로를 직접 다루지 않음)
             exercise_input = req.exercise_input
@@ -242,7 +250,10 @@ class InferenceService:
 
     def _read_chunks(
         self,
-        posture_input: PostureAnalysisInput | ExerciseMotionAnalysisInput | ExerciseClassificationInput,
+        posture_input: PostureAnalysisInput
+        | ExerciseMotionAnalysisInput
+        | ExerciseClassificationInput
+        | GaitAnalysisInput,
         organization_id: str,
     ) -> list[tuple[int, bytes]]:
         sid = str(posture_input.motion_session_id)

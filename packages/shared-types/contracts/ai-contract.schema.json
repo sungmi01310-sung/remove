@@ -204,6 +204,17 @@
           ],
           "default": null
         },
+        "gaitInput": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/GaitAnalysisInput"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
         "input": {
           "anyOf": [
             {
@@ -333,6 +344,17 @@
           "anyOf": [
             {
               "$ref": "#/$defs/ExerciseMotionAnalysisOutput"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "gait": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/GaitAnalysisOutput"
             },
             {
               "type": "null"
@@ -2605,6 +2627,409 @@
       "title": "ExerciseTimeSeries",
       "type": "object"
     },
+    "GaitAnalysisInput": {
+      "additionalProperties": false,
+      "properties": {
+        "algorithmVersion": {
+          "maxLength": 40,
+          "minLength": 1,
+          "title": "Algorithmversion",
+          "type": "string"
+        },
+        "cameraMirrored": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Cameramirrored"
+        },
+        "captureProtocolVersion": {
+          "maxLength": 40,
+          "minLength": 1,
+          "title": "Captureprotocolversion",
+          "type": "string"
+        },
+        "captureView": {
+          "enum": [
+            "FRONT",
+            "BACK",
+            "LEFT_SIDE",
+            "RIGHT_SIDE",
+            "UNKNOWN"
+          ],
+          "title": "Captureview",
+          "type": "string"
+        },
+        "chunks": {
+          "items": {
+            "$ref": "#/$defs/PoseChunkRef"
+          },
+          "maxItems": 1000,
+          "minItems": 1,
+          "title": "Chunks",
+          "type": "array"
+        },
+        "coordinateSchemaVersion": {
+          "maxLength": 40,
+          "minLength": 1,
+          "title": "Coordinateschemaversion",
+          "type": "string"
+        },
+        "landmarkSource": {
+          "enum": [
+            "CLIENT_MODEL",
+            "SERVER_MODEL",
+            "SYNTHETIC_TEST"
+          ],
+          "title": "Landmarksource",
+          "type": "string"
+        },
+        "motionSessionId": {
+          "format": "uuid",
+          "title": "Motionsessionid",
+          "type": "string"
+        },
+        "poseModel": {
+          "$ref": "#/$defs/PoseModelInfo"
+        },
+        "walkingDirection": {
+          "enum": [
+            "IMAGE_LEFT_TO_RIGHT",
+            "IMAGE_RIGHT_TO_LEFT",
+            "TOWARDS_CAMERA",
+            "AWAY_FROM_CAMERA",
+            "UNKNOWN"
+          ],
+          "title": "Walkingdirection",
+          "type": "string"
+        },
+        "walkingMode": {
+          "enum": [
+            "OVERGROUND",
+            "TREADMILL",
+            "UNKNOWN"
+          ],
+          "title": "Walkingmode",
+          "type": "string"
+        }
+      },
+      "required": [
+        "motionSessionId",
+        "captureView",
+        "walkingDirection",
+        "walkingMode",
+        "cameraMirrored",
+        "captureProtocolVersion",
+        "algorithmVersion",
+        "landmarkSource",
+        "coordinateSchemaVersion",
+        "poseModel",
+        "chunks"
+      ],
+      "title": "GaitAnalysisInput",
+      "type": "object"
+    },
+    "GaitAnalysisOutput": {
+      "additionalProperties": false,
+      "properties": {
+        "algorithmConfigHash": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Algorithmconfighash",
+          "type": "string"
+        },
+        "algorithmVersion": {
+          "maxLength": 40,
+          "minLength": 1,
+          "title": "Algorithmversion",
+          "type": "string"
+        },
+        "analysisSource": {
+          "const": "SERVER_GEOMETRY",
+          "title": "Analysissource",
+          "type": "string"
+        },
+        "cadenceSummary": {
+          "$ref": "#/$defs/GaitCadenceSummary"
+        },
+        "calibrationStatus": {
+          "const": "UNCALIBRATED",
+          "title": "Calibrationstatus",
+          "type": "string"
+        },
+        "captureProtocol": {
+          "$ref": "#/$defs/GaitCaptureProtocol"
+        },
+        "coordinateSystem": {
+          "const": "IMAGE_CARTESIAN_PX",
+          "title": "Coordinatesystem",
+          "type": "string"
+        },
+        "directionSummary": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/GaitDirectionSummary"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "displacementSummary": {
+          "anyOf": [
+            {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Displacementsummary"
+        },
+        "engineName": {
+          "const": "gait-analysis",
+          "title": "Enginename",
+          "type": "string"
+        },
+        "engineType": {
+          "const": "GEOMETRY_ALGORITHM",
+          "title": "Enginetype",
+          "type": "string"
+        },
+        "eventSummary": {
+          "$ref": "#/$defs/GaitEventSummary"
+        },
+        "events": {
+          "items": {
+            "$ref": "#/$defs/GaitEvent"
+          },
+          "maxItems": 5000,
+          "title": "Events",
+          "type": "array"
+        },
+        "inputArtifactHash": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Inputartifacthash",
+          "type": "string"
+        },
+        "inputPoseModelProvenance": {
+          "$ref": "#/$defs/GaitPoseProvenance"
+        },
+        "inputSource": {
+          "enum": [
+            "CLIENT_MODEL",
+            "SERVER_MODEL",
+            "SYNTHETIC_TEST"
+          ],
+          "title": "Inputsource",
+          "type": "string"
+        },
+        "insufficientReasons": {
+          "items": {
+            "pattern": "^[A-Z][A-Z0-9_]{1,63}$",
+            "type": "string"
+          },
+          "title": "Insufficientreasons",
+          "type": "array"
+        },
+        "jointAngleSummary": {
+          "additionalProperties": true,
+          "title": "Jointanglesummary",
+          "type": "object"
+        },
+        "measurementLimitations": {
+          "items": {
+            "pattern": "^[A-Z][A-Z0-9_]{1,63}$",
+            "type": "string"
+          },
+          "title": "Measurementlimitations",
+          "type": "array"
+        },
+        "metricRegistry": {
+          "items": {
+            "additionalProperties": true,
+            "type": "object"
+          },
+          "title": "Metricregistry",
+          "type": "array"
+        },
+        "metrics": {
+          "items": {
+            "$ref": "#/$defs/GaitMetric"
+          },
+          "title": "Metrics",
+          "type": "array"
+        },
+        "motionSessionId": {
+          "format": "uuid",
+          "title": "Motionsessionid",
+          "type": "string"
+        },
+        "observationSummary": {
+          "$ref": "#/$defs/GaitObservationSummary"
+        },
+        "periodicitySummary": {
+          "items": {
+            "additionalProperties": true,
+            "type": "object"
+          },
+          "title": "Periodicitysummary",
+          "type": "array"
+        },
+        "processingTimeMs": {
+          "minimum": 0,
+          "title": "Processingtimems",
+          "type": "number"
+        },
+        "qualityFlags": {
+          "items": {
+            "pattern": "^[A-Z][A-Z0-9_]{1,63}$",
+            "type": "string"
+          },
+          "title": "Qualityflags",
+          "type": "array"
+        },
+        "qualityStatus": {
+          "enum": [
+            "VALID",
+            "LIMITED",
+            "INSUFFICIENT_DATA",
+            "UNSUPPORTED_PROTOCOL",
+            "NOT_ANALYZABLE"
+          ],
+          "title": "Qualitystatus",
+          "type": "string"
+        },
+        "schemaVersion": {
+          "const": "1.0",
+          "title": "Schemaversion",
+          "type": "string"
+        },
+        "stageTimingsMs": {
+          "additionalProperties": {
+            "minimum": 0,
+            "type": "number"
+          },
+          "title": "Stagetimingsms",
+          "type": "object"
+        },
+        "stanceSwingProxySummary": {
+          "additionalProperties": true,
+          "title": "Stanceswingproxysummary",
+          "type": "object"
+        },
+        "stateTransitions": {
+          "items": {
+            "additionalProperties": true,
+            "type": "object"
+          },
+          "title": "Statetransitions",
+          "type": "array"
+        },
+        "stepIntervals": {
+          "items": {
+            "$ref": "#/$defs/GaitStepInterval"
+          },
+          "title": "Stepintervals",
+          "type": "array"
+        },
+        "stepSummary": {
+          "$ref": "#/$defs/GaitStepSummary"
+        },
+        "strideSummary": {
+          "$ref": "#/$defs/GaitStrideSummary"
+        },
+        "symmetrySummary": {
+          "items": {
+            "$ref": "#/$defs/GaitSymmetryComparison"
+          },
+          "title": "Symmetrysummary",
+          "type": "array"
+        },
+        "timeSeries": {
+          "anyOf": [
+            {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Timeseries"
+        },
+        "torsoScalePolicy": {
+          "const": "SESSION_MEDIAN_TORSO_SCALE",
+          "title": "Torsoscalepolicy",
+          "type": "string"
+        },
+        "variabilitySummary": {
+          "additionalProperties": true,
+          "title": "Variabilitysummary",
+          "type": "object"
+        },
+        "walkingSegments": {
+          "items": {
+            "$ref": "#/$defs/GaitWalkingSegment"
+          },
+          "title": "Walkingsegments",
+          "type": "array"
+        },
+        "waveformSummary": {
+          "additionalProperties": true,
+          "title": "Waveformsummary",
+          "type": "object"
+        }
+      },
+      "required": [
+        "schemaVersion",
+        "algorithmVersion",
+        "algorithmConfigHash",
+        "engineName",
+        "engineType",
+        "analysisSource",
+        "motionSessionId",
+        "inputSource",
+        "inputPoseModelProvenance",
+        "inputArtifactHash",
+        "coordinateSystem",
+        "captureProtocol",
+        "calibrationStatus",
+        "torsoScalePolicy",
+        "measurementLimitations",
+        "metricRegistry",
+        "observationSummary",
+        "qualityStatus",
+        "qualityFlags",
+        "insufficientReasons",
+        "walkingSegments",
+        "directionSummary",
+        "periodicitySummary",
+        "eventSummary",
+        "events",
+        "stepSummary",
+        "stepIntervals",
+        "cadenceSummary",
+        "strideSummary",
+        "stanceSwingProxySummary",
+        "jointAngleSummary",
+        "symmetrySummary",
+        "variabilitySummary",
+        "waveformSummary",
+        "displacementSummary",
+        "metrics",
+        "stateTransitions",
+        "timeSeries",
+        "processingTimeMs",
+        "stageTimingsMs"
+      ],
+      "title": "GaitAnalysisOutput",
+      "type": "object"
+    },
     "GaitAnalysisResult": {
       "additionalProperties": false,
       "properties": {
@@ -2769,6 +3194,1391 @@
         "algorithmVersion"
       ],
       "title": "GaitAnalysisResult",
+      "type": "object"
+    },
+    "GaitCadenceSummary": {
+      "additionalProperties": false,
+      "properties": {
+        "meanStepTimeMs": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Meansteptimems"
+        },
+        "minimumRequiredIntervals": {
+          "minimum": 0,
+          "title": "Minimumrequiredintervals",
+          "type": "integer"
+        },
+        "totalValidStepIntervalDurationMs": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Totalvalidstepintervaldurationms"
+        },
+        "unavailableReason": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Z][A-Z0-9_]{1,63}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Unavailablereason"
+        },
+        "unit": {
+          "const": "STEPS_PER_MINUTE",
+          "title": "Unit",
+          "type": "string"
+        },
+        "validStepIntervalCount": {
+          "minimum": 0,
+          "title": "Validstepintervalcount",
+          "type": "integer"
+        },
+        "value": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Value"
+        }
+      },
+      "required": [
+        "unit",
+        "value",
+        "validStepIntervalCount",
+        "totalValidStepIntervalDurationMs",
+        "meanStepTimeMs",
+        "minimumRequiredIntervals",
+        "unavailableReason"
+      ],
+      "title": "GaitCadenceSummary",
+      "type": "object"
+    },
+    "GaitCaptureProtocol": {
+      "additionalProperties": false,
+      "properties": {
+        "cameraMirrored": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Cameramirrored"
+        },
+        "captureProtocolVersion": {
+          "maxLength": 40,
+          "minLength": 1,
+          "title": "Captureprotocolversion",
+          "type": "string"
+        },
+        "captureView": {
+          "enum": [
+            "FRONT",
+            "BACK",
+            "LEFT_SIDE",
+            "RIGHT_SIDE",
+            "UNKNOWN"
+          ],
+          "title": "Captureview",
+          "type": "string"
+        },
+        "flags": {
+          "items": {
+            "pattern": "^[A-Z][A-Z0-9_]{1,63}$",
+            "type": "string"
+          },
+          "title": "Flags",
+          "type": "array"
+        },
+        "supported": {
+          "title": "Supported",
+          "type": "boolean"
+        },
+        "supportedProtocol": {
+          "const": "FIXED_CAMERA_SIDE_VIEW_STRAIGHT_OVERGROUND",
+          "title": "Supportedprotocol",
+          "type": "string"
+        },
+        "walkingDirection": {
+          "enum": [
+            "IMAGE_LEFT_TO_RIGHT",
+            "IMAGE_RIGHT_TO_LEFT",
+            "TOWARDS_CAMERA",
+            "AWAY_FROM_CAMERA",
+            "UNKNOWN"
+          ],
+          "title": "Walkingdirection",
+          "type": "string"
+        },
+        "walkingMode": {
+          "enum": [
+            "OVERGROUND",
+            "TREADMILL",
+            "UNKNOWN"
+          ],
+          "title": "Walkingmode",
+          "type": "string"
+        }
+      },
+      "required": [
+        "captureView",
+        "walkingDirection",
+        "walkingMode",
+        "cameraMirrored",
+        "supported",
+        "flags",
+        "supportedProtocol",
+        "captureProtocolVersion"
+      ],
+      "title": "GaitCaptureProtocol",
+      "type": "object"
+    },
+    "GaitCycle": {
+      "additionalProperties": false,
+      "properties": {
+        "bodySide": {
+          "enum": [
+            "LEFT",
+            "RIGHT"
+          ],
+          "title": "Bodyside",
+          "type": "string"
+        },
+        "cycleId": {
+          "pattern": "^[LR]-C[0-9]{3,5}$",
+          "title": "Cycleid",
+          "type": "string"
+        },
+        "cycleStatus": {
+          "enum": [
+            "COMPLETE",
+            "PARTIAL",
+            "INTERRUPTED",
+            "LIMITED"
+          ],
+          "title": "Cyclestatus",
+          "type": "string"
+        },
+        "durationMs": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Durationms"
+        },
+        "endContactEventId": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Endcontacteventid"
+        },
+        "endTimeMs": {
+          "title": "Endtimems",
+          "type": "number"
+        },
+        "footOffEventId": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Footoffeventid"
+        },
+        "qualityFlags": {
+          "items": {
+            "pattern": "^[A-Z][A-Z0-9_]{1,63}$",
+            "type": "string"
+          },
+          "title": "Qualityflags",
+          "type": "array"
+        },
+        "stanceProxyMs": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Stanceproxyms"
+        },
+        "stanceProxyPercent": {
+          "anyOf": [
+            {
+              "maximum": 100,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Stanceproxypercent"
+        },
+        "startContactEventId": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Startcontacteventid"
+        },
+        "startTimeMs": {
+          "title": "Starttimems",
+          "type": "number"
+        },
+        "strideTimeValid": {
+          "title": "Stridetimevalid",
+          "type": "boolean"
+        },
+        "swingProxyMs": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Swingproxyms"
+        },
+        "swingProxyPercent": {
+          "anyOf": [
+            {
+              "maximum": 100,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Swingproxypercent"
+        },
+        "walkingSegmentId": {
+          "title": "Walkingsegmentid",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "cycleId",
+        "bodySide",
+        "walkingSegmentId",
+        "startContactEventId",
+        "endContactEventId",
+        "footOffEventId",
+        "startTimeMs",
+        "endTimeMs",
+        "durationMs",
+        "cycleStatus",
+        "strideTimeValid",
+        "stanceProxyMs",
+        "swingProxyMs",
+        "stanceProxyPercent",
+        "swingProxyPercent",
+        "qualityFlags"
+      ],
+      "title": "GaitCycle",
+      "type": "object"
+    },
+    "GaitDirectionSummary": {
+      "additionalProperties": false,
+      "properties": {
+        "directionConsistency": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Directionconsistency"
+        },
+        "flags": {
+          "items": {
+            "pattern": "^[A-Z][A-Z0-9_]{1,63}$",
+            "type": "string"
+          },
+          "title": "Flags",
+          "type": "array"
+        },
+        "method": {
+          "const": "THEIL_SEN_HIP_CENTER_X",
+          "title": "Method",
+          "type": "string"
+        },
+        "movingWindowCount": {
+          "minimum": 0,
+          "title": "Movingwindowcount",
+          "type": "integer"
+        },
+        "netDisplacementBodyScale": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Netdisplacementbodyscale"
+        },
+        "observedDirectionSign": {
+          "anyOf": [
+            {
+              "enum": [
+                -1,
+                1
+              ],
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Observeddirectionsign"
+        },
+        "reason": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Z][A-Z0-9_]{1,63}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Reason"
+        },
+        "robustSlopeBodyScalePerSecond": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Robustslopebodyscalepersecond"
+        },
+        "selectedDirectionSign": {
+          "anyOf": [
+            {
+              "enum": [
+                -1,
+                1
+              ],
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Selecteddirectionsign"
+        },
+        "status": {
+          "enum": [
+            "DIRECTION_CONFIRMED",
+            "DIRECTION_UNCERTAIN",
+            "DIRECTION_MISMATCH",
+            "TURN_DETECTED",
+            "STATIONARY"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "turnCount": {
+          "minimum": 0,
+          "title": "Turncount",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "status",
+        "reason",
+        "selectedDirectionSign",
+        "observedDirectionSign",
+        "robustSlopeBodyScalePerSecond",
+        "netDisplacementBodyScale",
+        "directionConsistency",
+        "movingWindowCount",
+        "turnCount",
+        "method",
+        "flags"
+      ],
+      "title": "GaitDirectionSummary",
+      "type": "object"
+    },
+    "GaitEvent": {
+      "additionalProperties": false,
+      "properties": {
+        "accepted": {
+          "title": "Accepted",
+          "type": "boolean"
+        },
+        "bodySide": {
+          "enum": [
+            "LEFT",
+            "RIGHT"
+          ],
+          "title": "Bodyside",
+          "type": "string"
+        },
+        "candidatePeakValue": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Candidatepeakvalue"
+        },
+        "detectionMethod": {
+          "const": "D_FULL",
+          "title": "Detectionmethod",
+          "type": "string"
+        },
+        "eventId": {
+          "anyOf": [
+            {
+              "pattern": "^[LR]-(IC|FO)-[0-9]{3,5}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Eventid"
+        },
+        "eventType": {
+          "enum": [
+            "INITIAL_CONTACT_PROXY",
+            "FOOT_OFF_PROXY"
+          ],
+          "title": "Eventtype",
+          "type": "string"
+        },
+        "peakWidthMs": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Peakwidthms"
+        },
+        "prominence": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Prominence"
+        },
+        "qualityFlags": {
+          "items": {
+            "pattern": "^[A-Z][A-Z0-9_]{1,63}$",
+            "type": "string"
+          },
+          "title": "Qualityflags",
+          "type": "array"
+        },
+        "qualityStatus": {
+          "enum": [
+            "ACCEPTED_PROXY",
+            "REJECTED"
+          ],
+          "title": "Qualitystatus",
+          "type": "string"
+        },
+        "rejectionReason": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Z][A-Z0-9_]{1,63}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Rejectionreason"
+        },
+        "supportingFrameIndices": {
+          "items": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "maxItems": 20,
+          "title": "Supportingframeindices",
+          "type": "array"
+        },
+        "timestampMs": {
+          "title": "Timestampms",
+          "type": "number"
+        },
+        "unit": {
+          "const": "BODY_SCALE_RATIO",
+          "title": "Unit",
+          "type": "string"
+        },
+        "walkingSegmentId": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Walkingsegmentid"
+        }
+      },
+      "required": [
+        "eventId",
+        "eventType",
+        "bodySide",
+        "walkingSegmentId",
+        "timestampMs",
+        "supportingFrameIndices",
+        "candidatePeakValue",
+        "prominence",
+        "peakWidthMs",
+        "detectionMethod",
+        "qualityStatus",
+        "qualityFlags",
+        "accepted",
+        "rejectionReason",
+        "unit"
+      ],
+      "title": "GaitEvent",
+      "type": "object"
+    },
+    "GaitEventSummary": {
+      "additionalProperties": false,
+      "properties": {
+        "acceptedCount": {
+          "minimum": 0,
+          "title": "Acceptedcount",
+          "type": "integer"
+        },
+        "bySide": {
+          "additionalProperties": {
+            "additionalProperties": {
+              "minimum": 0,
+              "type": "integer"
+            },
+            "type": "object"
+          },
+          "propertyNames": {
+            "enum": [
+              "LEFT",
+              "RIGHT"
+            ]
+          },
+          "title": "Byside",
+          "type": "object"
+        },
+        "candidateCount": {
+          "minimum": 0,
+          "title": "Candidatecount",
+          "type": "integer"
+        },
+        "detectionMethod": {
+          "const": "D_FULL",
+          "title": "Detectionmethod",
+          "type": "string"
+        },
+        "eventDefinition": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "title": "Eventdefinition",
+          "type": "object"
+        },
+        "reference": {
+          "title": "Reference",
+          "type": "string"
+        },
+        "rejectedCount": {
+          "minimum": 0,
+          "title": "Rejectedcount",
+          "type": "integer"
+        },
+        "rejectionReasons": {
+          "additionalProperties": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "title": "Rejectionreasons",
+          "type": "object"
+        },
+        "sequenceMismatchCount": {
+          "minimum": 0,
+          "title": "Sequencemismatchcount",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "detectionMethod",
+        "candidateCount",
+        "acceptedCount",
+        "rejectedCount",
+        "rejectionReasons",
+        "sequenceMismatchCount",
+        "bySide",
+        "eventDefinition",
+        "reference"
+      ],
+      "title": "GaitEventSummary",
+      "type": "object"
+    },
+    "GaitMetric": {
+      "additionalProperties": false,
+      "properties": {
+        "code": {
+          "pattern": "^[A-Z][A-Z0-9_]{1,63}$",
+          "title": "Code",
+          "type": "string"
+        },
+        "unit": {
+          "enum": [
+            "count",
+            "steps_per_min",
+            "ms"
+          ],
+          "title": "Unit",
+          "type": "string"
+        },
+        "value": {
+          "title": "Value",
+          "type": "number"
+        }
+      },
+      "required": [
+        "code",
+        "value",
+        "unit"
+      ],
+      "title": "GaitMetric",
+      "type": "object"
+    },
+    "GaitObservationSummary": {
+      "additionalProperties": false,
+      "properties": {
+        "duplicateTimestampFrames": {
+          "minimum": 0,
+          "title": "Duplicatetimestampframes",
+          "type": "integer"
+        },
+        "footObservationCoverageInValidWalking": {
+          "additionalProperties": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "propertyNames": {
+            "enum": [
+              "LEFT",
+              "RIGHT"
+            ]
+          },
+          "title": "Footobservationcoverageinvalidwalking",
+          "type": "object"
+        },
+        "heelValidFrames": {
+          "additionalProperties": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "propertyNames": {
+            "enum": [
+              "LEFT",
+              "RIGHT"
+            ]
+          },
+          "title": "Heelvalidframes",
+          "type": "object"
+        },
+        "hipCenterValidFrames": {
+          "minimum": 0,
+          "title": "Hipcentervalidframes",
+          "type": "integer"
+        },
+        "lowerBodyInvalidReasons": {
+          "additionalProperties": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "title": "Lowerbodyinvalidreasons",
+          "type": "object"
+        },
+        "maxIntervalMs": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Maxintervalms"
+        },
+        "medianIntervalMs": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Medianintervalms"
+        },
+        "nonFiniteTimestampFrames": {
+          "minimum": 0,
+          "title": "Nonfinitetimestampframes",
+          "type": "integer"
+        },
+        "observedFps": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Observedfps"
+        },
+        "poseDetectedFrames": {
+          "minimum": 0,
+          "title": "Posedetectedframes",
+          "type": "integer"
+        },
+        "recordingDurationMs": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Recordingdurationms"
+        },
+        "representativeTorsoScalePx": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Representativetorsoscalepx"
+        },
+        "reversedTimestampFrames": {
+          "minimum": 0,
+          "title": "Reversedtimestampframes",
+          "type": "integer"
+        },
+        "segmentBreaks": {
+          "additionalProperties": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "title": "Segmentbreaks",
+          "type": "object"
+        },
+        "segmentCount": {
+          "minimum": 0,
+          "title": "Segmentcount",
+          "type": "integer"
+        },
+        "singleHipFallbackFrames": {
+          "minimum": 0,
+          "title": "Singlehipfallbackframes",
+          "type": "integer"
+        },
+        "timestampValidFrames": {
+          "minimum": 0,
+          "title": "Timestampvalidframes",
+          "type": "integer"
+        },
+        "toeValidFrames": {
+          "additionalProperties": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "propertyNames": {
+            "enum": [
+              "LEFT",
+              "RIGHT"
+            ]
+          },
+          "title": "Toevalidframes",
+          "type": "object"
+        },
+        "torsoScaleRelativeIqr": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Torsoscalerelativeiqr"
+        },
+        "totalFrames": {
+          "minimum": 0,
+          "title": "Totalframes",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "totalFrames",
+        "timestampValidFrames",
+        "duplicateTimestampFrames",
+        "reversedTimestampFrames",
+        "nonFiniteTimestampFrames",
+        "poseDetectedFrames",
+        "hipCenterValidFrames",
+        "singleHipFallbackFrames",
+        "heelValidFrames",
+        "toeValidFrames",
+        "lowerBodyInvalidReasons",
+        "recordingDurationMs",
+        "medianIntervalMs",
+        "maxIntervalMs",
+        "observedFps",
+        "representativeTorsoScalePx",
+        "torsoScaleRelativeIqr",
+        "segmentCount",
+        "segmentBreaks",
+        "footObservationCoverageInValidWalking"
+      ],
+      "title": "GaitObservationSummary",
+      "type": "object"
+    },
+    "GaitPoseProvenance": {
+      "additionalProperties": false,
+      "properties": {
+        "coordinateSchemaVersion": {
+          "maxLength": 40,
+          "minLength": 1,
+          "title": "Coordinateschemaversion",
+          "type": "string"
+        },
+        "poseModelChecksum": {
+          "anyOf": [
+            {
+              "pattern": "^[0-9a-f]{64}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Posemodelchecksum"
+        },
+        "poseModelName": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Posemodelname"
+        },
+        "poseModelVariant": {
+          "anyOf": [
+            {
+              "enum": [
+                "LITE",
+                "FULL",
+                "HEAVY"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Posemodelvariant"
+        },
+        "poseModelVersion": {
+          "anyOf": [
+            {
+              "maxLength": 40,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Posemodelversion"
+        },
+        "sdkVersion": {
+          "anyOf": [
+            {
+              "maxLength": 40,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Sdkversion"
+        }
+      },
+      "required": [
+        "poseModelName",
+        "poseModelVariant",
+        "poseModelVersion",
+        "poseModelChecksum",
+        "sdkVersion",
+        "coordinateSchemaVersion"
+      ],
+      "title": "GaitPoseProvenance",
+      "type": "object"
+    },
+    "GaitStepInterval": {
+      "additionalProperties": false,
+      "properties": {
+        "durationMs": {
+          "minimum": 0,
+          "title": "Durationms",
+          "type": "number"
+        },
+        "endEventId": {
+          "title": "Endeventid",
+          "type": "string"
+        },
+        "endMs": {
+          "title": "Endms",
+          "type": "number"
+        },
+        "name": {
+          "enum": [
+            "LEFT_STEP_TIME",
+            "RIGHT_STEP_TIME"
+          ],
+          "title": "Name",
+          "type": "string"
+        },
+        "reason": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Z][A-Z0-9_]{1,63}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Reason"
+        },
+        "side": {
+          "enum": [
+            "LEFT",
+            "RIGHT"
+          ],
+          "title": "Side",
+          "type": "string"
+        },
+        "startEventId": {
+          "title": "Starteventid",
+          "type": "string"
+        },
+        "startMs": {
+          "title": "Startms",
+          "type": "number"
+        },
+        "valid": {
+          "title": "Valid",
+          "type": "boolean"
+        },
+        "walkingSegmentId": {
+          "title": "Walkingsegmentid",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "name",
+        "side",
+        "walkingSegmentId",
+        "startEventId",
+        "endEventId",
+        "startMs",
+        "endMs",
+        "durationMs",
+        "valid",
+        "reason"
+      ],
+      "title": "GaitStepInterval",
+      "type": "object"
+    },
+    "GaitStepSummary": {
+      "additionalProperties": false,
+      "properties": {
+        "countingRule": {
+          "const": "ONE_ACCEPTED_INITIAL_CONTACT_PROXY_PER_STEP_OBSERVED_ONLY",
+          "title": "Countingrule",
+          "type": "string"
+        },
+        "estimatedStepCount": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Estimatedstepcount"
+        },
+        "incompleteEventCount": {
+          "minimum": 0,
+          "title": "Incompleteeventcount",
+          "type": "integer"
+        },
+        "leftObservedContactCount": {
+          "minimum": 0,
+          "title": "Leftobservedcontactcount",
+          "type": "integer"
+        },
+        "observedContactCount": {
+          "minimum": 0,
+          "title": "Observedcontactcount",
+          "type": "integer"
+        },
+        "rejectedEventCount": {
+          "minimum": 0,
+          "title": "Rejectedeventcount",
+          "type": "integer"
+        },
+        "rightObservedContactCount": {
+          "minimum": 0,
+          "title": "Rightobservedcontactcount",
+          "type": "integer"
+        },
+        "status": {
+          "enum": [
+            "DETERMINED",
+            "UNDETERMINED"
+          ],
+          "title": "Status",
+          "type": "string"
+        }
+      },
+      "required": [
+        "observedContactCount",
+        "leftObservedContactCount",
+        "rightObservedContactCount",
+        "estimatedStepCount",
+        "incompleteEventCount",
+        "rejectedEventCount",
+        "status",
+        "countingRule"
+      ],
+      "title": "GaitStepSummary",
+      "type": "object"
+    },
+    "GaitStrideSummary": {
+      "additionalProperties": false,
+      "properties": {
+        "bySide": {
+          "additionalProperties": {
+            "additionalProperties": true,
+            "type": "object"
+          },
+          "propertyNames": {
+            "enum": [
+              "LEFT",
+              "RIGHT"
+            ]
+          },
+          "title": "Byside",
+          "type": "object"
+        },
+        "cycles": {
+          "items": {
+            "$ref": "#/$defs/GaitCycle"
+          },
+          "title": "Cycles",
+          "type": "array"
+        }
+      },
+      "required": [
+        "cycles",
+        "bySide"
+      ],
+      "title": "GaitStrideSummary",
+      "type": "object"
+    },
+    "GaitSymmetryComparison": {
+      "additionalProperties": false,
+      "properties": {
+        "absoluteDifference": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Absolutedifference"
+        },
+        "absoluteSymmetryIndexPercent": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Absolutesymmetryindexpercent"
+        },
+        "aggregation": {
+          "const": "MEDIAN",
+          "title": "Aggregation",
+          "type": "string"
+        },
+        "left": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Left"
+        },
+        "leftCount": {
+          "minimum": 0,
+          "title": "Leftcount",
+          "type": "integer"
+        },
+        "metric": {
+          "pattern": "^[A-Z][A-Z0-9_]{1,63}$",
+          "title": "Metric",
+          "type": "string"
+        },
+        "reason": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Z][A-Z0-9_]{1,63}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Reason"
+        },
+        "right": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Right"
+        },
+        "rightCount": {
+          "minimum": 0,
+          "title": "Rightcount",
+          "type": "integer"
+        },
+        "signedDifference": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Signeddifference"
+        },
+        "status": {
+          "enum": [
+            "COMPARED",
+            "NOT_COMPARED"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "symmetryIndexPercent": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Symmetryindexpercent"
+        },
+        "unit": {
+          "enum": [
+            "MILLISECOND",
+            "DEGREE",
+            "SECOND"
+          ],
+          "title": "Unit",
+          "type": "string"
+        }
+      },
+      "required": [
+        "metric",
+        "unit",
+        "aggregation",
+        "left",
+        "right",
+        "leftCount",
+        "rightCount",
+        "signedDifference",
+        "absoluteDifference",
+        "symmetryIndexPercent",
+        "absoluteSymmetryIndexPercent",
+        "status",
+        "reason"
+      ],
+      "title": "GaitSymmetryComparison",
+      "type": "object"
+    },
+    "GaitWalkingSegment": {
+      "additionalProperties": false,
+      "properties": {
+        "durationMs": {
+          "minimum": 0,
+          "title": "Durationms",
+          "type": "number"
+        },
+        "endMs": {
+          "title": "Endms",
+          "type": "number"
+        },
+        "evidence": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Evidence"
+        },
+        "label": {
+          "enum": [
+            "PREPARATION",
+            "WALKING_CANDIDATE",
+            "VALID_WALKING_SEGMENT",
+            "STOPPED",
+            "TURNING",
+            "LOST_TRACKING",
+            "INSUFFICIENT_DATA"
+          ],
+          "title": "Label",
+          "type": "string"
+        },
+        "reason": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Z][A-Z0-9_]{1,63}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Reason"
+        },
+        "segmentId": {
+          "minimum": 0,
+          "title": "Segmentid",
+          "type": "integer"
+        },
+        "startMs": {
+          "title": "Startms",
+          "type": "number"
+        }
+      },
+      "required": [
+        "segmentId",
+        "label",
+        "startMs",
+        "endMs",
+        "durationMs",
+        "reason",
+        "evidence"
+      ],
+      "title": "GaitWalkingSegment",
       "type": "object"
     },
     "InputFileRef": {
@@ -6071,6 +7881,8 @@
     "ExerciseClassificationOutput",
     "ExerciseMotionAnalysisInput",
     "ExerciseMotionAnalysisOutput",
+    "GaitAnalysisInput",
+    "GaitAnalysisOutput",
     "GaitAnalysisResult",
     "MotionAnalysisRequest",
     "MotionAnalysisResult",

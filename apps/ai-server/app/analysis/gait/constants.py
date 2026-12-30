@@ -1,0 +1,136 @@
+"""보행 분석 상수(문서 86·88).
+
+- 학습 모델이 아니다(GEOMETRY_ALGORITHM). STEP 11 운동 분류 모델을 사용하지 않는다(보행은 지원 클래스가 아님).
+- 이벤트는 영상 좌표로 추정한 Proxy다: INITIAL_CONTACT_PROXY / FOOT_OFF_PROXY.
+  실제 지면 접촉 센서·Force Plate 값이 아니다.
+- 거리 단위는 PIXEL 또는 BODY_SCALE_RATIO(영상에서 추정한 몸통 길이 대비 비율)만 사용한다. cm·m·m/s는 비활성.
+"""
+
+from __future__ import annotations
+
+from typing import Literal
+
+ENGINE_NAME = "gait-analysis"
+ALGORITHM_VERSION = "1.0.0"
+SUPPORTED_ALGORITHM_VERSIONS = frozenset({ALGORITHM_VERSION})
+RESULT_SCHEMA_VERSION = "1.0"
+COORDINATE_SYSTEM = "IMAGE_CARTESIAN_PX"
+CAPTURE_PROTOCOL_VERSION = "1.0"
+
+# MediaPipe Pose Landmarker 33점 인덱스(STEP 08 계약 — LANDMARK_NAMES와 동일)
+LEFT_SHOULDER, RIGHT_SHOULDER = 11, 12
+LEFT_HIP, RIGHT_HIP = 23, 24
+LEFT_KNEE, RIGHT_KNEE = 25, 26
+LEFT_ANKLE, RIGHT_ANKLE = 27, 28
+LEFT_HEEL, RIGHT_HEEL = 29, 30
+LEFT_FOOT_INDEX, RIGHT_FOOT_INDEX = 31, 32
+
+Side = Literal["LEFT", "RIGHT"]
+SIDES: tuple[Side, Side] = ("LEFT", "RIGHT")
+SIDE_LANDMARKS: dict[Side, dict[str, int]] = {
+    "LEFT": {
+        "shoulder": LEFT_SHOULDER,
+        "hip": LEFT_HIP,
+        "knee": LEFT_KNEE,
+        "ankle": LEFT_ANKLE,
+        "heel": LEFT_HEEL,
+        "toe": LEFT_FOOT_INDEX,
+    },
+    "RIGHT": {
+        "shoulder": RIGHT_SHOULDER,
+        "hip": RIGHT_HIP,
+        "knee": RIGHT_KNEE,
+        "ankle": RIGHT_ANKLE,
+        "heel": RIGHT_HEEL,
+        "toe": RIGHT_FOOT_INDEX,
+    },
+}
+LOWER_BODY_LANDMARKS = (
+    LEFT_SHOULDER,
+    RIGHT_SHOULDER,
+    LEFT_HIP,
+    RIGHT_HIP,
+    LEFT_KNEE,
+    RIGHT_KNEE,
+    LEFT_ANKLE,
+    RIGHT_ANKLE,
+    LEFT_HEEL,
+    RIGHT_HEEL,
+    LEFT_FOOT_INDEX,
+    RIGHT_FOOT_INDEX,
+)
+LANDMARK_NAMES = {
+    LEFT_SHOULDER: "LEFT_SHOULDER",
+    RIGHT_SHOULDER: "RIGHT_SHOULDER",
+    LEFT_HIP: "LEFT_HIP",
+    RIGHT_HIP: "RIGHT_HIP",
+    LEFT_KNEE: "LEFT_KNEE",
+    RIGHT_KNEE: "RIGHT_KNEE",
+    LEFT_ANKLE: "LEFT_ANKLE",
+    RIGHT_ANKLE: "RIGHT_ANKLE",
+    LEFT_HEEL: "LEFT_HEEL",
+    RIGHT_HEEL: "RIGHT_HEEL",
+    LEFT_FOOT_INDEX: "LEFT_FOOT_INDEX",
+    RIGHT_FOOT_INDEX: "RIGHT_FOOT_INDEX",
+}
+
+CaptureView = Literal["FRONT", "BACK", "LEFT_SIDE", "RIGHT_SIDE", "UNKNOWN"]
+WalkingDirection = Literal[
+    "IMAGE_LEFT_TO_RIGHT", "IMAGE_RIGHT_TO_LEFT", "TOWARDS_CAMERA", "AWAY_FROM_CAMERA", "UNKNOWN"
+]
+WalkingMode = Literal["OVERGROUND", "TREADMILL", "UNKNOWN"]
+QualityStatus = Literal["VALID", "LIMITED", "INSUFFICIENT_DATA", "UNSUPPORTED_PROTOCOL", "NOT_ANALYZABLE"]
+DirectionStatus = Literal[
+    "DIRECTION_CONFIRMED", "DIRECTION_UNCERTAIN", "DIRECTION_MISMATCH", "TURN_DETECTED", "STATIONARY"
+]
+EventType = Literal["INITIAL_CONTACT_PROXY", "FOOT_OFF_PROXY"]
+
+# 진행 방향 부호(영상 x 픽셀 기준): 왼쪽→오른쪽 +1, 오른쪽→왼쪽 −1
+DIRECTION_SIGN: dict[str, int] = {"IMAGE_LEFT_TO_RIGHT": 1, "IMAGE_RIGHT_TO_LEFT": -1}
+
+# 모든 결과에 붙는 측정 한계(의료 판정 아님)
+COMMON_LIMITATIONS = (
+    "SINGLE_CAMERA_2D_PROJECTION",
+    "EVENTS_ARE_KINEMATIC_PROXIES",
+    "NOT_GROUND_REACTION_FORCE",
+    "UNCALIBRATED_DISTANCE",
+    "CAMERA_ROLL_UNVERIFIED",
+    "PERSPECTIVE_UNVERIFIED",
+    "UNVALIDATED_EVENT_ESTIMATION",
+    "NOT_A_DIAGNOSIS",
+)
+
+# 품질 플래그(문서 92) — 결과에 나타날 수 있는 전체 목록
+QUALITY_FLAGS = frozenset(
+    {
+        "LOW_VISIBILITY",
+        "FOOT_OCCLUSION",
+        "MISSING_LANDMARKS",
+        "LOW_OBSERVATION_RATE",
+        "EXCESSIVE_FRAME_GAP",
+        "SHORT_WALKING_SEGMENT",
+        "INSUFFICIENT_GAIT_CYCLES",
+        "DIRECTION_UNCERTAIN",
+        "DIRECTION_MISMATCH",
+        "TURN_DETECTED",
+        "STATIONARY",
+        "MULTIPLE_PERSON_SUSPECTED",
+        "EVENT_SEQUENCE_MISMATCH",
+        "CAMERA_ROLL_UNVERIFIED",
+        "PERSPECTIVE_UNVERIFIED",
+        "UNCALIBRATED_DISTANCE",
+        "UNVALIDATED_EVENT_ESTIMATION",
+        "TORSO_SCALE_UNSTABLE",
+        "UNSUPPORTED_CAPTURE_VIEW",
+        "UNSUPPORTED_WALKING_DIRECTION",
+        "UNSUPPORTED_WALKING_MODE",
+        "MIRRORED_PREVIEW_NOT_USED_FOR_MEASUREMENT",
+        "NO_VALID_WALKING_SEGMENT",
+        "TIMESTAMP_ISSUES",
+        "POSSIBLE_MISSED_EVENT",
+        "NOT_A_DIAGNOSIS",
+    }
+)
+
+LENGTH_UNIT_PIXEL = "PIXEL"
+LENGTH_UNIT_BODY_SCALE = "BODY_SCALE_RATIO"

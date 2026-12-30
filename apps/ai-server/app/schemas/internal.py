@@ -21,6 +21,7 @@ from app.schemas.exercise_classification import (
     ExerciseClassificationOutput,
 )
 from app.schemas.exercise_motion import ExerciseMotionAnalysisInput, ExerciseMotionAnalysisOutput
+from app.schemas.gait import GaitAnalysisInput, GaitAnalysisOutput
 from app.schemas.posture import PostureAnalysisInput, PostureAnalysisOutput
 
 ANALYSIS_SCHEMA_VERSION = "1.0"
@@ -92,6 +93,8 @@ class AnalysisExecuteRequest(ContractModel):
     exercise_input: ExerciseMotionAnalysisInput | None = None
     # EXERCISE_CLASSIFICATION 전용(STEP 11): 좌표 chunk 참조 + 작업 생성 시 고정한 모델 ID·패키지 체크섬
     classification_input: ExerciseClassificationInput | None = None
+    # GAIT_ANALYSIS 전용(STEP 12): 좌표 chunk 참조 + 보행 촬영 프로토콜(captureView·walkingDirection·walkingMode)
+    gait_input: GaitAnalysisInput | None = None
 
 
 class AnalysisMetric(ContractModel):
@@ -174,6 +177,8 @@ class AnalysisExecuteResponse(ContractModel):
     exercise_motion: ExerciseMotionAnalysisOutput | None = None
     # EXERCISE_CLASSIFICATION 전용(STEP 11)
     exercise_classification: ExerciseClassificationOutput | None = None
+    # GAIT_ANALYSIS 전용(STEP 12)
+    gait: GaitAnalysisOutput | None = None
 
 
 class Capability(ContractModel):
@@ -208,4 +213,6 @@ INTERNAL_CONTRACT_MODELS: dict[str, type[ContractModel]] = {
     "ExerciseClassificationInput": ExerciseClassificationInput,
     "ExerciseClassificationOutput": ExerciseClassificationOutput,
     "ClassificationModelsResponse": ClassificationModelsResponse,
+    "GaitAnalysisInput": GaitAnalysisInput,
+    "GaitAnalysisOutput": GaitAnalysisOutput,
 }

@@ -58,6 +58,8 @@ class Settings(BaseSettings):
     exercise_motion_analysis_enabled: bool = Field(default=True, alias="AI_EXERCISE_MOTION_ANALYSIS_ENABLED")
     # STEP 11 운동 종류 분류(학습된 PyTorch 모델). 모델 ID를 지정하지 않으면 MODEL_UNAVAILABLE(기본).
     # EXPERIMENTAL(Synthetic 전용) 모델은 개발·테스트에서만 명시적으로 허용(production 불가).
+    # STEP 12 보행 분석(GEOMETRY_ALGORITHM, 학습 모델 아님)
+    gait_analysis_enabled: bool = Field(default=True, alias="AI_GAIT_ANALYSIS_ENABLED")
     exercise_classification_enabled: bool = Field(default=True, alias="AI_EXERCISE_CLASSIFICATION_ENABLED")
     exercise_classification_model_id: str | None = Field(default=None, alias="AI_EXERCISE_CLASSIFICATION_MODEL_ID")
     exercise_classification_model_dir: str = Field(
