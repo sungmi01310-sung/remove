@@ -1,0 +1,28 @@
+{
+ "id": "EXP04-lstm-coords-angles",
+ "kind": "TORCH",
+ "featureSet": "COORDS_ANGLES",
+ "featureDimension": 30,
+ "trainSeconds": 17.455,
+ "epochs": 26,
+ "bestEpoch": 19,
+ "stoppedEarly": true,
+ "inferenceMsPerWindow": 0.06532,
+ "modelSizeBytes": 296209,
+ "parameterCount": 73029,
+ "peakPythonMemoryKiB": 400.5,
+ "classWeights": [
+  1.110164,
+  1.022961,
+  1.204982,
+  0.737691,
+  1.068139
+ ],
+ "weightsChanged": true,
+ "finalWeightChecksum": "bd87d2f982abb21878ff0898938644f9a74862d43505e9b69fb4b6286ab9a594",
+ "overfitting": {
+  "maxTrainMinusValidationMacroF1": 0.171861,
+  "lastTrainMinusValidationMacroF1": 0.171861,
+  "validationLossMinEpoch": 19
+ }
+}

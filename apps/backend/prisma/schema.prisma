@@ -178,6 +178,8 @@ enum AIJobType {
   PIPELINE_CHECK
   /// STEP 08: 서버 모델(Python MediaPipe) 정지 이미지 Pose 추론(허가된 테스트 이미지, 개발·테스트 전용)
   POSE_ESTIMATION
+  /// STEP 11: 학습된 PyTorch 모델로 운동 종류 분류(좌표 세션 단위, 치료사 확인 필요)
+  EXERCISE_CLASSIFICATION
 
   @@map("ai_job_type")
 }
@@ -513,6 +515,11 @@ enum AuditAction {
   EXERCISE_ANALYSIS_REVIEWED
   EXERCISE_ANALYSIS_PUBLISHED
   EXERCISE_ANALYSIS_VIEWED
+  // ── STEP 11 운동 종류 분류 결과 확인·검토·공개·조회 ──
+  EXERCISE_CLASSIFICATION_CONFIRMED
+  EXERCISE_CLASSIFICATION_REVIEWED
+  EXERCISE_CLASSIFICATION_PUBLISHED
+  EXERCISE_CLASSIFICATION_VIEWED
 
   @@map("audit_action")
 }
@@ -760,6 +767,7 @@ model Organization {
   analysisResultReviews       AnalysisResultReview[]
   analysisResultPublications  AnalysisResultPublication[]
   exerciseAnalysisDefinitions ExerciseAnalysisDefinition[]
+  classificationConfirmations ExerciseClassificationConfirmation[]
   exerciseReferenceMotions    ExerciseReferenceMotion[]
   outboxEvents                OutboxEvent[]
   aiReports                   AIReport[]
@@ -794,17 +802,18 @@ model Membership {
   createdAt      DateTime         @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt      DateTime         @updatedAt @map("updated_at") @db.Timestamptz(3)
 
-  organization               Organization                 @relation(fields: [organizationId], references: [id], onDelete: Restrict)
-  user                       User                         @relation(fields: [userId], references: [id], onDelete: Restrict)
-  patient                    Patient?
-  therapist                  Therapist?
-  authSessions               AuthSession[]
-  assignedCareAssignments    CareAssignment[]             @relation("CareAssignmentAssignedBy")
-  endedCareAssignments       CareAssignment[]             @relation("CareAssignmentEndedBy")
-  analysisResultReviews      AnalysisResultReview[]
-  analysisResultPublications AnalysisResultPublication[]
-  exerciseDefinitionsCreated ExerciseAnalysisDefinition[] @relation("ExerciseDefinitionCreator")
-  exerciseReferencesCreated  ExerciseReferenceMotion[]    @relation("ExerciseReferenceCreator")
+  organization                Organization                         @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  user                        User                                 @relation(fields: [userId], references: [id], onDelete: Restrict)
+  patient                     Patient?
+  therapist                   Therapist?
+  authSessions                AuthSession[]
+  assignedCareAssignments     CareAssignment[]                     @relation("CareAssignmentAssignedBy")
+  endedCareAssignments        CareAssignment[]                     @relation("CareAssignmentEndedBy")
+  analysisResultReviews       AnalysisResultReview[]
+  analysisResultPublications  AnalysisResultPublication[]
+  exerciseDefinitionsCreated  ExerciseAnalysisDefinition[]         @relation("ExerciseDefinitionCreator")
+  classificationConfirmations ExerciseClassificationConfirmation[]
+  exerciseReferencesCreated   ExerciseReferenceMotion[]            @relation("ExerciseReferenceCreator")
 
   @@unique([organizationId, userId])
   /// AuthSession이 (membership, user)를 함께 참조해 다른 사용자의 Membership으로 세션을 만들 수 없게 한다.
@@ -1125,17 +1134,18 @@ model ExerciseTemplate {
   createdAt              DateTime              @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt              DateTime              @updatedAt @map("updated_at") @db.Timestamptz(3)
 
-  organization        Organization                 @relation(fields: [organizationId], references: [id], onDelete: Restrict)
-  exercise            Exercise                     @relation(fields: [organizationId, exerciseId], references: [organizationId, id], onDelete: Restrict)
-  createdBy           User                         @relation("ExerciseTemplateCreator", fields: [createdByUserId], references: [id], onDelete: Restrict)
-  publishedBy         Therapist?                   @relation("ExerciseVersionPublisher", fields: [organizationId, publishedByTherapistId], references: [organizationId, id], onDelete: Restrict)
-  referenceMedia      MediaAsset?                  @relation(fields: [organizationId, referenceMediaId], references: [organizationId, id], onDelete: Restrict)
-  planItems           RehabPlanItem[]
-  motionSessions      MotionSession[]
-  performances        ExercisePerformance[]
-  templateItems       RehabPlanTemplateItem[]
-  analysisDefinitions ExerciseAnalysisDefinition[]
-  referenceMotions    ExerciseReferenceMotion[]
+  organization                Organization                         @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  exercise                    Exercise                             @relation(fields: [organizationId, exerciseId], references: [organizationId, id], onDelete: Restrict)
+  createdBy                   User                                 @relation("ExerciseTemplateCreator", fields: [createdByUserId], references: [id], onDelete: Restrict)
+  publishedBy                 Therapist?                           @relation("ExerciseVersionPublisher", fields: [organizationId, publishedByTherapistId], references: [organizationId, id], onDelete: Restrict)
+  referenceMedia              MediaAsset?                          @relation(fields: [organizationId, referenceMediaId], references: [organizationId, id], onDelete: Restrict)
+  planItems                   RehabPlanItem[]
+  motionSessions              MotionSession[]
+  performances                ExercisePerformance[]
+  templateItems               RehabPlanTemplateItem[]
+  analysisDefinitions         ExerciseAnalysisDefinition[]
+  classificationConfirmations ExerciseClassificationConfirmation[]
+  referenceMotions            ExerciseReferenceMotion[]
 
   @@unique([organizationId, id])
   @@unique([organizationId, exerciseCode, version])
@@ -1846,62 +1856,70 @@ model AIExecution {
 /// 개발용 PIPELINE_CHECK 결과는 이 테이블에 저장하지 않는다(PipelineCheckResult).
 /// 학습 모델을 실행하지 않은 결과(engineKind=NUMERIC_CHECK)는 modelName/modelVersion이 null이다(CHECK로 강제).
 model AnalysisResult {
-  id                        String               @id @default(uuid(7)) @db.Uuid
-  organizationId            String               @map("organization_id") @db.Uuid
-  aiJobId                   String               @map("ai_job_id") @db.Uuid
-  executionId               String               @map("execution_id") @db.Uuid
-  patientId                 String               @map("patient_id") @db.Uuid
-  analysisType              AIJobType            @map("analysis_type")
-  schemaVersion             String               @map("schema_version") @db.VarChar(10)
-  engineName                String               @map("engine_name") @db.VarChar(80)
-  engineVersion             String               @map("engine_version") @db.VarChar(40)
+  id                          String               @id @default(uuid(7)) @db.Uuid
+  organizationId              String               @map("organization_id") @db.Uuid
+  aiJobId                     String               @map("ai_job_id") @db.Uuid
+  executionId                 String               @map("execution_id") @db.Uuid
+  patientId                   String               @map("patient_id") @db.Uuid
+  analysisType                AIJobType            @map("analysis_type")
+  schemaVersion               String               @map("schema_version") @db.VarChar(10)
+  engineName                  String               @map("engine_name") @db.VarChar(80)
+  engineVersion               String               @map("engine_version") @db.VarChar(40)
   /// NUMERIC_CHECK | AI_MODEL
-  engineKind                String               @map("engine_kind") @db.VarChar(20)
-  modelName                 String?              @map("model_name") @db.VarChar(120)
-  modelVersion              String?              @map("model_version") @db.VarChar(60)
+  engineKind                  String               @map("engine_kind") @db.VarChar(20)
+  modelName                   String?              @map("model_name") @db.VarChar(120)
+  modelVersion                String?              @map("model_version") @db.VarChar(60)
   /// [{code, value, unit}]
-  metrics                   Json
-  qualityFlags              Json                 @map("quality_flags")
-  warnings                  Json
-  resultArtifactId          String?              @map("result_artifact_id") @db.Uuid
+  metrics                     Json
+  qualityFlags                Json                 @map("quality_flags")
+  warnings                    Json
+  resultArtifactId            String?              @map("result_artifact_id") @db.Uuid
   /// AI 서버 내부 실행 시간
-  inferenceDurationMs       Int                  @map("inference_duration_ms")
+  inferenceDurationMs         Int                  @map("inference_duration_ms")
   /// Worker 기준 전체 처리 시간(HTTP 왕복 포함)
-  totalProcessingDurationMs Int                  @map("total_processing_duration_ms")
-  reviewStatus              AnalysisReviewStatus @default(NOT_REVIEWED) @map("review_status")
-  createdAt                 DateTime             @default(now()) @map("created_at") @db.Timestamptz(3)
+  totalProcessingDurationMs   Int                  @map("total_processing_duration_ms")
+  reviewStatus                AnalysisReviewStatus @default(NOT_REVIEWED) @map("review_status")
+  createdAt                   DateTime             @default(now()) @map("created_at") @db.Timestamptz(3)
   // ── STEP 09 자세 측정(POSTURE_ANALYSIS) — 결과는 불변. 검토·공개는 별도 이력 테이블 ──
-  motionSessionId           String?              @map("motion_session_id") @db.Uuid
-  algorithmVersion          String?              @map("algorithm_version") @db.VarChar(40)
-  metricDefinitionVersion   String?              @map("metric_definition_version") @db.VarChar(40)
-  qualityConfigVersion      String?              @map("quality_config_version") @db.VarChar(40)
-  captureProtocolVersion    String?              @map("capture_protocol_version") @db.VarChar(10)
-  captureView               String?              @map("capture_view") @db.VarChar(16)
+  motionSessionId             String?              @map("motion_session_id") @db.Uuid
+  algorithmVersion            String?              @map("algorithm_version") @db.VarChar(40)
+  metricDefinitionVersion     String?              @map("metric_definition_version") @db.VarChar(40)
+  qualityConfigVersion        String?              @map("quality_config_version") @db.VarChar(40)
+  captureProtocolVersion      String?              @map("capture_protocol_version") @db.VarChar(10)
+  captureView                 String?              @map("capture_view") @db.VarChar(16)
   /// SUFFICIENT_DATA | PARTIAL_DATA | INSUFFICIENT_DATA (기술적 데이터 충분성 — 의료 판정 아님)
-  qualityStatus             String?              @map("quality_status") @db.VarChar(24)
-  inputManifestHash         String?              @map("input_manifest_hash") @db.Char(64)
-  configurationHash         String?              @map("configuration_hash") @db.Char(64)
+  qualityStatus               String?              @map("quality_status") @db.VarChar(24)
+  inputManifestHash           String?              @map("input_manifest_hash") @db.Char(64)
+  configurationHash           String?              @map("configuration_hash") @db.Char(64)
   /// 엔진 결과 원문(PostureAnalysisOutput, camelCase)
-  details                   Json?
+  details                     Json?
   // ── STEP 10 운동 동작 분석(MOTION_ANALYSIS). 큰 시계열은 Object Storage에 저장하고 참조·해시만 둔다 ──
-  exerciseType              String?              @map("exercise_type") @db.VarChar(40)
-  analyzedBodySide          String?              @map("analyzed_body_side") @db.VarChar(8)
-  exerciseDefinitionId      String?              @map("exercise_definition_id") @db.Uuid
-  referenceMotionId         String?              @map("reference_motion_id") @db.Uuid
-  timeSeriesObjectKey       String?              @map("time_series_object_key") @db.VarChar(300)
-  timeSeriesSha256          String?              @map("time_series_sha256") @db.Char(64)
-  timeSeriesSizeBytes       Int?                 @map("time_series_size_bytes")
+  exerciseType                String?              @map("exercise_type") @db.VarChar(40)
+  analyzedBodySide            String?              @map("analyzed_body_side") @db.VarChar(8)
+  exerciseDefinitionId        String?              @map("exercise_definition_id") @db.Uuid
+  referenceMotionId           String?              @map("reference_motion_id") @db.Uuid
+  timeSeriesObjectKey         String?              @map("time_series_object_key") @db.VarChar(300)
+  timeSeriesSha256            String?              @map("time_series_sha256") @db.Char(64)
+  timeSeriesSizeBytes         Int?                 @map("time_series_size_bytes")
+  // ── STEP 11 운동 종류 분류(EXERCISE_CLASSIFICATION). Window 예측·점수 원문은 details(작은 JSON) ──
+  classificationModelId       String?              @map("classification_model_id") @db.VarChar(80)
+  classificationModelChecksum String?              @map("classification_model_checksum") @db.Char(64)
+  /// CLASSIFIED | UNCERTAIN | UNKNOWN | MIXED_MOTION | INSUFFICIENT_DATA | NO_POSE | UNSUPPORTED_PROTOCOL
+  classificationStatus        String?              @map("classification_status") @db.VarChar(24)
+  /// 모델이 제안한 클래스(CLASSIFIED일 때만). 치료사 확인 전에는 운동 정보를 바꾸지 않는다
+  predictedExerciseType       String?              @map("predicted_exercise_type") @db.VarChar(40)
 
-  organization       Organization                @relation(fields: [organizationId], references: [id], onDelete: Restrict)
-  motionSession      MotionSession?              @relation(fields: [organizationId, motionSessionId], references: [organizationId, id], onDelete: Restrict)
-  exerciseDefinition ExerciseAnalysisDefinition? @relation(fields: [organizationId, exerciseDefinitionId], references: [organizationId, id], onDelete: Restrict)
-  referenceMotion    ExerciseReferenceMotion?    @relation(fields: [organizationId, referenceMotionId], references: [organizationId, id], onDelete: Restrict)
-  reviews            AnalysisResultReview[]
-  publication        AnalysisResultPublication?
-  aiJob              AIJob                       @relation(fields: [organizationId, aiJobId], references: [organizationId, id], onDelete: Cascade)
-  execution          AIExecution                 @relation(fields: [organizationId, executionId], references: [organizationId, id], onDelete: Restrict)
-  patient            Patient                     @relation(fields: [organizationId, patientId], references: [organizationId, id], onDelete: Restrict)
-  resultArtifact     MediaAsset?                 @relation("AnalysisResultArtifact", fields: [organizationId, resultArtifactId], references: [organizationId, id], onDelete: Restrict)
+  organization                Organization                         @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  motionSession               MotionSession?                       @relation(fields: [organizationId, motionSessionId], references: [organizationId, id], onDelete: Restrict)
+  exerciseDefinition          ExerciseAnalysisDefinition?          @relation(fields: [organizationId, exerciseDefinitionId], references: [organizationId, id], onDelete: Restrict)
+  referenceMotion             ExerciseReferenceMotion?             @relation(fields: [organizationId, referenceMotionId], references: [organizationId, id], onDelete: Restrict)
+  reviews                     AnalysisResultReview[]
+  publication                 AnalysisResultPublication?
+  classificationConfirmations ExerciseClassificationConfirmation[]
+  aiJob                       AIJob                                @relation(fields: [organizationId, aiJobId], references: [organizationId, id], onDelete: Cascade)
+  execution                   AIExecution                          @relation(fields: [organizationId, executionId], references: [organizationId, id], onDelete: Restrict)
+  patient                     Patient                              @relation(fields: [organizationId, patientId], references: [organizationId, id], onDelete: Restrict)
+  resultArtifact              MediaAsset?                          @relation("AnalysisResultArtifact", fields: [organizationId, resultArtifactId], references: [organizationId, id], onDelete: Restrict)
 
   /// 작업당 결과 하나, 시도당 결과 하나 (중복 저장 방지)
   @@unique([organizationId, aiJobId])
@@ -2623,4 +2641,32 @@ model RehabPlanTemplateItem {
 
   @@unique([templateId, sortOrder])
   @@map("rehab_plan_template_items")
+}
+
+/// STEP 11: 운동 종류 분류 결과에 대한 치료사 확인 이력(추가만 — 수정·삭제 불가, 트리거).
+/// AI 예측만으로 세션·운동 버전·수행 기록·재활 계획을 바꾸지 않는다. 확인된 운동·측면은 STEP 10 분석 작업 생성에만 쓰인다.
+/// decision: CONFIRMED_PREDICTION(예측 수용) | MANUAL_SELECTION(치료사가 다른 운동 선택) | REJECTED_PREDICTION(운동 지정 없음)
+model ExerciseClassificationConfirmation {
+  id                      String   @id @default(uuid(7)) @db.Uuid
+  organizationId          String   @map("organization_id") @db.Uuid
+  analysisResultId        String   @map("analysis_result_id") @db.Uuid
+  confirmedByMembershipId String   @map("confirmed_by_membership_id") @db.Uuid
+  decision                String   @db.VarChar(24)
+  /// 예측 당시 값(스냅샷)
+  predictedExerciseType   String?  @map("predicted_exercise_type") @db.VarChar(40)
+  /// 확인·선택한 운동 버전(REJECTED_PREDICTION이면 null)
+  exerciseTemplateId      String?  @map("exercise_template_id") @db.Uuid
+  exerciseType            String?  @map("exercise_type") @db.VarChar(40)
+  analyzedBodySide        String?  @map("analyzed_body_side") @db.VarChar(8)
+  note                    String?  @db.VarChar(2000)
+  createdAt               DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  organization     Organization      @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  analysisResult   AnalysisResult    @relation(fields: [organizationId, analysisResultId], references: [organizationId, id], onDelete: Restrict)
+  confirmedBy      Membership        @relation(fields: [confirmedByMembershipId], references: [id], onDelete: Restrict)
+  exerciseTemplate ExerciseTemplate? @relation(fields: [organizationId, exerciseTemplateId], references: [organizationId, id], onDelete: Restrict)
+
+  @@unique([organizationId, id])
+  @@index([organizationId, analysisResultId, createdAt])
+  @@map("exercise_classification_confirmations")
 }

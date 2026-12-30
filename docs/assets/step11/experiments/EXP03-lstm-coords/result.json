@@ -1,0 +1,28 @@
+{
+ "id": "EXP03-lstm-coords",
+ "kind": "TORCH",
+ "featureSet": "COORDS",
+ "featureDimension": 24,
+ "trainSeconds": 12.409,
+ "epochs": 19,
+ "bestEpoch": 12,
+ "stoppedEarly": true,
+ "inferenceMsPerWindow": 0.0705,
+ "modelSizeBytes": 294673,
+ "parameterCount": 72645,
+ "peakPythonMemoryKiB": 68248.8,
+ "classWeights": [
+  1.110164,
+  1.022961,
+  1.204982,
+  0.737691,
+  1.068139
+ ],
+ "weightsChanged": true,
+ "finalWeightChecksum": "a14d72b3737f7a38deb8e4fbe62939b7bf2b57c85e68acd6b20564cc0a48bd75",
+ "overfitting": {
+  "maxTrainMinusValidationMacroF1": 0.214722,
+  "lastTrainMinusValidationMacroF1": 0.214722,
+  "validationLossMinEpoch": 15
+ }
+}

@@ -1,0 +1,28 @@
+{
+ "id": "EXP03b-lstm-angles",
+ "kind": "TORCH",
+ "featureSet": "ANGLES",
+ "featureDimension": 6,
+ "trainSeconds": 19.397,
+ "epochs": 29,
+ "bestEpoch": 22,
+ "stoppedEarly": true,
+ "inferenceMsPerWindow": 0.06291,
+ "modelSizeBytes": 290065,
+ "parameterCount": 71493,
+ "peakPythonMemoryKiB": 680.9,
+ "classWeights": [
+  1.110164,
+  1.022961,
+  1.204982,
+  0.737691,
+  1.068139
+ ],
+ "weightsChanged": true,
+ "finalWeightChecksum": "6c7570b908382d3200dc67179f1c52acf820202fb250ce9e45fd56bd1a8bc276",
+ "overfitting": {
+  "maxTrainMinusValidationMacroF1": 0.049737,
+  "lastTrainMinusValidationMacroF1": -0.034924,
+  "validationLossMinEpoch": 22
+ }
+}

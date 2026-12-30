@@ -15,7 +15,11 @@ from uuid import UUID
 from pydantic import Field
 
 from app.schemas.contracts import ContractModel
-from app.schemas.exercise_classification import ExerciseClassificationInput, ExerciseClassificationOutput
+from app.schemas.exercise_classification import (
+    ClassificationModelsResponse,
+    ExerciseClassificationInput,
+    ExerciseClassificationOutput,
+)
 from app.schemas.exercise_motion import ExerciseMotionAnalysisInput, ExerciseMotionAnalysisOutput
 from app.schemas.posture import PostureAnalysisInput, PostureAnalysisOutput
 
@@ -203,4 +207,5 @@ INTERNAL_CONTRACT_MODELS: dict[str, type[ContractModel]] = {
     "ExerciseMotionAnalysisOutput": ExerciseMotionAnalysisOutput,
     "ExerciseClassificationInput": ExerciseClassificationInput,
     "ExerciseClassificationOutput": ExerciseClassificationOutput,
+    "ClassificationModelsResponse": ClassificationModelsResponse,
 }

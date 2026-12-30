@@ -1,0 +1,13 @@
+{
+ "thresholds": {
+  "minTop1Score": 0.4,
+  "minScoreMargin": 0.3,
+  "unknownBelowScore": 0.4,
+  "minWindowAgreement": 0.6,
+  "mixedMinShare": 0.3,
+  "source": "VALIDATION"
+ },
+ "temperature": 1.023739,
+ "calibrationStatus": "TEMPERATURE_SCALED_ON_VALIDATION",
+ "aggregationRule": "MEAN_WINDOW_PROBABILITY_WITH_MAJORITY_AGREEMENT"
+}

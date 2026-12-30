@@ -4,6 +4,7 @@
 - GET  /internal/v1/health/ready     : 실행 가능 여부(PIPELINE_CHECK 준비, 저장소 상태, 로드된 모델 수)
 - GET  /internal/v1/capabilities     : 분석 유형별 사용 가능 여부(미구현은 available=false)
 - POST /internal/v1/analysis/execute : 분석 실행(동기 응답, 호출자는 BullMQ Worker — 실행 책임은 Worker)
+- GET  /internal/v1/models/exercise-classification : 분류 모델 상태·메타데이터·평가 요약(STEP 11, 가중치 없음)
 - GET  /internal/metrics             : Prometheus 지표(METRICS_ENABLED=false면 404)
 """
 
@@ -17,7 +18,9 @@ from prometheus_client import CONTENT_TYPE_LATEST, generate_latest
 from app.core.exceptions import AppError
 from app.core.security import require_internal_service
 from app.engines.registry import ANALYSIS_TYPES
+from app.ml.exercise_classification.package import ModelUnavailable, load_registry, verify_package
 from app.models.registry import loaded_models
+from app.schemas.exercise_classification import ClassificationModelEntry, ClassificationModelsResponse
 from app.schemas.internal import AnalysisExecuteRequest, AnalysisExecuteResponse, CapabilitiesResponse, Capability
 
 router = APIRouter(prefix="/internal", tags=["internal"], dependencies=[Depends(require_internal_service)])
@@ -81,6 +84,45 @@ async def capabilities(request: Request) -> CapabilitiesResponse:
 @router.post("/v1/analysis/execute", response_model=AnalysisExecuteResponse)
 async def execute(payload: AnalysisExecuteRequest, request: Request) -> AnalysisExecuteResponse:
     return await request.app.state.inference.execute(payload)
+
+
+@router.get("/v1/models/exercise-classification", response_model=ClassificationModelsResponse)
+async def classification_models(request: Request) -> ClassificationModelsResponse:
+    """작업 생성 시 모델 고정(pinning)·모델 정보 화면용. 서빙 여부는 엔진 상태, 목록은 레지스트리 검증 결과."""
+    engine, available, reason = request.app.state.engine_registry.status("EXERCISE_CLASSIFICATION")
+    active = engine.package() if engine is not None and available else None  # type: ignore[attr-defined]
+    reg_path = engine.registry_path if engine is not None else None  # type: ignore[attr-defined]
+    entries: list[ClassificationModelEntry] = []
+    if reg_path is not None:
+        for m in load_registry(reg_path).get("models", []):
+            try:
+                pkg = await asyncio.to_thread(verify_package, reg_path.parent / m["path"], m.get("packageChecksum"))
+                verification, meta, ev = "OK", pkg.metadata, pkg.evaluation
+            except ModelUnavailable as exc:
+                verification, meta, ev = exc.code, None, None
+            entries.append(
+                ClassificationModelEntry(
+                    model_id=m["modelId"],
+                    model_version=m.get("modelVersion"),
+                    architecture=m.get("architecture"),
+                    promotion_status=m.get("promotionStatus", "TRAINED"),
+                    training_data_source=list(m.get("trainingDataSource") or []),
+                    package_checksum=m.get("packageChecksum"),
+                    verification=verification,
+                    serving=bool(active and active.model_id == m["modelId"]),
+                    metadata={k: v for k, v in (meta or {}).items() if k != "trainingEnvironment"} or None,
+                    evaluation=ev,
+                )
+            )
+    return ClassificationModelsResponse(
+        available=available,
+        unavailable_reason=None if available else reason,
+        active_model_id=active.model_id if active else None,
+        active_model_version=str(active.metadata["modelVersion"]) if active else None,
+        active_package_checksum=active.package_checksum if active else None,
+        active_status=active.status if active else None,  # type: ignore[arg-type]
+        models=entries,
+    )
 
 
 @router.get("/metrics")

@@ -9,7 +9,7 @@
 
 from __future__ import annotations
 
-from typing import Annotated, Literal
+from typing import Annotated, Any, Literal
 from uuid import UUID
 
 from pydantic import Field
@@ -109,3 +109,29 @@ class ExerciseClassificationOutput(ContractModel):
     inference_device: Literal["cpu", "cuda"]
     inference_time_ms: Annotated[float, Field(ge=0)]
     timings_ms: dict[str, float]
+
+
+class ClassificationModelEntry(ContractModel):
+    """레지스트리 모델 1개(개인정보 없는 메타데이터·평가 요약). 모델 파일·가중치 경로는 포함하지 않는다."""
+
+    model_id: str
+    model_version: Version | None
+    architecture: Literal["LSTM", "CNN1D"] | None
+    promotion_status: Code
+    training_data_source: list[Code]
+    package_checksum: Sha256 | None
+    verification: Code
+    serving: bool
+    metadata: dict[str, Any] | None
+    evaluation: dict[str, Any] | None
+
+
+class ClassificationModelsResponse(ContractModel):
+    schema_version: Literal["1.0"] = "1.0"
+    available: bool
+    unavailable_reason: Code | None
+    active_model_id: str | None
+    active_model_version: Version | None
+    active_package_checksum: Sha256 | None
+    active_status: ModelStatus | None
+    models: list[ClassificationModelEntry]

@@ -8,3 +8,5 @@
 *.task binary
 *.onnx binary
 *.pt binary
+# STEP 11: 모델 패키지는 SHA-256으로 검증하므로 바이트를 그대로 보존(줄바꿈 변환 금지)
+apps/ai-server/models/exercise_classification/** -text

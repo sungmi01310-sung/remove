@@ -1,0 +1,123 @@
+{
+ "modelId": "exercise-classifier-syn-v0.1.0",
+ "device": "cpu",
+ "environment": {
+  "python": "3.11.18",
+  "torch": "2.16.0+cpu",
+  "platform": "Linux-7.0.0-1024-azure-x86_64-with-glibc2.43",
+  "processor": "",
+  "torchThreads": 2
+ },
+ "repeats": 50,
+ "warmup": 5,
+ "coldStartMs": 6.538,
+ "modelLoadMs": 3.961,
+ "warmupMs": 1.037,
+ "weightsBytes": 269589,
+ "session": {
+  "frames": 463,
+  "durationS": 20.0,
+  "windows": 9,
+  "total": {
+   "p50Ms": 6.5537,
+   "p95Ms": 6.6642,
+   "meanMs": 6.5627,
+   "maxMs": 6.6802
+  },
+  "preprocessing": {
+   "p50Ms": 5.546,
+   "p95Ms": 5.62,
+   "meanMs": 5.5511,
+   "maxMs": 5.644
+  },
+  "forward": {
+   "p50Ms": 0.843,
+   "p95Ms": 0.932,
+   "meanMs": 0.8548,
+   "maxMs": 0.951
+  },
+  "postprocessing": {
+   "p50Ms": 0.143,
+   "p95Ms": 0.165,
+   "meanMs": 0.1466,
+   "maxMs": 0.174
+  }
+ },
+ "batchForward": [
+  {
+   "batch": 1,
+   "p50Ms": 0.2597,
+   "p95Ms": 0.2872,
+   "meanMs": 0.2665,
+   "maxMs": 0.3551,
+   "throughputWindowsPerS": 3850.6
+  },
+  {
+   "batch": 8,
+   "p50Ms": 0.72,
+   "p95Ms": 0.7416,
+   "meanMs": 0.7178,
+   "maxMs": 0.7583,
+   "throughputWindowsPerS": 11111.1
+  },
+  {
+   "batch": 16,
+   "p50Ms": 1.0183,
+   "p95Ms": 1.0578,
+   "meanMs": 1.0237,
+   "maxMs": 1.0744,
+   "throughputWindowsPerS": 15712.5
+  },
+  {
+   "batch": 32,
+   "p50Ms": 1.8052,
+   "p95Ms": 2.2593,
+   "meanMs": 1.8643,
+   "maxMs": 2.373,
+   "throughputWindowsPerS": 17726.6
+  }
+ ],
+ "architectureComparison": [
+  {
+   "architecture": "LSTM",
+   "batch": 1,
+   "parameterCount": 76101,
+   "stateDictBytes": 309049,
+   "p50Ms": 0.5264,
+   "p95Ms": 0.5463,
+   "meanMs": 0.5237,
+   "maxMs": 0.5515
+  },
+  {
+   "architecture": "LSTM",
+   "batch": 32,
+   "parameterCount": 76101,
+   "stateDictBytes": 309049,
+   "p50Ms": 2.7296,
+   "p95Ms": 3.4372,
+   "meanMs": 2.9316,
+   "maxMs": 3.4509
+  },
+  {
+   "architecture": "CNN1D",
+   "batch": 1,
+   "parameterCount": 66757,
+   "stateDictBytes": 269781,
+   "p50Ms": 0.2181,
+   "p95Ms": 0.2441,
+   "meanMs": 0.2234,
+   "maxMs": 0.2504
+  },
+  {
+   "architecture": "CNN1D",
+   "batch": 32,
+   "parameterCount": 66757,
+   "stateDictBytes": 269781,
+   "p50Ms": 1.8246,
+   "p95Ms": 2.318,
+   "meanMs": 1.9409,
+   "maxMs": 2.3326
+  }
+ ],
+ "gpu": "NOT_MEASURED (CUDA 미사용)"
+}

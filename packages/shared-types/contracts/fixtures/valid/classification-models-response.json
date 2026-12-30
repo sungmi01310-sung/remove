@@ -1,0 +1,485 @@
+{
+  "model": "ClassificationModelsResponse",
+  "reason": "커밋된 레지스트리(Synthetic 전용 EXPERIMENTAL 모델)를 PyTorch 미설치 서버가 보고한 실제 응답 — 사용 불가 사유 TORCH_NOT_INSTALLED",
+  "payload": {
+    "schemaVersion": "1.0",
+    "available": false,
+    "unavailableReason": "TORCH_NOT_INSTALLED",
+    "activeModelId": null,
+    "activeModelVersion": null,
+    "activePackageChecksum": null,
+    "activeStatus": null,
+    "models": [
+      {
+        "modelId": "exercise-classifier-syn-v0.1.0",
+        "modelVersion": "0.1.0",
+        "architecture": "CNN1D",
+        "promotionStatus": "EXPERIMENTAL",
+        "trainingDataSource": [
+          "SYNTHETIC"
+        ],
+        "packageChecksum": "26959e9e5abd7a1ba4289a5c9479f2957c90015244d5fe7473115af34e9b8041",
+        "verification": "OK",
+        "serving": false,
+        "metadata": {
+          "modelId": "exercise-classifier-syn-v0.1.0",
+          "modelName": "remove-exercise-classifier",
+          "modelVersion": "0.1.0",
+          "architecture": "CNN1D",
+          "trainingRunId": "20261230T020947Z-890463a2/EXP06-cnn1d-full",
+          "trainingDatasetVersion": "syn-v0.1.0",
+          "datasetManifestHash": "f27413391e795eea72e6c855f85c79f2f2ac90262f5a18420eab97d85db01860",
+          "splitManifestHash": "396fe631dea4cdc295d3184862d9f11bbe7e57033364f925d027953af6283387",
+          "featureVersion": "1.0.0",
+          "featureSet": "FULL",
+          "featureSchemaHash": "26e02d4c718d91c1b9db269716c2197e16c99f33345d4d7f015782a07a82e907",
+          "normalizationConfigHash": "c55718cd8bdddde3a02a7c5b621f2ede93e56462f927ed4e5c3352882791f472",
+          "classMappingHash": "8614e4c225598a2cab633126acd52c59d131121907f807fecbdc76444cf1314a",
+          "trainingDataSource": [
+            "SYNTHETIC"
+          ],
+          "participantIndependent": true,
+          "participants": {
+            "train": 28,
+            "validation": 6,
+            "test": 6
+          },
+          "recordings": {
+            "train": 280,
+            "validation": 60,
+            "test": 60
+          },
+          "windows": {
+            "train": 1693,
+            "validation": 193,
+            "test": 181,
+            "testUnknown": 26
+          },
+          "parameterCount": 66757,
+          "evaluationStatus": "EVALUATED_SYNTHETIC_ONLY",
+          "leakageChecksPassed": true,
+          "unknownMotionEvaluated": true,
+          "realHumanEvaluation": "NOT_PERFORMED",
+          "createdAt": "2026-12-30T02:11:57+00:00",
+          "promotionStatus": "EXPERIMENTAL",
+          "approvalNote": "SYNTHETIC TRAINING ONLY — NOT VALIDATED FOR REAL HUMAN MOTION CLASSIFICATION"
+        },
+        "evaluation": {
+          "selectedExperiment": "EXP06-cnn1d-full",
+          "selectionMetric": "validation macroF1",
+          "testWindow": {
+            "sampleCount": 181,
+            "accuracy": 0.823204,
+            "macroPrecision": 0.836425,
+            "macroRecall": 0.830319,
+            "macroF1": 0.829469,
+            "weightedF1": 0.825455,
+            "perClass": {
+              "ELBOW_FLEXION_EXTENSION": {
+                "precision": 0.84375,
+                "recall": 0.794118,
+                "f1": 0.818182,
+                "support": 34
+              },
+              "KNEE_FLEXION_EXTENSION": {
+                "precision": 0.702703,
+                "recall": 0.866667,
+                "f1": 0.776119,
+                "support": 30
+              },
+              "LATERAL_ARM_RAISE": {
+                "precision": 0.870968,
+                "recall": 0.9,
+                "f1": 0.885246,
+                "support": 30
+              },
+              "IDLE": {
+                "precision": 0.764706,
+                "recall": 0.78,
+                "f1": 0.772277,
+                "support": 50
+              },
+              "OTHER_MOTION": {
+                "precision": 1.0,
+                "recall": 0.810811,
+                "f1": 0.895522,
+                "support": 37
+              }
+            },
+            "confusionMatrix": {
+              "labels": [
+                "ELBOW_FLEXION_EXTENSION",
+                "KNEE_FLEXION_EXTENSION",
+                "LATERAL_ARM_RAISE",
+                "IDLE",
+                "OTHER_MOTION"
+              ],
+              "rows": "actual",
+              "columns": "predicted",
+              "counts": [
+                [
+                  27,
+                  4,
+                  0,
+                  3,
+                  0
+                ],
+                [
+                  0,
+                  26,
+                  0,
+                  4,
+                  0
+                ],
+                [
+                  1,
+                  0,
+                  27,
+                  2,
+                  0
+                ],
+                [
+                  0,
+                  7,
+                  4,
+                  39,
+                  0
+                ],
+                [
+                  4,
+                  0,
+                  0,
+                  3,
+                  30
+                ]
+              ],
+              "rowNormalized": [
+                [
+                  0.794118,
+                  0.117647,
+                  0.0,
+                  0.088235,
+                  0.0
+                ],
+                [
+                  0.0,
+                  0.866667,
+                  0.0,
+                  0.133333,
+                  0.0
+                ],
+                [
+                  0.033333,
+                  0.0,
+                  0.9,
+                  0.066667,
+                  0.0
+                ],
+                [
+                  0.0,
+                  0.14,
+                  0.08,
+                  0.78,
+                  0.0
+                ],
+                [
+                  0.108108,
+                  0.0,
+                  0.0,
+                  0.081081,
+                  0.810811
+                ]
+              ]
+            },
+            "missingClasses": []
+          },
+          "testRecording": {
+            "recordingCount": 60,
+            "accuracy": 0.866667,
+            "macroF1": 0.866962
+          },
+          "testParticipant": {
+            "accuracyMin": 0.548387,
+            "accuracyMax": 1.0,
+            "accuracyStd": 0.149011
+          },
+          "testCaptureView": {
+            "FRONT": {
+              "windowCount": 78,
+              "accuracy": 0.948718,
+              "macroF1": 0.760476
+            },
+            "LEFT_SIDE": {
+              "windowCount": 55,
+              "accuracy": 0.727273,
+              "macroF1": 0.470436
+            },
+            "RIGHT_SIDE": {
+              "windowCount": 48,
+              "accuracy": 0.729167,
+              "macroF1": 0.505057
+            }
+          },
+          "calibration": {
+            "method": "TEMPERATURE_SCALING_ON_VALIDATION",
+            "temperature": 1.023739,
+            "test": {
+              "eceBefore": 0.085896,
+              "eceAfter": 0.0839,
+              "nllBefore": 0.49642,
+              "nllAfter": 0.491803,
+              "brierBefore": 0.267549,
+              "brierAfter": 0.266066
+            }
+          },
+          "thresholds": {
+            "minTop1Score": 0.4,
+            "minScoreMargin": 0.3,
+            "unknownBelowScore": 0.4,
+            "minWindowAgreement": 0.6,
+            "mixedMinShare": 0.3,
+            "source": "VALIDATION"
+          },
+          "acceptance": {
+            "acceptedCoverage": 0.878453,
+            "acceptedAccuracy": 0.861635,
+            "knownMotionRejectionRate": 0.121547,
+            "decisionCounts": {
+              "CLASSIFIED": 159,
+              "UNCERTAIN": 20,
+              "UNKNOWN": 2
+            }
+          },
+          "unknownMotion": {
+            "status": "EVALUATED",
+            "windowCount": 26,
+            "falseAcceptanceRate": 0.423077,
+            "acceptedAsOtherMotionRate": 0.346154,
+            "rejectedRate": 0.230769,
+            "predictedDistribution": {
+              "ELBOW_FLEXION_EXTENSION": 0,
+              "KNEE_FLEXION_EXTENSION": 0,
+              "LATERAL_ARM_RAISE": 6,
+              "IDLE": 10,
+              "OTHER_MOTION": 10
+            },
+            "decisionCounts": {
+              "CLASSIFIED": 20,
+              "UNCERTAIN": 6,
+              "UNKNOWN": 0
+            },
+            "heldOutSubtypes": [
+              "ARM_CIRCLES",
+              "HIP_ABDUCTION",
+              "JUMPING_JACKS"
+            ]
+          },
+          "reproducibility": {
+            "sameWeights": true,
+            "maxAbsLogitDifferenceValidation": 0.0,
+            "validationMacroF1": [
+              0.913179,
+              0.913179
+            ],
+            "bestEpoch": [
+              5,
+              5
+            ]
+          },
+          "experiments": [
+            {
+              "id": "EXP01-dummy",
+              "kind": "DUMMY",
+              "featureSet": "WINDOW_SUMMARY_STATISTICS",
+              "trainSeconds": 0.0037,
+              "inferenceMsPerWindow": 0.00026,
+              "modelSizeBytes": 525,
+              "parameterCount": null,
+              "validationMacroF1": 0.084898,
+              "validationAccuracy": 0.26943,
+              "testMacroF1": 0.08658,
+              "testAccuracy": 0.276243
+            },
+            {
+              "id": "EXP02-random-forest",
+              "kind": "RANDOM_FOREST",
+              "featureSet": "WINDOW_SUMMARY_STATISTICS",
+              "trainSeconds": 1.4112,
+              "inferenceMsPerWindow": 0.092,
+              "modelSizeBytes": 3519682,
+              "parameterCount": null,
+              "validationMacroF1": 0.948212,
+              "validationAccuracy": 0.948187,
+              "testMacroF1": 0.918195,
+              "testAccuracy": 0.917127
+            },
+            {
+              "id": "EXP03-lstm-coords",
+              "kind": "TORCH",
+              "featureSet": "COORDS",
+              "featureDimension": 24,
+              "trainSeconds": 12.409,
+              "epochs": 19,
+              "bestEpoch": 12,
+              "stoppedEarly": true,
+              "inferenceMsPerWindow": 0.0705,
+              "modelSizeBytes": 294673,
+              "parameterCount": 72645,
+              "peakPythonMemoryKiB": 68248.8,
+              "classWeights": [
+                1.110164,
+                1.022961,
+                1.204982,
+                0.737691,
+                1.068139
+              ],
+              "weightsChanged": true,
+              "finalWeightChecksum": "a14d72b3737f7a38deb8e4fbe62939b7bf2b57c85e68acd6b20564cc0a48bd75",
+              "overfitting": {
+                "maxTrainMinusValidationMacroF1": 0.214722,
+                "lastTrainMinusValidationMacroF1": 0.214722,
+                "validationLossMinEpoch": 15
+              },
+              "validationMacroF1": 0.767512,
+              "validationAccuracy": 0.746114,
+              "testMacroF1": 0.711288,
+              "testAccuracy": 0.696133
+            },
+            {
+              "id": "EXP03b-lstm-angles",
+              "kind": "TORCH",
+              "featureSet": "ANGLES",
+              "featureDimension": 6,
+              "trainSeconds": 19.397,
+              "epochs": 29,
+              "bestEpoch": 22,
+              "stoppedEarly": true,
+              "inferenceMsPerWindow": 0.06291,
+              "modelSizeBytes": 290065,
+              "parameterCount": 71493,
+              "peakPythonMemoryKiB": 680.9,
+              "classWeights": [
+                1.110164,
+                1.022961,
+                1.204982,
+                0.737691,
+                1.068139
+              ],
+              "weightsChanged": true,
+              "finalWeightChecksum": "6c7570b908382d3200dc67179f1c52acf820202fb250ce9e45fd56bd1a8bc276",
+              "overfitting": {
+                "maxTrainMinusValidationMacroF1": 0.049737,
+                "lastTrainMinusValidationMacroF1": -0.034924,
+                "validationLossMinEpoch": 22
+              },
+              "validationMacroF1": 0.842468,
+              "validationAccuracy": 0.839378,
+              "testMacroF1": 0.770469,
+              "testAccuracy": 0.767956
+            },
+            {
+              "id": "EXP04-lstm-coords-angles",
+              "kind": "TORCH",
+              "featureSet": "COORDS_ANGLES",
+              "featureDimension": 30,
+              "trainSeconds": 17.455,
+              "epochs": 26,
+              "bestEpoch": 19,
+              "stoppedEarly": true,
+              "inferenceMsPerWindow": 0.06532,
+              "modelSizeBytes": 296209,
+              "parameterCount": 73029,
+              "peakPythonMemoryKiB": 400.5,
+              "classWeights": [
+                1.110164,
+                1.022961,
+                1.204982,
+                0.737691,
+                1.068139
+              ],
+              "weightsChanged": true,
+              "finalWeightChecksum": "bd87d2f982abb21878ff0898938644f9a74862d43505e9b69fb4b6286ab9a594",
+              "overfitting": {
+                "maxTrainMinusValidationMacroF1": 0.171861,
+                "lastTrainMinusValidationMacroF1": 0.171861,
+                "validationLossMinEpoch": 19
+              },
+              "validationMacroF1": 0.873212,
+              "validationAccuracy": 0.865285,
+              "testMacroF1": 0.661408,
+              "testAccuracy": 0.651934
+            },
+            {
+              "id": "EXP05-lstm-full",
+              "kind": "TORCH",
+              "featureSet": "FULL",
+              "featureDimension": 78,
+              "trainSeconds": 13.542,
+              "epochs": 20,
+              "bestEpoch": 13,
+              "stoppedEarly": true,
+              "inferenceMsPerWindow": 0.06894,
+              "modelSizeBytes": 308497,
+              "parameterCount": 76101,
+              "peakPythonMemoryKiB": 393.5,
+              "classWeights": [
+                1.110164,
+                1.022961,
+                1.204982,
+                0.737691,
+                1.068139
+              ],
+              "weightsChanged": true,
+              "finalWeightChecksum": "48b2e0e1aecc38a78961672b29e0a70d43b4945c8a98688dbb8dbdcb6491bb38",
+              "overfitting": {
+                "maxTrainMinusValidationMacroF1": 0.206167,
+                "lastTrainMinusValidationMacroF1": 0.101428,
+                "validationLossMinEpoch": 13
+              },
+              "validationMacroF1": 0.905883,
+              "validationAccuracy": 0.906736,
+              "testMacroF1": 0.800127,
+              "testAccuracy": 0.79558
+            },
+            {
+              "id": "EXP06-cnn1d-full",
+              "kind": "TORCH",
+              "featureSet": "FULL",
+              "featureDimension": 78,
+              "trainSeconds": 5.236,
+              "epochs": 12,
+              "bestEpoch": 5,
+              "stoppedEarly": true,
+              "inferenceMsPerWindow": 0.049,
+              "modelSizeBytes": 269565,
+              "parameterCount": 66757,
+              "peakPythonMemoryKiB": 469.3,
+              "classWeights": [
+                1.110164,
+                1.022961,
+                1.204982,
+                0.737691,
+                1.068139
+              ],
+              "weightsChanged": true,
+              "finalWeightChecksum": "db688ef1cc4cea5cb95ae38275d48d23a775a1aec44e6bb7936e601ab6008211",
+              "overfitting": {
+                "maxTrainMinusValidationMacroF1": 0.098611,
+                "lastTrainMinusValidationMacroF1": 0.083117,
+                "validationLossMinEpoch": 5
+              },
+              "validationMacroF1": 0.913179,
+              "validationAccuracy": 0.906736,
+              "testMacroF1": 0.829469,
+              "testAccuracy": 0.823204
+            }
+          ],
+          "dataSources": [
+            "SYNTHETIC"
+          ],
+          "note": "평가 수치는 Synthetic 데이터에서 측정한 값이며 실제 사람 운동 분류 성능이 아니다."
+        }
+      }
+    ]
+  }
+}

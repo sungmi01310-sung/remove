@@ -1,0 +1,28 @@
+{
+ "id": "EXP06-cnn1d-full",
+ "kind": "TORCH",
+ "featureSet": "FULL",
+ "featureDimension": 78,
+ "trainSeconds": 5.236,
+ "epochs": 12,
+ "bestEpoch": 5,
+ "stoppedEarly": true,
+ "inferenceMsPerWindow": 0.049,
+ "modelSizeBytes": 269565,
+ "parameterCount": 66757,
+ "peakPythonMemoryKiB": 469.3,
+ "classWeights": [
+  1.110164,
+  1.022961,
+  1.204982,
+  0.737691,
+  1.068139
+ ],
+ "weightsChanged": true,
+ "finalWeightChecksum": "db688ef1cc4cea5cb95ae38275d48d23a775a1aec44e6bb7936e601ab6008211",
+ "overfitting": {
+  "maxTrainMinusValidationMacroF1": 0.098611,
+  "lastTrainMinusValidationMacroF1": 0.083117,
+  "validationLossMinEpoch": 5
+ }
+}

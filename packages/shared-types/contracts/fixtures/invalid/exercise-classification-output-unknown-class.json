@@ -1,0 +1,130 @@
+{
+  "model": "ExerciseClassificationOutput",
+  "reason": "학습 클래스 외 예측 금지",
+  "schemaDetectable": true,
+  "payload": {
+    "schemaVersion": "1.0",
+    "engineName": "exercise-classification",
+    "motionSessionId": "01940000-0000-7000-8000-0000000000ee",
+    "inputSource": "CLIENT_MODEL",
+    "inputPoseModelVersion": "FULL:float16/1",
+    "inputArtifactHash": "1edb0f0bf322e59b3f0d9f2169bda3d4a075e75502209bfa2217264c04dc74da",
+    "classificationSource": "SERVER_TRAINED_MODEL",
+    "classificationModelId": "exercise-classifier-syn-v0.1.0",
+    "classificationModelVersion": "0.1.0",
+    "classificationModelChecksum": "26959e9e5abd7a1ba4289a5c9479f2957c90015244d5fe7473115af34e9b8041",
+    "modelWeightsChecksum": "3182ac2b92744134d983d3c25003b6abb9c96c2ecf855b0a2240d7f805504a7d",
+    "modelArchitecture": "CNN1D",
+    "modelStatus": "EXPERIMENTAL",
+    "trainingDataSource": [
+      "SYNTHETIC"
+    ],
+    "datasetVersion": "syn-v0.1.0",
+    "evaluationStatus": "EVALUATED_SYNTHETIC_ONLY",
+    "featureVersion": "1.0.0",
+    "featureSet": "FULL",
+    "featureSchemaHash": "26e02d4c718d91c1b9db269716c2197e16c99f33345d4d7f015782a07a82e907",
+    "classificationStatus": "CLASSIFIED",
+    "predictedExerciseType": "SQUAT",
+    "predictedScore": 0.873775,
+    "scoreMargin": 0.769109,
+    "top2Class": "LATERAL_ARM_RAISE",
+    "top2Score": 0.104665,
+    "windowAgreement": 1.0,
+    "scoreCalibrationStatus": "TEMPERATURE_SCALED_ON_VALIDATION",
+    "temperature": 1.023739,
+    "thresholds": {
+      "minTop1Score": 0.4,
+      "minScoreMargin": 0.3,
+      "unknownBelowScore": 0.4,
+      "minWindowAgreement": 0.6,
+      "mixedMinShare": 0.3,
+      "source": "VALIDATION"
+    },
+    "classScores": {
+      "ELBOW_FLEXION_EXTENSION": 0.000454,
+      "KNEE_FLEXION_EXTENSION": 0.018357,
+      "LATERAL_ARM_RAISE": 0.104665,
+      "IDLE": 0.002748,
+      "OTHER_MOTION": 0.873775
+    },
+    "windowPredictions": [
+      {
+        "windowStartMs": 0.0,
+        "windowEndMs": 3900.0,
+        "observedRatio": 0.875,
+        "qualityStatus": "ACCEPTED",
+        "predictedClass": "OTHER_MOTION",
+        "score": 0.929465,
+        "decision": "CLASSIFIED"
+      },
+      {
+        "windowStartMs": 2000.0,
+        "windowEndMs": 5900.0,
+        "observedRatio": 0.875,
+        "qualityStatus": "ACCEPTED",
+        "predictedClass": "OTHER_MOTION",
+        "score": 0.915122,
+        "decision": "CLASSIFIED"
+      },
+      {
+        "windowStartMs": 4000.0,
+        "windowEndMs": 7900.0,
+        "observedRatio": 1.0,
+        "qualityStatus": "ACCEPTED",
+        "predictedClass": "OTHER_MOTION",
+        "score": 0.96199,
+        "decision": "CLASSIFIED"
+      },
+      {
+        "windowStartMs": 6000.0,
+        "windowEndMs": 9900.0,
+        "observedRatio": 1.0,
+        "qualityStatus": "ACCEPTED",
+        "predictedClass": "OTHER_MOTION",
+        "score": 0.897005,
+        "decision": "CLASSIFIED"
+      },
+      {
+        "windowStartMs": 8000.0,
+        "windowEndMs": 11900.0,
+        "observedRatio": 0.95,
+        "qualityStatus": "ACCEPTED",
+        "predictedClass": "OTHER_MOTION",
+        "score": 0.665293,
+        "decision": "CLASSIFIED"
+      }
+    ],
+    "observationSummary": {
+      "totalFrames": 176,
+      "detectedFrames": 174,
+      "noPoseFrames": 2,
+      "recordingDurationMs": 11981.121,
+      "observedFps": 14.606,
+      "candidateWindows": 5,
+      "acceptedWindows": 5,
+      "rejectedWindows": {}
+    },
+    "qualityFlags": [
+      "EXPERIMENTAL_MODEL",
+      "SYNTHETIC_TRAINING_ONLY"
+    ],
+    "limitations": [
+      "SCORE_IS_NOT_CALIBRATED_PROBABILITY_OF_CORRECTNESS",
+      "NOT_A_DIAGNOSIS",
+      "PREDICTED_TYPE_REQUIRES_THERAPIST_CONFIRMATION",
+      "UNSUPPORTED_MOTIONS_MAY_RECEIVE_HIGH_SCORES",
+      "WINDOW_LEVEL_CLASSIFICATION_NOT_SEGMENTATION"
+    ],
+    "recommendedNextAction": "CONFIRM_EXERCISE_TYPE",
+    "inferenceDevice": "cpu",
+    "inferenceTimeMs": 1.0,
+    "timingsMs": {
+      "preprocessing": 1.0,
+      "forward": 1.0,
+      "postprocessing": 1.0,
+      "modelLoad": 1.0,
+      "warmup": 1.0
+    }
+  }
+}

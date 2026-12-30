@@ -34,6 +34,8 @@ export const AI_JOB_TYPES = e([
   'PIPELINE_CHECK',
   /** STEP 08: 서버 모델 정지 이미지 Pose 추론(허가된 테스트 이미지, 개발·테스트 전용) */
   'POSE_ESTIMATION',
+  /** STEP 11: 학습된 PyTorch 모델로 운동 종류 분류(좌표 세션 단위) */
+  'EXERCISE_CLASSIFICATION',
 ]);
 /** STEP 07: RUNNING = 문서상 PROCESSING, SUCCEEDED = 문서상 COMPLETED */
 export const AI_JOB_STATUSES = e(['QUEUED', 'RUNNING', 'SUCCEEDED', 'FAILED', 'CANCELLED', 'PENDING', 'RETRYING', 'CANCEL_REQUESTED']);

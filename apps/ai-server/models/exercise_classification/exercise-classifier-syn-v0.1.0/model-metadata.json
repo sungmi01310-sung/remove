@@ -1,0 +1,55 @@
+{
+ "modelId": "exercise-classifier-syn-v0.1.0",
+ "modelName": "remove-exercise-classifier",
+ "modelVersion": "0.1.0",
+ "architecture": "CNN1D",
+ "trainingRunId": "20261230T020947Z-890463a2/EXP06-cnn1d-full",
+ "trainingDatasetVersion": "syn-v0.1.0",
+ "datasetManifestHash": "f27413391e795eea72e6c855f85c79f2f2ac90262f5a18420eab97d85db01860",
+ "splitManifestHash": "396fe631dea4cdc295d3184862d9f11bbe7e57033364f925d027953af6283387",
+ "featureVersion": "1.0.0",
+ "featureSet": "FULL",
+ "featureSchemaHash": "26e02d4c718d91c1b9db269716c2197e16c99f33345d4d7f015782a07a82e907",
+ "normalizationConfigHash": "c55718cd8bdddde3a02a7c5b621f2ede93e56462f927ed4e5c3352882791f472",
+ "classMappingHash": "8614e4c225598a2cab633126acd52c59d131121907f807fecbdc76444cf1314a",
+ "trainingDataSource": [
+  "SYNTHETIC"
+ ],
+ "participantIndependent": true,
+ "participants": {
+  "train": 28,
+  "validation": 6,
+  "test": 6
+ },
+ "recordings": {
+  "train": 280,
+  "validation": 60,
+  "test": 60
+ },
+ "windows": {
+  "train": 1693,
+  "validation": 193,
+  "test": 181,
+  "testUnknown": 26
+ },
+ "parameterCount": 66757,
+ "evaluationStatus": "EVALUATED_SYNTHETIC_ONLY",
+ "leakageChecksPassed": true,
+ "unknownMotionEvaluated": true,
+ "realHumanEvaluation": "NOT_PERFORMED",
+ "trainingEnvironment": {
+  "python": "3.11.18",
+  "platform": "Linux-7.0.0-1024-azure-x86_64-with-glibc2.43",
+  "processor": "",
+  "numpy": "2.4.6",
+  "device": "cpu",
+  "gitCommit": "9fda200a4dba85db33eb5893f7f0c0628ab2351c",
+  "torch": "2.16.0+cpu",
+  "sklearn": "1.9.1",
+  "cudaAvailable": false,
+  "torchThreads": 2
+ },
+ "createdAt": "2026-12-30T02:11:57+00:00",
+ "promotionStatus": "EXPERIMENTAL",
+ "approvalNote": "SYNTHETIC TRAINING ONLY — NOT VALIDATED FOR REAL HUMAN MOTION CLASSIFICATION"
+}

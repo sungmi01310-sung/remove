@@ -3,10 +3,13 @@
 from __future__ import annotations
 
 import numpy as np
+import pytest
 
-from app.ml.exercise_classification.constants import CLASS_CODES
-from app.ml.exercise_classification.decision import DecisionThresholds, aggregate, softmax, window_decision
-from training.exercise_classification.train import metrics as MT
+pytest.importorskip("sklearn")  # 학습 전용 의존성(requirements-train.txt)
+
+from app.ml.exercise_classification.constants import CLASS_CODES  # noqa: E402
+from app.ml.exercise_classification.decision import DecisionThresholds, aggregate, softmax, window_decision  # noqa: E402
+from training.exercise_classification.train import metrics as MT  # noqa: E402
 
 
 def test_report_matches_hand_computation() -> None:

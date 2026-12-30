@@ -16,5 +16,6 @@ export * from './pose.js';
 export * from './posture.js';
 export * from './exercise-motion.js';
 export * from './exercise-analysis.js';
+export * from './exercise-classification.js';
 export * from './auth.js';
 export * from './rehab-crm.js';

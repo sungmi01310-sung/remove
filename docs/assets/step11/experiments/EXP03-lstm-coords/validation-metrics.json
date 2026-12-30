@@ -1,0 +1,135 @@
+{
+ "sampleCount": 193,
+ "accuracy": 0.746114,
+ "macroPrecision": 0.780719,
+ "macroRecall": 0.758154,
+ "macroF1": 0.767512,
+ "weightedPrecision": 0.758063,
+ "weightedRecall": 0.746114,
+ "weightedF1": 0.750222,
+ "perClass": {
+  "ELBOW_FLEXION_EXTENSION": {
+   "precision": 0.925926,
+   "recall": 0.78125,
+   "f1": 0.847458,
+   "support": 32
+  },
+  "KNEE_FLEXION_EXTENSION": {
+   "precision": 0.692308,
+   "recall": 0.675,
+   "f1": 0.683544,
+   "support": 40
+  },
+  "LATERAL_ARM_RAISE": {
+   "precision": 0.909091,
+   "recall": 0.857143,
+   "f1": 0.882353,
+   "support": 35
+  },
+  "IDLE": {
+   "precision": 0.576271,
+   "recall": 0.653846,
+   "f1": 0.612613,
+   "support": 52
+  },
+  "OTHER_MOTION": {
+   "precision": 0.8,
+   "recall": 0.823529,
+   "f1": 0.811594,
+   "support": 34
+  }
+ },
+ "confusionMatrix": {
+  "labels": [
+   "ELBOW_FLEXION_EXTENSION",
+   "KNEE_FLEXION_EXTENSION",
+   "LATERAL_ARM_RAISE",
+   "IDLE",
+   "OTHER_MOTION"
+  ],
+  "rows": "actual",
+  "columns": "predicted",
+  "counts": [
+   [
+    25,
+    0,
+    1,
+    6,
+    0
+   ],
+   [
+    0,
+    27,
+    0,
+    13,
+    0
+   ],
+   [
+    0,
+    0,
+    30,
+    3,
+    2
+   ],
+   [
+    2,
+    11,
+    0,
+    34,
+    5
+   ],
+   [
+    0,
+    1,
+    2,
+    3,
+    28
+   ]
+  ],
+  "rowNormalized": [
+   [
+    0.78125,
+    0.0,
+    0.03125,
+    0.1875,
+    0.0
+   ],
+   [
+    0.0,
+    0.675,
+    0.0,
+    0.325,
+    0.0
+   ],
+   [
+    0.0,
+    0.0,
+    0.857143,
+    0.085714,
+    0.057143
+   ],
+   [
+    0.038462,
+    0.211538,
+    0.0,
+    0.653846,
+    0.096154
+   ],
+   [
+    0.0,
+    0.029412,
+    0.058824,
+    0.088235,
+    0.823529
+   ]
+  ]
+ },
+ "evaluatedClasses": [
+  "ELBOW_FLEXION_EXTENSION",
+  "KNEE_FLEXION_EXTENSION",
+  "LATERAL_ARM_RAISE",
+  "IDLE",
+  "OTHER_MOTION"
+ ],
+ "missingClasses": []
+}

@@ -1,0 +1,63 @@
+{
+  "model": "ExerciseClassificationInput",
+  "reason": "Synthetic 좌표 chunk 참조 + 고정한 모델 ID·패키지 체크섬",
+  "payload": {
+    "motionSessionId": "01940000-0000-7000-8000-0000000000ee",
+    "captureView": "FRONT",
+    "landmarkSource": "CLIENT_MODEL",
+    "coordinateSchemaVersion": "1.0",
+    "poseModel": {
+      "name": "mediapipe-pose-landmarker",
+      "variant": "FULL",
+      "version": "float16/1",
+      "checksum": "5134a3aad27a58b93da0088d431f366da362b44e3ccfbe3462b3827a839011b1",
+      "sdkVersion": "1.5.0"
+    },
+    "chunks": [
+      {
+        "bucket": "remove-private",
+        "key": "organizations/01940000-0000-7000-8000-000000000001/motion-sessions/01940000-0000-7000-8000-0000000000ee/chunks/000001-00000000-0000-0000-0000-000000000001-11ec2b9faa52.json.gz",
+        "sizeBytes": 15126,
+        "sha256": "11ec2b9faa525de1994de98c119ceb0191c61ef5316c4c8b9f8b82f70e441242",
+        "sequenceNumber": 1
+      },
+      {
+        "bucket": "remove-private",
+        "key": "organizations/01940000-0000-7000-8000-000000000001/motion-sessions/01940000-0000-7000-8000-0000000000ee/chunks/000002-00000000-0000-0000-0000-000000000002-0a6e2ae69363.json.gz",
+        "sizeBytes": 14289,
+        "sha256": "0a6e2ae693638da778bf4b6e3eac909a56643c1959e803ebe21f88cc6768c8cc",
+        "sequenceNumber": 2
+      },
+      {
+        "bucket": "remove-private",
+        "key": "organizations/01940000-0000-7000-8000-000000000001/motion-sessions/01940000-0000-7000-8000-0000000000ee/chunks/000003-00000000-0000-0000-0000-000000000003-d81a93a46604.json.gz",
+        "sizeBytes": 15101,
+        "sha256": "d81a93a466042fe2d51d3070d96a1dbfa3f10943ba1c395cc3a7a7e6d8c6fc7b",
+        "sequenceNumber": 3
+      },
+      {
+        "bucket": "remove-private",
+        "key": "organizations/01940000-0000-7000-8000-000000000001/motion-sessions/01940000-0000-7000-8000-0000000000ee/chunks/000004-00000000-0000-0000-0000-000000000004-d8705ce53a43.json.gz",
+        "sizeBytes": 15064,
+        "sha256": "d8705ce53a433d80feea486f68cf1374ef484db8330aca5d02f041aebb83e4ca",
+        "sequenceNumber": 4
+      },
+      {
+        "bucket": "remove-private",
+        "key": "organizations/01940000-0000-7000-8000-000000000001/motion-sessions/01940000-0000-7000-8000-0000000000ee/chunks/000005-00000000-0000-0000-0000-000000000005-97a5c33c7ea5.json.gz",
+        "sizeBytes": 15094,
+        "sha256": "97a5c33c7ea54a74d17f7424dca50879ce0d93fbd21a4f72fed94ad5a801a73f",
+        "sequenceNumber": 5
+      },
+      {
+        "bucket": "remove-private",
+        "key": "organizations/01940000-0000-7000-8000-000000000001/motion-sessions/01940000-0000-7000-8000-0000000000ee/chunks/000006-00000000-0000-0000-0000-000000000006-e5d33dff5cfd.json.gz",
+        "sizeBytes": 13165,
+        "sha256": "e5d33dff5cfd505c96cbca40113dec6834114bad3d8c6b81c4abeb65781a8077",
+        "sequenceNumber": 6
+      }
+    ],
+    "modelId": "exercise-classifier-syn-v0.1.0",
+    "modelPackageChecksum": "26959e9e5abd7a1ba4289a5c9479f2957c90015244d5fe7473115af34e9b8041"
+  }
+}

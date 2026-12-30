@@ -1,0 +1,28 @@
+{
+ "id": "EXP05-lstm-full",
+ "kind": "TORCH",
+ "featureSet": "FULL",
+ "featureDimension": 78,
+ "trainSeconds": 13.542,
+ "epochs": 20,
+ "bestEpoch": 13,
+ "stoppedEarly": true,
+ "inferenceMsPerWindow": 0.06894,
+ "modelSizeBytes": 308497,
+ "parameterCount": 76101,
+ "peakPythonMemoryKiB": 393.5,
+ "classWeights": [
+  1.110164,
+  1.022961,
+  1.204982,
+  0.737691,
+  1.068139
+ ],
+ "weightsChanged": true,
+ "finalWeightChecksum": "48b2e0e1aecc38a78961672b29e0a70d43b4945c8a98688dbb8dbdcb6491bb38",
+ "overfitting": {
+  "maxTrainMinusValidationMacroF1": 0.206167,
+  "lastTrainMinusValidationMacroF1": 0.101428,
+  "validationLossMinEpoch": 13
+ }
+}

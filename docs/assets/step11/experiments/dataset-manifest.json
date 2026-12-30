@@ -1,0 +1,78 @@
+{
+ "datasetVersion": "syn-v0.1.0",
+ "schemaVersion": "1",
+ "featureVersion": "1.0.0",
+ "createdAt": "2026-12-30T02:09:43+00:00",
+ "generator": {
+  "name": "synthetic",
+  "version": "1.0.0",
+  "seed": 20270110,
+  "participants": 40,
+  "recordingsPerClass": 2
+ },
+ "sources": [
+  {
+   "source": "SYNTHETIC",
+   "description": "수학적 골격 운동 생성기 v1.0.0(seed 20270110) — 실제 사람 아님",
+   "license": "SYNTHETIC_GENERATED"
+  }
+ ],
+ "classMapping": {
+  "0": "ELBOW_FLEXION_EXTENSION",
+  "1": "KNEE_FLEXION_EXTENSION",
+  "2": "LATERAL_ARM_RAISE",
+  "3": "IDLE",
+  "4": "OTHER_MOTION"
+ },
+ "classMappingHash": "8614e4c225598a2cab633126acd52c59d131121907f807fecbdc76444cf1314a",
+ "participantCount": 40,
+ "recordingCount": 400,
+ "unknownEvalRecordingCount": 40,
+ "sampleCount": 440,
+ "sourceDistribution": {
+  "SYNTHETIC": 440
+ },
+ "classDistribution": {
+  "ELBOW_FLEXION_EXTENSION": 80,
+  "KNEE_FLEXION_EXTENSION": 80,
+  "LATERAL_ARM_RAISE": 80,
+  "IDLE": 80,
+  "OTHER_MOTION": 80
+ },
+ "subtypeDistribution": {
+  "ARM_CIRCLES": 10,
+  "ELBOW_FLEXION": 80,
+  "FORWARD_REACH": 16,
+  "HIP_ABDUCTION": 10,
+  "JUMPING_JACKS": 10,
+  "LATERAL_RAISE": 80,
+  "MARCH": 16,
+  "SEATED_KNEE_EXTENSION": 80,
+  "SIDE_BEND": 16,
+  "SIT_STILL": 40,
+  "SQUAT": 16,
+  "STAND_STILL": 40,
+  "TORSO_TWIST": 16,
+  "WAVE": 10
+ },
+ "captureViewDistribution": {
+  "FRONT": 160,
+  "LEFT_SIDE": 160,
+  "RIGHT_SIDE": 120
+ },
+ "poseModelVersions": [
+  "SYNTHETIC_GENERATOR:1.0.0"
+ ],
+ "preprocessingConfig": {
+  "targetFps": 10,
+  "windowSize": 40,
+  "strideSize": 20,
+  "maxInterpolationGapMs": 250,
+  "maxFrameGapMs": 500,
+  "minObservedRatio": 0.7,
+  "minReferenceValidRatio": 0.7
+ },
+ "splitManifestHash": "396fe631dea4cdc295d3184862d9f11bbe7e57033364f925d027953af6283387",
+ "contentChecksum": "eadd88209cb7150169bb0debc4de4a86959b91a825a1e11d3b49042ce441c8a2",
+ "checksum": "f27413391e795eea72e6c855f85c79f2f2ac90262f5a18420eab97d85db01860"
+}

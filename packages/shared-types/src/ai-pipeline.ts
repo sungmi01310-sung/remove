@@ -33,6 +33,8 @@ export interface CreateAnalysisJobRequest {
   reanalyze?: boolean;
   /** STEP 10 MOTION_ANALYSIS: 비교할 기준 동작(없으면 서버가 같은 정의·측면·촬영 방향의 사용 가능한 최신 기준을 고른다) */
   referenceMotionId?: Uuid;
+  /** STEP 10 MOTION_ANALYSIS(STEP 11 연동): 운동이 지정되지 않은 세션은 치료사가 확인한 분류 결과의 운동·측면으로 분석 */
+  classificationConfirmationId?: Uuid;
 }
 
 export interface AnalysisJobView {

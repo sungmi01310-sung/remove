@@ -1,0 +1,12 @@
+{
+ "architecture": "CNN1D",
+ "architectureVersion": "1.0.0",
+ "inputSize": 78,
+ "numClasses": 5,
+ "channels": [
+  64,
+  128
+ ],
+ "kernelSize": 5,
+ "dropout": 0.2
+}

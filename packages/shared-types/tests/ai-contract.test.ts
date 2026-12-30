@@ -4,10 +4,11 @@ import Ajv2020 from 'ajv/dist/2020.js';
 import { describe, expect, it } from 'vitest';
 import { CONTRACT_KEYS as DATA_CONTRACT_KEYS } from '../src/ai-contract.js';
 import { AI_ENGINE_ANALYSIS_TYPES, ANALYSIS_CONTRACT_KEYS } from '../src/analysis-contract.js';
+import { CLASSIFICATION_CONTRACT_KEYS } from '../src/exercise-classification.js';
 import { EXERCISE_CONTRACT_KEYS } from '../src/exercise-motion.js';
 import { BODY_SIDES, CAPTURE_DIRECTIONS, MEASUREMENT_UNITS, METRIC_STATUSES, REPETITION_QUALITIES, SERIES_FORMATS } from '../src/enums.js';
 
-const CONTRACT_KEYS: Record<string, readonly string[]> = { ...DATA_CONTRACT_KEYS, ...ANALYSIS_CONTRACT_KEYS, ...EXERCISE_CONTRACT_KEYS };
+const CONTRACT_KEYS: Record<string, readonly string[]> = { ...DATA_CONTRACT_KEYS, ...ANALYSIS_CONTRACT_KEYS, ...EXERCISE_CONTRACT_KEYS, ...CLASSIFICATION_CONTRACT_KEYS };
 
 const root = path.resolve(import.meta.dirname, '..', 'contracts');
 const schema = JSON.parse(readFileSync(path.join(root, 'ai-contract.schema.json'), 'utf8')) as {

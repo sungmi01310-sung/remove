@@ -1,0 +1,20 @@
+{
+ "checks": {
+  "train/validation Participant intersection": 0,
+  "train/validation Recording intersection": 0,
+  "train/validation ParentSample intersection": 0,
+  "train/validation SourceChecksum intersection": 0,
+  "train/test Participant intersection": 0,
+  "train/test Recording intersection": 0,
+  "train/test ParentSample intersection": 0,
+  "train/test SourceChecksum intersection": 0,
+  "validation/test Participant intersection": 0,
+  "validation/test Recording intersection": 0,
+  "validation/test ParentSample intersection": 0,
+  "validation/test SourceChecksum intersection": 0,
+  "unknownEval/train+validation Participant intersection": 0
+ },
+ "nearDuplicateCandidates": [],
+ "normalizerFittedOn": "TRAIN",
+ "testUsedForSelection": false
+}

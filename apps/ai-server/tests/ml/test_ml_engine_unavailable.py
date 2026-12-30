@@ -47,3 +47,22 @@ def test_disabled_and_production_policies(tmp_path: Path) -> None:
         AI_INTERNAL_SERVICE_TOKEN="x" * 40,
     )
     assert ExerciseClassificationEngine(s).health_check() == (False, "EXPERIMENTAL_MODEL_NOT_ALLOWED")
+
+
+def test_models_endpoint_lists_registry_without_weights(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    from tests.test_analysis_execute import make_client
+
+    make_package(tmp_path)
+    c = make_client(monkeypatch, AI_EXERCISE_CLASSIFICATION_MODEL_DIR=str(tmp_path))
+    d = c.get("/internal/v1/models/exercise-classification").json()
+    assert d["available"] is False and d["unavailableReason"] == "MODEL_NOT_CONFIGURED" and d["activeModelId"] is None
+    m = d["models"][0]
+    assert (
+        m["modelId"] == "m-test-1"
+        and m["verification"] == "OK"
+        and m["serving"] is False
+        and m["promotionStatus"] == "EXPERIMENTAL"
+    )
+    assert "weights" not in str(m).lower() or "weightsChecksum" in str(m)  # 가중치 파일 자체·경로는 없음
+    assert "path" not in m
+    assert c.get("/internal/v1/models/exercise-classification", headers={"Authorization": ""}).status_code == 401

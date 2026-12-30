@@ -1,0 +1,18 @@
+{
+ "registryVersion": "1",
+ "models": [
+  {
+   "modelId": "exercise-classifier-syn-v0.1.0",
+   "modelVersion": "0.1.0",
+   "path": "exercise-classifier-syn-v0.1.0",
+   "architecture": "CNN1D",
+   "packageChecksum": "26959e9e5abd7a1ba4289a5c9479f2957c90015244d5fe7473115af34e9b8041",
+   "weightsChecksum": "3182ac2b92744134d983d3c25003b6abb9c96c2ecf855b0a2240d7f805504a7d",
+   "promotionStatus": "EXPERIMENTAL",
+   "trainingDataSource": [
+    "SYNTHETIC"
+   ],
+   "registeredAt": "2026-12-30T02:11:57+00:00"
+  }
+ ]
+}

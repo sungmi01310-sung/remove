@@ -1,0 +1,9 @@
+{
+ "id": "EXP02-random-forest",
+ "kind": "RANDOM_FOREST",
+ "featureSet": "WINDOW_SUMMARY_STATISTICS",
+ "trainSeconds": 1.4112,
+ "inferenceMsPerWindow": 0.092,
+ "modelSizeBytes": 3519682,
+ "parameterCount": null
+}

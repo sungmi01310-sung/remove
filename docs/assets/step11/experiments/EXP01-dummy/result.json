@@ -1,0 +1,9 @@
+{
+ "id": "EXP01-dummy",
+ "kind": "DUMMY",
+ "featureSet": "WINDOW_SUMMARY_STATISTICS",
+ "trainSeconds": 0.0037,
+ "inferenceMsPerWindow": 0.00026,
+ "modelSizeBytes": 525,
+ "parameterCount": null
+}

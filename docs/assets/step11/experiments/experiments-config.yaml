@@ -1,0 +1,71 @@
+# STEP 11 운동 분류 실험 설정(버전 관리). 값은 개발용 초기 후보이며 실제 데이터 확인 후 조정한다.
+# 실행: python -m training.exercise_classification.cli model:run-experiments --config training/exercise_classification/configs/experiments.yaml
+dataset:
+  version: syn-v0.1.0
+  splitSeed: 20270111
+  ratios: [0.7, 0.15, 0.15]
+  allowRecordingLevelSplit: false
+sequence:
+  targetFps: 10
+  windowSize: 40
+  strideSize: 20
+  maxInterpolationGapMs: 250
+  maxFrameGapMs: 500
+  minObservedRatio: 0.7
+  minReferenceValidRatio: 0.7
+augmentation:
+  enabled: true
+  seed: 7
+  copiesPerRecording: 1
+  transforms:
+    coordinateNoise: { enabled: true, probability: 0.7, stdPx: 2.0 }
+    timeScale: { enabled: true, probability: 0.5, maxRatio: 0.15 }
+    translation: { enabled: true, probability: 0.5, maxRatio: 0.05 }
+    scale: { enabled: true, probability: 0.5, maxRatio: 0.1 }
+    frameDropout: { enabled: true, probability: 0.3, maxConsecutive: 3 }
+    temporalShift: { enabled: true, probability: 0.3, maxMs: 1000 }
+    horizontalFlip: { enabled: true, probability: 0.5 }
+    rotation: { enabled: true, probability: 0.3, maxDegrees: 5 }
+device: cpu
+reproducibilityCheck: true
+defaults:
+  seed: 42
+  batchSize: 32
+  learningRate: 0.001
+  weightDecay: 0.0001
+  maxEpochs: 40
+  patience: 7
+  schedulerFactor: 0.5
+  schedulerPatience: 3
+  gradClipNorm: 1.0
+  classWeighting: train_inverse_frequency
+  earlyStoppingMetric: validationMacroF1
+experiments:
+  - { id: EXP01-dummy, kind: DUMMY, params: { strategy: most_frequent }, smoke: true }
+  - { id: EXP02-random-forest, kind: RANDOM_FOREST, params: { nEstimators: 200, minSamplesLeaf: 2, classWeight: balanced }, smoke: true }
+  - id: EXP03-lstm-coords
+    kind: TORCH
+    featureSet: COORDS
+    model: { architecture: LSTM, projectionSize: 64, hiddenSize: 64, numLayers: 2, dropout: 0.2 }
+  - id: EXP03b-lstm-angles
+    kind: TORCH
+    featureSet: ANGLES
+    model: { architecture: LSTM, projectionSize: 64, hiddenSize: 64, numLayers: 2, dropout: 0.2 }
+  - id: EXP04-lstm-coords-angles
+    kind: TORCH
+    featureSet: COORDS_ANGLES
+    model: { architecture: LSTM, projectionSize: 64, hiddenSize: 64, numLayers: 2, dropout: 0.2 }
+  - id: EXP05-lstm-full
+    kind: TORCH
+    featureSet: FULL
+    smoke: true
+    model: { architecture: LSTM, projectionSize: 64, hiddenSize: 64, numLayers: 2, dropout: 0.2 }
+  - id: EXP06-cnn1d-full
+    kind: TORCH
+    featureSet: FULL
+    model: { architecture: CNN1D, channels: [64, 128], kernelSize: 5, dropout: 0.2 }
+package:
+  enabled: true
+  modelId: exercise-classifier-syn-v0.1.0
+  modelName: remove-exercise-classifier
+  modelVersion: 0.1.0
