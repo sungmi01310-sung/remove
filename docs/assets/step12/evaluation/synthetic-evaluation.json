@@ -14,7 +14,7 @@
   "evaluationRecordingCount": 40,
   "toleranceMs": 150.0,
   "edgeExcludeMs": 500.0,
-  "algorithmConfigHash": "7f1829c048ee4cabb654fe323d53706b2892bcccf2fdc6aa51f2ba94b0bef34a",
+  "algorithmConfigHash": "245a1b5dfae2d55a647d1a5fa3386db2fd1b8edb445ef0d64e0ab33a94d2f67d",
   "environment": {
     "python": "3.11.18",
     "numpy": "2.4.6",
@@ -44,9 +44,9 @@
       "stepCountMeanAbsoluteError": 0.5,
       "cadenceMeanAbsoluteError": 1.0486165092307522,
       "validCycleCountTotal": 489,
-      "processingTimeMsMedian": 45.714749954640865,
+      "processingTimeMsMedian": 33.01055007614195,
       "rejectedEventCount": 0,
-      "processingTimeMsP95": 64.28684999700634
+      "processingTimeMsP95": 35.56625496130436
     },
     {
       "method": "B_SMOOTHED_PEAK",
@@ -70,9 +70,9 @@
       "stepCountMeanAbsoluteError": 0.4,
       "cadenceMeanAbsoluteError": 0.5921510935415825,
       "validCycleCountTotal": 456,
-      "processingTimeMsMedian": 46.12720001023263,
+      "processingTimeMsMedian": 33.60964998137206,
       "rejectedEventCount": 0,
-      "processingTimeMsP95": 58.8534299051389
+      "processingTimeMsP95": 44.908084894996136
     },
     {
       "method": "C_SMOOTHED_PEAK_VELOCITY",
@@ -96,9 +96,9 @@
       "stepCountMeanAbsoluteError": 0.4,
       "cadenceMeanAbsoluteError": 0.5921510935415825,
       "validCycleCountTotal": 456,
-      "processingTimeMsMedian": 46.33475001901388,
+      "processingTimeMsMedian": 33.275999943725765,
       "rejectedEventCount": 0,
-      "processingTimeMsP95": 58.06885501369833
+      "processingTimeMsP95": 35.1713600801304
     },
     {
       "method": "D_FULL",
@@ -122,9 +122,9 @@
       "stepCountMeanAbsoluteError": 0.4,
       "cadenceMeanAbsoluteError": 0.5921510935415825,
       "validCycleCountTotal": 456,
-      "processingTimeMsMedian": 47.56035003811121,
+      "processingTimeMsMedian": 33.52249995805323,
       "rejectedEventCount": 1,
-      "processingTimeMsP95": 58.207154949195676
+      "processingTimeMsP95": 44.634314987342805
     }
   ],
   "developmentSetEngineMethod": {
@@ -148,9 +148,9 @@
     "stepCountMeanAbsoluteError": 0.65,
     "cadenceMeanAbsoluteError": 0.5644785584964808,
     "validCycleCountTotal": 224,
-    "processingTimeMsMedian": 44.41690014209598,
+    "processingTimeMsMedian": 33.55760010890663,
     "rejectedEventCount": 7,
-    "processingTimeMsP95": 50.783775153104216
+    "processingTimeMsP95": 36.175924993585795
   },
   "stressSeeds": [
     3000,
@@ -179,9 +179,9 @@
       "stepCountMeanAbsoluteError": 1.4666666666666666,
       "cadenceMeanAbsoluteError": 4.959782390374581,
       "validCycleCountTotal": 305,
-      "processingTimeMsMedian": 44.571799924597144,
+      "processingTimeMsMedian": 33.77405006904155,
       "rejectedEventCount": 0,
-      "processingTimeMsP95": 57.79388496885076
+      "processingTimeMsP95": 35.46234506648034
     },
     {
       "method": "B_SMOOTHED_PEAK",
@@ -205,9 +205,9 @@
       "stepCountMeanAbsoluteError": 1.3,
       "cadenceMeanAbsoluteError": 1.9729407245193447,
       "validCycleCountTotal": 273,
-      "processingTimeMsMedian": 42.147699976339936,
+      "processingTimeMsMedian": 33.74380001332611,
       "rejectedEventCount": 0,
-      "processingTimeMsP95": 46.40641501173377
+      "processingTimeMsP95": 44.15054505225271
     },
     {
       "method": "C_SMOOTHED_PEAK_VELOCITY",
@@ -231,9 +231,9 @@
       "stepCountMeanAbsoluteError": 1.3,
       "cadenceMeanAbsoluteError": 1.9729407245193447,
       "validCycleCountTotal": 273,
-      "processingTimeMsMedian": 43.1049499893561,
+      "processingTimeMsMedian": 34.00760004296899,
       "rejectedEventCount": 0,
-      "processingTimeMsP95": 56.167144968640045
+      "processingTimeMsP95": 35.83022993989289
     },
     {
       "method": "D_FULL",
@@ -257,9 +257,9 @@
       "stepCountMeanAbsoluteError": 1.6333333333333333,
       "cadenceMeanAbsoluteError": 1.7361972412472753,
       "validCycleCountTotal": 267,
-      "processingTimeMsMedian": 42.94465004932135,
+      "processingTimeMsMedian": 33.86914997827262,
       "rejectedEventCount": 23,
-      "processingTimeMsP95": 46.2399449548684
+      "processingTimeMsP95": 36.17589508648962
     }
   ],
   "filterComparison": [

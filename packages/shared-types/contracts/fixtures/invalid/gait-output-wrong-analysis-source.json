@@ -5,7 +5,7 @@
   "payload": {
     "schemaVersion": "1.0",
     "algorithmVersion": "1.0.0",
-    "algorithmConfigHash": "7f1829c048ee4cabb654fe323d53706b2892bcccf2fdc6aa51f2ba94b0bef34a",
+    "algorithmConfigHash": "245a1b5dfae2d55a647d1a5fa3386db2fd1b8edb445ef0d64e0ab33a94d2f67d",
     "engineName": "gait-analysis",
     "engineType": "GEOMETRY_ALGORITHM",
     "analysisSource": "CLIENT_MODEL",

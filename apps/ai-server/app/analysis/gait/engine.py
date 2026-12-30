@@ -250,7 +250,13 @@ def analyze_gait(
 
     if not protocol["supported"]:
         return finish(_empty_result(base, "UNSUPPORTED_PROTOCOL", ["UNSUPPORTED_PROTOCOL"]))
-    if gf.representative_scale_px is None or int(gf.hip_center_valid.sum()) < 10:
+    # 프레임 부족과 신체 기준점 없음을 구분한다(STEP 13 수정):
+    # - Timestamp 유효 프레임 < minAnalysisFrames → INSUFFICIENT_DATA / INSUFFICIENT_FRAMES(데이터 양 문제)
+    # - 프레임은 충분하지만 골반 중심·몸통 기준을 minAnalysisFrames 이상 얻지 못함 → NOT_ANALYZABLE / NO_BODY_REFERENCE
+    if int(ts.keep.sum()) < cfg.min_analysis_frames:
+        flags.add("INSUFFICIENT_FRAMES")
+        return finish(_empty_result(base, "INSUFFICIENT_DATA", ["INSUFFICIENT_FRAMES"]))
+    if gf.representative_scale_px is None or int(gf.hip_center_valid.sum()) < cfg.min_analysis_frames:
         flags.add("MISSING_LANDMARKS")
         return finish(_empty_result(base, "NOT_ANALYZABLE", ["NO_BODY_REFERENCE"]))
     if gf.torso_scale_relative_iqr is not None and gf.torso_scale_relative_iqr > cfg.max_torso_scale_relative_iqr:

@@ -183,3 +183,61 @@ def test_time_series_columns_aligned() -> None:
     for grid in ts["grids"]:
         assert all(len(grid[k]) == grid["length"] for k in grid if isinstance(grid[k], list))
     assert np.isfinite([x for x in ts["frames"]["leftHeelRelative"] if x is not None]).all()
+
+
+# ── STEP 13 회귀: 프레임 부족(INSUFFICIENT_FRAMES)과 신체 기준점 없음(NO_BODY_REFERENCE) 구분 ──
+
+
+def _truncated(n: int):  # type: ignore[no-untyped-def]
+    from dataclasses import replace
+
+    from app.analysis.gait.synthetic import generate
+
+    f = generate(C()).frames
+    return replace(
+        f,
+        relative_time_ms=f.relative_time_ms[:n],
+        frame_index=f.frame_index[:n],
+        segment_index=f.segment_index[:n],
+        sequence_number=f.sequence_number[:n],
+        frame_width=f.frame_width[:n],
+        frame_height=f.frame_height[:n],
+        detected=f.detected[:n],
+        normalized=f.normalized[:n],
+        world=f.world[:n],
+    )
+
+
+@pytest.mark.parametrize("n", [0, 1, 9])
+def test_too_few_frames_reports_insufficient_frames_not_body_reference(n: int) -> None:
+    from app.analysis.gait.engine import analyze_gait
+
+    r = analyze_gait(_truncated(n), req(), input_artifact_hash="d" * 64)
+    assert r["qualityStatus"] == "INSUFFICIENT_DATA"
+    assert r["insufficientReasons"] == ["INSUFFICIENT_FRAMES"]
+    assert "INSUFFICIENT_FRAMES" in r["qualityFlags"] and "MISSING_LANDMARKS" not in r["qualityFlags"]
+    assert r["events"] == [] and r["stepSummary"]["estimatedStepCount"] is None
+
+
+def test_minimum_frames_pass_the_frame_gate() -> None:
+    from app.analysis.gait.engine import analyze_gait
+    from app.analysis.gait.registry import DEFAULT_CONFIG
+
+    r = analyze_gait(_truncated(DEFAULT_CONFIG.min_analysis_frames), req(), input_artifact_hash="d" * 64)
+    # 프레임 게이트는 통과(다음 단계 기준 — 짧은 기록이라 보행 구간 부족으로 데이터 부족일 수 있으나 사유는 프레임 부족이 아님)
+    assert "INSUFFICIENT_FRAMES" not in r["insufficientReasons"]
+    assert "NO_BODY_REFERENCE" not in r["insufficientReasons"]
+
+
+def test_enough_frames_without_hip_center_is_no_body_reference() -> None:
+    import numpy as np
+
+    from app.analysis.gait.constants import LEFT_HIP, RIGHT_HIP
+    from app.analysis.gait.engine import analyze_gait
+
+    f = _truncated(60)
+    f.normalized[:, [LEFT_HIP, RIGHT_HIP], :] = np.nan  # 골반 Landmark 없음
+    r = analyze_gait(f, req(), input_artifact_hash="d" * 64)
+    assert r["qualityStatus"] == "NOT_ANALYZABLE"
+    assert r["insufficientReasons"] == ["NO_BODY_REFERENCE"]
+    assert "INSUFFICIENT_FRAMES" not in r["qualityFlags"]

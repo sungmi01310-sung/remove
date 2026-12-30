@@ -25,6 +25,8 @@ class GaitConfig:
     max_frame_gap_ms: float = 500.0  # 이보다 긴 기록 간격 → 구간 분리
     max_interpolation_gap_ms: float = 120.0  # 이 이하의 짧은 결측만 선형 보간
     min_observed_fps: float = 12.0  # 실제 관측 Timestamp 기준(재표본화 FPS 아님)
+    # 분석에 필요한 최소 프레임 수(Timestamp 유효 프레임). STEP 12 1.0.0의 기준값 10을 그대로 명시한 것(약화 아님)
+    min_analysis_frames: int = 10
     resample_interval_ms: float = 10.0  # 필터·Peak 검출용 균일 격자(관측 정보가 늘어나지 않음)
     min_segment_duration_ms: float = 2000.0  # 유효 보행 구간 최소 길이
     # Smoothing(STEP 10 모듈 재사용) — 기본 SG, 짧은 구간은 MEDIAN

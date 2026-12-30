@@ -56,6 +56,7 @@ export const GAIT_FLAG_LABEL: Record<string, string> = {
   FOOT_OCCLUSION: "한쪽 발 가림",
   MISSING_LANDMARKS: "골반·몸통 좌표 부족",
   LOW_OBSERVATION_RATE: "관측 FPS 부족(보간으로 보완하지 않음)",
+  INSUFFICIENT_FRAMES: "기록 프레임 수 부족",
   EXCESSIVE_FRAME_GAP: "긴 기록 공백",
   SHORT_WALKING_SEGMENT: "짧은 보행 구간",
   INSUFFICIENT_GAIT_CYCLES: "보행 주기 수 부족",
