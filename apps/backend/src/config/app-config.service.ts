@@ -252,6 +252,19 @@ export class AppConfigService {
   get aiSpeechWorkerConcurrency(): number {
     return this.config.get('AI_SPEECH_WORKER_CONCURRENCY', { infer: true });
   }
+  // ── STEP 15 LLM 치료 일지 초안 ──
+  get noteGenerationEnabled(): boolean {
+    return this.config.get('NOTE_GENERATION_ENABLED', { infer: true }) ?? false;
+  }
+  get noteLlmModelId(): string {
+    return this.config.get('NOTE_LLM_MODEL_ID', { infer: true }) ?? 'qwen3-4b-instruct-q4km';
+  }
+  get aiLlmTimeoutMs(): number {
+    return this.config.get('AI_LLM_TIMEOUT_SECONDS', { infer: true }) * 1000;
+  }
+  get aiLlmWorkerConcurrency(): number {
+    return this.config.get('AI_LLM_WORKER_CONCURRENCY', { infer: true });
+  }
 
   get exposeDevInvitationToken(): boolean {
     return this.config.get('EXPOSE_DEV_INVITATION_TOKEN', { infer: true }) === true && !this.isProduction;

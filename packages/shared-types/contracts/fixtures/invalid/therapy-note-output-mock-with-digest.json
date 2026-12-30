@@ -1,0 +1,241 @@
+{
+  "model": "TherapyNoteGenerationOutput",
+  "schemaDetectable": false,
+  "reason": "Mock 출력에 실제 모델 digest를 붙일 수 없음",
+  "payload": {
+    "schemaVersion": "1.0",
+    "engineName": "therapy-note-generation",
+    "engineVersion": "1.0.0",
+    "consultationId": "01940000-0000-7000-8000-0000000015a1",
+    "transcriptId": "01940000-0000-7000-8000-0000000015b1",
+    "transcriptRevision": 2,
+    "inputHash": "a5a63ee11a97f5d69873fbbc9e90b2f5847aa74850f6a3a33eb731aaa35d9e3b",
+    "provider": {
+      "providerType": "MOCK",
+      "modelId": "mock-rule-extractor",
+      "upstreamModel": null,
+      "modelDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "runtimeVersion": null,
+      "isMock": true
+    },
+    "promptTemplateId": "therapy-note-extraction",
+    "promptVersion": "tn-extract-v1",
+    "promptHash": "7bcf2c98acaa772612df6a4f79e3b300f4988352c4d2e6340435775a7e6ca350",
+    "generationConfig": {
+      "temperature": 0.0,
+      "seed": 42,
+      "topP": 1.0,
+      "numCtx": 8192,
+      "maxOutputTokens": 2048
+    },
+    "generationConfigHash": "c8aa1ae7f4854bde6c8a209e4e10505df2dca515e285e2b610b05c00e8342e08",
+    "chunkCount": 1,
+    "llmCallCount": 1,
+    "tokenUsage": {
+      "promptTokens": null,
+      "completionTokens": null,
+      "estimatedInputTokens": 139,
+      "estimationMethod": "UTF8_BYTES_DIV_2"
+    },
+    "facts": [
+      {
+        "factId": "F001",
+        "category": "PAIN",
+        "statement": "왼쪽 무릎이 계단 내려갈 때 아파요. 10점 만점에 6점 정도요.",
+        "bodyPart": "무릎",
+        "laterality": "LEFT",
+        "negated": false,
+        "painScore": 6,
+        "speaker": "PATIENT",
+        "evidence": [
+          {
+            "segmentIndex": 1,
+            "quote": "왼쪽 무릎이 계단 내려갈 때 아파요. 10점 만점에 6점 정도요."
+          }
+        ],
+        "validationStatus": "ACCEPTED",
+        "validationFlags": []
+      },
+      {
+        "factId": "F002",
+        "category": "PAIN",
+        "statement": "오른쪽 무릎은 이제 안 아파요.",
+        "bodyPart": "무릎",
+        "laterality": "RIGHT",
+        "negated": true,
+        "painScore": null,
+        "speaker": "PATIENT",
+        "evidence": [
+          {
+            "segmentIndex": 2,
+            "quote": "오른쪽 무릎은 이제 안 아파요."
+          }
+        ],
+        "validationStatus": "ACCEPTED",
+        "validationFlags": []
+      },
+      {
+        "factId": "F003",
+        "category": "HOME_EXERCISE_ADHERENCE",
+        "statement": "홈운동은 주 3회 했어요.",
+        "bodyPart": null,
+        "laterality": "NOT_STATED",
+        "negated": false,
+        "painScore": null,
+        "speaker": "PATIENT",
+        "evidence": [
+          {
+            "segmentIndex": 3,
+            "quote": "홈운동은 주 3회 했어요."
+          }
+        ],
+        "validationStatus": "ACCEPTED",
+        "validationFlags": []
+      },
+      {
+        "factId": "F004",
+        "category": "THERAPIST_INSTRUCTION",
+        "statement": "집에서 스쿼트를 하루 10회씩 해보세요.",
+        "bodyPart": null,
+        "laterality": "NOT_STATED",
+        "negated": false,
+        "painScore": null,
+        "speaker": "THERAPIST",
+        "evidence": [
+          {
+            "segmentIndex": 4,
+            "quote": "집에서 스쿼트를 하루 10회씩 해보세요."
+          }
+        ],
+        "validationStatus": "ACCEPTED",
+        "validationFlags": []
+      },
+      {
+        "factId": "F005",
+        "category": "FOLLOW_UP",
+        "statement": "다음 주 화요일에 다시 볼게요.",
+        "bodyPart": null,
+        "laterality": "NOT_STATED",
+        "negated": false,
+        "painScore": null,
+        "speaker": "THERAPIST",
+        "evidence": [
+          {
+            "segmentIndex": 5,
+            "quote": "다음 주 화요일에 다시 볼게요."
+          }
+        ],
+        "validationStatus": "ACCEPTED",
+        "validationFlags": []
+      }
+    ],
+    "rejectedFacts": [],
+    "soap": {
+      "subjective": {
+        "status": "DOCUMENTED",
+        "items": [
+          {
+            "text": "왼쪽 무릎이 계단 내려갈 때 아파요. 10점 만점에 6점 정도요.",
+            "factIds": [
+              "F001"
+            ],
+            "evidence": [
+              {
+                "segmentIndex": 1,
+                "quote": "왼쪽 무릎이 계단 내려갈 때 아파요. 10점 만점에 6점 정도요."
+              }
+            ],
+            "needsReview": false
+          },
+          {
+            "text": "오른쪽 무릎은 이제 안 아파요.",
+            "factIds": [
+              "F002"
+            ],
+            "evidence": [
+              {
+                "segmentIndex": 2,
+                "quote": "오른쪽 무릎은 이제 안 아파요."
+              }
+            ],
+            "needsReview": false
+          },
+          {
+            "text": "홈운동은 주 3회 했어요.",
+            "factIds": [
+              "F003"
+            ],
+            "evidence": [
+              {
+                "segmentIndex": 3,
+                "quote": "홈운동은 주 3회 했어요."
+              }
+            ],
+            "needsReview": false
+          }
+        ]
+      },
+      "objective": {
+        "status": "NOT_DOCUMENTED",
+        "items": []
+      },
+      "assessment": {
+        "status": "NOT_DOCUMENTED",
+        "items": []
+      },
+      "plan": {
+        "status": "DOCUMENTED",
+        "items": [
+          {
+            "text": "집에서 스쿼트를 하루 10회씩 해보세요.",
+            "factIds": [
+              "F004"
+            ],
+            "evidence": [
+              {
+                "segmentIndex": 4,
+                "quote": "집에서 스쿼트를 하루 10회씩 해보세요."
+              }
+            ],
+            "needsReview": false
+          },
+          {
+            "text": "다음 주 화요일에 다시 볼게요.",
+            "factIds": [
+              "F005"
+            ],
+            "evidence": [
+              {
+                "segmentIndex": 5,
+                "quote": "다음 주 화요일에 다시 볼게요."
+              }
+            ],
+            "needsReview": false
+          }
+        ]
+      }
+    },
+    "inputFlags": [],
+    "warnings": [
+      "MOCK_PROVIDER_OUTPUT"
+    ],
+    "validationSummary": {
+      "candidateFactCount": 5,
+      "acceptedFactCount": 5,
+      "needsReviewFactCount": 0,
+      "rejectedFactCount": 0,
+      "unsupportedClaimCount": 0,
+      "criticalMismatchCount": 0,
+      "contradictionCount": 0,
+      "schemaRetryCount": 0,
+      "citedSegmentCount": 5
+    },
+    "timings": {
+      "llmMs": 0.0,
+      "validationMs": 1.0,
+      "totalMs": 1.0
+    },
+    "reviewRequired": true,
+    "draft": true
+  }
+}

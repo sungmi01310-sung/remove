@@ -7,6 +7,10 @@ import type {
   CreateRevisionRequest,
   FileUploadIntentResponse,
   ReviewedConsultationTranscriptInput,
+  ConsultationTherapyNotesView,
+  TherapyNoteDetail,
+  TherapyNoteRevisionView,
+  TherapyNoteSections,
   TranscriptRevisionView,
   TranscriptView,
 } from "@remove/shared-types";
@@ -16,6 +20,7 @@ import { requireApiBaseUrl } from "@/lib/env";
 
 const get = <T,>(path: string) => data(api.get<ApiSuccess<T>>(path));
 const post = <T,>(path: string, body: unknown = {}) => data(api.post<ApiSuccess<T>>(path, body));
+const patch = <T,>(path: string, body: unknown = {}) => data(api.patch<ApiSuccess<T>>(path, body));
 const del = <T,>(path: string) => data(api.delete<ApiSuccess<T>>(path));
 
 export const AUDIO_CONSENT_POLICY_VERSION = "step14-audio-2026-12";
@@ -50,7 +55,22 @@ export const consultationApi = {
   },
 };
 
+/** STEP 15 AI 치료 일지 초안 API(로컬 LLM — 서버가 모델·주소를 고정하며 화면에서 바꿀 수 없음) */
+export const therapyNoteApi = {
+  list: (consultationId: string) => get<ConsultationTherapyNotesView>(`/consultations/${consultationId}/therapy-notes`),
+  generate: (consultationId: string, transcriptId: string, regenerate = false) =>
+    post<{ aiJobId: string; replayed: boolean; noteId: string | null; modelId: string; promptVersion: string }>(`/consultations/${consultationId}/therapy-notes/generate`, { transcriptId, regenerate }),
+  get: (id: string) => get<TherapyNoteDetail>(`/therapy-notes/${id}`),
+  revisions: (id: string) => get<TherapyNoteRevisionView[]>(`/therapy-notes/${id}/revisions`),
+  edit: (id: string, baseRevision: number, sections: TherapyNoteSections, reason?: string) => patch<TherapyNoteDetail>(`/therapy-notes/${id}`, { baseRevision, sections, ...(reason ? { reason } : {}) }),
+  approve: (id: string, baseRevision: number, comment?: string) => post<TherapyNoteDetail>(`/therapy-notes/${id}/approve`, { baseRevision, evidenceReviewed: true, ...(comment ? { comment } : {}) }),
+  reject: (id: string, baseRevision: number, reason: string) => post<TherapyNoteDetail>(`/therapy-notes/${id}/reject`, { baseRevision, reason }),
+};
+
 export const consultationKeys = {
+  notes: (org: string, consultationId: string) => ["therapy-notes", org, consultationId] as const,
+  note: (org: string, id: string) => ["therapy-note", org, id] as const,
+  noteRevisions: (org: string, id: string) => ["therapy-note-revisions", org, id] as const,
   list: (org: string, patientId: string) => ["consultations", org, patientId] as const,
   one: (org: string, id: string) => ["consultation", org, id] as const,
   recording: (org: string, id: string) => ["consultation-recording", org, id] as const,

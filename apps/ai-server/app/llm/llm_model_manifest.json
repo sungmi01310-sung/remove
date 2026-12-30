@@ -1,0 +1,63 @@
+{
+  "schemaVersion": "1.0",
+  "models": [
+    {
+      "modelId": "qwen3-4b-instruct-q4km",
+      "provider": "OLLAMA",
+      "upstreamTag": "qwen3:4b-instruct",
+      "expectedDigest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+      "sizeBytes": 2497293803,
+      "family": "qwen3",
+      "parameterSize": "4.0B",
+      "quantization": "Q4_K_M",
+      "license": "Apache-2.0",
+      "licenseSource": "ollama show (runtime 0.40.26)",
+      "modelKind": "PRETRAINED_MODEL",
+      "approvalStatus": "TECHNICAL_DEMO_ONLY",
+      "evaluationStatus": "SYNTHETIC_DATASET_ONLY",
+      "allowedEnvironments": [
+        "development",
+        "test",
+        "production"
+      ]
+    },
+    {
+      "modelId": "qwen3-1.7b-q4km",
+      "provider": "OLLAMA",
+      "upstreamTag": "qwen3:1.7b",
+      "expectedDigest": "8f68893c685c3ddff2aa3fffce2aa60a30bb2da65ca488b61fff134a4d1730e7",
+      "sizeBytes": 1359293444,
+      "family": "qwen3",
+      "parameterSize": "2.0B",
+      "quantization": "Q4_K_M",
+      "license": "Apache-2.0",
+      "licenseSource": "ollama show (runtime 0.40.26)",
+      "modelKind": "PRETRAINED_MODEL",
+      "approvalStatus": "COMPARISON_ONLY",
+      "evaluationStatus": "SYNTHETIC_DATASET_ONLY",
+      "allowedEnvironments": [
+        "development",
+        "test"
+      ]
+    },
+    {
+      "modelId": "mock-rule-extractor",
+      "provider": "MOCK",
+      "upstreamTag": null,
+      "expectedDigest": null,
+      "sizeBytes": null,
+      "family": null,
+      "parameterSize": null,
+      "quantization": null,
+      "license": null,
+      "licenseSource": null,
+      "modelKind": "MOCK",
+      "approvalStatus": "TEST_ONLY",
+      "evaluationStatus": "NOT_A_MODEL",
+      "allowedEnvironments": [
+        "development",
+        "test"
+      ]
+    }
+  ]
+}

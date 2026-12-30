@@ -23,3 +23,4 @@ export * from './rehab-crm.js';
 export * from './live-engine.js';
 export * from './live-analysis.js';
 export * from './transcription.js';
+export * from './therapy-note.js';

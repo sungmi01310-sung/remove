@@ -139,6 +139,7 @@ def test_contract_violations_are_validation_errors(internal_client: TestClient, 
 # STEP 10에서 MOTION_ANALYSIS가 구현되어 미구현 목록에서 REPORT_GENERATION으로 대체(동작 검증은 test_exercise_engine.py)
 # STEP 12에서 GAIT_ANALYSIS, STEP 14에서 TRANSCRIPTION이 구현되어 목록에서 제외
 # (TRANSCRIPTION 동작 검증은 test_stt_*.py — 입력 없는 요청 거부는 아래 테스트)
+# STEP 15에서 NOTE_GENERATION이 등록됨(기본 비활성 — DISABLED_BY_CONFIG도 ENGINE_UNAVAILABLE로 응답)
 @pytest.mark.parametrize("analysis_type", ["REPORT_GENERATION", "KNOWLEDGE_INDEXING", "NOTE_GENERATION"])
 def test_unimplemented_engines_are_unavailable(internal_client: TestClient, analysis_type: str) -> None:
     res = internal_client.post("/internal/v1/analysis/execute", json=body(analysisType=analysis_type))
@@ -192,14 +193,19 @@ def test_capabilities_report_implemented_engines_by_default(internal_client: Tes
         "EXERCISE_CLASSIFICATION",
         "GAIT_ANALYSIS",
         "TRANSCRIPTION",
+        "NOTE_GENERATION",
     )
+    # STEP 15 NOTE_GENERATION(LLM): 엔진 등록, 기본 비활성(AI_LLM_ENABLED=false)
+    note = by_type["NOTE_GENERATION"]
+    assert note["engineName"] == "therapy-note-generation" and note["engineKind"] == "LLM"
+    assert note["available"] is False and note["unavailableReason"] == "DISABLED_BY_CONFIG"
     # STEP 14 TRANSCRIPTION(사전 학습 Whisper): 엔진 등록. 모델이 설치되지 않았으면 사용 불가(사유 코드)
     stt = by_type["TRANSCRIPTION"]
     assert stt["engineName"] == "consultation-transcription" and stt["engineKind"] == "AI_MODEL"
     assert stt["requiresStorage"] is True
     assert stt["available"] is True or stt["unavailableReason"] in ("MODEL_NOT_INSTALLED", "STT_RUNTIME_UNAVAILABLE")
     others = [e for t, e in by_type.items() if t not in implemented]
-    assert len(others) == 3 and all(e["available"] is False for e in others)
+    assert len(others) == 2 and all(e["available"] is False for e in others)
     # 미구현 유형은 엔진 클래스 자체가 없다(엔진 이름·버전 null)
     assert all(e["unavailableReason"] == "NOT_IMPLEMENTED" and e["engineName"] is None for e in others)
 

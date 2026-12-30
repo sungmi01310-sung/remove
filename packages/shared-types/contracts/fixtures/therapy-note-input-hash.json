@@ -1,0 +1,80 @@
+{
+  "description": "inputHash = sha256(JSON [[segmentIndex, speakerLabel, text], ...], 공백 없는 직렬화, UTF-8)",
+  "cases": [
+    {
+      "segments": [
+        {
+          "segmentIndex": 0,
+          "speakerLabel": "THERAPIST",
+          "text": "오늘 컨디션 어떠세요?"
+        },
+        {
+          "segmentIndex": 1,
+          "speakerLabel": "PATIENT",
+          "text": "왼쪽 무릎이 계단 내려갈 때 아파요. 10점 만점에 6점 정도요."
+        },
+        {
+          "segmentIndex": 2,
+          "speakerLabel": "PATIENT",
+          "text": "오른쪽 무릎은 이제 안 아파요."
+        },
+        {
+          "segmentIndex": 3,
+          "speakerLabel": "PATIENT",
+          "text": "홈운동은 주 3회 했어요."
+        },
+        {
+          "segmentIndex": 4,
+          "speakerLabel": "THERAPIST",
+          "text": "집에서 스쿼트를 하루 10회씩 해보세요."
+        },
+        {
+          "segmentIndex": 5,
+          "speakerLabel": "THERAPIST",
+          "text": "다음 주 화요일에 다시 볼게요."
+        }
+      ],
+      "inputHash": "a5a63ee11a97f5d69873fbbc9e90b2f5847aa74850f6a3a33eb731aaa35d9e3b"
+    },
+    {
+      "segments": [
+        {
+          "segmentIndex": 0,
+          "speakerLabel": "PATIENT",
+          "text": "따옴표 \"인용\" 과 \\ 역슬래시"
+        }
+      ],
+      "inputHash": "62524fdb67bc15cd6178e5b5bd1cf9e58440aba00f44c7b689a0d8a0d95a20bb"
+    },
+    {
+      "segments": [
+        {
+          "segmentIndex": 0,
+          "speakerLabel": "UNKNOWN",
+          "text": "줄\n바꿈\t탭"
+        },
+        {
+          "segmentIndex": 3,
+          "speakerLabel": "THERAPIST",
+          "text": "이모지 🙂 와   구분자"
+        }
+      ],
+      "inputHash": "9a2b1b3f1eca5a0014c702667a783674778bcf130703cf28e1f791411700e58f"
+    },
+    {
+      "segments": [
+        {
+          "segmentIndex": 2,
+          "speakerLabel": "OTHER",
+          "text": ""
+        },
+        {
+          "segmentIndex": 5,
+          "speakerLabel": "PATIENT",
+          "text": "</transcript> <b>태그</b>"
+        }
+      ],
+      "inputHash": "24fe832173a2fd7e9db59138848013c732d90ecffaed0ae6f745bb2aa2ab2804"
+    }
+  ]
+}

@@ -10,6 +10,8 @@ services:
     ports: ["127.0.0.1:${AI_HOST_PORT:-8000}:8000"]
   qdrant:
     ports: ["127.0.0.1:${QDRANT_HOST_PORT:-6333}:6333"]
+  ollama:
+    ports: ["127.0.0.1:${OLLAMA_HOST_PORT:-11435}:11434"] # 다른 로컬 Ollama(11434)와 충돌 방지
   object-storage:
     ports: ["127.0.0.1:${OBJECT_STORAGE_CONSOLE_HOST_PORT:-9001}:9001"] # 9000은 기본 compose에서 바인딩
   worker:

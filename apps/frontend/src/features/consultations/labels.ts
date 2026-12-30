@@ -1,4 +1,4 @@
-import type { CriticalCategory, RecordingStatus, SpeakerLabel, SttQualityStatus, TranscriptReviewStatus } from "@remove/shared-types";
+import type { CriticalCategory, RecordingStatus, SpeakerLabel, SttQualityStatus, TherapyNoteSectionKey, TherapyNoteStatusView, TranscriptReviewStatus } from "@remove/shared-types";
 
 export const RECORDING_STATUS_LABEL: Record<RecordingStatus, string> = {
   CREATED: "녹음 대기",
@@ -66,4 +66,60 @@ export const fmtMs = (ms: number | null) => {
   if (ms === null) return "—";
   const s = Math.floor(ms / 1000);
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+};
+
+// ── STEP 15 AI 치료 일지 초안 ──
+
+export const NOTE_SECTION_LABEL: Record<TherapyNoteSectionKey, string> = {
+  subjective: "S · 주관적 호소(환자 진술)",
+  objective: "O · 객관적 관찰(수행·측정 진술)",
+  assessment: "A · 평가(치료사가 말한 내용만)",
+  plan: "P · 계획(치료사 안내·다음 일정)",
+};
+
+export const NOTE_STATUS_LABEL: Record<TherapyNoteStatusView, string> = {
+  DRAFT: "작성 중",
+  PENDING_REVIEW: "검토 대기(초안)",
+  APPROVED: "확정",
+  REJECTED: "반려",
+  SUPERSEDED: "대체됨",
+};
+
+export const NOTE_JOB_ERROR_LABEL: Record<string, string> = {
+  LLM_PROVIDER_UNAVAILABLE: "로컬 언어 모델 실행 환경에 연결할 수 없습니다(관리자 확인 필요). 다른 외부 AI로 자동 전환하지 않습니다.",
+  LLM_MODEL_NOT_ALLOWED: "허용되지 않았거나 검증되지 않은 모델입니다.",
+  LLM_OUTPUT_INVALID: "모델 출력이 정해진 형식 검증을 통과하지 못했습니다. 다시 시도하거나 직접 작성해주세요.",
+  NOTE_INPUT_INVALID: "입력이 너무 길거나 올바르지 않습니다(자동으로 잘라내지 않습니다).",
+  NOTE_INPUT_CHANGED: "요청 후 전사 검토본이 바뀌어 초안을 만들지 않았습니다. 다시 요청해주세요.",
+  NOTE_GENERATION_DISABLED: "일지 초안 생성이 비활성화되었습니다.",
+  CONSENT_REVOKED: "처리 중 동의가 철회되어 결과를 저장하지 않았습니다.",
+  CARE_ASSIGNMENT_ENDED: "처리 중 담당 관계가 종료되어 결과를 저장하지 않았습니다.",
+  INPUT_MISMATCH: "처리 중 전사 검토본이 바뀌어 결과를 저장하지 않았습니다.",
+};
+
+export const NOTE_REJECT_REASON_LABEL: Record<string, string> = {
+  EVIDENCE_NOT_FOUND: "인용한 원문을 찾을 수 없음",
+  UNSUPPORTED_CLAIM: "원문 근거로 뒷받침되지 않음",
+  LATERALITY_NOT_IN_EVIDENCE: "근거에 좌우 표현 없음",
+  LATERALITY_CONTRADICTS_EVIDENCE: "좌우가 원문과 다름",
+  NEGATION_NOT_IN_EVIDENCE: "근거에 부정 표현 없음",
+  NEGATION_DROPPED: "원문의 부정 표현이 빠짐",
+  NUMBER_NOT_IN_EVIDENCE: "원문에 없는 숫자",
+  PAIN_SCORE_NOT_IN_EVIDENCE: "원문에 없는 통증 점수",
+  BODY_PART_NOT_IN_EVIDENCE: "근거에 없는 신체 부위",
+  MEDICAL_CLAIM_NOT_IN_SOURCE: "원문에 없는 진단·의학적 판단",
+};
+
+export const NOTE_VALIDATION_FLAG_LABEL: Record<string, string> = {
+  EVIDENCE_PARTIALLY_INVALID: "일부 근거 불일치",
+  LOW_LEXICAL_SUPPORT: "근거 문장과 표현 차이 큼",
+  LATERALITY_OMITTED: "좌우 표현 누락 가능",
+  NEGATION_FIELD_MISMATCH: "부정 여부 확인",
+  PAIN_SCORE_OMITTED: "통증 점수 누락 가능",
+  SPEAKER_UNVERIFIED: "화자 미지정",
+  SPEAKER_MISMATCH: "화자 불일치",
+  CATEGORY_SPEAKER_MISMATCH: "범주와 화자 불일치",
+  INJECTION_SEGMENT_CITED: "지시문처럼 보이는 문장을 근거로 사용",
+  CONTRADICTION_NEGATION: "다른 진술과 상충(부정)",
+  PAIN_SCORE_CONFLICT: "다른 통증 점수 진술과 상충",
 };

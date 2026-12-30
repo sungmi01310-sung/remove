@@ -99,6 +99,12 @@ const DEFAULT_MESSAGES: Record<ErrorCode, string> = {
   LIVE_SESSION_NOT_ELIGIBLE: '이 기록은 실시간 분석에 사용할 수 없습니다.',
   LIVE_SESSION_NOT_ACTIVE: '진행 중인 실시간 분석 세션이 아닙니다.',
   LIVE_STORE_UNAVAILABLE: '실시간 세션 저장소에 연결할 수 없습니다. 잠시 후 다시 시도해주세요.',
+  NOTE_GENERATION_DISABLED: '치료 일지 초안 생성이 비활성화되어 있습니다.',
+  NOTE_GENERATION_IN_PROGRESS: '이 전사본으로 진행 중인 치료 일지 초안 생성 작업이 있습니다.',
+  NOTE_REVISION_CONFLICT: '다른 사용자가 먼저 일지를 수정했습니다. 최신 내용을 확인한 뒤 다시 시도해주세요.',
+  NOTE_MOCK_NOT_APPROVABLE: 'Mock(테스트) 출력은 확정할 수 없습니다.',
+  NOTE_ALREADY_FINALIZED: '이미 확정되었거나 반려된 일지는 변경할 수 없습니다.',
+  NOTE_INVALID_SECTIONS: '일지 섹션 형식이 올바르지 않습니다.',
 };
 
 /**

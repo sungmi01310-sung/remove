@@ -13,7 +13,8 @@ from abc import ABC, abstractmethod
 from dataclasses import dataclass, field
 from typing import Any, Literal
 
-EngineKind = Literal["NUMERIC_CHECK", "AI_MODEL", "GEOMETRY_ALGORITHM"]
+# LLM(STEP 15): 사전 학습 언어 모델(로컬 Ollama) + 서버 측 결정적 검증·조립
+EngineKind = Literal["NUMERIC_CHECK", "AI_MODEL", "GEOMETRY_ALGORITHM", "LLM"]
 ResultSource = Literal["SYNTHETIC_TEST", "PATIENT_DATA"]
 
 
@@ -41,6 +42,8 @@ class EngineOutput:
     gait: dict[str, Any] | None = None
     # TRANSCRIPTION 전용(STEP 14): SpeechTranscriptionOutput 필드(dict, camelCase)
     transcription: dict[str, Any] | None = None
+    # NOTE_GENERATION 전용(STEP 15): TherapyNoteGenerationOutput 필드(dict, camelCase)
+    therapy_note: dict[str, Any] | None = None
 
 
 @dataclass(frozen=True)

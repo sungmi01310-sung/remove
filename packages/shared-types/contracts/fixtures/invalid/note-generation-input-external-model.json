@@ -1,0 +1,47 @@
+{
+  "model": "NoteGenerationInput",
+  "schemaDetectable": true,
+  "reason": "모델 ID에 URL·외부 엔드포인트 지정 불가",
+  "payload": {
+    "consultationId": "01940000-0000-7000-8000-0000000015a1",
+    "transcriptId": "01940000-0000-7000-8000-0000000015b1",
+    "transcriptRevision": 2,
+    "reviewStatus": "FINALIZED",
+    "transcriptLanguage": "ko",
+    "modelId": "https://api.example.com/gpt",
+    "promptVersion": "tn-extract-v1",
+    "inputHash": "a5a63ee11a97f5d69873fbbc9e90b2f5847aa74850f6a3a33eb731aaa35d9e3b",
+    "segments": [
+      {
+        "segmentIndex": 0,
+        "speakerLabel": "THERAPIST",
+        "text": "오늘 컨디션 어떠세요?"
+      },
+      {
+        "segmentIndex": 1,
+        "speakerLabel": "PATIENT",
+        "text": "왼쪽 무릎이 계단 내려갈 때 아파요. 10점 만점에 6점 정도요."
+      },
+      {
+        "segmentIndex": 2,
+        "speakerLabel": "PATIENT",
+        "text": "오른쪽 무릎은 이제 안 아파요."
+      },
+      {
+        "segmentIndex": 3,
+        "speakerLabel": "PATIENT",
+        "text": "홈운동은 주 3회 했어요."
+      },
+      {
+        "segmentIndex": 4,
+        "speakerLabel": "THERAPIST",
+        "text": "집에서 스쿼트를 하루 10회씩 해보세요."
+      },
+      {
+        "segmentIndex": 5,
+        "speakerLabel": "THERAPIST",
+        "text": "다음 주 화요일에 다시 볼게요."
+      }
+    ]
+  }
+}

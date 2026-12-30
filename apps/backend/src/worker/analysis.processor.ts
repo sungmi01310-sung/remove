@@ -24,6 +24,8 @@ import { AiServerError } from '../integrations/ai/ai-integration.types.js';
 import { MetricsService } from '../metrics/metrics.service.js';
 import type { AnalysisQueuePayload } from '../queue/queue.constants.js';
 import { StorageService } from '../storage/storage.service.js';
+import { loadFinalizedNoteInput } from '../therapy-notes/note-input.js';
+import { NOTE_SECTION_OF } from '../integrations/ai/therapy-note.validator.js';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 const OPERATION = 'analysis.execute';
@@ -64,6 +66,13 @@ const ERROR_MESSAGES: Record<string, string> = {
   MODEL_VERSION_MISMATCH: '작업에 고정된 모델 버전과 서버 모델이 다릅니다.',
   GAIT_INPUT_UNAVAILABLE: '보행 분석 입력(좌표 기록·촬영 프로토콜)을 사용할 수 없습니다.',
   GAIT_STORAGE_UNAVAILABLE: '보행 분석 시계열을 저장할 저장소를 사용할 수 없습니다.',
+  // STEP 15 LLM 치료 일지 초안
+  NOTE_INPUT_CHANGED: '작업 요청 후 확정 전사본이 바뀌어 초안을 만들지 않았습니다. 다시 요청해 주세요.',
+  NOTE_GENERATION_DISABLED: '치료 일지 초안 생성이 비활성화되어 있습니다.',
+  LLM_PROVIDER_UNAVAILABLE: '로컬 LLM 실행 환경에 연결할 수 없습니다.',
+  LLM_MODEL_NOT_ALLOWED: '허용되지 않았거나 검증되지 않은 LLM 모델입니다.',
+  LLM_OUTPUT_INVALID: 'LLM 출력이 정해진 재시도 후에도 형식 검증을 통과하지 못했습니다.',
+  NOTE_INPUT_INVALID: '치료 일지 생성 입력이 올바르지 않습니다(입력 과대·해시 불일치 등).',
 };
 const messageFor = (code: string) => ERROR_MESSAGES[code] ?? '분석 작업이 실패했습니다.';
 
@@ -74,7 +83,8 @@ const REQUIRED_CONSENTS: Partial<Record<string, ConsentType[]>> = {
   GAIT_ANALYSIS: ['CAMERA', 'AI_PROCESSING'],
   // STEP 14 상담 음성 전사: 목적별 음성 동의 4종(카메라·자세 AI 동의와 독립)
   TRANSCRIPTION: ['AUDIO_RECORDING', 'AUDIO_TRANSCRIPTION_PROCESSING', 'AUDIO_STORAGE', 'CONSULTATION_TRANSCRIPT_STORAGE'],
-  NOTE_GENERATION: ['AUDIO_RECORDING', 'AI_PROCESSING'],
+  // STEP 15: 확정 전사본 저장 + 로컬 LLM 일지 초안 생성 동의
+  NOTE_GENERATION: ['CONSULTATION_TRANSCRIPT_STORAGE', 'AI_THERAPY_NOTE_GENERATION'],
 };
 
 /** STEP 09·10: 저장된 좌표(motion session)로 분석하는 자세·운동 동작 작업은 좌표 저장 동의도 필요 */
@@ -117,6 +127,17 @@ interface TranscriptionPayload {
 }
 const transcriptionPayload = (row: AIJob): TranscriptionPayload => (row.inputPayload ?? {}) as TranscriptionPayload;
 const isTranscriptionJob = (row: AIJob) => row.jobType === 'TRANSCRIPTION' && Boolean(row.consultationId) && Boolean(row.inputFileId);
+
+/** STEP 15 일지 초안 작업 입력 — 작업 생성 시 고정한 확정 전사본·Revision·입력 해시·모델·Prompt 버전 */
+interface NotePayload {
+  transcriptId?: string;
+  transcriptRevision?: number;
+  inputHash?: string;
+  modelId?: string;
+  promptVersion?: string;
+}
+const notePayload = (row: AIJob): NotePayload => (row.inputPayload ?? {}) as NotePayload;
+const isNoteJob = (row: AIJob) => row.jobType === 'NOTE_GENERATION' && Boolean(row.consultationId);
 
 /** 저장 전에 올린 시계열 아티팩트 */
 interface StoredTimeSeries {
@@ -243,7 +264,8 @@ export class AnalysisProcessor {
     const controller = new AbortController();
     const stopWatch = this.watch(row.id, attempt.id, controller);
     try {
-      const raw = await this.ai.executeAnalysis(request, row.requestId ?? row.id, controller.signal, isTranscriptionJob(row) ? await this.sttTimeoutMs(row) : undefined);
+      const timeoutMs = isTranscriptionJob(row) ? await this.sttTimeoutMs(row) : isNoteJob(row) ? this.config.aiLlmTimeoutMs : undefined;
+      const raw = await this.ai.executeAnalysis(request, row.requestId ?? row.id, controller.signal, timeoutMs);
       const checked = validateExecuteResponse(raw, {
         jobId: row.id,
         attemptId: attempt.id,
@@ -269,6 +291,18 @@ export class AnalysisProcessor {
               audioSha256: request.inputFile!.sha256,
               modelId: request.transcriptionInput!.modelId,
               modelRevision: request.transcriptionInput!.modelRevision,
+            }
+          : undefined,
+        therapyNote: isNoteJob(row)
+          ? {
+              consultationId: row.consultationId!,
+              transcriptId: request.noteGenerationInput!.transcriptId,
+              transcriptRevision: request.noteGenerationInput!.transcriptRevision,
+              inputHash: request.noteGenerationInput!.inputHash,
+              modelId: request.noteGenerationInput!.modelId,
+              promptVersion: request.noteGenerationInput!.promptVersion,
+              segmentIndexes: new Set(request.noteGenerationInput!.segments.map((x) => x.segmentIndex)),
+              allowMock: !this.config.isProduction,
             }
           : undefined,
       });
@@ -489,6 +523,16 @@ export class AnalysisProcessor {
         : null;
       if (!rec || rec.file?.status !== 'READY' || !p.modelId || !p.modelRevision) return 'TRANSCRIPTION_INPUT_UNAVAILABLE';
     }
+    if (isNoteJob(row)) {
+      // 대기 중 기능 비활성·전사본 재검토(Revision 변경)·대체 확인 — 작업 생성 시 고정한 입력과 다르면 실행하지 않는다
+      if (!this.config.noteGenerationEnabled) return 'NOTE_GENERATION_DISABLED';
+      const p = notePayload(row);
+      const input = p.transcriptId ? await loadFinalizedNoteInput(this.prisma, row.organizationId, p.transcriptId) : null;
+      if (!input?.ok || input.value.consultationId !== row.consultationId || input.value.transcriptRevision !== p.transcriptRevision || input.value.inputHash !== p.inputHash) {
+        return 'NOTE_INPUT_CHANGED';
+      }
+      if (!p.modelId || !p.promptVersion) return 'NOTE_INPUT_CHANGED';
+    }
     if (isGaitJob(row)) {
       // 대기 중 세션 취소·좌표 삭제·프로토콜 누락 확인
       const s = await this.prisma.motionSession.findFirst({
@@ -541,6 +585,22 @@ export class AnalysisProcessor {
         language: p.language ?? 'ko',
         domainPrompt: Boolean(p.domainPrompt),
         vadFilter: true,
+      };
+    }
+    if (isNoteJob(row)) {
+      const p = notePayload(row);
+      const input = await loadFinalizedNoteInput(this.prisma, row.organizationId, p.transcriptId!);
+      if (!input.ok || input.value.inputHash !== p.inputHash) throw new Error('note input changed');
+      req.noteGenerationInput = {
+        consultationId: row.consultationId!,
+        transcriptId: input.value.transcriptId,
+        transcriptRevision: input.value.transcriptRevision,
+        reviewStatus: 'FINALIZED',
+        transcriptLanguage: 'ko',
+        modelId: p.modelId!,
+        promptVersion: p.promptVersion!,
+        inputHash: input.value.inputHash,
+        segments: input.value.segments,
       };
     }
     if (row.inputFileId) {
@@ -977,6 +1037,14 @@ export class AnalysisProcessor {
             return guard;
           }
           await this.saveTranscription(tx, row, res, common);
+        } else if (isNoteJob(row)) {
+          const guard = await this.noteSaveGuard(tx, row);
+          if (guard) {
+            await tx.aIExecution.update({ where: { id: attemptId }, data: { status: 'FAILED', errorCode: guard.toUpperCase(), retryable: false, finishedAt: now, latencyMs } });
+            await tx.aIJob.update({ where: { id: row.id }, data: { status: 'FAILED', finishedAt: now, leaseExpiresAt: null, errorCode: guard.toUpperCase() } });
+            return guard;
+          }
+          await this.saveTherapyNote(tx, row, res, common);
         } else {
           if (!row.patientId) throw new Error('patient job without patient');
           await tx.analysisResult.create({
@@ -1196,6 +1264,129 @@ export class AnalysisProcessor {
       });
     }
     await tx.consultationRecording.update({ where: { id: p.recordingId! }, data: { status: 'REVIEW_REQUIRED' } });
+  }
+
+  /**
+   * STEP 15 저장 직전 재검증(같은 트랜잭션): 동의(FOR SHARE) + 요청 치료사 담당 관계(FOR SHARE) +
+   * 전사본이 여전히 FINALIZED이고 Revision이 작업 생성 시와 같은지(FOR SHARE — 동시 재검토와 경합 방지).
+   */
+  private async noteSaveGuard(tx: Prisma.TransactionClient, row: AIJob): Promise<'consent_revoked' | 'input_mismatch' | 'care_assignment_ended' | null> {
+    const types = requiredConsents(row);
+    const rows = await tx.$queryRaw<Array<{ consent_type: string }>>`
+      SELECT consent_type::text AS consent_type FROM consents
+      WHERE organization_id = ${row.organizationId}::uuid AND patient_id = ${row.patientId}::uuid AND status = 'GRANTED'
+      FOR SHARE`;
+    const granted = new Set(rows.map((r) => r.consent_type));
+    if (!types.every((t) => granted.has(t))) return 'consent_revoked';
+    const assign = await tx.$queryRaw<Array<{ id: string }>>`
+      SELECT ca.id FROM care_assignments ca JOIN therapists t ON t.id = ca.therapist_id
+      WHERE ca.organization_id = ${row.organizationId}::uuid AND ca.patient_id = ${row.patientId}::uuid AND ca.status = 'ACTIVE'
+        AND t.membership_id = ${row.requestedByMembershipId}::uuid
+      FOR SHARE OF ca`;
+    if (assign.length === 0) return 'care_assignment_ended';
+    const p = notePayload(row);
+    const [t] = await tx.$queryRaw<Array<{ current_revision: number; review_status: string }>>`
+      SELECT current_revision, review_status::text AS review_status FROM transcripts
+      WHERE id = ${p.transcriptId ?? null}::uuid AND organization_id = ${row.organizationId}::uuid AND consultation_id = ${row.consultationId}::uuid
+      FOR SHARE`;
+    if (!t || t.review_status !== 'FINALIZED' || t.current_revision !== p.transcriptRevision) return 'input_mismatch';
+    return null;
+  }
+
+  /**
+   * STEP 15 일지 초안 저장: therapy_notes(PENDING_REVIEW — 자동 확정 없음) + 근거(불변) + Revision 0(AI 초안).
+   * analysis_results에는 메타데이터만(일지 본문·전사 원문 없음). 같은 상담의 이전 노트는 바꾸지 않고 parent로만 연결한다.
+   */
+  private async saveTherapyNote(tx: Prisma.TransactionClient, row: AIJob, res: AnalysisExecuteResponse, common: Record<string, unknown>): Promise<void> {
+    const n = res.therapyNote!;
+    const p = notePayload(row);
+    await tx.analysisResult.create({
+      data: {
+        ...(common as Prisma.AnalysisResultUncheckedCreateInput),
+        patientId: row.patientId!,
+        analysisType: 'NOTE_GENERATION',
+        engineKind: 'LLM',
+        modelName: res.engine.modelName,
+        modelVersion: res.engine.modelVersion,
+        inputManifestHash: n.inputHash,
+        configurationHash: n.generationConfigHash,
+        details: {
+          provider: n.provider,
+          promptVersion: n.promptVersion,
+          promptHash: n.promptHash,
+          validationSummary: n.validationSummary,
+          tokenUsage: n.tokenUsage,
+          chunkCount: n.chunkCount,
+          textStoredIn: 'therapy_notes',
+        } as unknown as Prisma.InputJsonValue,
+      },
+    });
+    const therapist = await tx.therapist.findFirstOrThrow({ where: { organizationId: row.organizationId, membershipId: row.requestedByMembershipId! }, select: { id: true } });
+    const last = await tx.therapyNote.findFirst({ where: { organizationId: row.organizationId, consultationId: row.consultationId! }, orderBy: { version: 'desc' }, select: { id: true, version: true } });
+    const sections = Object.fromEntries(
+      (['subjective', 'objective', 'assessment', 'plan'] as const).map((k) => [
+        k,
+        { status: n.soap[k].status, items: n.soap[k].items.map((i) => ({ text: i.text, factIds: i.factIds, origin: 'AI', needsReview: i.needsReview })) },
+      ]),
+    ) as Record<string, Prisma.InputJsonValue>;
+    const note = await tx.therapyNote.create({
+      data: {
+        organizationId: row.organizationId,
+        consultationId: row.consultationId!,
+        patientId: row.patientId!,
+        therapistId: therapist.id,
+        transcriptId: p.transcriptId!,
+        parentNoteId: last?.id ?? null,
+        version: (last?.version ?? 0) + 1,
+        subjective: sections.subjective,
+        objective: sections.objective,
+        assessment: sections.assessment,
+        plan: sections.plan,
+        status: 'PENDING_REVIEW',
+        evidenceReferences: n.facts.flatMap((f) => f.evidence.map((e) => ({ factId: f.factId, segmentIndex: e.segmentIndex }))) as unknown as Prisma.InputJsonValue,
+        validationWarnings: { rejectedFacts: n.rejectedFacts, inputFlags: n.inputFlags, warnings: n.warnings } as unknown as Prisma.InputJsonValue,
+        promptVersion: n.promptVersion,
+        aiJobId: row.id,
+        transcriptRevision: n.transcriptRevision,
+        inputHash: n.inputHash,
+        facts: n.facts as unknown as Prisma.InputJsonValue,
+        isMock: n.provider.isMock,
+        generationMetadata: {
+          providerType: n.provider.providerType,
+          modelId: n.provider.modelId,
+          upstreamModel: n.provider.upstreamModel,
+          modelDigest: n.provider.modelDigest,
+          runtimeVersion: n.provider.runtimeVersion,
+          promptVersion: n.promptVersion,
+          promptHash: n.promptHash,
+          generationConfig: n.generationConfig,
+          generationConfigHash: n.generationConfigHash,
+          chunkCount: n.chunkCount,
+          llmCallCount: n.llmCallCount,
+          tokenUsage: n.tokenUsage,
+          validationSummary: n.validationSummary,
+          timings: n.timings,
+          warnings: n.warnings,
+          engineVersion: n.engineVersion,
+        } as unknown as Prisma.InputJsonValue,
+      },
+    });
+    const evidence = n.facts.flatMap((f) =>
+      f.evidence.map((e) => ({
+        organizationId: row.organizationId,
+        noteId: note.id,
+        factId: f.factId,
+        section: NOTE_SECTION_OF[f.category],
+        segmentIndex: e.segmentIndex,
+        quote: e.quote.slice(0, 500),
+        validationStatus: f.validationStatus,
+        validationFlags: f.validationFlags as unknown as Prisma.InputJsonValue,
+      })),
+    );
+    if (evidence.length) await tx.therapyNoteEvidence.createMany({ data: evidence });
+    await tx.therapyNoteRevision.create({
+      data: { organizationId: row.organizationId, noteId: note.id, version: 0, revisionType: 'AI_GENERATED', sections: sections as unknown as Prisma.InputJsonValue, editedByMembershipId: null },
+    });
   }
 
   /** 시도 실패 처리: 재시도(RETRYING) 또는 최종 실패(FAILED). 현재 시도가 아니면 실행 기록만 남긴다. */

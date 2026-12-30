@@ -8,6 +8,7 @@
 
 from functools import lru_cache
 from typing import Literal, Self
+from urllib.parse import urlparse
 
 from pydantic import Field, SecretStr, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -15,6 +16,8 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 from app import __version__
 
 MIN_INTERNAL_TOKEN_LENGTH = 32
+# STEP 15: 기본 허용 LLM 엔드포인트 호스트(로컬·compose 내부). 그 외는 명시적 허용이 필요하다.
+LOCAL_LLM_HOSTS = frozenset({"localhost", "127.0.0.1", "::1", "ollama", "host.docker.internal"})
 
 
 class Settings(BaseSettings):
@@ -87,6 +90,24 @@ class Settings(BaseSettings):
     stt_inference_timeout_seconds: float = Field(default=900.0, gt=0, le=3600, alias="AI_STT_TIMEOUT_SECONDS")
     stt_max_audio_bytes: int = Field(default=50 * 1024 * 1024, ge=1024, alias="AI_STT_MAX_AUDIO_BYTES")
     stt_max_duration_seconds: float = Field(default=900.0, gt=0, le=3600, alias="AI_STT_MAX_DURATION_SECONDS")
+    # ── STEP 15 LLM 치료 일지 초안(로컬 Ollama 우선) ─
+    # 기본 비활성. 엔드포인트는 서버 설정으로만 정하며 요청으로 바꿀 수 없다.
+    # 외부(비로컬) 엔드포인트는 AI_LLM_ALLOW_EXTERNAL_ENDPOINT=true(사용자 승인·Provider 설정 후)일 때만 허용한다.
+    llm_enabled: bool = Field(default=False, alias="AI_LLM_ENABLED")
+    llm_provider: Literal["ollama", "mock"] = Field(default="ollama", alias="AI_LLM_PROVIDER")
+    llm_base_url: str = Field(default="http://127.0.0.1:11435", alias="AI_LLM_BASE_URL")
+    llm_allow_external_endpoint: bool = Field(default=False, alias="AI_LLM_ALLOW_EXTERNAL_ENDPOINT")
+    llm_model_id: str = Field(default="qwen3-4b-instruct-q4km", alias="AI_LLM_MODEL_ID")
+    llm_timeout_seconds: float = Field(default=1800.0, gt=0, le=7200, alias="AI_LLM_TIMEOUT_SECONDS")
+    llm_max_concurrency: int = Field(default=1, ge=1, le=4, alias="AI_LLM_MAX_CONCURRENCY")
+    llm_num_ctx: int = Field(default=8192, ge=2048, le=32768, alias="AI_LLM_NUM_CTX")
+    llm_max_output_tokens: int = Field(default=2048, ge=256, le=8192, alias="AI_LLM_MAX_OUTPUT_TOKENS")
+    llm_max_chunks: int = Field(default=8, ge=1, le=32, alias="AI_LLM_MAX_CHUNKS")
+    # 구조화 출력 실패 재시도 상한(무한 재시도 금지 — 최대 2)
+    llm_max_schema_retries: int = Field(default=2, ge=0, le=2, alias="AI_LLM_MAX_SCHEMA_RETRIES")
+    llm_temperature: float = Field(default=0.0, ge=0.0, le=1.0, alias="AI_LLM_TEMPERATURE")
+    llm_seed: int = Field(default=42, ge=0, alias="AI_LLM_SEED")
+    llm_keep_alive: str = Field(default="10m", pattern=r"^\d+[smh]$", alias="AI_LLM_KEEP_ALIVE")
     max_pose_image_pixels: int = Field(default=4096 * 4096, ge=64 * 64, alias="AI_POSE_MAX_IMAGE_PIXELS")
 
     # ── Object Storage (S3 호환: MinIO/RustFS) ─
@@ -105,6 +126,13 @@ class Settings(BaseSettings):
             raise ValueError(f"AI_INTERNAL_SERVICE_TOKEN must be at least {MIN_INTERNAL_TOKEN_LENGTH} characters")
         if self.environment == "production" and not token:
             raise ValueError("AI_INTERNAL_SERVICE_TOKEN is required in production")
+        if self.environment == "production" and self.llm_provider == "mock":
+            raise ValueError("AI_LLM_PROVIDER=mock is not allowed in production")
+        parsed = urlparse(self.llm_base_url)
+        if parsed.scheme not in ("http", "https") or not parsed.hostname or parsed.username or parsed.password:
+            raise ValueError("AI_LLM_BASE_URL must be an http(s) URL without credentials")
+        if parsed.hostname not in LOCAL_LLM_HOSTS and not self.llm_allow_external_endpoint:
+            raise ValueError("AI_LLM_BASE_URL must be a local endpoint unless AI_LLM_ALLOW_EXTERNAL_ENDPOINT=true")
         return self
 
     @property

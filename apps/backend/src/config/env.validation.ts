@@ -438,6 +438,34 @@ export class EnvironmentVariables {
   @Max(8)
   AI_SPEECH_WORKER_CONCURRENCY = 1;
 
+  /**
+   * STEP 15 LLM 치료 일지 초안 생성 사용 여부(기본 false). AI 서버 AI_LLM_ENABLED와 함께 켠다.
+   * 외부 LLM API는 사용하지 않는다(로컬 Ollama). 꺼져 있으면 생성 요청은 NOTE_GENERATION_DISABLED.
+   */
+  @IsOptional()
+  @Transform(toBool)
+  @IsBoolean()
+  NOTE_GENERATION_ENABLED?: boolean;
+
+  /** 치료 일지 초안에 쓸 LLM 모델 ID(작업 생성 시 고정). AI 서버 허용 목록(llm_model_manifest.json)과 같아야 한다 */
+  @IsOptional()
+  @Matches(/^[a-z0-9][a-z0-9.-]{1,62}[a-z0-9]$/)
+  NOTE_LLM_MODEL_ID?: string;
+
+  /** LLM 생성 작업 HTTP Timeout(초). CPU 추론은 수 분~수십 분이 걸릴 수 있다 */
+  @Transform(intOr(1800))
+  @IsInt()
+  @Min(60)
+  @Max(7200)
+  AI_LLM_TIMEOUT_SECONDS = 1800;
+
+  /** LLM 생성 전용 BullMQ Queue(llm-generation) Worker 동시 실행 수(메모리 보호, 기본 1) */
+  @Transform(intOr(1))
+  @IsInt()
+  @Min(1)
+  @Max(4)
+  AI_LLM_WORKER_CONCURRENCY = 1;
+
   /** 인스턴스 식별자(로그·지표용, 비밀 아님). 미설정 시 hostname+pid */
   @IsOptional()
   @IsString()

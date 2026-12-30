@@ -1,9 +1,11 @@
 import { STT_ENGINE_NAME, STT_QUALITY_STATUSES, TRANSCRIPTION_CONTRACT_KEYS, GAIT_CONTRACT_KEYS, GAIT_ENGINE_NAME, GAIT_QUALITY_STATUSES, CLASSIFICATION_CLASSES, CLASSIFICATION_CONTRACT_KEYS, CLASSIFICATION_ENGINE_NAME, CLASSIFICATION_STATUSES, EXERCISE_CONTRACT_KEYS, EXERCISE_MOTION_ENGINE_NAME, EXERCISE_QUALITY_STATUSES, EXERCISE_REPETITION_STATUSES, EXERCISE_TYPES, POSE_LANDMARK_COUNT, POSE_MODEL_FILE_VERSION, POSE_MODEL_NAME, POSE_MODEL_SHA256, POSE_QUALITY_FLAGS, type AnalysisExecuteResponse, type PoseModelVariant } from '@remove/shared-types';
 
+import { validateTherapyNote, type ExpectedTherapyNote } from './therapy-note.validator.js';
+
 const UNITS = new Set(['deg', 'count', 'normalized_coordinate', 'bytes', 'ms']);
 const DEVICES = new Set(['cpu', 'cuda', 'mps']);
 const CODE = /^[A-Z][A-Z0-9_]{1,63}$/;
-const TOP_KEYS = new Set(['schemaVersion', 'requestId', 'jobId', 'attemptId', 'analysisType', 'status', 'source', 'engine', 'metrics', 'qualityFlags', 'warnings', 'execution', 'pose', 'posture', 'exerciseMotion', 'exerciseClassification', 'gait', 'transcription']);
+const TOP_KEYS = new Set(['schemaVersion', 'requestId', 'jobId', 'attemptId', 'analysisType', 'status', 'source', 'engine', 'metrics', 'qualityFlags', 'warnings', 'execution', 'pose', 'posture', 'exerciseMotion', 'exerciseClassification', 'gait', 'transcription', 'therapyNote']);
 const POSE_KEYS = new Set(['inferenceSource', 'modelName', 'modelVariant', 'modelFileVersion', 'modelChecksum', 'sdkVersion', 'frameWidth', 'frameHeight', 'detectedPoseCount', 'normalized', 'world', 'qualityFlags', 'inferenceDurationMs']);
 const POSE_FLAGS = new Set<string>(POSE_QUALITY_FLAGS);
 /** 개발·테스트 진단 유형(환자 데이터 아님) — 결과 출처 SYNTHETIC_TEST */
@@ -25,6 +27,8 @@ export interface ExpectedAttempt {
   gait?: { motionSessionId: string; landmarkSource: string; captureView: string; walkingDirection: string; walkingMode: string };
   /** STEP 14: TRANSCRIPTION 작업이면 transcription 블록 필수(녹음·음성 해시·고정 모델이 요청과 같아야 함) */
   transcription?: { consultationId: string; recordingId: string; audioSha256: string; modelId: string; modelRevision: string };
+  /** STEP 15: NOTE_GENERATION 작업이면 therapyNote 블록 필수(전사본·Revision·입력 해시·고정 모델·Prompt 버전이 요청과 같아야 함) */
+  therapyNote?: ExpectedTherapyNote;
 }
 
 type Result = { ok: true; value: AnalysisExecuteResponse } | { ok: false; reason: string };
@@ -96,10 +100,24 @@ export function validateExecuteResponse(data: unknown, expected: ExpectedAttempt
     return { ok: false, reason: 'UNEXPECTED_TRANSCRIPTION' };
   }
 
+  if (expected.therapyNote) {
+    const reason = validateTherapyNote(data.therapyNote, expected.therapyNote);
+    if (reason) return { ok: false, reason };
+    const note = data.therapyNote as { provider: { modelDigest: string | null } };
+    const digest = note.provider.modelDigest;
+    if (!isObj(data.engine) || data.engine.kind !== 'LLM' || data.engine.name !== 'therapy-note-generation' || data.engine.modelName !== expected.therapyNote.modelId) return { ok: false, reason: 'ENGINE_KIND' };
+    // Mock은 모델 버전 null, 실제 모델은 Ollama digest 앞 40자
+    if (data.engine.modelVersion !== (digest ? digest.slice(0, 40) : null)) return { ok: false, reason: 'ENGINE_MODEL_VERSION' };
+  } else if (data.therapyNote !== undefined && data.therapyNote !== null) {
+    return { ok: false, reason: 'UNEXPECTED_THERAPY_NOTE' };
+  }
+
   const e = data.engine;
   if (!isObj(e) || !onlyKeys(e, ENGINE_KEYS)) return { ok: false, reason: 'ENGINE_SHAPE' };
   if (!str(e.name, 80) || !str(e.version, 40)) return { ok: false, reason: 'ENGINE_INFO' };
-  if (e.kind !== 'NUMERIC_CHECK' && e.kind !== 'AI_MODEL' && e.kind !== 'GEOMETRY_ALGORITHM') return { ok: false, reason: 'ENGINE_KIND' };
+  if (e.kind !== 'NUMERIC_CHECK' && e.kind !== 'AI_MODEL' && e.kind !== 'GEOMETRY_ALGORITHM' && e.kind !== 'LLM') return { ok: false, reason: 'ENGINE_KIND' };
+  // STEP 15: LLM 엔진은 NOTE_GENERATION에만(다른 유형 결과에 LLM 표기 금지)
+  if ((e.kind === 'LLM') !== Boolean(expected.therapyNote)) return { ok: false, reason: 'ENGINE_KIND' };
   if (typeof e.device !== 'string' || !DEVICES.has(e.device)) return { ok: false, reason: 'ENGINE_DEVICE' };
   for (const k of ['modelName', 'modelVersion'] as const) {
     if (e[k] !== null && !str(e[k], 120)) return { ok: false, reason: 'MODEL_INFO' };

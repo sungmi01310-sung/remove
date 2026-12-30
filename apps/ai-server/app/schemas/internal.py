@@ -23,6 +23,7 @@ from app.schemas.exercise_classification import (
 from app.schemas.exercise_motion import ExerciseMotionAnalysisInput, ExerciseMotionAnalysisOutput
 from app.schemas.gait import GaitAnalysisInput, GaitAnalysisOutput
 from app.schemas.posture import PostureAnalysisInput, PostureAnalysisOutput
+from app.schemas.therapy_note import NoteGenerationInput, TherapyNoteGenerationOutput
 from app.schemas.transcription import SpeechTranscriptionOutput, TranscriptionInput
 
 ANALYSIS_SCHEMA_VERSION = "1.0"
@@ -39,7 +40,7 @@ AnalysisType = Literal[
     "POSE_ESTIMATION",
     "EXERCISE_CLASSIFICATION",
 ]
-EngineKindLiteral = Literal["NUMERIC_CHECK", "AI_MODEL", "GEOMETRY_ALGORITHM"]
+EngineKindLiteral = Literal["NUMERIC_CHECK", "AI_MODEL", "GEOMETRY_ALGORITHM", "LLM"]
 ResultSourceLiteral = Literal["SYNTHETIC_TEST", "PATIENT_DATA"]
 DeviceLiteral = Literal["cpu", "cuda", "mps"]
 PipelineMetricUnit = Literal["deg", "count", "normalized_coordinate", "bytes", "ms"]
@@ -98,6 +99,8 @@ class AnalysisExecuteRequest(ContractModel):
     gait_input: GaitAnalysisInput | None = None
     # TRANSCRIPTION 전용(STEP 14): 상담·녹음 ID + 작업 생성 시 고정한 모델 ID·Revision. 음성은 input_file로 참조
     transcription_input: TranscriptionInput | None = None
+    # NOTE_GENERATION 전용(STEP 15): 확정 전사본 세그먼트(최소 정보) + 고정한 모델 ID·Prompt 버전·입력 해시
+    note_generation_input: NoteGenerationInput | None = None
 
 
 class AnalysisMetric(ContractModel):
@@ -184,6 +187,8 @@ class AnalysisExecuteResponse(ContractModel):
     gait: GaitAnalysisOutput | None = None
     # TRANSCRIPTION 전용(STEP 14)
     transcription: SpeechTranscriptionOutput | None = None
+    # NOTE_GENERATION 전용(STEP 15)
+    therapy_note: TherapyNoteGenerationOutput | None = None
 
 
 class Capability(ContractModel):
@@ -222,4 +227,6 @@ INTERNAL_CONTRACT_MODELS: dict[str, type[ContractModel]] = {
     "GaitAnalysisOutput": GaitAnalysisOutput,
     "TranscriptionInput": TranscriptionInput,
     "SpeechTranscriptionOutput": SpeechTranscriptionOutput,
+    "NoteGenerationInput": NoteGenerationInput,
+    "TherapyNoteGenerationOutput": TherapyNoteGenerationOutput,
 }

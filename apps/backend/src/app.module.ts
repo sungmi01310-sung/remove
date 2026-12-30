@@ -39,6 +39,7 @@ import { GaitAnalysisModule } from './gait-analysis/gait-analysis.module.js';
 import { LiveAnalysisModule } from './live-analysis/live-analysis.module.js';
 import { LiveBusModule } from './live-analysis/live-bus.js';
 import { ConsultationsModule } from './consultations/consultations.module.js';
+import { TherapyNotesModule } from './therapy-notes/therapy-notes.module.js';
 
 @Module({
   imports: [
@@ -82,6 +83,7 @@ import { ConsultationsModule } from './consultations/consultations.module.js';
     LiveBusModule,
     LiveAnalysisModule,
     ConsultationsModule,
+    TherapyNotesModule,
   ],
   providers: [
     { provide: APP_FILTER, useClass: AllExceptionsFilter },

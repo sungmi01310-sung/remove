@@ -49,6 +49,11 @@ ErrorCode = Literal[
     "MODEL_VERSION_MISMATCH",
     # STEP 14 음성 전사: 음성 파일 거부(컨테이너·코덱·영상 스트림·길이·손상) — 세부 사유는 로그에만
     "AUDIO_INVALID",
+    # STEP 15 LLM 치료 일지 초안 — 세부 사유(LLM_TIMEOUT·LLM_MODEL_DIGEST_MISMATCH 등)는 로그에만
+    "LLM_PROVIDER_UNAVAILABLE",
+    "LLM_MODEL_NOT_ALLOWED",
+    "LLM_OUTPUT_INVALID",
+    "NOTE_INPUT_INVALID",
 ]
 # 향후 AI 단계 예약 코드(현재 미사용): POSE_DETECTION_FAILED, LOW_CONFIDENCE, INVALID_MOTION_SEQUENCE,
 # MODEL_NOT_READY, TRANSCRIPTION_FAILED, RAG_RETRIEVAL_FAILED
@@ -91,6 +96,10 @@ _MESSAGES: dict[ErrorCode, str] = {
     "MODEL_UNAVAILABLE": "운동 분류 모델을 사용할 수 없습니다.",
     "MODEL_VERSION_MISMATCH": "작업에 고정된 모델 버전과 서버 모델이 다릅니다.",
     "AUDIO_INVALID": "음성 파일을 처리할 수 없습니다(형식·길이·손상).",
+    "LLM_PROVIDER_UNAVAILABLE": "로컬 LLM 실행 환경에 연결할 수 없습니다.",
+    "LLM_MODEL_NOT_ALLOWED": "허용되지 않았거나 검증되지 않은 LLM 모델입니다.",
+    "LLM_OUTPUT_INVALID": "LLM 출력이 정해진 재시도 후에도 구조화 형식을 통과하지 못했습니다.",
+    "NOTE_INPUT_INVALID": "치료 일지 생성 입력이 올바르지 않습니다.",
 }
 
 

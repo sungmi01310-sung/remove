@@ -3,6 +3,7 @@
 #   기본 서비스      : docker compose up -d --build
 #                     (frontend, backend, worker, ai-server, postgres, redis, object-storage)
 #   선택 AI 인프라   : docker compose --profile ai-infra up -d qdrant
+#   로컬 LLM(STEP 15): docker compose --profile llm up -d ollama
 #   지표 수집(선택)  : docker compose --profile observability up -d prometheus
 #   DB/Redis만 실행  : docker compose up -d postgres redis   (= yarn infra:up)
 #
@@ -86,6 +87,11 @@ services:
       AI_INTERNAL_SERVICE_TOKEN: ${AI_INTERNAL_SERVICE_TOKEN:?AI_INTERNAL_SERVICE_TOKEN을 루트 .env에 설정하세요}
       AI_MAX_CONCURRENT_INFERENCES: ${AI_MAX_CONCURRENT_INFERENCES:-2}
       AI_PIPELINE_CHECK_ENABLED: ${ENABLE_DEV_PIPELINE_CHECK:-false}
+      # STEP 15: LLM 엔드포인트는 서버 설정으로만 정한다(사용자·요청으로 변경 불가). 기본 비활성
+      AI_LLM_ENABLED: ${AI_LLM_ENABLED:-false}
+      AI_LLM_PROVIDER: ${AI_LLM_PROVIDER:-ollama}
+      AI_LLM_BASE_URL: http://ollama:11434
+      AI_LLM_MODEL_ID: ${AI_LLM_MODEL_ID:-qwen3-4b-instruct-q4km}
       OBJECT_STORAGE_ENDPOINT: http://object-storage:9000
       OBJECT_STORAGE_BUCKET: ${OBJECT_STORAGE_BUCKET:-remove-private}
       OBJECT_STORAGE_ACCESS_KEY: ${OBJECT_STORAGE_ROOT_USER:?OBJECT_STORAGE_ROOT_USER를 루트 .env에 설정하세요}
@@ -207,6 +213,29 @@ services:
       retries: 10
     networks: [remove-net]
 
+  # STEP 15: 로컬 LLM 실행 환경(Ollama, CPU 우선). 선택 프로필 — docker compose --profile llm up -d ollama
+  # - 내부 네트워크 전용(ai-server만 접근). 로컬 확인용 포트는 docker-compose.dev-ports.yml(127.0.0.1:11435)
+  # - 한 번에 모델 1개·요청 1개만 처리(메모리 보호). 모델 파일은 ollama-data 볼륨에 저장한다.
+  # - 이미지는 버전 0.40.26으로 확인한 digest로 고정한다(latest 태그 미사용).
+  ollama:
+    container_name: remove-ollama
+    image: ollama/ollama@sha256:668c3d617fb5909328accbb74eb435e2fde5573a6b8227636c6d90fa0abf52b5
+    profiles: ["llm"]
+    <<: *restart
+    environment:
+      OLLAMA_NUM_PARALLEL: "1"
+      OLLAMA_MAX_LOADED_MODELS: "1"
+      OLLAMA_KEEP_ALIVE: ${OLLAMA_KEEP_ALIVE:-10m}
+    volumes:
+      - ollama-data:/root/.ollama
+    mem_limit: ${OLLAMA_MEM_LIMIT:-6g}
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 15s
+      timeout: 10s
+      retries: 10
+    networks: [remove-net]
+
   # MinIO 커뮤니티 배포 중단(저장소 archived, Docker Hub 이미지 제거)으로
   # S3 호환 오픈소스 RustFS(Apache-2.0)를 로컬 개발용 Object Storage로 사용한다. (docs/12 참고)
   # 버킷은 기본 비공개이며, 원본 환자 영상 저장은 기본 활성화하지 않는다.
@@ -255,5 +284,6 @@ volumes:
   postgres-data:
   redis-data:
   qdrant-data:
+  ollama-data:
   object-storage-data:
   prometheus-data:

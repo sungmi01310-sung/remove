@@ -26,6 +26,8 @@ from app.engines.gait_analysis import GaitJob
 from app.engines.posture_analysis import PostureJob
 from app.engines.registry import EngineRegistry
 from app.engines.speech_transcription import TranscriptionJob
+from app.engines.therapy_note import NoteGenerationJob
+from app.llm.errors import LlmError
 from app.ml.exercise_classification.package import ModelUnavailable
 from app.schemas.exercise_classification import ExerciseClassificationInput, ExerciseClassificationOutput
 from app.schemas.exercise_motion import ExerciseMotionAnalysisInput, ExerciseMotionAnalysisOutput
@@ -39,11 +41,20 @@ from app.schemas.internal import (
     PoseEstimationOutput,
 )
 from app.schemas.posture import PostureAnalysisInput, PostureAnalysisOutput
+from app.schemas.therapy_note import TherapyNoteGenerationOutput
 from app.schemas.transcription import SpeechTranscriptionOutput
 from app.services.storage import StorageReader
 from app.speech.exceptions import AudioInvalid
 
 logger = logging.getLogger("app.inference")
+
+
+_LLM_PUBLIC_CODE = {
+    "LlmUnavailable": "LLM_PROVIDER_UNAVAILABLE",
+    "LlmModelInvalid": "LLM_MODEL_NOT_ALLOWED",
+    "LlmOutputInvalid": "LLM_OUTPUT_INVALID",
+    "LlmInputInvalid": "NOTE_INPUT_INVALID",
+}
 
 
 def _iso(ts: float) -> str:
@@ -61,6 +72,8 @@ class InferenceService:
         self._semaphore = asyncio.Semaphore(settings.max_concurrent_executions)
         # STEP 14: 긴 STT 작업이 일반 분석 슬롯을 차지하지 않도록 별도 슬롯·별도 Timeout
         self._stt_semaphore = asyncio.Semaphore(settings.stt_max_concurrency)
+        # STEP 15: LLM 생성도 별도 슬롯(기본 1)·별도 Timeout — 메모리 보호, 다른 분석을 막지 않음
+        self._llm_semaphore = asyncio.Semaphore(settings.llm_max_concurrency)
 
     def _fail(self, analysis_type: str, code: str) -> None:
         self._metrics.execution_errors.labels(analysis_type, code).inc()
@@ -78,8 +91,13 @@ class InferenceService:
             raise AppError("INPUT_INVALID", status_code=422, retryable=False)
 
         is_stt = analysis_type == "TRANSCRIPTION"
-        slot = self._stt_semaphore if is_stt else self._semaphore
-        timeout = self._settings.stt_inference_timeout_seconds if is_stt else self._settings.inference_timeout_seconds
+        is_llm = analysis_type == "NOTE_GENERATION"
+        slot = self._stt_semaphore if is_stt else (self._llm_semaphore if is_llm else self._semaphore)
+        timeout = (
+            self._settings.stt_inference_timeout_seconds
+            if is_stt
+            else (self._settings.llm_timeout_seconds if is_llm else self._settings.inference_timeout_seconds)
+        )
         try:
             await asyncio.wait_for(slot.acquire(), timeout=self._settings.concurrency_wait_seconds)
         except TimeoutError as exc:
@@ -93,6 +111,8 @@ class InferenceService:
         self._metrics.in_flight.inc()
         if is_stt:
             self._metrics.stt_active_jobs.inc()
+        if is_llm:
+            self._metrics.llm_active_generations.inc()
         outcome = "error"
         error_code: str | None = None
         try:
@@ -123,6 +143,12 @@ class InferenceService:
                 "audio_invalid", extra={"event": "AUDIO_INVALID", "reason": exc.code, "jobId": str(req.job_id)}
             )
             raise AppError("AUDIO_INVALID", status_code=422, retryable=False) from exc
+        except LlmError as exc:
+            # LLM 사유 코드(Provider 장애·모델 불일치·출력 스키마 실패). 다른 Provider로 전환하지 않는다
+            public = _LLM_PUBLIC_CODE.get(type(exc).__name__, "LLM_OUTPUT_INVALID")
+            outcome, error_code = "llm_error", exc.code
+            logger.warning("llm_failed", extra={"event": "LLM_FAILED", "reason": exc.code, "jobId": str(req.job_id)})
+            raise AppError(public, status_code=exc.status_code, retryable=exc.retryable) from exc  # type: ignore[arg-type]
         except EngineInputError as exc:
             outcome, error_code = "input_invalid", "INPUT_INVALID"
             raise AppError("INPUT_INVALID", status_code=422, retryable=False) from exc
@@ -140,6 +166,10 @@ class InferenceService:
                     self._metrics.posture_analysis_failed.labels(error_code).inc()
                 if analysis_type == "MOTION_ANALYSIS":
                     self._metrics.exercise_analysis_failed.labels(error_code).inc()
+            if is_llm:
+                self._metrics.llm_active_generations.dec()
+                if error_code:
+                    self._metrics.llm_generation_failed_total.labels(error_code).inc()
             if is_stt:
                 self._metrics.stt_active_jobs.dec()
                 if error_code:
@@ -163,8 +193,11 @@ class InferenceService:
         info = engine.info
         cls = output.exercise_classification
         stt = output.transcription
+        note = output.therapy_note
         if stt is not None:
             self._record_stt(stt)
+        if note is not None:
+            self._record_note(note)
         if output.posture is not None:
             self._record_posture(output.posture, time.perf_counter() - perf)
         if output.exercise_motion is not None:
@@ -182,10 +215,23 @@ class InferenceService:
                 # 학습 모델 엔진은 실제 실행한 모델 ID·버전·장치를 기록(STEP 11)
                 model_name=str(cls["classificationModelId"])
                 if cls
-                else (str(stt["model"]["modelId"]) if stt else info.model_name),
+                else (
+                    str(stt["model"]["modelId"])
+                    if stt
+                    else (str(note["provider"]["modelId"]) if note else info.model_name)
+                ),
+                # LLM: 실제 Ollama digest 앞 40자. Mock은 null(실제 모델 버전을 붙이지 않음)
                 model_version=str(cls["classificationModelVersion"])
                 if cls
-                else (str(stt["model"]["modelRevision"])[:40] if stt else info.model_version),
+                else (
+                    str(stt["model"]["modelRevision"])[:40]
+                    if stt
+                    else (
+                        (str(note["provider"]["modelDigest"])[:40] if note["provider"]["modelDigest"] else None)
+                        if note
+                        else info.model_version
+                    )
+                ),
                 device=cls["inferenceDevice"] if cls else (stt["inferenceDevice"] if stt else self._settings.device),  # type: ignore[arg-type]
             ),
             metrics=[AnalysisMetric(code=m.code, value=m.value, unit=m.unit) for m in output.metrics],  # type: ignore[arg-type]
@@ -205,6 +251,7 @@ class InferenceService:
             ),
             gait=GaitAnalysisOutput.model_validate(output.gait) if output.gait is not None else None,
             transcription=SpeechTranscriptionOutput.model_validate(stt) if stt is not None else None,
+            therapy_note=TherapyNoteGenerationOutput.model_validate(note) if note is not None else None,
             execution=ExecutionInfo(
                 duration_ms=round((time.perf_counter() - perf) * 1000, 3),
                 started_at=_iso(started),
@@ -222,6 +269,22 @@ class InferenceService:
             self._metrics.stt_real_time_factor.labels(model_id).observe(float(stt["realTimeFactor"]))  # type: ignore[arg-type]
         if timings.get("modelColdStart"):  # type: ignore[union-attr]
             self._metrics.stt_model_load_duration_seconds.labels(model_id).observe(float(timings["modelLoadMs"]) / 1000)  # type: ignore[index]
+
+    def _record_note(self, note: dict[str, object]) -> None:
+        """LLM 생성 지표. 라벨은 모델 ID·고정 코드만(환자·상담 내용·Prompt·문장 없음)."""
+        model_id = str(note["provider"]["modelId"])  # type: ignore[index]
+        vs = note["validationSummary"]  # type: ignore[assignment]
+        usage = note["tokenUsage"]  # type: ignore[assignment]
+        self._metrics.llm_generation_total.labels(model_id).inc()
+        self._metrics.llm_generation_duration_seconds.labels(model_id).observe(float(note["timings"]["llmMs"]) / 1000)  # type: ignore[index]
+        for kind, key in (("prompt", "promptTokens"), ("completion", "completionTokens")):
+            val = usage.get(key)  # type: ignore[union-attr]
+            if isinstance(val, int):
+                self._metrics.llm_tokens_total.labels(model_id, kind).inc(val)
+        self._metrics.llm_schema_retries_total.labels(model_id).inc(int(vs["schemaRetryCount"]))  # type: ignore[index]
+        for f in note["rejectedFacts"]:  # type: ignore[union-attr]
+            for reason in f["reasons"]:  # type: ignore[index]
+                self._metrics.llm_fact_rejections_total.labels(str(reason)).inc()
 
     def _record_posture(self, posture: dict[str, object], seconds: float) -> None:
         """자세 분석 운영 지표. 측정값·좌표·환자 정보는 기록하지 않는다(품질 상태·비율·Metric 코드만)."""
@@ -294,6 +357,9 @@ class InferenceService:
             return await asyncio.to_thread(
                 engine.run, TranscriptionJob(req.transcription_input, audio, req.input_file.sha256), None
             )
+        if req.note_generation_input is not None:
+            # STEP 15: 입력은 요청 본문(확정 전사본 세그먼트)만 사용 — 저장소·외부 URL을 읽지 않는다
+            return await asyncio.to_thread(engine.run, NoteGenerationJob(req.note_generation_input), None)
         file_bytes: bytes | None = None
         if req.input_file is not None:
             file_bytes = await asyncio.to_thread(self._storage.read_verified, req.input_file, str(req.organization_id))

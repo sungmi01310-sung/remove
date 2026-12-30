@@ -21,6 +21,7 @@ from app.engines.pipeline_check import PipelineCheckEngine
 from app.engines.pose_estimation import PoseEstimationEngine
 from app.engines.posture_analysis import PostureAnalysisEngine
 from app.engines.speech_transcription import SpeechTranscriptionEngine
+from app.engines.therapy_note import TherapyNoteEngine
 
 logger = logging.getLogger("app.engines")
 
@@ -94,4 +95,6 @@ def build_registry(settings: Settings) -> EngineRegistry:
     registry.register_factory("GAIT_ANALYSIS", lambda: GaitAnalysisEngine(settings))
     # STEP 14 상담 음성 전사(사전 학습 Whisper). 생성자는 모델을 로드하지 않는다(첫 실행 시 Lazy Load·체크섬 검증)
     registry.register_factory("TRANSCRIPTION", lambda: SpeechTranscriptionEngine(settings))
+    # STEP 15 치료 일지 초안(LLM). 기본 비활성(AI_LLM_ENABLED). 생성자는 Provider에 연결하지 않는다
+    registry.register_factory("NOTE_GENERATION", lambda: TherapyNoteEngine(settings))
     return registry

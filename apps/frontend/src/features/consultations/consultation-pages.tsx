@@ -16,6 +16,7 @@ import { formatDateTime } from "@/utils/format";
 import { consultationApi, consultationKeys } from "./api";
 import { fmtMs, RECORDING_STATUS_LABEL, STAGE_LABEL } from "./labels";
 import { RecorderPanel } from "./recorder-panel";
+import { TherapyNotePanel } from "./therapy-note-panel";
 import { TranscriptEditor } from "./transcript-editor";
 
 /** 상담 음성 동의(목적별). A 녹음, B 전사 처리(로컬 AI), C 원본 음성 저장, D 전사 텍스트 저장 */
@@ -24,6 +25,12 @@ export const AUDIO_CONSENT_ITEMS: Array<{ key: string; type: ConsentType; title:
   { key: "B", type: "AUDIO_TRANSCRIPTION_PROCESSING", title: "음성 전사(AI 처리)", description: "기관 서버의 음성 인식 모델(Whisper)이 녹음을 텍스트 초안으로 바꿉니다. 외부 음성 인식 서비스로 보내지 않습니다." },
   { key: "C", type: "AUDIO_STORAGE", title: "원본 음성 저장", description: "검토를 위해 원본 음성을 보관 기간 동안 저장합니다. 철회하면 원본 음성이 삭제됩니다." },
   { key: "D", type: "CONSULTATION_TRANSCRIPT_STORAGE", title: "전사 텍스트 저장", description: "AI 전사 초안과 치료사 검토본을 저장합니다." },
+  {
+    key: "E",
+    type: "AI_THERAPY_NOTE_GENERATION",
+    title: "AI 치료 일지 초안 작성",
+    description: "치료사가 확정한 전사 검토본을 기관 서버의 로컬 언어 모델이 일지(SOAP) 초안으로 정리합니다. 외부 AI 서비스로 보내지 않으며, 초안은 치료사가 검토·확정해야 기록이 됩니다.",
+  },
 ];
 
 function useConsentMap(patientId: string | null) {
@@ -215,6 +222,7 @@ export function ConsultationDetail() {
         </ul>
       </Panel>
       {current?.transcriptId ? <TranscriptEditor key={current.transcriptId} transcriptId={current.transcriptId} recordingId={current.id} audioAvailable={current.audioAvailable} /> : null}
+      <TherapyNotePanel consultationId={consultationId} transcriptId={current?.transcriptId ?? null} consentOk={map.CONSULTATION_TRANSCRIPT_STORAGE === true && map.AI_THERAPY_NOTE_GENERATION === true} />
     </div>
   );
 }

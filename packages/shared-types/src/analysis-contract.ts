@@ -11,6 +11,7 @@ import type { PoseLandmarkTuple, PoseModelVariant, PoseQualityFlag } from './pos
 import type { ExerciseClassificationInput, ExerciseClassificationOutput } from './exercise-classification.js';
 import type { ExerciseMotionAnalysisInput, ExerciseMotionAnalysisOutput } from './exercise-motion.js';
 import type { GaitAnalysisInput, GaitAnalysisOutput } from './gait.js';
+import type { NoteGenerationInput, TherapyNoteGenerationOutput } from './therapy-note.js';
 import type { SpeechTranscriptionOutput, TranscriptionInput } from './transcription.js';
 import type { PoseChunkRef, PoseModelInfo, PostureAnalysisInput, PostureAnalysisOutput, PostureFrameSeries, PostureMetricResult, PostureProvenance, PostureQuality, PostureRepresentativeFrame } from './posture.js';
 
@@ -29,7 +30,8 @@ export const AI_ENGINE_ANALYSIS_TYPES = [
   'EXERCISE_CLASSIFICATION',
 ] as const;
 export type AiEngineAnalysisType = (typeof AI_ENGINE_ANALYSIS_TYPES)[number];
-export type AnalysisEngineKind = 'NUMERIC_CHECK' | 'AI_MODEL' | 'GEOMETRY_ALGORITHM';
+/** LLM(STEP 15): 사전 학습 언어 모델(로컬 Ollama) + 서버 측 결정적 검증·조립 */
+export type AnalysisEngineKind = 'NUMERIC_CHECK' | 'AI_MODEL' | 'GEOMETRY_ALGORITHM' | 'LLM';
 export type PipelineMetricUnit = 'deg' | 'count' | 'normalized_coordinate' | 'bytes' | 'ms';
 export type SimulationMode = 'NONE' | 'DELAY' | 'TRANSIENT_ERROR' | 'PERMANENT_ERROR';
 
@@ -76,6 +78,8 @@ export interface AnalysisExecuteRequest {
   gaitInput?: GaitAnalysisInput | null;
   /** STEP 14 상담 음성 전사: 상담·녹음 ID + 고정 모델 ID·Revision(음성은 inputFile로 참조) */
   transcriptionInput?: TranscriptionInput | null;
+  /** STEP 15 치료 일지 초안: 확정 전사본 세그먼트(최소 정보) + 고정 모델 ID·Prompt 버전·입력 해시 */
+  noteGenerationInput?: NoteGenerationInput | null;
 }
 
 export interface AnalysisMetric {
@@ -142,6 +146,8 @@ export interface AnalysisExecuteResponse {
   gait?: GaitAnalysisOutput | null;
   /** STEP 14 상담 음성 전사 결과(초안) */
   transcription?: SpeechTranscriptionOutput | null;
+  /** STEP 15 치료 일지 초안(근거 기반 SOAP, 검토 필요) */
+  therapyNote?: TherapyNoteGenerationOutput | null;
 }
 
 export interface Capability {
@@ -174,10 +180,10 @@ type Keys<T> = readonly (keyof T)[];
 /** 스키마 properties 와의 일치 검사용 키 목록 (tests/ai-contract.test.ts) */
 export const ANALYSIS_CONTRACT_KEYS = {
   AnalysisExecuteRequest: [
-    'schemaVersion', 'requestId', 'jobId', 'attemptId', 'attemptNumber', 'organizationId', 'analysisType', 'input', 'inputFile', 'options', 'postureInput', 'exerciseInput', 'classificationInput', 'gaitInput', 'transcriptionInput',
+    'schemaVersion', 'requestId', 'jobId', 'attemptId', 'attemptNumber', 'organizationId', 'analysisType', 'input', 'inputFile', 'options', 'postureInput', 'exerciseInput', 'classificationInput', 'gaitInput', 'transcriptionInput', 'noteGenerationInput',
   ] satisfies Keys<AnalysisExecuteRequest>,
   AnalysisExecuteResponse: [
-    'schemaVersion', 'requestId', 'jobId', 'attemptId', 'analysisType', 'status', 'source', 'engine', 'metrics', 'qualityFlags', 'warnings', 'execution', 'pose', 'posture', 'exerciseMotion', 'exerciseClassification', 'gait', 'transcription',
+    'schemaVersion', 'requestId', 'jobId', 'attemptId', 'analysisType', 'status', 'source', 'engine', 'metrics', 'qualityFlags', 'warnings', 'execution', 'pose', 'posture', 'exerciseMotion', 'exerciseClassification', 'gait', 'transcription', 'therapyNote',
   ] satisfies Keys<AnalysisExecuteResponse>,
   PoseEstimationOutput: [
     'inferenceSource', 'modelName', 'modelVariant', 'modelFileVersion', 'modelChecksum', 'sdkVersion', 'frameWidth', 'frameHeight',

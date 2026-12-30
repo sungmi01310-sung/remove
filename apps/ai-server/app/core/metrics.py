@@ -45,6 +45,14 @@ class AiMetrics:
     stt_model_load_duration_seconds: Histogram
     stt_active_jobs: Gauge
     stt_audio_validation_rejections_total: Counter
+    # STEP 15 LLM 치료 일지 초안(라벨: 모델 ID·사유 코드·Token 종류만 — 환자·상담 내용·Prompt 없음)
+    llm_generation_total: Counter
+    llm_generation_failed_total: Counter
+    llm_generation_duration_seconds: Histogram
+    llm_tokens_total: Counter
+    llm_schema_retries_total: Counter
+    llm_fact_rejections_total: Counter
+    llm_active_generations: Gauge
 
 
 def build_metrics() -> AiMetrics:
@@ -156,4 +164,27 @@ def build_metrics() -> AiMetrics:
         stt_audio_validation_rejections_total=Counter(
             "ai_stt_audio_validation_rejections_total", "음성 검증 거부 수", ["reason"], registry=registry
         ),
+        llm_generation_total=Counter(
+            "ai_llm_generation_total", "LLM 초안 생성 성공 수", ["model_id"], registry=registry
+        ),
+        llm_generation_failed_total=Counter(
+            "ai_llm_generation_failed_total", "LLM 초안 생성 실패 수", ["error_code"], registry=registry
+        ),
+        llm_generation_duration_seconds=Histogram(
+            "ai_llm_generation_duration_seconds",
+            "LLM 호출 합계 시간(초)",
+            ["model_id"],
+            buckets=(1, 5, 15, 30, 60, 120, 300, 600, 1200, 1800, 3600),
+            registry=registry,
+        ),
+        llm_tokens_total=Counter(
+            "ai_llm_tokens_total", "Provider가 보고한 Token 수", ["model_id", "kind"], registry=registry
+        ),
+        llm_schema_retries_total=Counter(
+            "ai_llm_schema_retries_total", "구조화 출력 재시도 수", ["model_id"], registry=registry
+        ),
+        llm_fact_rejections_total=Counter(
+            "ai_llm_fact_rejections_total", "검증에서 거절된 사실 후보 수", ["reason"], registry=registry
+        ),
+        llm_active_generations=Gauge("ai_llm_active_generations", "진행 중 LLM 생성 수", registry=registry),
     )

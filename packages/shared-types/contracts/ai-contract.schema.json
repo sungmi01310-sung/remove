@@ -242,6 +242,17 @@
           "title": "Jobid",
           "type": "string"
         },
+        "noteGenerationInput": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/NoteGenerationInput"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
         "options": {
           "anyOf": [
             {
@@ -446,6 +457,17 @@
           "default": "COMPLETED",
           "title": "Status",
           "type": "string"
+        },
+        "therapyNote": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/TherapyNoteGenerationOutput"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
         },
         "transcription": {
           "anyOf": [
@@ -706,7 +728,8 @@
               "enum": [
                 "NUMERIC_CHECK",
                 "AI_MODEL",
-                "GEOMETRY_ALGORITHM"
+                "GEOMETRY_ALGORITHM",
+                "LLM"
               ],
               "type": "string"
             },
@@ -1308,7 +1331,8 @@
           "enum": [
             "NUMERIC_CHECK",
             "AI_MODEL",
-            "GEOMETRY_ALGORITHM"
+            "GEOMETRY_ALGORITHM",
+            "LLM"
           ],
           "title": "Kind",
           "type": "string"
@@ -1400,6 +1424,28 @@
         "segmentId"
       ],
       "title": "EvidenceReference",
+      "type": "object"
+    },
+    "EvidenceSpan": {
+      "additionalProperties": false,
+      "properties": {
+        "quote": {
+          "maxLength": 500,
+          "minLength": 1,
+          "title": "Quote",
+          "type": "string"
+        },
+        "segmentIndex": {
+          "minimum": 0,
+          "title": "Segmentindex",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "segmentIndex",
+        "quote"
+      ],
+      "title": "EvidenceSpan",
       "type": "object"
     },
     "ExecutionInfo": {
@@ -2688,6 +2734,130 @@
         "stateTransitionsTruncated"
       ],
       "title": "ExerciseTimeSeries",
+      "type": "object"
+    },
+    "ExtractedFact": {
+      "additionalProperties": false,
+      "properties": {
+        "bodyPart": {
+          "anyOf": [
+            {
+              "maxLength": 40,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Bodypart"
+        },
+        "category": {
+          "enum": [
+            "CHIEF_COMPLAINT",
+            "SYMPTOM",
+            "PAIN",
+            "FUNCTIONAL_LIMITATION",
+            "DAILY_ACTIVITY",
+            "HOME_EXERCISE_ADHERENCE",
+            "PATIENT_GOAL",
+            "MEDICATION_MENTIONED",
+            "EXERCISE_PERFORMED",
+            "THERAPIST_OBSERVATION",
+            "MEASUREMENT_STATED",
+            "THERAPIST_ASSESSMENT_STATED",
+            "THERAPIST_INSTRUCTION",
+            "FOLLOW_UP"
+          ],
+          "title": "Category",
+          "type": "string"
+        },
+        "evidence": {
+          "items": {
+            "$ref": "#/$defs/EvidenceSpan"
+          },
+          "maxItems": 8,
+          "minItems": 1,
+          "title": "Evidence",
+          "type": "array"
+        },
+        "factId": {
+          "pattern": "^F[0-9]{3,4}$",
+          "title": "Factid",
+          "type": "string"
+        },
+        "laterality": {
+          "enum": [
+            "LEFT",
+            "RIGHT",
+            "BILATERAL",
+            "NOT_STATED"
+          ],
+          "title": "Laterality",
+          "type": "string"
+        },
+        "negated": {
+          "title": "Negated",
+          "type": "boolean"
+        },
+        "painScore": {
+          "anyOf": [
+            {
+              "maximum": 10,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Painscore"
+        },
+        "speaker": {
+          "enum": [
+            "PATIENT",
+            "THERAPIST",
+            "UNKNOWN"
+          ],
+          "title": "Speaker",
+          "type": "string"
+        },
+        "statement": {
+          "maxLength": 500,
+          "minLength": 1,
+          "title": "Statement",
+          "type": "string"
+        },
+        "validationFlags": {
+          "items": {
+            "pattern": "^[A-Z][A-Z0-9_]{1,63}$",
+            "type": "string"
+          },
+          "title": "Validationflags",
+          "type": "array"
+        },
+        "validationStatus": {
+          "enum": [
+            "ACCEPTED",
+            "NEEDS_REVIEW"
+          ],
+          "title": "Validationstatus",
+          "type": "string"
+        }
+      },
+      "required": [
+        "factId",
+        "category",
+        "statement",
+        "bodyPart",
+        "laterality",
+        "negated",
+        "painScore",
+        "speaker",
+        "evidence",
+        "validationStatus",
+        "validationFlags"
+      ],
+      "title": "ExtractedFact",
       "type": "object"
     },
     "GaitAnalysisInput": {
@@ -4685,6 +4855,27 @@
       "title": "InputFileRef",
       "type": "object"
     },
+    "InputFlag": {
+      "additionalProperties": false,
+      "properties": {
+        "flag": {
+          "pattern": "^[A-Z][A-Z0-9_]{1,63}$",
+          "title": "Flag",
+          "type": "string"
+        },
+        "segmentIndex": {
+          "minimum": 0,
+          "title": "Segmentindex",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "segmentIndex",
+        "flag"
+      ],
+      "title": "InputFlag",
+      "type": "object"
+    },
     "InputModelProvenance": {
       "additionalProperties": false,
       "properties": {
@@ -4846,6 +5037,74 @@
         "z"
       ],
       "title": "Landmark",
+      "type": "object"
+    },
+    "LlmProviderInfo": {
+      "additionalProperties": false,
+      "properties": {
+        "isMock": {
+          "title": "Ismock",
+          "type": "boolean"
+        },
+        "modelDigest": {
+          "anyOf": [
+            {
+              "pattern": "^[0-9a-f]{64}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Modeldigest"
+        },
+        "modelId": {
+          "pattern": "^[a-z0-9][a-z0-9.\\-]{1,62}[a-z0-9]$",
+          "title": "Modelid",
+          "type": "string"
+        },
+        "providerType": {
+          "enum": [
+            "OLLAMA",
+            "MOCK"
+          ],
+          "title": "Providertype",
+          "type": "string"
+        },
+        "runtimeVersion": {
+          "anyOf": [
+            {
+              "maxLength": 40,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Runtimeversion"
+        },
+        "upstreamModel": {
+          "anyOf": [
+            {
+              "maxLength": 120,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Upstreammodel"
+        }
+      },
+      "required": [
+        "providerType",
+        "modelId",
+        "upstreamModel",
+        "modelDigest",
+        "runtimeVersion",
+        "isMock"
+      ],
+      "title": "LlmProviderInfo",
       "type": "object"
     },
     "MetricResult": {
@@ -5230,6 +5489,133 @@
         "raw"
       ],
       "title": "MovementRangeSummary",
+      "type": "object"
+    },
+    "NoteGenerationInput": {
+      "additionalProperties": false,
+      "description": "Worker가 확정 전사본에서 만든 최소 입력. inputHash는 AI 서버가 다시 계산해 일치해야 실행한다.",
+      "properties": {
+        "consultationId": {
+          "format": "uuid",
+          "title": "Consultationid",
+          "type": "string"
+        },
+        "inputHash": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Inputhash",
+          "type": "string"
+        },
+        "modelId": {
+          "pattern": "^[a-z0-9][a-z0-9.\\-]{1,62}[a-z0-9]$",
+          "title": "Modelid",
+          "type": "string"
+        },
+        "promptVersion": {
+          "pattern": "^[a-z0-9][a-z0-9.\\-]{1,38}[a-z0-9]$",
+          "title": "Promptversion",
+          "type": "string"
+        },
+        "reviewStatus": {
+          "const": "FINALIZED",
+          "title": "Reviewstatus",
+          "type": "string"
+        },
+        "segments": {
+          "items": {
+            "$ref": "#/$defs/NoteSegmentIn"
+          },
+          "maxItems": 5000,
+          "minItems": 1,
+          "title": "Segments",
+          "type": "array"
+        },
+        "transcriptId": {
+          "format": "uuid",
+          "title": "Transcriptid",
+          "type": "string"
+        },
+        "transcriptLanguage": {
+          "const": "ko",
+          "title": "Transcriptlanguage",
+          "type": "string"
+        },
+        "transcriptRevision": {
+          "minimum": 0,
+          "title": "Transcriptrevision",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "consultationId",
+        "transcriptId",
+        "transcriptRevision",
+        "reviewStatus",
+        "transcriptLanguage",
+        "modelId",
+        "promptVersion",
+        "inputHash",
+        "segments"
+      ],
+      "title": "NoteGenerationInput",
+      "type": "object"
+    },
+    "NoteSegmentIn": {
+      "additionalProperties": false,
+      "properties": {
+        "endMs": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Endms"
+        },
+        "segmentIndex": {
+          "minimum": 0,
+          "title": "Segmentindex",
+          "type": "integer"
+        },
+        "speakerLabel": {
+          "enum": [
+            "THERAPIST",
+            "PATIENT",
+            "OTHER",
+            "UNKNOWN"
+          ],
+          "title": "Speakerlabel",
+          "type": "string"
+        },
+        "startMs": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Startms"
+        },
+        "text": {
+          "maxLength": 4000,
+          "minLength": 0,
+          "title": "Text",
+          "type": "string"
+        }
+      },
+      "required": [
+        "segmentIndex",
+        "speakerLabel",
+        "text"
+      ],
+      "title": "NoteSegmentIn",
       "type": "object"
     },
     "ObservationSummary": {
@@ -7068,6 +7454,69 @@
       "title": "ReferenceMotionSnapshot",
       "type": "object"
     },
+    "RejectedFact": {
+      "additionalProperties": false,
+      "description": "검증을 통과하지 못해 SOAP에 넣지 않은 LLM 추출 후보(치료사 확인용).",
+      "properties": {
+        "category": {
+          "anyOf": [
+            {
+              "enum": [
+                "CHIEF_COMPLAINT",
+                "SYMPTOM",
+                "PAIN",
+                "FUNCTIONAL_LIMITATION",
+                "DAILY_ACTIVITY",
+                "HOME_EXERCISE_ADHERENCE",
+                "PATIENT_GOAL",
+                "MEDICATION_MENTIONED",
+                "EXERCISE_PERFORMED",
+                "THERAPIST_OBSERVATION",
+                "MEASUREMENT_STATED",
+                "THERAPIST_ASSESSMENT_STATED",
+                "THERAPIST_INSTRUCTION",
+                "FOLLOW_UP"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Category"
+        },
+        "evidence": {
+          "items": {
+            "$ref": "#/$defs/EvidenceSpan"
+          },
+          "maxItems": 8,
+          "title": "Evidence",
+          "type": "array"
+        },
+        "reasons": {
+          "items": {
+            "pattern": "^[A-Z][A-Z0-9_]{1,63}$",
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Reasons",
+          "type": "array"
+        },
+        "statement": {
+          "maxLength": 500,
+          "title": "Statement",
+          "type": "string"
+        }
+      },
+      "required": [
+        "category",
+        "statement",
+        "evidence",
+        "reasons"
+      ],
+      "title": "RejectedFact",
+      "type": "object"
+    },
     "RepetitionComparison": {
       "additionalProperties": false,
       "properties": {
@@ -7392,6 +7841,31 @@
       "title": "SeriesReference",
       "type": "object"
     },
+    "SoapDraft": {
+      "additionalProperties": false,
+      "properties": {
+        "assessment": {
+          "$ref": "#/$defs/SoapSectionOut"
+        },
+        "objective": {
+          "$ref": "#/$defs/SoapSectionOut"
+        },
+        "plan": {
+          "$ref": "#/$defs/SoapSectionOut"
+        },
+        "subjective": {
+          "$ref": "#/$defs/SoapSectionOut"
+        }
+      },
+      "required": [
+        "subjective",
+        "objective",
+        "assessment",
+        "plan"
+      ],
+      "title": "SoapDraft",
+      "type": "object"
+    },
     "SoapItem": {
       "additionalProperties": false,
       "properties": {
@@ -7427,6 +7901,45 @@
       "title": "SoapItem",
       "type": "object"
     },
+    "SoapItemOut": {
+      "additionalProperties": false,
+      "properties": {
+        "evidence": {
+          "items": {
+            "$ref": "#/$defs/EvidenceSpan"
+          },
+          "minItems": 1,
+          "title": "Evidence",
+          "type": "array"
+        },
+        "factIds": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Factids",
+          "type": "array"
+        },
+        "needsReview": {
+          "title": "Needsreview",
+          "type": "boolean"
+        },
+        "text": {
+          "maxLength": 600,
+          "minLength": 1,
+          "title": "Text",
+          "type": "string"
+        }
+      },
+      "required": [
+        "text",
+        "factIds",
+        "evidence",
+        "needsReview"
+      ],
+      "title": "SoapItemOut",
+      "type": "object"
+    },
     "SoapSection": {
       "additionalProperties": false,
       "properties": {
@@ -7443,6 +7956,32 @@
         "items"
       ],
       "title": "SoapSection",
+      "type": "object"
+    },
+    "SoapSectionOut": {
+      "additionalProperties": false,
+      "properties": {
+        "items": {
+          "items": {
+            "$ref": "#/$defs/SoapItemOut"
+          },
+          "title": "Items",
+          "type": "array"
+        },
+        "status": {
+          "enum": [
+            "DOCUMENTED",
+            "NOT_DOCUMENTED"
+          ],
+          "title": "Status",
+          "type": "string"
+        }
+      },
+      "required": [
+        "status",
+        "items"
+      ],
+      "title": "SoapSectionOut",
       "type": "object"
     },
     "SpeechTranscriptionOutput": {
@@ -7794,6 +8333,168 @@
       "title": "StateTransitionLog",
       "type": "object"
     },
+    "TherapyNoteGenerationOutput": {
+      "additionalProperties": false,
+      "properties": {
+        "chunkCount": {
+          "minimum": 1,
+          "title": "Chunkcount",
+          "type": "integer"
+        },
+        "consultationId": {
+          "format": "uuid",
+          "title": "Consultationid",
+          "type": "string"
+        },
+        "draft": {
+          "const": true,
+          "title": "Draft",
+          "type": "boolean"
+        },
+        "engineName": {
+          "const": "therapy-note-generation",
+          "title": "Enginename",
+          "type": "string"
+        },
+        "engineVersion": {
+          "maxLength": 40,
+          "title": "Engineversion",
+          "type": "string"
+        },
+        "facts": {
+          "items": {
+            "$ref": "#/$defs/ExtractedFact"
+          },
+          "title": "Facts",
+          "type": "array"
+        },
+        "generationConfig": {
+          "additionalProperties": true,
+          "title": "Generationconfig",
+          "type": "object"
+        },
+        "generationConfigHash": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Generationconfighash",
+          "type": "string"
+        },
+        "inputFlags": {
+          "items": {
+            "$ref": "#/$defs/InputFlag"
+          },
+          "title": "Inputflags",
+          "type": "array"
+        },
+        "inputHash": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Inputhash",
+          "type": "string"
+        },
+        "llmCallCount": {
+          "minimum": 1,
+          "title": "Llmcallcount",
+          "type": "integer"
+        },
+        "promptHash": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Prompthash",
+          "type": "string"
+        },
+        "promptTemplateId": {
+          "const": "therapy-note-extraction",
+          "title": "Prompttemplateid",
+          "type": "string"
+        },
+        "promptVersion": {
+          "maxLength": 40,
+          "title": "Promptversion",
+          "type": "string"
+        },
+        "provider": {
+          "$ref": "#/$defs/LlmProviderInfo"
+        },
+        "rejectedFacts": {
+          "items": {
+            "$ref": "#/$defs/RejectedFact"
+          },
+          "title": "Rejectedfacts",
+          "type": "array"
+        },
+        "reviewRequired": {
+          "const": true,
+          "title": "Reviewrequired",
+          "type": "boolean"
+        },
+        "schemaVersion": {
+          "const": "1.0",
+          "title": "Schemaversion",
+          "type": "string"
+        },
+        "soap": {
+          "$ref": "#/$defs/SoapDraft"
+        },
+        "timings": {
+          "additionalProperties": {
+            "type": "number"
+          },
+          "title": "Timings",
+          "type": "object"
+        },
+        "tokenUsage": {
+          "$ref": "#/$defs/TokenUsage"
+        },
+        "transcriptId": {
+          "format": "uuid",
+          "title": "Transcriptid",
+          "type": "string"
+        },
+        "transcriptRevision": {
+          "minimum": 0,
+          "title": "Transcriptrevision",
+          "type": "integer"
+        },
+        "validationSummary": {
+          "$ref": "#/$defs/ValidationSummary"
+        },
+        "warnings": {
+          "items": {
+            "pattern": "^[A-Z][A-Z0-9_]{1,63}$",
+            "type": "string"
+          },
+          "title": "Warnings",
+          "type": "array"
+        }
+      },
+      "required": [
+        "schemaVersion",
+        "engineName",
+        "engineVersion",
+        "consultationId",
+        "transcriptId",
+        "transcriptRevision",
+        "inputHash",
+        "provider",
+        "promptTemplateId",
+        "promptVersion",
+        "promptHash",
+        "generationConfig",
+        "generationConfigHash",
+        "chunkCount",
+        "llmCallCount",
+        "tokenUsage",
+        "facts",
+        "rejectedFacts",
+        "soap",
+        "inputFlags",
+        "warnings",
+        "validationSummary",
+        "timings",
+        "reviewRequired",
+        "draft"
+      ],
+      "title": "TherapyNoteGenerationOutput",
+      "type": "object"
+    },
     "TherapyNoteResult": {
       "additionalProperties": false,
       "description": "SOAP 초안. 원문에 없는 섹션은 null. 의료 기록 초안이므로 reviewRequired는 항상 true.",
@@ -7952,6 +8653,53 @@
         "flags"
       ],
       "title": "TimeSeriesSegment",
+      "type": "object"
+    },
+    "TokenUsage": {
+      "additionalProperties": false,
+      "properties": {
+        "completionTokens": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Completiontokens"
+        },
+        "estimatedInputTokens": {
+          "minimum": 0,
+          "title": "Estimatedinputtokens",
+          "type": "integer"
+        },
+        "estimationMethod": {
+          "const": "UTF8_BYTES_DIV_2",
+          "title": "Estimationmethod",
+          "type": "string"
+        },
+        "promptTokens": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Prompttokens"
+        }
+      },
+      "required": [
+        "promptTokens",
+        "completionTokens",
+        "estimatedInputTokens",
+        "estimationMethod"
+      ],
+      "title": "TokenUsage",
       "type": "object"
     },
     "TranscriptSegmentOut": {
@@ -8244,6 +8992,69 @@
       "title": "TranscriptionInput",
       "type": "object"
     },
+    "ValidationSummary": {
+      "additionalProperties": false,
+      "properties": {
+        "acceptedFactCount": {
+          "minimum": 0,
+          "title": "Acceptedfactcount",
+          "type": "integer"
+        },
+        "candidateFactCount": {
+          "minimum": 0,
+          "title": "Candidatefactcount",
+          "type": "integer"
+        },
+        "citedSegmentCount": {
+          "minimum": 0,
+          "title": "Citedsegmentcount",
+          "type": "integer"
+        },
+        "contradictionCount": {
+          "minimum": 0,
+          "title": "Contradictioncount",
+          "type": "integer"
+        },
+        "criticalMismatchCount": {
+          "minimum": 0,
+          "title": "Criticalmismatchcount",
+          "type": "integer"
+        },
+        "needsReviewFactCount": {
+          "minimum": 0,
+          "title": "Needsreviewfactcount",
+          "type": "integer"
+        },
+        "rejectedFactCount": {
+          "minimum": 0,
+          "title": "Rejectedfactcount",
+          "type": "integer"
+        },
+        "schemaRetryCount": {
+          "minimum": 0,
+          "title": "Schemaretrycount",
+          "type": "integer"
+        },
+        "unsupportedClaimCount": {
+          "minimum": 0,
+          "title": "Unsupportedclaimcount",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "candidateFactCount",
+        "acceptedFactCount",
+        "needsReviewFactCount",
+        "rejectedFactCount",
+        "unsupportedClaimCount",
+        "criticalMismatchCount",
+        "contradictionCount",
+        "schemaRetryCount",
+        "citedSegmentCount"
+      ],
+      "title": "ValidationSummary",
+      "type": "object"
+    },
     "VelocityStats": {
       "additionalProperties": false,
       "properties": {
@@ -8434,6 +9245,7 @@
     "GaitAnalysisResult",
     "MotionAnalysisRequest",
     "MotionAnalysisResult",
+    "NoteGenerationInput",
     "PoseEstimationOutput",
     "PoseFrame",
     "PostureAnalysisInput",
@@ -8442,6 +9254,7 @@
     "PostureAnalysisResult",
     "SpeechTranscriptionOutput",
     "SpeechTranscriptionResult",
+    "TherapyNoteGenerationOutput",
     "TherapyNoteResult",
     "TranscriptionInput"
   ]

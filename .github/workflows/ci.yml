@@ -300,6 +300,10 @@ jobs:
       - run: python scripts/export_contract_schema.py --check
       # STEP 12: 보행 계약 Fixture·파이프라인 입력이 현재 엔진 출력과 같은지(재현성)
       - run: python scripts/export_gait_fixtures.py --check
+      # STEP 15: 치료 일지 계약 Fixture(Mock Provider 출력)·입력 해시 Fixture가 현재 파이프라인과 같은지
+      - run: python scripts/export_therapy_note_fixtures.py --check
+      # STEP 15: 규칙 기반 Baseline 평가 재현(결정적, LLM 미사용)
+      - run: python scripts/evaluate_therapy_note.py --system rule --split all > /dev/null
       - name: pytest (실제 MediaPipe 모델 테스트 포함 — skip 금지)
         run: python -m pytest -rs
         env:

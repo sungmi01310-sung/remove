@@ -43,7 +43,8 @@ const REQUIRED_CONSENTS: Partial<Record<AIJobType, ConsentType[]>> = {
   // STEP 12: 저장된 좌표로 서버에서 보행 기하·Signal 분석
   GAIT_ANALYSIS: ['CAMERA', 'AI_PROCESSING', 'LANDMARK_DATA_STORAGE'],
   TRANSCRIPTION: ['AUDIO_RECORDING', 'AI_PROCESSING'],
-  NOTE_GENERATION: ['AUDIO_RECORDING', 'AI_PROCESSING'],
+  // STEP 15: 확정 전사본 저장 동의 + 로컬 LLM 일지 초안 생성 동의(음성 동의와 독립 — 음성이 삭제돼도 확정 전사본으로 생성 가능)
+  NOTE_GENERATION: ['CONSULTATION_TRANSCRIPT_STORAGE', 'AI_THERAPY_NOTE_GENERATION'],
 };
 
 /**
@@ -450,6 +451,33 @@ export class AiJobsService {
       consultationId: input.consultationId,
       configVersion: input.modelRevision.slice(0, 40),
       inputPayload: { recordingId: input.recordingId, consultationId: input.consultationId, modelId: input.modelId, modelRevision: input.modelRevision, language: input.language, domainPrompt: input.domainPrompt },
+      idempotencyKey: input.idempotencyKey,
+      requestId: input.requestId,
+    });
+  }
+
+  /**
+   * STEP 15 치료 일지 초안 작업(NOTE_GENERATION). 권한·동의·확정 전사본 확인은 TherapyNotesService가 한 뒤 호출한다.
+   * 입력 전사본 Revision·입력 해시·모델 ID·Prompt 버전을 고정한다(실행 직전 다시 확인 — 바뀌었으면 실행하지 않음).
+   */
+  async createNoteGenerationJob(
+    ctx: AuthContext,
+    input: { patientId: string; consultationId: string; transcriptId: string; transcriptRevision: number; inputHash: string; modelId: string; promptVersion: string; idempotencyKey: string; requestId: string },
+  ): Promise<AnalysisJobAccepted> {
+    return this.createJob(ctx, {
+      jobType: 'NOTE_GENERATION',
+      patientId: input.patientId,
+      inputFileId: null,
+      consultationId: input.consultationId,
+      configVersion: input.promptVersion.slice(0, 40),
+      inputPayload: {
+        consultationId: input.consultationId,
+        transcriptId: input.transcriptId,
+        transcriptRevision: input.transcriptRevision,
+        inputHash: input.inputHash,
+        modelId: input.modelId,
+        promptVersion: input.promptVersion,
+      },
       idempotencyKey: input.idempotencyKey,
       requestId: input.requestId,
     });

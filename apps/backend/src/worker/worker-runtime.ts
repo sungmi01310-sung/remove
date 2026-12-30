@@ -25,6 +25,9 @@ export class WorkerRuntime implements OnApplicationShutdown {
   /** STEP 14: 음성 전사 전용 Queue·Worker(동시 실행 AI_SPEECH_WORKER_CONCURRENCY, 기본 1) */
   private speechQueue?: Queue<AnalysisQueuePayload>;
   private speechWorker?: Worker<AnalysisQueuePayload>;
+  /** STEP 15: LLM 치료 일지 생성 전용 Queue(llm-generation)·Worker(동시 실행 AI_LLM_WORKER_CONCURRENCY, 기본 1) */
+  private llmQueue?: Queue<AnalysisQueuePayload>;
+  private llmWorker?: Worker<AnalysisQueuePayload>;
   private outboxTimer?: NodeJS.Timeout;
   private maintenanceTimer?: NodeJS.Timeout;
   private metricsServer?: Server;
@@ -84,6 +87,18 @@ export class WorkerRuntime implements OnApplicationShutdown {
       { connection: bullConnection(this.config.redisUrl, 'worker'), concurrency: this.config.aiSpeechWorkerConcurrency, lockDuration: 30_000, maxStalledCount: 2 },
     );
     this.speechWorker.on('error', (e) => this.logger.warn({ message: 'worker_error', queue: 'speech', errorName: e.name }));
+    const llmName = `${name}-llm-generation`;
+    this.llmQueue = new Queue<AnalysisQueuePayload>(llmName, { connection: bullConnection(this.config.redisUrl, 'producer') });
+    this.llmQueue.on('error', (e) => this.logger.warn({ message: 'queue_error', queue: 'llm-generation', errorName: e.name }));
+    this.llmWorker = new Worker<AnalysisQueuePayload>(
+      llmName,
+      async (job: Job<AnalysisQueuePayload>) => {
+        if (job.name !== ANALYSIS_JOB_NAME) throw new Error('unknown job name');
+        return this.processor.process(job.data);
+      },
+      { connection: bullConnection(this.config.redisUrl, 'worker'), concurrency: this.config.aiLlmWorkerConcurrency, lockDuration: 30_000, maxStalledCount: 2 },
+    );
+    this.llmWorker.on('error', (e) => this.logger.warn({ message: 'worker_error', queue: 'llm-generation', errorName: e.name }));
     this.worker.on('failed', (job, err) =>
       this.logger.warn({ message: 'queue_job_failed', aiJobId: job?.data?.aiJobId, attemptsMade: job?.attemptsMade, errorName: err.name, errorCode: err.message.slice(0, 80) }),
     );
@@ -93,7 +108,7 @@ export class WorkerRuntime implements OnApplicationShutdown {
       if (this.stopping || this.polling || !this.queue) return;
       this.polling = true;
       try {
-        await this.publisher.publishBatch(this.queue, this.speechQueue);
+        await this.publisher.publishBatch(this.queue, this.speechQueue, this.llmQueue);
       } catch (e) {
         this.logger.warn({ message: 'outbox_poll_failed', errorName: e instanceof Error ? e.name : 'unknown' });
       } finally {
@@ -118,7 +133,7 @@ export class WorkerRuntime implements OnApplicationShutdown {
         }
       });
     }
-    this.logger.log({ message: 'worker_started', queue: name, concurrency: this.config.aiWorkerConcurrency, speechQueue: speechName, speechConcurrency: this.config.aiSpeechWorkerConcurrency, metricsPort: port ?? null });
+    this.logger.log({ message: 'worker_started', queue: name, concurrency: this.config.aiWorkerConcurrency, speechQueue: speechName, speechConcurrency: this.config.aiSpeechWorkerConcurrency, llmQueue: llmName, llmConcurrency: this.config.aiLlmWorkerConcurrency, metricsPort: port ?? null });
   }
 
   async runMaintenance(): Promise<void> {
@@ -143,6 +158,8 @@ export class WorkerRuntime implements OnApplicationShutdown {
     await this.speechWorker?.close().catch(() => undefined);
     await this.queue?.close().catch(() => undefined);
     await this.speechQueue?.close().catch(() => undefined);
+    await this.llmWorker?.close().catch(() => undefined);
+    await this.llmQueue?.close().catch(() => undefined);
     this.logger.log({ message: 'worker_stopped' });
   }
 }
