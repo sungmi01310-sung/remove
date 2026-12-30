@@ -79,7 +79,7 @@ def accuracy_chart(rs: dict) -> None:
             label_bars(ax, bars, "{:.3f}")
         ax.set_xticks(list(x), [short(m) for m in MODELS])
         ax.set_ylabel(f"test {name} (낮을수록 좋음)")
-        title(ax, f"모델별 test {name} — test 28개(B·J·K·L 합성 변형 포함)")
+        title(ax, f"모델별 test {name} — test 28문장(원본 생성 음성, 합성 변형 제외)")
     axes[0].legend(frameon=False, fontsize=9, loc="upper right")
     fig.tight_layout()
     fig.savefig(OUT / "step14-cer-wer-by-model.png", dpi=150)

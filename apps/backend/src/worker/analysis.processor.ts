@@ -1092,7 +1092,8 @@ export class AnalysisProcessor {
     const byClient = rec?.clientDurationMs ?? 0;
     const bySize = rec?.sizeBytes ? (Number(rec.sizeBytes) * 8) / 32_000 * 1000 : 0;
     const durationMs = Math.max(byClient, Math.min(bySize, this.config.consultationAudioMaxSeconds * 1000));
-    return Math.min(this.config.aiSttTimeoutMs, 60_000 + durationMs * 3);
+    // 파일 크기 추정 길이는 소수가 될 수 있다 — 정수 ms로 올림(AbortSignal.timeout은 정수만 허용)
+    return Math.ceil(Math.min(this.config.aiSttTimeoutMs, 60_000 + durationMs * 3));
   }
 
   /**

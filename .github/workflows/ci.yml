@@ -259,7 +259,7 @@ jobs:
           retention-days: 14
       - name: AI 서버 로그 (실패 시)
         if: failure()
-        run: tail -n 200 "$RUNNER_TEMP/ai-server.log" || true
+        run: grep -v PIPELINE_CHECK "$RUNNER_TEMP/ai-server.log" | tail -n 200 || true
 
   ai-server:
     name: AI Server (ruff · pytest · AI 데이터 계약)

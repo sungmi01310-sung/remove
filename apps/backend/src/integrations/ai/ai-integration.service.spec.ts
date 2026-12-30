@@ -63,4 +63,11 @@ describe('AiIntegrationService', () => {
     const service = new AiIntegrationService(config, fetchImpl);
     await expect(service.request('/health/live', { requestId: 'req-12345678' })).rejects.toBeInstanceOf(AiServerError);
   });
+
+  it('소수 Timeout(음성 길이 기반 계산값)도 정수로 올려 요청한다 — AbortSignal.timeout 정수 제약(STEP 14 CI 회귀)', async () => {
+    const fetchImpl = vi.fn().mockResolvedValue(json(livePayload));
+    const service = new AiIntegrationService(config, fetchImpl);
+    await expect(service.request('/health/live', { requestId: 'req-12345678', timeoutMs: 69210.5 })).resolves.toMatchObject({ status: 200 });
+    expect(fetchImpl).toHaveBeenCalledTimes(1);
+  });
 });

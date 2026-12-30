@@ -32,7 +32,8 @@ export class AiIntegrationService {
   }
 
   async request<T>(path: string, options: AiRequestOptions): Promise<{ status: number; data: T }> {
-    const timeoutMs = options.timeoutMs ?? this.config.aiServerTimeoutMs;
+    // AbortSignal.timeout은 정수 ms만 받는다(소수면 ERR_OUT_OF_RANGE) — 계산된 Timeout(STEP 14 음성 길이 기반)도 올림해 정수로 만든다
+    const timeoutMs = Math.max(1, Math.ceil(options.timeoutMs ?? this.config.aiServerTimeoutMs));
     const headers: Record<string, string> = {
       Accept: 'application/json',
       [REQUEST_ID_HEADER]: options.requestId,

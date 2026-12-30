@@ -524,7 +524,7 @@
     }
   ],
   "derived": {
-    "description": "아래 변형은 위 생성 음성에서 결정적으로 만든다(evaluation/stt/derive.py, 고정 seed). 파일은 커밋하지 않고 평가 시 생성한다.",
+    "description": "아래 변형은 위 생성 음성에서 결정적으로 만든다(app/speech/eval_dataset.py derived_items, 고정 seed). 파일은 커밋하지 않고 평가 시 생성한다.",
     "B_NOISE": {
       "from": [
         "a01",

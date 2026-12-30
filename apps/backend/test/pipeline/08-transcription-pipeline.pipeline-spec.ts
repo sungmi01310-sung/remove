@@ -116,6 +116,8 @@ describe('STEP 14 상담 음성 전사 실제 파이프라인(실제 Whisper · 
     const req = await therapist.post(`/consultation-recordings/${rid}/transcriptions`, {});
     expect(req.status).toBe(202);
     const rec = await waitFor(async () => (await therapist.get(`/consultation-recordings/${rid}`)).body.data, (r) => ['REVIEW_REQUIRED', 'FAILED', 'CANCELLED'].includes(r.status), 240_000, 500);
+    // 실패하면 작업 오류 코드가 메시지에 나오도록 먼저 확인(진단용 — 기대값은 그대로)
+    expect(rec.transcriptionErrorCode).toBeNull();
     expect(rec).toMatchObject({ status: 'REVIEW_REQUIRED', transcriptionStage: 'COMPLETED' });
     transcriptId = rec.transcriptId;
     const tr = (await therapist.get(`/transcriptions/${transcriptId}`)).body.data;

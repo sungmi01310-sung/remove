@@ -12,7 +12,7 @@
 
 | 항목 | 상태 |
 |---|---|
-| 진행 단계 | **STEP 13 — 실시간 AI 운동 분석 & WebSocket 피드백** (STEP 01~12: 기획·개발 환경·DB·UI·인증·환자 CRM·비동기 AI 파이프라인·실시간 Pose 추정·자세 측정·운동 동작 분석·운동 분류 모델·보행 분석) |
+| 진행 단계 | **STEP 14 — Whisper 음성 인식 & 치료 상담 전사** (STEP 01~13: 기획·개발 환경·DB·UI·인증·환자 CRM·비동기 AI 파이프라인·실시간 Pose 추정·자세 측정·운동 동작 분석·운동 분류 모델·보행 분석·실시간 운동 분석) |
 | 구현 코드 | 개발 환경 + DB(Prisma 46 모델·마이그레이션 4개·Seed) + 프론트엔드 UI + 실제 인증(STEP 05) + **실제 환자 관리·재활: 환자 CRM·등록 초대·담당 배정, 치료사 평가·목표, 재활 프로그램(상태 전환·버전·낙관적 잠금)·템플릿, 운동 라이브러리(콘텐츠 버전), 날짜 단위 일정, 수동 운동 기록(멱등)·자기보고·피드백, 운동 이행률·대시보드, 동의 관리, AI 연동 계약.** + **STEP 07 비동기 AI 파이프라인: FastAPI 내부 API(내부 서비스 인증·엔진 레지스트리·동시 실행 제한·지표), Transactional Outbox → Redis/BullMQ → 독립 Worker → FastAPI → PostgreSQL, Idempotency·재시도·timeout·취소·fencing·장애 복구, S3 호환 파일 업로드 검증·서버 경유 다운로드, 작업 상태 폴링 화면.** 실행 엔진은 개발용 PIPELINE_CHECK(NumPy 수치 연산)뿐이며 실제 AI 모델 추론·상담 기록은 미구현(시연 데이터) |
 | 배포 | 없음 |
 | AI 성능 수치 | **아직 측정하지 않음** — 모든 수치는 실제 실험 후 [docs/09-ai-evaluation.md](docs/09-ai-evaluation.md)에 기록 |
@@ -127,7 +127,7 @@ flowchart TB
 | CORE AI 02 | 실시간 AI 재활 운동 분석 | MVP (제한된 동작 유형) | 🟨 (STEP 13, Socket.IO 실시간 잠정 분석·치료사 확인·확정 분석 연결 — 합성 동작·실제 모델 정지 이미지로 검증, 실제 사람 동작 정확도 미검증) |
 | CORE AI 03 | 딥러닝 동작 분류 모델 | 2차 | ⬜ |
 | CORE AI 04 | AI 보행 분석 | 2차 | 🟨 (STEP 12, 서버 보행 기하·Signal 엔진 — Synthetic·수학 Fixture 검증, 실제 사람 보행 미검증) |
-| CORE AI 05 | AI 치료 상담 기록 자동화 (STT + SOAP 초안) | MVP | 🖥 |
+| CORE AI 05 | AI 치료 상담 기록 자동화 (STT + SOAP 초안) | MVP | 🟨 (STEP 14, 상담 녹음·faster-whisper 한국어 전사 초안·치료사 검토·확정 — 생성 음성(TTS)으로 평가, 실제 사람 음성 미검증. SOAP 초안은 STEP 15) |
 | CORE AI 06 | RAG 기반 재활 정보 어시스턴트 | 2차 | 🖥 |
 | CORE AI 07 | LangGraph AI Workflow | 2차 | ⬜ |
 | SERVICE 00 | 회원 인증·권한 관리 | MVP | ✅ (STEP 05, 실제 DB·API 연동 + 테스트) |
@@ -419,6 +419,26 @@ yarn workspace @remove/backend live:replay --synthetic 5 # 스트림 재생 도�
 - 로컬 부하 측정(자동화 클라이언트, 동일 프로세스, memory 저장소): 1~100 클라이언트 모두 오류 0, ACK p95 ≤ 7.3 ms. 실제 사용자 수·production 성능이 아니다.
 - 문서: [95 개요](docs/95-step13-overview.md) · [96 아키텍처](docs/96-realtime-analysis-architecture.md) · [97 이벤트 계약](docs/97-websocket-event-contract.md) · [98 인증·권한](docs/98-websocket-authentication.md) · [99 스트리밍 엔진](docs/99-streaming-analysis-engine.md) · [100 Redis 분산 세션](docs/100-redis-distributed-session.md) · [101 재연결·Backpressure](docs/101-reconnection-and-backpressure.md) · [102 API·화면·테스트](docs/102-live-analysis-api.md) · [103 성능](docs/103-realtime-performance-benchmark.md) · [104 결과](docs/104-step13-development-result.md)
 
+### 상담 음성 전사 (STEP 14)
+
+```bash
+yarn setup:stt-models                                   # whisper-small(공식 HF 고정 Revision·SHA-256 검증, Git 미포함)
+pip install -r apps/ai-server/requirements-stt.txt      # faster-whisper·CTranslate2·PyAV(선택 설치 — 없으면 TRANSCRIPTION 엔진만 비활성)
+yarn workspace @remove/backend test:consultation        # 상담·녹음·전사 API 통합 테스트
+cd apps/ai-server && python scripts/stt_evaluate.py --configs default,novad,prompt   # CER/WER·중요 표현·무음·RTF 평가
+```
+
+- 흐름:
+  1. 환자가 설정 화면에서 음성 동의 4종(녹음·AI 전사·음성 보관·전사 보관, A–F와 별개)을 한다.
+  2. 담당 치료사가 참여자 확인 후 브라우저에서 녹음한다(일시정지·재개, 실제 입력 파형).
+  3. 사전 서명 업로드 → 서버 검증(크기·SHA-256·magic bytes, FastAPI에서 PyAV 컨테이너·코덱·영상 스트림 검사).
+  4. TRANSCRIPTION 작업(별도 speech Queue) → FastAPI faster-whisper(CPU int8, task=transcribe) → 세그먼트·단어 Timestamp·품질 Flag·중요 표현 표시.
+  5. 치료사가 원본 음성을 들으며 수정(Revision, 낙관적 동시성)·화자 지정 후 확정. 확정본만 STEP 15 입력 Contract로 내보낸다.
+- 원칙: 우리 서버에서만 추론(외부 STT API 없음), 음성 바이트는 DB에 없음, 로그·Metric에 내용 없음, ADMIN은 재생·열람 불가, Raw 전사 불변(DB 트리거), 미검토 전사는 초안.
+- Whisper는 OpenAI의 사전 학습 모델이다(이 프로젝트에서 학습하지 않음, STEP 11 자체 학습 모델과 구분).
+- 평가(생성 음성 TTS 1명, test 28문장, CPU int8): whisper-small CER 0.101(용어 Prompt 0.071), base 0.113, tiny 0.193. RTF small 0.62 / base 0.21 / tiny 0.27. **실제 사람·환자 음성 성능이 아니다.**
+- 문서: [105 개요](docs/105-step14-overview.md) · [106 아키텍처](docs/106-speech-to-text-architecture.md) · [107 녹음·동의](docs/107-audio-recording-and-consent.md) · [108 모델 Registry](docs/108-whisper-model-registry.md) · [109 전처리·VAD](docs/109-audio-preprocessing-and-vad.md) · [110 전사 워크플로](docs/110-transcription-workflow.md) · [111 API·데이터](docs/111-stt-api-and-data-model.md) · [112 평가](docs/112-stt-evaluation.md) · [113 성능](docs/113-stt-performance-benchmark.md) · [114 결과](docs/114-step14-development-result.md)
+
 ### 프론트엔드 (STEP 04)
 
 - 구조·상태 관리·Demo Repository: [docs/17](docs/17-frontend-architecture.md) · 화면 목록·구현 상태: [docs/18](docs/18-ui-screen-specification.md) · 이미지 자산: [docs/19](docs/19-image-assets.md) · 검증 결과·스크린샷: [docs/20](docs/20-frontend-verification.md)
@@ -489,6 +509,8 @@ yarn workspace @remove/backend live:replay --synthetic 5 # 스트림 재생 도�
 | 94 | [STEP 12 결과](docs/94-step12-development-result.md) | 최종 보고(39개 항목) |
 | 95~103 | [개요](docs/95-step13-overview.md) · [아키텍처](docs/96-realtime-analysis-architecture.md) · [이벤트 계약](docs/97-websocket-event-contract.md) · [인증·권한](docs/98-websocket-authentication.md) · [스트리밍 엔진](docs/99-streaming-analysis-engine.md) · [Redis 분산 세션](docs/100-redis-distributed-session.md) · [재연결·Backpressure](docs/101-reconnection-and-backpressure.md) · [API·화면·테스트](docs/102-live-analysis-api.md) · [성능](docs/103-realtime-performance-benchmark.md) | STEP 13 실시간 운동 분석 |
 | 104 | [STEP 13 결과](docs/104-step13-development-result.md) | 최종 보고(45개 항목) |
+| 105~113 | [개요](docs/105-step14-overview.md) · [아키텍처](docs/106-speech-to-text-architecture.md) · [녹음·동의](docs/107-audio-recording-and-consent.md) · [모델 Registry](docs/108-whisper-model-registry.md) · [전처리·VAD](docs/109-audio-preprocessing-and-vad.md) · [전사 워크플로](docs/110-transcription-workflow.md) · [API·데이터](docs/111-stt-api-and-data-model.md) · [평가](docs/112-stt-evaluation.md) · [성능](docs/113-stt-performance-benchmark.md) | STEP 14 상담 음성 전사 |
+| 114 | [STEP 14 결과](docs/114-step14-development-result.md) | 최종 보고(45개 항목) |
 
 ---
 
