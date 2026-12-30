@@ -39,6 +39,7 @@
     "test:pipeline": "vitest run --config ./vitest.config.pipeline-e2e.ts",
     "test:pose": "vitest run --config ./vitest.config.pose.ts",
     "test:live": "vitest run --config ./vitest.config.live.ts",
+    "test:consultation": "vitest run --config ./vitest.config.consult.ts",
     "test:live-load": "vitest run --config ./vitest.config.live-load.ts",
     "live:replay": "tsx test/live/tools/replay-cli.ts"
   },

@@ -39,13 +39,15 @@ export default defineConfig({
   globalSetup: "./e2e/global-setup.ts",
   use: { baseURL: WEB, trace: "retain-on-failure", locale: "ko-KR", timezoneId: "Asia/Seoul" },
   projects: [
-    { name: "desktop", use: { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 }, channel }, testIgnore: /(mobile|auth|rehab|ai-pipeline|pose|pose-nopose|live)\.spec\.ts/ },
+    { name: "desktop", use: { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 }, channel }, testIgnore: /(mobile|auth|rehab|ai-pipeline|pose|pose-nopose|live|consultation)\.spec\.ts/ },
     { name: "mobile", use: { ...devices["Desktop Chrome"], viewport: { width: 390, height: 844 }, hasTouch: true, channel }, testMatch: /mobile\.spec\.ts/ },
     { name: "auth", use: { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 }, channel }, testMatch: /(auth|rehab|ai-pipeline)\.spec\.ts/ },
     // STEP 08: 실제 MediaPipe 모델 + 가짜 카메라(공식 테스트 이미지 / 사람 없는 화면)
     { name: "pose", use: { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 }, channel, launchOptions: { args: fakeCamera(POSE_CAMERA_FILE) } }, testMatch: /(^|[\\/])pose\.spec\.ts$/, timeout: 180_000 },
     // STEP 13: 실시간 분석(실제 모델 + 가짜 카메라 → WebSocket → 서버 잠정 분석 → 치료사 모니터 → 확정 분석)
     { name: "live", use: { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 }, channel, launchOptions: { args: fakeCamera(POSE_CAMERA_FILE) } }, testMatch: /(^|[\\/])live\.spec\.ts$/, timeout: 300_000 },
+    // STEP 14: 상담 녹음(가짜 마이크에 생성 음성 WAV 공급) → 업로드 → Whisper 전사 → 검토
+    { name: "consultation", use: { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 }, channel, permissions: ["microphone"], launchOptions: { args: ["--use-fake-ui-for-media-stream", "--use-fake-device-for-media-stream", `--use-file-for-fake-audio-capture=${path.resolve(__dirname, "e2e", "assets", "consultation-ko-tts.wav")}`, "--autoplay-policy=no-user-gesture-required"] } }, testMatch: /consultation\.spec\.ts$/, timeout: 300_000 },
     { name: "pose-nopose", use: { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 }, channel, launchOptions: { args: fakeCamera(BLANK_CAMERA_FILE) } }, testMatch: /pose-nopose\.spec\.ts/, timeout: 180_000 },
   ],
   webServer: [
@@ -77,6 +79,8 @@ export default defineConfig({
         AI_INTERNAL_SERVICE_TOKEN: process.env.E2E_AI_INTERNAL_TOKEN ?? "e2e-only-internal-service-token-0123456789abcdef",
         ...(process.env.E2E_AI_SERVER_URL ? { AI_SERVER_URL: process.env.E2E_AI_SERVER_URL } : {}),
         ...(process.env.E2E_REDIS_URL ? { REDIS_URL: process.env.E2E_REDIS_URL } : {}),
+        // STEP 14: CI에 설치한 STT 모델(작업 생성 시 고정)
+        STT_MODEL_ID: process.env.E2E_STT_MODEL_ID ?? "whisper-tiny",
         ...storageEnv,
       },
     },

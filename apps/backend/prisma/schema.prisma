@@ -77,6 +77,12 @@ enum ConsentType {
   LIVE_REMOTE_ANALYSIS
   /// STEP 13: 담당 치료사의 실시간 결과 확인(원격 모니터링)에 동의 — 응급 감시·의료 감독이 아님
   LIVE_THERAPIST_MONITORING
+  /// STEP 14: 상담 음성을 Whisper로 전사(로컬 AI 처리)하는 데 동의
+  AUDIO_TRANSCRIPTION_PROCESSING
+  /// STEP 14: 상담 원본 음성을 보관 기간 동안 저장하는 데 동의
+  AUDIO_STORAGE
+  /// STEP 14: 상담 전사 텍스트(초안·검토본)를 저장하는 데 동의
+  CONSULTATION_TRANSCRIPT_STORAGE
 
   @@map("consent_type")
 }
@@ -534,6 +540,16 @@ enum AuditAction {
   LIVE_MONITORING_JOINED
   LIVE_ACCESS_REVOKED
   LIVE_FINAL_ANALYSIS_REQUESTED
+  /// STEP 14 상담 녹음·전사(음성·전사 원문은 metadata에 넣지 않는다)
+  CONSULTATION_CREATED
+  CONSULTATION_RECORDING_CREATED
+  CONSULTATION_AUDIO_UPLOADED
+  CONSULTATION_AUDIO_PLAYED
+  TRANSCRIPTION_REQUESTED
+  TRANSCRIPT_VIEWED
+  TRANSCRIPT_REVISED
+  TRANSCRIPT_FINALIZED
+  CONSULTATION_RECORDING_DELETED
 
   @@map("audit_action")
 }
@@ -768,6 +784,8 @@ model Organization {
   motionSeriesArtifacts       MotionSeriesArtifact[]
   gaitResults                 GaitResult[]
   liveAnalysisSessions        LiveAnalysisSession[]
+  consultationRecordings      ConsultationRecording[]
+  transcriptRevisions         TranscriptRevision[]
   liveSessionEvents           LiveSessionEvent[]
   consultations               Consultation[]
   transcripts                 Transcript[]
@@ -861,27 +879,28 @@ model Patient {
   updatedAt       DateTime      @updatedAt @map("updated_at") @db.Timestamptz(3)
   deletedAt       DateTime?     @map("deleted_at") @db.Timestamptz(3)
 
-  organization        Organization          @relation(fields: [organizationId], references: [id], onDelete: Restrict)
-  membership          Membership            @relation(fields: [membershipId, organizationId, membershipRole], references: [id, organizationId, role], onDelete: Restrict, onUpdate: Restrict)
-  careAssignments     CareAssignment[]
-  clinicalAssessments ClinicalAssessment[]
-  rehabGoals          RehabGoal[]
-  exerciseSchedules   ExerciseSchedule[]
-  exerciseSessions    ExerciseSession[]
-  checkIns            PatientCheckIn[]
-  feedback            TherapistFeedback[]
-  consents            Consent[]
-  mediaAssets         MediaAsset[]
-  assessments         Assessment[]
-  rehabPlans          RehabPlan[]
-  motionSessions      MotionSession[]
-  liveSessions        LiveAnalysisSession[]
-  consultations       Consultation[]
-  therapyNotes        TherapyNote[]
-  aiJobs              AIJob[]
-  aiReports           AIReport[]
-  rehabSchedules      RehabSchedule[]
-  analysisResults     AnalysisResult[]
+  organization           Organization            @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  membership             Membership              @relation(fields: [membershipId, organizationId, membershipRole], references: [id, organizationId, role], onDelete: Restrict, onUpdate: Restrict)
+  careAssignments        CareAssignment[]
+  clinicalAssessments    ClinicalAssessment[]
+  rehabGoals             RehabGoal[]
+  exerciseSchedules      ExerciseSchedule[]
+  exerciseSessions       ExerciseSession[]
+  checkIns               PatientCheckIn[]
+  feedback               TherapistFeedback[]
+  consents               Consent[]
+  mediaAssets            MediaAsset[]
+  assessments            Assessment[]
+  rehabPlans             RehabPlan[]
+  motionSessions         MotionSession[]
+  liveSessions           LiveAnalysisSession[]
+  consultationRecordings ConsultationRecording[]
+  consultations          Consultation[]
+  therapyNotes           TherapyNote[]
+  aiJobs                 AIJob[]
+  aiReports              AIReport[]
+  rehabSchedules         RehabSchedule[]
+  analysisResults        AnalysisResult[]
 
   @@unique([organizationId, id])
   @@unique([organizationId, patientCode])
@@ -1020,15 +1039,16 @@ model MediaAsset {
   rejectionReason        String?          @map("rejection_reason") @db.VarChar(64)
   updatedAt              DateTime         @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
 
-  organization            Organization        @relation(fields: [organizationId], references: [id], onDelete: Restrict)
-  owner                   User                @relation("MediaAssetOwner", fields: [ownerUserId], references: [id], onDelete: Restrict)
-  patient                 Patient?            @relation(fields: [organizationId, patientId], references: [organizationId, id], onDelete: Restrict)
+  organization            Organization            @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  owner                   User                    @relation("MediaAssetOwner", fields: [ownerUserId], references: [id], onDelete: Restrict)
+  patient                 Patient?                @relation(fields: [organizationId, patientId], references: [organizationId, id], onDelete: Restrict)
   referencedByTemplates   ExerciseTemplate[]
   consultations           Consultation[]
+  consultationRecordings  ConsultationRecording[]
   knowledgeDocuments      KnowledgeDocument[]
   aiReports               AIReport[]
-  analysisInputJobs       AIJob[]             @relation("AIJobInputFile")
-  analysisResultArtifacts AnalysisResult[]    @relation("AnalysisResultArtifact")
+  analysisInputJobs       AIJob[]                 @relation("AIJobInputFile")
+  analysisResultArtifacts AnalysisResult[]        @relation("AnalysisResultArtifact")
 
   @@unique([organizationId, id])
   @@unique([bucket, storageKey])
@@ -1522,6 +1542,8 @@ model Consultation {
   organizationId String             @map("organization_id") @db.Uuid
   patientId      String             @map("patient_id") @db.Uuid
   therapistId    String             @map("therapist_id") @db.Uuid
+  /// STEP 14: 상담 제목(선택, 상담 내용·질환명을 넣지 않도록 안내)
+  title          String?            @db.VarChar(120)
   mediaAssetId   String?            @map("media_asset_id") @db.Uuid
   consentId      String?            @map("consent_id") @db.Uuid
   /// 항상 AUDIO_RECORDING (CHECK) — Consent 복합 참조용
@@ -1533,14 +1555,15 @@ model Consultation {
   createdAt      DateTime           @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt      DateTime           @updatedAt @map("updated_at") @db.Timestamptz(3)
 
-  organization Organization  @relation(fields: [organizationId], references: [id], onDelete: Restrict)
-  patient      Patient       @relation(fields: [organizationId, patientId], references: [organizationId, id], onDelete: Restrict)
-  therapist    Therapist     @relation(fields: [organizationId, therapistId], references: [organizationId, id], onDelete: Restrict)
-  mediaAsset   MediaAsset?   @relation(fields: [organizationId, mediaAssetId], references: [organizationId, id], onDelete: Restrict)
-  consent      Consent?      @relation(fields: [consentId, organizationId, patientId, consentType], references: [id, organizationId, patientId, consentType], onDelete: Restrict, onUpdate: Restrict)
+  organization Organization            @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  patient      Patient                 @relation(fields: [organizationId, patientId], references: [organizationId, id], onDelete: Restrict)
+  therapist    Therapist               @relation(fields: [organizationId, therapistId], references: [organizationId, id], onDelete: Restrict)
+  mediaAsset   MediaAsset?             @relation(fields: [organizationId, mediaAssetId], references: [organizationId, id], onDelete: Restrict)
+  consent      Consent?                @relation(fields: [consentId, organizationId, patientId, consentType], references: [id, organizationId, patientId, consentType], onDelete: Restrict, onUpdate: Restrict)
   transcripts  Transcript[]
   therapyNotes TherapyNote[]
   aiJobs       AIJob[]
+  recordings   ConsultationRecording[]
 
   @@unique([organizationId, id])
   @@index([organizationId, patientId, createdAt(sort: Desc)])
@@ -1550,46 +1573,75 @@ model Consultation {
 
 /// 음성 인식 결과. 한 상담에 여러 버전(STT 원본 → 치료사 수정본)이 있을 수 있다(parentTranscriptId).
 model Transcript {
-  id                 String           @id @default(uuid(7)) @db.Uuid
-  organizationId     String           @map("organization_id") @db.Uuid
-  consultationId     String           @map("consultation_id") @db.Uuid
-  parentTranscriptId String?          @map("parent_transcript_id") @db.Uuid
-  origin             TranscriptOrigin
-  modelVersionId     String?          @map("model_version_id") @db.Uuid
-  language           String           @default("ko") @db.VarChar(10)
+  id                      String                 @id @default(uuid(7)) @db.Uuid
+  organizationId          String                 @map("organization_id") @db.Uuid
+  consultationId          String                 @map("consultation_id") @db.Uuid
+  parentTranscriptId      String?                @map("parent_transcript_id") @db.Uuid
+  origin                  TranscriptOrigin
+  modelVersionId          String?                @map("model_version_id") @db.Uuid
+  language                String                 @default("ko") @db.VarChar(10)
   /// 민감 원문(S2). 애플리케이션 로그·Job payload에 복제하지 않는다.
-  transcriptText     String           @map("transcript_text")
-  status             ProcessingStatus @default(PENDING)
-  processingTimeMs   Int?             @map("processing_time_ms")
-  version            Int              @default(1)
-  createdAt          DateTime         @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt          DateTime         @updatedAt @map("updated_at") @db.Timestamptz(3)
+  transcriptText          String                 @map("transcript_text")
+  status                  ProcessingStatus       @default(PENDING)
+  processingTimeMs        Int?                   @map("processing_time_ms")
+  version                 Int                    @default(1)
+  // ── STEP 14 Raw AI Transcript(불변) 메타데이터 + 검토 상태 ──
+  recordingId             String?                @map("recording_id") @db.Uuid
+  aiJobId                 String?                @map("ai_job_id") @db.Uuid
+  reviewStatus            TranscriptReviewStatus @default(AI_GENERATED) @map("review_status")
+  /// VALID | REVIEW_REQUIRED | LOW_QUALITY | NO_SPEECH | INSUFFICIENT_AUDIO
+  qualityStatus           String?                @map("quality_status") @db.VarChar(24)
+  qualityFlags            Json?                  @map("quality_flags")
+  modelId                 String?                @map("model_id") @db.VarChar(40)
+  modelRevision           String?                @map("model_revision") @db.Char(40)
+  decodingConfigHash      String?                @map("decoding_config_hash") @db.Char(64)
+  decodingConfig          Json?                  @map("decoding_config")
+  sourceArtifactHash      String?                @map("source_artifact_hash") @db.Char(64)
+  audioDurationMs         Int?                   @map("audio_duration_ms")
+  speechDurationMs        Int?                   @map("speech_duration_ms")
+  realTimeFactor          Float?                 @map("real_time_factor")
+  /// 낙관적 동시성용 현재 Revision 번호(0 = 수정 없음)
+  currentRevision         Int                    @default(0) @map("current_revision")
+  finalizedAt             DateTime?              @map("finalized_at") @db.Timestamptz(3)
+  finalizedByMembershipId String?                @map("finalized_by_membership_id") @db.Uuid
+  createdAt               DateTime               @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt               DateTime               @updatedAt @map("updated_at") @db.Timestamptz(3)
 
-  organization     Organization        @relation(fields: [organizationId], references: [id], onDelete: Restrict)
-  consultation     Consultation        @relation(fields: [organizationId, consultationId], references: [organizationId, id], onDelete: Restrict)
-  parentTranscript Transcript?         @relation("TranscriptVersions", fields: [organizationId, parentTranscriptId], references: [organizationId, id], onDelete: Restrict)
-  childTranscripts Transcript[]        @relation("TranscriptVersions")
-  modelVersion     ModelVersion?       @relation(fields: [modelVersionId], references: [id], onDelete: Restrict)
+  organization     Organization           @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  consultation     Consultation           @relation(fields: [organizationId, consultationId], references: [organizationId, id], onDelete: Restrict)
+  parentTranscript Transcript?            @relation("TranscriptVersions", fields: [organizationId, parentTranscriptId], references: [organizationId, id], onDelete: Restrict)
+  childTranscripts Transcript[]           @relation("TranscriptVersions")
+  modelVersion     ModelVersion?          @relation(fields: [modelVersionId], references: [id], onDelete: Restrict)
   segments         TranscriptSegment[]
   therapyNotes     TherapyNote[]
+  revisions        TranscriptRevision[]
+  recording        ConsultationRecording? @relation(fields: [organizationId, recordingId], references: [organizationId, id], onDelete: Restrict)
 
   @@unique([organizationId, id])
   @@unique([consultationId, version])
+  @@index([organizationId, recordingId])
   @@map("transcripts")
 }
 
 /// 구간별 전사. 화자 미확인 시 speakerLabel=null, Whisper가 제공하지 않는 신뢰도는 null.
 model TranscriptSegment {
-  id             String   @id @default(uuid(7)) @db.Uuid
-  organizationId String   @map("organization_id") @db.Uuid
-  transcriptId   String   @map("transcript_id") @db.Uuid
-  segmentIndex   Int      @map("segment_index")
-  startOffsetMs  Int      @map("start_offset_ms")
-  endOffsetMs    Int      @map("end_offset_ms")
-  text           String
-  speakerLabel   String?  @map("speaker_label") @db.VarChar(40)
-  confidence     Float?
-  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  id               String   @id @default(uuid(7)) @db.Uuid
+  organizationId   String   @map("organization_id") @db.Uuid
+  transcriptId     String   @map("transcript_id") @db.Uuid
+  segmentIndex     Int      @map("segment_index")
+  startOffsetMs    Int      @map("start_offset_ms")
+  endOffsetMs      Int      @map("end_offset_ms")
+  text             String
+  speakerLabel     String?  @map("speaker_label") @db.VarChar(40)
+  confidence       Float?
+  createdAt        DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  // ── STEP 14 Whisper 모델 메타데이터(제공된 값만, 없으면 null) — Raw 세그먼트는 수정하지 않는다(트리거) ──
+  avgLogprob       Float?   @map("avg_logprob")
+  noSpeechProb     Float?   @map("no_speech_prob")
+  compressionRatio Float?   @map("compression_ratio")
+  qualityFlags     Json?    @map("quality_flags")
+  criticalSpans    Json?    @map("critical_spans")
+  words            Json?
 
   organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
   transcript   Transcript   @relation(fields: [organizationId, transcriptId], references: [organizationId, id], onDelete: Cascade)
@@ -2778,4 +2830,94 @@ model LiveSessionEvent {
 
   @@index([organizationId, liveSessionId, createdAt])
   @@map("live_session_events")
+}
+
+// ── STEP 14 상담 녹음·전사 검토 ────────────────────────────────────────────
+
+enum ConsultationRecordingStatus {
+  CREATED
+  UPLOADING
+  UPLOADED
+  TRANSCRIBING
+  TRANSCRIBED
+  REVIEW_REQUIRED
+  COMPLETED
+  FAILED
+  CANCELLED
+  DELETION_REQUESTED
+  DELETED
+
+  @@map("consultation_recording_status")
+}
+
+enum TranscriptReviewStatus {
+  AI_GENERATED
+  REVIEW_REQUIRED
+  EDITING
+  REVIEWED
+  FINALIZED
+  SUPERSEDED
+
+  @@map("transcript_review_status")
+}
+
+/// 상담 녹음 1건(상담 1개에 여러 건 가능). 음성 파일은 MediaAsset(RustFS, 비공개)으로 참조하고 DB에 바이너리를 두지 않는다.
+model ConsultationRecording {
+  id                    String                      @id @default(uuid(7)) @db.Uuid
+  organizationId        String                      @map("organization_id") @db.Uuid
+  consultationId        String                      @map("consultation_id") @db.Uuid
+  patientId             String                      @map("patient_id") @db.Uuid
+  createdByMembershipId String                      @map("created_by_membership_id") @db.Uuid
+  status                ConsultationRecordingStatus @default(CREATED)
+  /// 상담 참여자 전원에게 녹음 사실을 알리고 동의를 확인했다는 치료사 확인(브라우저 마이크 권한과 별개)
+  participantsConfirmed Boolean                     @default(false) @map("participants_confirmed")
+  /// 생성 시점 동의 상태(유형 → consentId). 실행 시점마다 다시 확인한다
+  consentSnapshot       Json                        @map("consent_snapshot")
+  fileId                String?                     @map("file_id") @db.Uuid
+  mimeType              String?                     @map("mime_type") @db.VarChar(127)
+  sizeBytes             BigInt?                     @map("size_bytes")
+  /// 브라우저가 보고한 녹음 길이(서버 디코딩 길이는 Transcript.audioDurationMs)
+  clientDurationMs      Int?                        @map("client_duration_ms")
+  transcriptionJobId    String?                     @map("transcription_job_id") @db.Uuid
+  /// 원본 음성 보관 만료(데모 정책 — 법정 보관 기간 아님). 지나면 정리 배치가 음성을 삭제
+  audioRetentionUntil   DateTime?                   @map("audio_retention_until") @db.Timestamptz(3)
+  audioDeletedAt        DateTime?                   @map("audio_deleted_at") @db.Timestamptz(3)
+  deletionRequestedAt   DateTime?                   @map("deletion_requested_at") @db.Timestamptz(3)
+  failureReason         String?                     @map("failure_reason") @db.VarChar(64)
+  createdAt             DateTime                    @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt             DateTime                    @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  consultation Consultation @relation(fields: [organizationId, consultationId], references: [organizationId, id], onDelete: Restrict)
+  patient      Patient      @relation(fields: [organizationId, patientId], references: [organizationId, id], onDelete: Restrict)
+  file         MediaAsset?  @relation(fields: [organizationId, fileId], references: [organizationId, id], onDelete: Restrict)
+  transcripts  Transcript[]
+
+  @@unique([organizationId, id])
+  @@index([organizationId, consultationId, createdAt])
+  @@index([status, audioRetentionUntil])
+  @@map("consultation_recordings")
+}
+
+/// 전사 검토 Revision(수정된 세그먼트만 저장 — 원문 전체를 반복 저장하지 않음). Raw Transcript는 바꾸지 않는다.
+model TranscriptRevision {
+  id                   String   @id @default(uuid(7)) @db.Uuid
+  organizationId       String   @map("organization_id") @db.Uuid
+  transcriptId         String   @map("transcript_id") @db.Uuid
+  version              Int
+  parentRevisionId     String?  @map("parent_revision_id") @db.Uuid
+  /// TEXT_CORRECTION | SPEAKER_LABEL_UPDATE | REVIEW_COMPLETED
+  revisionType         String   @map("revision_type") @db.VarChar(32)
+  reason               String?  @db.VarChar(200)
+  /// [{segmentIndex, text?, speakerLabel?}]
+  changes              Json
+  editedByMembershipId String   @map("edited_by_membership_id") @db.Uuid
+  createdAt            DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  transcript   Transcript   @relation(fields: [organizationId, transcriptId], references: [organizationId, id], onDelete: Cascade)
+
+  @@unique([organizationId, id])
+  @@unique([transcriptId, version])
+  @@map("transcript_revisions")
 }

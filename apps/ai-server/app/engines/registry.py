@@ -20,6 +20,7 @@ from app.engines.gait_analysis import GaitAnalysisEngine
 from app.engines.pipeline_check import PipelineCheckEngine
 from app.engines.pose_estimation import PoseEstimationEngine
 from app.engines.posture_analysis import PostureAnalysisEngine
+from app.engines.speech_transcription import SpeechTranscriptionEngine
 
 logger = logging.getLogger("app.engines")
 
@@ -91,4 +92,6 @@ def build_registry(settings: Settings) -> EngineRegistry:
     # STEP 11 운동 종류 분류(학습 모델). 모델이 지정·검증되지 않으면 available=false(사유 코드)
     registry.register_factory("EXERCISE_CLASSIFICATION", lambda: ExerciseClassificationEngine(settings))
     registry.register_factory("GAIT_ANALYSIS", lambda: GaitAnalysisEngine(settings))
+    # STEP 14 상담 음성 전사(사전 학습 Whisper). 생성자는 모델을 로드하지 않는다(첫 실행 시 Lazy Load·체크섬 검증)
+    registry.register_factory("TRANSCRIPTION", lambda: SpeechTranscriptionEngine(settings))
     return registry

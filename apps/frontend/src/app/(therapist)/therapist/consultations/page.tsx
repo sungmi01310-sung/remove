@@ -1,5 +1,5 @@
 import { ModeSwitch } from "@/components/layout/shell-mode";
-import { PendingFeature } from "@/features/rehab/pending-feature";
+import { ConsultationPatientPicker } from "@/features/consultations/routes";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PageHeader } from "@/components/layout/page-header";
@@ -43,5 +43,5 @@ async function DemoConsultationsPage() {
 
 /** 시연 모드: STEP 04 가상 화면 · 실제 인증 모드: 개발 예정 안내(가상 결과 미표시) */
 export default function ConsultationsPage() {
-  return <ModeSwitch demo={<DemoConsultationsPage />} auth={<><PageHeader title="상담 관리" /><PendingFeature title="상담 관리" step="STEP 14~15" description="상담 녹음·음성 인식(Whisper)·상담 기록은 아직 연결되지 않았습니다. 녹음을 수집하지 않습니다." /></>} />;
+  return <ModeSwitch demo={<DemoConsultationsPage />} auth={<><PageHeader title="상담 관리" description="담당 환자를 선택해 상담을 녹음하고 AI 전사 초안을 검토합니다(STEP 14). SOAP 치료 일지 자동 생성은 아직 연결되지 않았습니다(STEP 15)." /><ConsultationPatientPicker /></>} />;
 }

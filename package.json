@@ -45,7 +45,8 @@
     "db:drift": "yarn workspace @remove/backend db:drift",
     "db:seed": "yarn workspace @remove/backend db:seed",
     "db:studio": "yarn workspace @remove/backend db:studio",
-    "test:rehab": "yarn workspace @remove/backend test:rehab"
+    "test:rehab": "yarn workspace @remove/backend test:rehab",
+    "setup:stt-models": "node scripts/setup-stt-models.mjs"
   },
   "devDependencies": {
     "concurrently": "10.1.0"

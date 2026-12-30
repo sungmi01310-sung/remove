@@ -1,0 +1,6420 @@
+{
+ "dataset": "remove-stt-ko-eval-v1 (GENERATED_TEST_AUDIO, TTS Heami)",
+ "environment": {
+  "python": "3.11.18",
+  "platform": "Windows-10-10.0.26300-SP0",
+  "machine": "AMD64",
+  "processor": "AMD64 Family 25 Model 33 Stepping 2, AuthenticAMD",
+  "cpuCount": 12,
+  "cudaDevices": 1,
+  "note": "CPU int8 측정만 수행(GPU 측정 없음)"
+ },
+ "runs": [
+  {
+   "modelId": "whisper-tiny",
+   "config": "default",
+   "cpuThreads": 2,
+   "runtimeVersions": {
+    "fasterWhisper": "1.2.1",
+    "ctranslate2": "4.9.5"
+   },
+   "modelBytes": 78203619,
+   "peakRssMb": 294.1,
+   "accuracy": {
+    "bySplit": {
+     "dev": {
+      "cerStrict": {
+       "substitutions": 34,
+       "deletions": 5,
+       "insertions": 21,
+       "referenceLength": 250,
+       "microRate": 0.24,
+       "macroRate": 0.2504
+      },
+      "cerNormalized": {
+       "substitutions": 14,
+       "deletions": 23,
+       "insertions": 2,
+       "referenceLength": 239,
+       "microRate": 0.1632,
+       "macroRate": 0.1625
+      },
+      "cerWhitespaceInsensitive": {
+       "substitutions": 14,
+       "deletions": 15,
+       "insertions": 0,
+       "referenceLength": 185,
+       "microRate": 0.1568,
+       "macroRate": 0.1598
+      },
+      "cerNumeralNormalized": {
+       "substitutions": 12,
+       "deletions": 15,
+       "insertions": 0,
+       "referenceLength": 185,
+       "microRate": 0.1459,
+       "macroRate": 0.1477
+      },
+      "wer": {
+       "substitutions": 12,
+       "deletions": 8,
+       "insertions": 2,
+       "referenceLength": 65,
+       "microRate": 0.3385,
+       "macroRate": 0.3545
+      },
+      "samples": 11
+     },
+     "test": {
+      "cerStrict": {
+       "substitutions": 99,
+       "deletions": 14,
+       "insertions": 260,
+       "referenceLength": 623,
+       "microRate": 0.5987,
+       "macroRate": 0.6228
+      },
+      "cerNormalized": {
+       "substitutions": 66,
+       "deletions": 42,
+       "insertions": 7,
+       "referenceLength": 595,
+       "microRate": 0.1933,
+       "macroRate": 0.2104
+      },
+      "cerWhitespaceInsensitive": {
+       "substitutions": 63,
+       "deletions": 30,
+       "insertions": 3,
+       "referenceLength": 463,
+       "microRate": 0.2073,
+       "macroRate": 0.2188
+      },
+      "cerNumeralNormalized": {
+       "substitutions": 55,
+       "deletions": 30,
+       "insertions": 1,
+       "referenceLength": 464,
+       "microRate": 0.1853,
+       "macroRate": 0.1972
+      },
+      "wer": {
+       "substitutions": 43,
+       "deletions": 13,
+       "insertions": 5,
+       "referenceLength": 160,
+       "microRate": 0.3812,
+       "macroRate": 0.3899
+      },
+      "samples": 28
+     }
+    },
+    "testByCategory": {
+     "A_CLEAN": {
+      "cerStrict": {
+       "substitutions": 6,
+       "deletions": 0,
+       "insertions": 5,
+       "referenceLength": 92,
+       "microRate": 0.1196,
+       "macroRate": 0.1134
+      },
+      "cerNormalized": {
+       "substitutions": 6,
+       "deletions": 0,
+       "insertions": 1,
+       "referenceLength": 88,
+       "microRate": 0.0795,
+       "macroRate": 0.0749
+      },
+      "cerWhitespaceInsensitive": {
+       "substitutions": 6,
+       "deletions": 0,
+       "insertions": 0,
+       "referenceLength": 69,
+       "microRate": 0.087,
+       "macroRate": 0.0805
+      },
+      "cerNumeralNormalized": {
+       "substitutions": 6,
+       "deletions": 0,
+       "insertions": 0,
+       "referenceLength": 69,
+       "microRate": 0.087,
+       "macroRate": 0.0805
+      },
+      "wer": {
+       "substitutions": 4,
+       "deletions": 0,
+       "insertions": 1,
+       "referenceLength": 23,
+       "microRate": 0.2174,
+       "macroRate": 0.219
+      },
+      "samples": 4
+     },
+     "B_NOISE": {
+      "cerStrict": {
+       "substitutions": 49,
+       "deletions": 6,
+       "insertions": 68,
+       "referenceLength": 112,
+       "microRate": 1.0982,
+       "macroRate": 1.2661
+      },
+      "cerNormalized": {
+       "substitutions": 31,
+       "deletions": 23,
+       "insertions": 48,
+       "referenceLength": 106,
+       "microRate": 0.9623,
+       "macroRate": 1.1783
+      },
+      "cerWhitespaceInsensitive": {
+       "substitutions": 29,
+       "deletions": 20,
+       "insertions": 29,
+       "referenceLength": 85,
+       "microRate": 0.9176,
+       "macroRate": 1.0745
+      },
+      "cerNumeralNormalized": {
+       "substitutions": 27,
+       "deletions": 19,
+       "insertions": 28,
+       "referenceLength": 85,
+       "microRate": 0.8706,
+       "macroRate": 1.0232
+      },
+      "wer": {
+       "substitutions": 17,
+       "deletions": 4,
+       "insertions": 20,
+       "referenceLength": 27,
+       "microRate": 1.5185,
+       "macroRate": 1.8556
+      },
+      "samples": 6
+     },
+     "C_SHORT": {
+      "cerStrict": {
+       "substitutions": 2,
+       "deletions": 1,
+       "insertions": 0,
+       "referenceLength": 16,
+       "microRate": 0.1875,
+       "macroRate": 0.1875
+      },
+      "cerNormalized": {
+       "substitutions": 2,
+       "deletions": 1,
+       "insertions": 0,
+       "referenceLength": 12,
+       "microRate": 0.25,
+       "macroRate": 0.25
+      },
+      "cerWhitespaceInsensitive": {
+       "substitutions": 2,
+       "deletions": 1,
+       "insertions": 0,
+       "referenceLength": 12,
+       "microRate": 0.25,
+       "macroRate": 0.25
+      },
+      "cerNumeralNormalized": {
+       "substitutions": 2,
+       "deletions": 1,
+       "insertions": 0,
+       "referenceLength": 12,
+       "microRate": 0.25,
+       "macroRate": 0.25
+      },
+      "wer": {
+       "substitutions": 1,
+       "deletions": 0,
+       "insertions": 0,
+       "referenceLength": 4,
+       "microRate": 0.25,
+       "macroRate": 0.25
+      },
+      "samples": 4
+     },
+     "D_LONG": {
+      "cerStrict": {
+       "substitutions": 11,
+       "deletions": 2,
+       "insertions": 7,
+       "referenceLength": 159,
+       "microRate": 0.1258,
+       "macroRate": 0.13
+      },
+      "cerNormalized": {
+       "substitutions": 10,
+       "deletions": 3,
+       "insertions": 1,
+       "referenceLength": 157,
+       "microRate": 0.0892,
+       "macroRate": 0.0888
+      },
+      "cerWhitespaceInsensitive": {
+       "substitutions": 10,
+       "deletions": 1,
+       "insertions": 0,
+       "referenceLength": 115,
+       "microRate": 0.0957,
+       "macroRate": 0.0979
+      },
+      "cerNumeralNormalized": {
+       "substitutions": 8,
+       "deletions": 1,
+       "insertions": 0,
+       "referenceLength": 115,
+       "microRate": 0.0783,
+       "macroRate": 0.0823
+      },
+      "wer": {
+       "substitutions": 9,
+       "deletions": 1,
+       "insertions": 0,
+       "referenceLength": 44,
+       "microRate": 0.2273,
+       "macroRate": 0.2208
+      },
+      "samples": 2
+     },
+     "E_MIXED": {
+      "cerStrict": {
+       "substitutions": 23,
+       "deletions": 8,
+       "insertions": 3,
+       "referenceLength": 69,
+       "microRate": 0.4928,
+       "macroRate": 0.4923
+      },
+      "cerNormalized": {
+       "substitutions": 16,
+       "deletions": 13,
+       "insertions": 1,
+       "referenceLength": 66,
+       "microRate": 0.4545,
+       "macroRate": 0.4437
+      },
+      "cerWhitespaceInsensitive": {
+       "substitutions": 16,
+       "deletions": 13,
+       "insertions": 0,
+       "referenceLength": 56,
+       "microRate": 0.5179,
+       "macroRate": 0.4994
+      },
+      "cerNumeralNormalized": {
+       "substitutions": 16,
+       "deletions": 13,
+       "insertions": 0,
+       "referenceLength": 56,
+       "microRate": 0.5179,
+       "macroRate": 0.4994
+      },
+      "wer": {
+       "substitutions": 7,
+       "deletions": 0,
+       "insertions": 1,
+       "referenceLength": 13,
+       "microRate": 0.6154,
+       "macroRate": 0.6167
+      },
+      "samples": 3
+     },
+     "F_TERMS": {
+      "cerStrict": {
+       "substitutions": 12,
+       "deletions": 1,
+       "insertions": 7,
+       "referenceLength": 105,
+       "microRate": 0.1905,
+       "macroRate": 0.192
+      },
+      "cerNormalized": {
+       "substitutions": 12,
+       "deletions": 1,
+       "insertions": 3,
+       "referenceLength": 100,
+       "microRate": 0.16,
+       "macroRate": 0.1617
+      },
+      "cerWhitespaceInsensitive": {
+       "substitutions": 12,
+       "deletions": 0,
+       "insertions": 1,
+       "referenceLength": 80,
+       "microRate": 0.1625,
+       "macroRate": 0.1625
+      },
+      "cerNumeralNormalized": {
+       "substitutions": 12,
+       "deletions": 0,
+       "insertions": 1,
+       "referenceLength": 80,
+       "microRate": 0.1625,
+       "macroRate": 0.1625
+      },
+      "wer": {
+       "substitutions": 9,
+       "deletions": 1,
+       "insertions": 2,
+       "referenceLength": 25,
+       "microRate": 0.48,
+       "macroRate": 0.5
+      },
+      "samples": 5
+     },
+     "G_LATERALITY": {
+      "cerStrict": {
+       "substitutions": 18,
+       "deletions": 0,
+       "insertions": 10,
+       "referenceLength": 52,
+       "microRate": 0.5385,
+       "macroRate": 0.4222
+      },
+      "cerNormalized": {
+       "substitutions": 5,
+       "deletions": 12,
+       "insertions": 1,
+       "referenceLength": 49,
+       "microRate": 0.3673,
+       "macroRate": 0.2981
+      },
+      "cerWhitespaceInsensitive": {
+       "substitutions": 5,
+       "deletions": 9,
+       "insertions": 0,
+       "referenceLength": 40,
+       "microRate": 0.35,
+       "macroRate": 0.287
+      },
+      "cerNumeralNormalized": {
+       "substitutions": 5,
+       "deletions": 9,
+       "insertions": 0,
+       "referenceLength": 40,
+       "microRate": 0.35,
+       "macroRate": 0.287
+      },
+      "wer": {
+       "substitutions": 2,
+       "deletions": 3,
+       "insertions": 1,
+       "referenceLength": 12,
+       "microRate": 0.5,
+       "macroRate": 0.4444
+      },
+      "samples": 3
+     },
+     "H_NUMBERS": {
+      "cerStrict": {
+       "substitutions": 25,
+       "deletions": 2,
+       "insertions": 228,
+       "referenceLength": 83,
+       "microRate": 3.0723,
+       "macroRate": 3.038
+      },
+      "cerNormalized": {
+       "substitutions": 13,
+       "deletions": 12,
+       "insertions": 0,
+       "referenceLength": 79,
+       "microRate": 0.3165,
+       "macroRate": 0.3137
+      },
+      "cerWhitespaceInsensitive": {
+       "substitutions": 10,
+       "deletions": 6,
+       "insertions": 2,
+       "referenceLength": 56,
+       "microRate": 0.3214,
+       "macroRate": 0.3206
+      },
+      "cerNumeralNormalized": {
+       "substitutions": 4,
+       "deletions": 6,
+       "insertions": 0,
+       "referenceLength": 57,
+       "microRate": 0.1754,
+       "macroRate": 0.1774
+      },
+      "wer": {
+       "substitutions": 10,
+       "deletions": 8,
+       "insertions": 0,
+       "referenceLength": 27,
+       "microRate": 0.6667,
+       "macroRate": 0.6667
+      },
+      "samples": 4
+     },
+     "I_NEGATION": {
+      "cerStrict": {
+       "substitutions": 2,
+       "deletions": 0,
+       "insertions": 0,
+       "referenceLength": 47,
+       "microRate": 0.0426,
+       "macroRate": 0.0392
+      },
+      "cerNormalized": {
+       "substitutions": 2,
+       "deletions": 0,
+       "insertions": 0,
+       "referenceLength": 44,
+       "microRate": 0.0455,
+       "macroRate": 0.0417
+      },
+      "cerWhitespaceInsensitive": {
+       "substitutions": 2,
+       "deletions": 0,
+       "insertions": 0,
+       "referenceLength": 35,
+       "microRate": 0.0571,
+       "macroRate": 0.0513
+      },
+      "cerNumeralNormalized": {
+       "substitutions": 2,
+       "deletions": 0,
+       "insertions": 0,
+       "referenceLength": 35,
+       "microRate": 0.0571,
+       "macroRate": 0.0513
+      },
+      "wer": {
+       "substitutions": 1,
+       "deletions": 0,
+       "insertions": 0,
+       "referenceLength": 12,
+       "microRate": 0.0833,
+       "macroRate": 0.0833
+      },
+      "samples": 3
+     },
+     "J_SILENCE": {
+      "cerStrict": {
+       "substitutions": 1,
+       "deletions": 0,
+       "insertions": 4,
+       "referenceLength": 74,
+       "microRate": 0.0676,
+       "macroRate": 0.0718
+      },
+      "cerNormalized": {
+       "substitutions": 1,
+       "deletions": 0,
+       "insertions": 1,
+       "referenceLength": 70,
+       "microRate": 0.0286,
+       "macroRate": 0.0254
+      },
+      "cerWhitespaceInsensitive": {
+       "substitutions": 1,
+       "deletions": 0,
+       "insertions": 0,
+       "referenceLength": 56,
+       "microRate": 0.0179,
+       "macroRate": 0.0208
+      },
+      "cerNumeralNormalized": {
+       "substitutions": 1,
+       "deletions": 0,
+       "insertions": 0,
+       "referenceLength": 56,
+       "microRate": 0.0179,
+       "macroRate": 0.0208
+      },
+      "wer": {
+       "substitutions": 2,
+       "deletions": 0,
+       "insertions": 1,
+       "referenceLength": 17,
+       "microRate": 0.1765,
+       "macroRate": 0.1407
+      },
+      "samples": 3
+     },
+     "K_DROPOUT": {
+      "cerStrict": {
+       "substitutions": 6,
+       "deletions": 10,
+       "insertions": 8,
+       "referenceLength": 88,
+       "microRate": 0.2727,
+       "macroRate": 0.2727
+      },
+      "cerNormalized": {
+       "substitutions": 3,
+       "deletions": 12,
+       "insertions": 2,
+       "referenceLength": 87,
+       "microRate": 0.1954,
+       "macroRate": 0.1954
+      },
+      "cerWhitespaceInsensitive": {
+       "substitutions": 3,
+       "deletions": 7,
+       "insertions": 0,
+       "referenceLength": 64,
+       "microRate": 0.1562,
+       "macroRate": 0.1562
+      },
+      "cerNumeralNormalized": {
+       "substitutions": 4,
+       "deletions": 7,
+       "insertions": 0,
+       "referenceLength": 64,
+       "microRate": 0.1719,
+       "macroRate": 0.1719
+      },
+      "wer": {
+       "substitutions": 6,
+       "deletions": 3,
+       "insertions": 0,
+       "referenceLength": 24,
+       "microRate": 0.375,
+       "macroRate": 0.375
+      },
+      "samples": 1
+     },
+     "L_OVERLAP": {
+      "cerStrict": {
+       "substitutions": 4,
+       "deletions": 0,
+       "insertions": 8,
+       "referenceLength": 13,
+       "microRate": 0.9231,
+       "macroRate": 0.9231
+      },
+      "cerNormalized": {
+       "substitutions": 4,
+       "deletions": 0,
+       "insertions": 7,
+       "referenceLength": 12,
+       "microRate": 0.9167,
+       "macroRate": 0.9167
+      },
+      "cerWhitespaceInsensitive": {
+       "substitutions": 4,
+       "deletions": 0,
+       "insertions": 4,
+       "referenceLength": 10,
+       "microRate": 0.8,
+       "macroRate": 0.8
+      },
+      "cerNumeralNormalized": {
+       "substitutions": 4,
+       "deletions": 0,
+       "insertions": 4,
+       "referenceLength": 10,
+       "microRate": 0.8,
+       "macroRate": 0.8
+      },
+      "wer": {
+       "substitutions": 2,
+       "deletions": 0,
+       "insertions": 3,
+       "referenceLength": 3,
+       "microRate": 1.6667,
+       "macroRate": 1.6667
+      },
+      "samples": 1
+     }
+    }
+   },
+   "criticalTest": {
+    "lateralityExpected": 12,
+    "lateralityErrors": 2,
+    "negationExpected": 10,
+    "negationErrors": 3,
+    "numbersExpected": 13,
+    "numberErrors": 4,
+    "termsExpected": 36,
+    "termsFound": 21
+   },
+   "criticalErrorExamples": [
+    {
+     "sampleId": "c02",
+     "reference": "아니요.",
+     "hypothesis": "안녕.",
+     "lateralityErrors": 0,
+     "negationErrors": 1,
+     "numberErrors": 0
+    },
+    {
+     "sampleId": "d01",
+     "reference": "처음 이 주 동안은 통증이 심해서 운동을 거의 하지 못했지만 지난주부터는 매일 십오 분 정도 걷기 운동을 하고 있고 저녁에는 스트레칭도 조금씩 하고 있습니다.",
+     "hypothesis": "처음 기주 동안은 통증이 심해서 운동을 거의 하지 못했지만 지난 주부터는 매일 15분 정도 걷기 운동을 하고 있고 전역에는 스트레칭도 조금씩 하고 있습니다.",
+     "lateralityErrors": 0,
+     "negationErrors": 0,
+     "numberErrors": 1
+    },
+    {
+     "sampleId": "g02",
+     "reference": "오른쪽 손목은 괜찮고 왼쪽 손목이 아픕니다.",
+     "hypothesis": "오른쪽 손목은, 이렇게,,,,,,,,,,,,,,,,,,,,.",
+     "lateralityErrors": 1,
+     "negationErrors": 0,
+     "numberErrors": 0
+    },
+    {
+     "sampleId": "g03",
+     "reference": "오른쪽 발목을 접질렸습니다.",
+     "hypothesis": "오른쪽 발목을 적지 않습니다.",
+     "lateralityErrors": 0,
+     "negationErrors": 1,
+     "numberErrors": 0
+    },
+    {
+     "sampleId": "h03",
+     "reference": "하루에 세 번씩 이십 분 동안 했습니다.",
+     "hypothesis": "하루에 3번씩 20분 동안 했습니다.",
+     "lateralityErrors": 0,
+     "negationErrors": 1,
+     "numberErrors": 0
+    },
+    {
+     "sampleId": "h04",
+     "reference": "다음 주 수요일 오후 두 시에 오세요.",
+     "hypothesis": "다음, 주, 수,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,, 유일로, 우,,,,,,,,,,,,,,.",
+     "lateralityErrors": 0,
+     "negationErrors": 0,
+     "numberErrors": 1
+    },
+    {
+     "sampleId": "g01_noise10db",
+     "reference": "왼쪽 무릎이 불편합니다.",
+     "hypothesis": "포토피료로nanivari 선치, 3,4,4,4,4,3,4,5,5,5,5,5,6,7,4,10,6 vol Hm.",
+     "lateralityErrors": 1,
+     "negationErrors": 0,
+     "numberErrors": 0
+    },
+    {
+     "sampleId": "k_dropout_d01",
+     "reference": "처음 이 주 동안은 통증이 심해서 운동을 거의 하지 못했지만 지난주부터는 매일 십오 분 정도 걷기 운동을 하고 있고 저녁에는 스트레칭도 조금씩 하고 있습니다.",
+     "hypothesis": "처음, 이 주동하는 통증, 이 심해서 운동을 거의 하지 못했지만, 지난 주부터는, 껍기, 운동을 하고 있고, 저녁에는, 스트레칭도, 조금씩 하고 있습니다.",
+     "lateralityErrors": 0,
+     "negationErrors": 0,
+     "numberErrors": 2
+    }
+   ],
+   "domainTermInsertions": [],
+   "silence": {
+    "items": 2,
+    "falseTranscriptions": 0,
+    "insertedCharacters": 0,
+    "noSpeechDetected": 2,
+    "hypotheses": {
+     "j_pure_silence_10s": "",
+     "j_low_noise_only_10s": ""
+    }
+   },
+   "timestamps": {
+    "onsetReference": "에너지 기반 기준(깨끗한 TTS에서 -40 dBFS 첫 프레임) — 사람이 표시한 정답 아님",
+    "onsetSamples": 4,
+    "onsetMaeMs": 181.2,
+    "onsetErrorsMs": [
+     370,
+     110,
+     130,
+     115
+    ],
+    "outOfRangeSegments": 0,
+    "orderingErrors": 0
+   },
+   "performance": {
+    "modelLoadMs": 193.5,
+    "items": 52,
+    "totalAudioS": 224.5,
+    "totalProcessingS": 61.5,
+    "overallRtf": 0.274,
+    "rtfP50": 0.1287,
+    "rtfP95": 2.0071,
+    "inferenceMsP50": 454.6,
+    "inferenceMsP95": 6150.0
+   },
+   "wallClockS": 62.3
+  },
+  {
+   "modelId": "whisper-tiny",
+   "config": "novad",
+   "cpuThreads": 2,
+   "runtimeVersions": {
+    "fasterWhisper": "1.2.1",
+    "ctranslate2": "4.9.5"
+   },
+   "modelBytes": 78203619,
+   "peakRssMb": 295.3,
+   "accuracy": {
+    "bySplit": {
+     "dev": {
+      "cerStrict": {
+       "substitutions": 34,
+       "deletions": 5,
+       "insertions": 21,
+       "referenceLength": 250,
+       "microRate": 0.24,
+       "macroRate": 0.2504
+      },
+      "cerNormalized": {
+       "substitutions": 14,
+       "deletions": 23,
+       "insertions": 2,
+       "referenceLength": 239,
+       "microRate": 0.1632,
+       "macroRate": 0.1625
+      },
+      "cerWhitespaceInsensitive": {
+       "substitutions": 14,
+       "deletions": 15,
+       "insertions": 0,
+       "referenceLength": 185,
+       "microRate": 0.1568,
+       "macroRate": 0.1598
+      },
+      "cerNumeralNormalized": {
+       "substitutions": 12,
+       "deletions": 15,
+       "insertions": 0,
+       "referenceLength": 185,
+       "microRate": 0.1459,
+       "macroRate": 0.1477
+      },
+      "wer": {
+       "substitutions": 12,
+       "deletions": 8,
+       "insertions": 2,
+       "referenceLength": 65,
+       "microRate": 0.3385,
+       "macroRate": 0.3545
+      },
+      "samples": 11
+     },
+     "test": {
+      "cerStrict": {
+       "substitutions": 99,
+       "deletions": 14,
+       "insertions": 260,
+       "referenceLength": 623,
+       "microRate": 0.5987,
+       "macroRate": 0.6228
+      },
+      "cerNormalized": {
+       "substitutions": 66,
+       "deletions": 42,
+       "insertions": 7,
+       "referenceLength": 595,
+       "microRate": 0.1933,
+       "macroRate": 0.2104
+      },
+      "cerWhitespaceInsensitive": {
+       "substitutions": 63,
+       "deletions": 30,
+       "insertions": 3,
+       "referenceLength": 463,
+       "microRate": 0.2073,
+       "macroRate": 0.2188
+      },
+      "cerNumeralNormalized": {
+       "substitutions": 55,
+       "deletions": 30,
+       "insertions": 1,
+       "referenceLength": 464,
+       "microRate": 0.1853,
+       "macroRate": 0.1972
+      },
+      "wer": {
+       "substitutions": 43,
+       "deletions": 13,
+       "insertions": 5,
+       "referenceLength": 160,
+       "microRate": 0.3812,
+       "macroRate": 0.3899
+      },
+      "samples": 28
+     }
+    },
+    "testByCategory": {
+     "A_CLEAN": {
+      "cerStrict": {
+       "substitutions": 6,
+       "deletions": 0,
+       "insertions": 5,
+       "referenceLength": 92,
+       "microRate": 0.1196,
+       "macroRate": 0.1134
+      },
+      "cerNormalized": {
+       "substitutions": 6,
+       "deletions": 0,
+       "insertions": 1,
+       "referenceLength": 88,
+       "microRate": 0.0795,
+       "macroRate": 0.0749
+      },
+      "cerWhitespaceInsensitive": {
+       "substitutions": 6,
+       "deletions": 0,
+       "insertions": 0,
+       "referenceLength": 69,
+       "microRate": 0.087,
+       "macroRate": 0.0805
+      },
+      "cerNumeralNormalized": {
+       "substitutions": 6,
+       "deletions": 0,
+       "insertions": 0,
+       "referenceLength": 69,
+       "microRate": 0.087,
+       "macroRate": 0.0805
+      },
+      "wer": {
+       "substitutions": 4,
+       "deletions": 0,
+       "insertions": 1,
+       "referenceLength": 23,
+       "microRate": 0.2174,
+       "macroRate": 0.219
+      },
+      "samples": 4
+     },
+     "B_NOISE": {
+      "cerStrict": {
+       "substitutions": 49,
+       "deletions": 6,
+       "insertions": 68,
+       "referenceLength": 112,
+       "microRate": 1.0982,
+       "macroRate": 1.2661
+      },
+      "cerNormalized": {
+       "substitutions": 31,
+       "deletions": 23,
+       "insertions": 48,
+       "referenceLength": 106,
+       "microRate": 0.9623,
+       "macroRate": 1.1783
+      },
+      "cerWhitespaceInsensitive": {
+       "substitutions": 29,
+       "deletions": 20,
+       "insertions": 29,
+       "referenceLength": 85,
+       "microRate": 0.9176,
+       "macroRate": 1.0745
+      },
+      "cerNumeralNormalized": {
+       "substitutions": 27,
+       "deletions": 19,
+       "insertions": 28,
+       "referenceLength": 85,
+       "microRate": 0.8706,
+       "macroRate": 1.0232
+      },
+      "wer": {
+       "substitutions": 17,
+       "deletions": 4,
+       "insertions": 20,
+       "referenceLength": 27,
+       "microRate": 1.5185,
+       "macroRate": 1.8556
+      },
+      "samples": 6
+     },
+     "C_SHORT": {
+      "cerStrict": {
+       "substitutions": 2,
+       "deletions": 1,
+       "insertions": 0,
+       "referenceLength": 16,
+       "microRate": 0.1875,
+       "macroRate": 0.1875
+      },
+      "cerNormalized": {
+       "substitutions": 2,
+       "deletions": 1,
+       "insertions": 0,
+       "referenceLength": 12,
+       "microRate": 0.25,
+       "macroRate": 0.25
+      },
+      "cerWhitespaceInsensitive": {
+       "substitutions": 2,
+       "deletions": 1,
+       "insertions": 0,
+       "referenceLength": 12,
+       "microRate": 0.25,
+       "macroRate": 0.25
+      },
+      "cerNumeralNormalized": {
+       "substitutions": 2,
+       "deletions": 1,
+       "insertions": 0,
+       "referenceLength": 12,
+       "microRate": 0.25,
+       "macroRate": 0.25
+      },
+      "wer": {
+       "substitutions": 1,
+       "deletions": 0,
+       "insertions": 0,
+       "referenceLength": 4,
+       "microRate": 0.25,
+       "macroRate": 0.25
+      },
+      "samples": 4
+     },
+     "D_LONG": {
+      "cerStrict": {
+       "substitutions": 11,
+       "deletions": 2,
+       "insertions": 7,
+       "referenceLength": 159,
+       "microRate": 0.1258,
+       "macroRate": 0.13
+      },
+      "cerNormalized": {
+       "substitutions": 10,
+       "deletions": 3,
+       "insertions": 1,
+       "referenceLength": 157,
+       "microRate": 0.0892,
+       "macroRate": 0.0888
+      },
+      "cerWhitespaceInsensitive": {
+       "substitutions": 10,
+       "deletions": 1,
+       "insertions": 0,
+       "referenceLength": 115,
+       "microRate": 0.0957,
+       "macroRate": 0.0979
+      },
+      "cerNumeralNormalized": {
+       "substitutions": 8,
+       "deletions": 1,
+       "insertions": 0,
+       "referenceLength": 115,
+       "microRate": 0.0783,
+       "macroRate": 0.0823
+      },
+      "wer": {
+       "substitutions": 9,
+       "deletions": 1,
+       "insertions": 0,
+       "referenceLength": 44,
+       "microRate": 0.2273,
+       "macroRate": 0.2208
+      },
+      "samples": 2
+     },
+     "E_MIXED": {
+      "cerStrict": {
+       "substitutions": 23,
+       "deletions": 8,
+       "insertions": 3,
+       "referenceLength": 69,
+       "microRate": 0.4928,
+       "macroRate": 0.4923
+      },
+      "cerNormalized": {
+       "substitutions": 16,
+       "deletions": 13,
+       "insertions": 1,
+       "referenceLength": 66,
+       "microRate": 0.4545,
+       "macroRate": 0.4437
+      },
+      "cerWhitespaceInsensitive": {
+       "substitutions": 16,
+       "deletions": 13,
+       "insertions": 0,
+       "referenceLength": 56,
+       "microRate": 0.5179,
+       "macroRate": 0.4994
+      },
+      "cerNumeralNormalized": {
+       "substitutions": 16,
+       "deletions": 13,
+       "insertions": 0,
+       "referenceLength": 56,
+       "microRate": 0.5179,
+       "macroRate": 0.4994
+      },
+      "wer": {
+       "substitutions": 7,
+       "deletions": 0,
+       "insertions": 1,
+       "referenceLength": 13,
+       "microRate": 0.6154,
+       "macroRate": 0.6167
+      },
+      "samples": 3
+     },
+     "F_TERMS": {
+      "cerStrict": {
+       "substitutions": 12,
+       "deletions": 1,
+       "insertions": 7,
+       "referenceLength": 105,
+       "microRate": 0.1905,
+       "macroRate": 0.192
+      },
+      "cerNormalized": {
+       "substitutions": 12,
+       "deletions": 1,
+       "insertions": 3,
+       "referenceLength": 100,
+       "microRate": 0.16,
+       "macroRate": 0.1617
+      },
+      "cerWhitespaceInsensitive": {
+       "substitutions": 12,
+       "deletions": 0,
+       "insertions": 1,
+       "referenceLength": 80,
+       "microRate": 0.1625,
+       "macroRate": 0.1625
+      },
+      "cerNumeralNormalized": {
+       "substitutions": 12,
+       "deletions": 0,
+       "insertions": 1,
+       "referenceLength": 80,
+       "microRate": 0.1625,
+       "macroRate": 0.1625
+      },
+      "wer": {
+       "substitutions": 9,
+       "deletions": 1,
+       "insertions": 2,
+       "referenceLength": 25,
+       "microRate": 0.48,
+       "macroRate": 0.5
+      },
+      "samples": 5
+     },
+     "G_LATERALITY": {
+      "cerStrict": {
+       "substitutions": 18,
+       "deletions": 0,
+       "insertions": 10,
+       "referenceLength": 52,
+       "microRate": 0.5385,
+       "macroRate": 0.4222
+      },
+      "cerNormalized": {
+       "substitutions": 5,
+       "deletions": 12,
+       "insertions": 1,
+       "referenceLength": 49,
+       "microRate": 0.3673,
+       "macroRate": 0.2981
+      },
+      "cerWhitespaceInsensitive": {
+       "substitutions": 5,
+       "deletions": 9,
+       "insertions": 0,
+       "referenceLength": 40,
+       "microRate": 0.35,
+       "macroRate": 0.287
+      },
+      "cerNumeralNormalized": {
+       "substitutions": 5,
+       "deletions": 9,
+       "insertions": 0,
+       "referenceLength": 40,
+       "microRate": 0.35,
+       "macroRate": 0.287
+      },
+      "wer": {
+       "substitutions": 2,
+       "deletions": 3,
+       "insertions": 1,
+       "referenceLength": 12,
+       "microRate": 0.5,
+       "macroRate": 0.4444
+      },
+      "samples": 3
+     },
+     "H_NUMBERS": {
+      "cerStrict": {
+       "substitutions": 25,
+       "deletions": 2,
+       "insertions": 228,
+       "referenceLength": 83,
+       "microRate": 3.0723,
+       "macroRate": 3.038
+      },
+      "cerNormalized": {
+       "substitutions": 13,
+       "deletions": 12,
+       "insertions": 0,
+       "referenceLength": 79,
+       "microRate": 0.3165,
+       "macroRate": 0.3137
+      },
+      "cerWhitespaceInsensitive": {
+       "substitutions": 10,
+       "deletions": 6,
+       "insertions": 2,
+       "referenceLength": 56,
+       "microRate": 0.3214,
+       "macroRate": 0.3206
+      },
+      "cerNumeralNormalized": {
+       "substitutions": 4,
+       "deletions": 6,
+       "insertions": 0,
+       "referenceLength": 57,
+       "microRate": 0.1754,
+       "macroRate": 0.1774
+      },
+      "wer": {
+       "substitutions": 10,
+       "deletions": 8,
+       "insertions": 0,
+       "referenceLength": 27,
+       "microRate": 0.6667,
+       "macroRate": 0.6667
+      },
+      "samples": 4
+     },
+     "I_NEGATION": {
+      "cerStrict": {
+       "substitutions": 2,
+       "deletions": 0,
+       "insertions": 0,
+       "referenceLength": 47,
+       "microRate": 0.0426,
+       "macroRate": 0.0392
+      },
+      "cerNormalized": {
+       "substitutions": 2,
+       "deletions": 0,
+       "insertions": 0,
+       "referenceLength": 44,
+       "microRate": 0.0455,
+       "macroRate": 0.0417
+      },
+      "cerWhitespaceInsensitive": {
+       "substitutions": 2,
+       "deletions": 0,
+       "insertions": 0,
+       "referenceLength": 35,
+       "microRate": 0.0571,
+       "macroRate": 0.0513
+      },
+      "cerNumeralNormalized": {
+       "substitutions": 2,
+       "deletions": 0,
+       "insertions": 0,
+       "referenceLength": 35,
+       "microRate": 0.0571,
+       "macroRate": 0.0513
+      },
+      "wer": {
+       "substitutions": 1,
+       "deletions": 0,
+       "insertions": 0,
+       "referenceLength": 12,
+       "microRate": 0.0833,
+       "macroRate": 0.0833
+      },
+      "samples": 3
+     },
+     "J_SILENCE": {
+      "cerStrict": {
+       "substitutions": 0,
+       "deletions": 0,
+       "insertions": 1,
+       "referenceLength": 74,
+       "microRate": 0.0135,
+       "macroRate": 0.0083
+      },
+      "cerNormalized": {
+       "substitutions": 0,
+       "deletions": 0,
+       "insertions": 1,
+       "referenceLength": 70,
+       "microRate": 0.0143,
+       "macroRate": 0.0088
+      },
+      "cerWhitespaceInsensitive": {
+       "substitutions": 0,
+       "deletions": 0,
+       "insertions": 0,
+       "referenceLength": 56,
+       "microRate": 0.0,
+       "macroRate": 0.0
+      },
+      "cerNumeralNormalized": {
+       "substitutions": 0,
+       "deletions": 0,
+       "insertions": 0,
+       "referenceLength": 56,
+       "microRate": 0.0,
+       "macroRate": 0.0
+      },
+      "wer": {
+       "substitutions": 1,
+       "deletions": 0,
+       "insertions": 1,
+       "referenceLength": 17,
+       "microRate": 0.1176,
+       "macroRate": 0.0741
+      },
+      "samples": 3
+     },
+     "K_DROPOUT": {
+      "cerStrict": {
+       "substitutions": 4,
+       "deletions": 9,
+       "insertions": 1,
+       "referenceLength": 88,
+       "microRate": 0.1591,
+       "macroRate": 0.1591
+      },
+      "cerNormalized": {
+       "substitutions": 1,
+       "deletions": 12,
+       "insertions": 1,
+       "referenceLength": 87,
+       "microRate": 0.1609,
+       "macroRate": 0.1609
+      },
+      "cerWhitespaceInsensitive": {
+       "substitutions": 1,
+       "deletions": 7,
+       "insertions": 0,
+       "referenceLength": 64,
+       "microRate": 0.125,
+       "macroRate": 0.125
+      },
+      "cerNumeralNormalized": {
+       "substitutions": 1,
+       "deletions": 7,
+       "insertions": 0,
+       "referenceLength": 64,
+       "microRate": 0.125,
+       "macroRate": 0.125
+      },
+      "wer": {
+       "substitutions": 3,
+       "deletions": 4,
+       "insertions": 0,
+       "referenceLength": 24,
+       "microRate": 0.2917,
+       "macroRate": 0.2917
+      },
+      "samples": 1
+     },
+     "L_OVERLAP": {
+      "cerStrict": {
+       "substitutions": 4,
+       "deletions": 0,
+       "insertions": 8,
+       "referenceLength": 13,
+       "microRate": 0.9231,
+       "macroRate": 0.9231
+      },
+      "cerNormalized": {
+       "substitutions": 4,
+       "deletions": 0,
+       "insertions": 7,
+       "referenceLength": 12,
+       "microRate": 0.9167,
+       "macroRate": 0.9167
+      },
+      "cerWhitespaceInsensitive": {
+       "substitutions": 4,
+       "deletions": 0,
+       "insertions": 4,
+       "referenceLength": 10,
+       "microRate": 0.8,
+       "macroRate": 0.8
+      },
+      "cerNumeralNormalized": {
+       "substitutions": 4,
+       "deletions": 0,
+       "insertions": 4,
+       "referenceLength": 10,
+       "microRate": 0.8,
+       "macroRate": 0.8
+      },
+      "wer": {
+       "substitutions": 2,
+       "deletions": 0,
+       "insertions": 3,
+       "referenceLength": 3,
+       "microRate": 1.6667,
+       "macroRate": 1.6667
+      },
+      "samples": 1
+     }
+    }
+   },
+   "criticalTest": {
+    "lateralityExpected": 12,
+    "lateralityErrors": 2,
+    "negationExpected": 10,
+    "negationErrors": 3,
+    "numbersExpected": 13,
+    "numberErrors": 4,
+    "termsExpected": 36,
+    "termsFound": 21
+   },
+   "criticalErrorExamples": [
+    {
+     "sampleId": "c02",
+     "reference": "아니요.",
+     "hypothesis": "안녕.",
+     "lateralityErrors": 0,
+     "negationErrors": 1,
+     "numberErrors": 0
+    },
+    {
+     "sampleId": "d01",
+     "reference": "처음 이 주 동안은 통증이 심해서 운동을 거의 하지 못했지만 지난주부터는 매일 십오 분 정도 걷기 운동을 하고 있고 저녁에는 스트레칭도 조금씩 하고 있습니다.",
+     "hypothesis": "처음 기주 동안은 통증이 심해서 운동을 거의 하지 못했지만 지난 주부터는 매일 15분 정도 걷기 운동을 하고 있고 전역에는 스트레칭도 조금씩 하고 있습니다.",
+     "lateralityErrors": 0,
+     "negationErrors": 0,
+     "numberErrors": 1
+    },
+    {
+     "sampleId": "g02",
+     "reference": "오른쪽 손목은 괜찮고 왼쪽 손목이 아픕니다.",
+     "hypothesis": "오른쪽 손목은, 이렇게,,,,,,,,,,,,,,,,,,,,.",
+     "lateralityErrors": 1,
+     "negationErrors": 0,
+     "numberErrors": 0
+    },
+    {
+     "sampleId": "g03",
+     "reference": "오른쪽 발목을 접질렸습니다.",
+     "hypothesis": "오른쪽 발목을 적지 않습니다.",
+     "lateralityErrors": 0,
+     "negationErrors": 1,
+     "numberErrors": 0
+    },
+    {
+     "sampleId": "h03",
+     "reference": "하루에 세 번씩 이십 분 동안 했습니다.",
+     "hypothesis": "하루에 3번씩 20분 동안 했습니다.",
+     "lateralityErrors": 0,
+     "negationErrors": 1,
+     "numberErrors": 0
+    },
+    {
+     "sampleId": "h04",
+     "reference": "다음 주 수요일 오후 두 시에 오세요.",
+     "hypothesis": "다음, 주, 수,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,, 유일로, 우,,,,,,,,,,,,,,.",
+     "lateralityErrors": 0,
+     "negationErrors": 0,
+     "numberErrors": 1
+    },
+    {
+     "sampleId": "g01_noise10db",
+     "reference": "왼쪽 무릎이 불편합니다.",
+     "hypothesis": "포토피료로nanivari 선치, 3,4,4,4,4,3,4,5,5,5,5,5,6,7,4,10,6 vol Hm.",
+     "lateralityErrors": 1,
+     "negationErrors": 0,
+     "numberErrors": 0
+    },
+    {
+     "sampleId": "k_dropout_d01",
+     "reference": "처음 이 주 동안은 통증이 심해서 운동을 거의 하지 못했지만 지난주부터는 매일 십오 분 정도 걷기 운동을 하고 있고 저녁에는 스트레칭도 조금씩 하고 있습니다.",
+     "hypothesis": "처음 기주 동안은 통증이 심해서 운동을 거의 하지 못했지만 지난 주부터는... 걷기 운동을 하고 있고 저녁에는 스트레칭도 조금씩 하고 있습니다.",
+     "lateralityErrors": 0,
+     "negationErrors": 0,
+     "numberErrors": 2
+    }
+   ],
+   "domainTermInsertions": [],
+   "silence": {
+    "items": 2,
+    "falseTranscriptions": 0,
+    "insertedCharacters": 0,
+    "noSpeechDetected": 2,
+    "hypotheses": {
+     "j_pure_silence_10s": "",
+     "j_low_noise_only_10s": ""
+    }
+   },
+   "timestamps": {
+    "onsetReference": "에너지 기반 기준(깨끗한 TTS에서 -40 dBFS 첫 프레임) — 사람이 표시한 정답 아님",
+    "onsetSamples": 4,
+    "onsetMaeMs": 278.8,
+    "onsetErrorsMs": [
+     770,
+     110,
+     130,
+     105
+    ],
+    "outOfRangeSegments": 0,
+    "orderingErrors": 0
+   },
+   "performance": {
+    "modelLoadMs": 250.6,
+    "items": 52,
+    "totalAudioS": 224.5,
+    "totalProcessingS": 79.48,
+    "overallRtf": 0.354,
+    "rtfP50": 0.1393,
+    "rtfP95": 2.0448,
+    "inferenceMsP50": 490.3,
+    "inferenceMsP95": 6893.0
+   },
+   "wallClockS": 80.3
+  },
+  {
+   "modelId": "whisper-tiny",
+   "config": "prompt",
+   "cpuThreads": 2,
+   "runtimeVersions": {
+    "fasterWhisper": "1.2.1",
+    "ctranslate2": "4.9.5"
+   },
+   "modelBytes": 78203619,
+   "peakRssMb": 300.4,
+   "accuracy": {
+    "bySplit": {
+     "dev": {
+      "cerStrict": {
+       "substitutions": 39,
+       "deletions": 3,
+       "insertions": 432,
+       "referenceLength": 250,
+       "microRate": 1.896,
+       "macroRate": 1.7807
+      },
+      "cerNormalized": {
+       "substitutions": 12,
+       "deletions": 27,
+       "insertions": 5,
+       "referenceLength": 239,
+       "microRate": 0.1841,
+       "macroRate": 0.1748
+      },
+      "cerWhitespaceInsensitive": {
+       "substitutions": 12,
+       "deletions": 17,
+       "insertions": 0,
+       "referenceLength": 185,
+       "microRate": 0.1568,
+       "macroRate": 0.1496
+      },
+      "cerNumeralNormalized": {
+       "substitutions": 10,
+       "deletions": 17,
+       "insertions": 0,
+       "referenceLength": 185,
+       "microRate": 0.1459,
+       "macroRate": 0.1375
+      },
+      "wer": {
+       "substitutions": 14,
+       "deletions": 9,
+       "insertions": 4,
+       "referenceLength": 65,
+       "microRate": 0.4154,
+       "macroRate": 0.4568
+      },
+      "samples": 11
+     },
+     "test": {
+      "cerStrict": {
+       "substitutions": 139,
+       "deletions": 7,
+       "insertions": 957,
+       "referenceLength": 623,
+       "microRate": 1.7705,
+       "macroRate": 1.5362
+      },
+      "cerNormalized": {
+       "substitutions": 94,
+       "deletions": 48,
+       "insertions": 22,
+       "referenceLength": 595,
+       "microRate": 0.2756,
+       "macroRate": 0.2672
+      },
+      "cerWhitespaceInsensitive": {
+       "substitutions": 91,
+       "deletions": 37,
+       "insertions": 7,
+       "referenceLength": 463,
+       "microRate": 0.2916,
+       "macroRate": 0.2656
+      },
+      "cerNumeralNormalized": {
+       "substitutions": 84,
+       "deletions": 37,
+       "insertions": 6,
+       "referenceLength": 464,
+       "microRate": 0.2737,
+       "macroRate": 0.2495
+      },
+      "wer": {
+       "substitutions": 60,
+       "deletions": 11,
+       "insertions": 15,
+       "referenceLength": 160,
+       "microRate": 0.5375,
+       "macroRate": 0.4971
+      },
+      "samples": 28
+     }
+    },
+    "testByCategory": {
+     "A_CLEAN": {
+      "cerStrict": {
+       "substitutions": 5,
+       "deletions": 0,
+       "insertions": 8,
+       "referenceLength": 92,
+       "microRate": 0.1413,
+       "macroRate": 0.1411
+      },
+      "cerNormalized": {
+       "substitutions": 5,
+       "deletions": 0,
+       "insertions": 1,
+       "referenceLength": 88,
+       "microRate": 0.0682,
+       "macroRate": 0.0665
+      },
+      "cerWhitespaceInsensitive": {
+       "substitutions": 5,
+       "deletions": 0,
+       "insertions": 0,
+       "referenceLength": 69,
+       "microRate": 0.0725,
+       "macroRate": 0.0698
+      },
+      "cerNumeralNormalized": {
+       "substitutions": 5,
+       "deletions": 0,
+       "insertions": 0,
+       "referenceLength": 69,
+       "microRate": 0.0725,
+       "macroRate": 0.0698
+      },
+      "wer": {
+       "substitutions": 5,
+       "deletions": 0,
+       "insertions": 1,
+       "referenceLength": 23,
+       "microRate": 0.2609,
+       "macroRate": 0.269
+      },
+      "samples": 4
+     },
+     "B_NOISE": {
+      "cerStrict": {
+       "substitutions": 53,
+       "deletions": 13,
+       "insertions": 715,
+       "referenceLength": 112,
+       "microRate": 6.9732,
+       "macroRate": 6.6704
+      },
+      "cerNormalized": {
+       "substitutions": 31,
+       "deletions": 31,
+       "insertions": 40,
+       "referenceLength": 106,
+       "microRate": 0.9623,
+       "macroRate": 1.0312
+      },
+      "cerWhitespaceInsensitive": {
+       "substitutions": 30,
+       "deletions": 24,
+       "insertions": 25,
+       "referenceLength": 85,
+       "microRate": 0.9294,
+       "macroRate": 0.9965
+      },
+      "cerNumeralNormalized": {
+       "substitutions": 31,
+       "deletions": 24,
+       "insertions": 25,
+       "referenceLength": 85,
+       "microRate": 0.9412,
+       "macroRate": 1.0093
+      },
+      "wer": {
+       "substitutions": 13,
+       "deletions": 8,
+       "insertions": 15,
+       "referenceLength": 27,
+       "microRate": 1.3333,
+       "macroRate": 1.4083
+      },
+      "samples": 6
+     },
+     "C_SHORT": {
+      "cerStrict": {
+       "substitutions": 4,
+       "deletions": 1,
+       "insertions": 3,
+       "referenceLength": 16,
+       "microRate": 0.5,
+       "macroRate": 0.4375
+      },
+      "cerNormalized": {
+       "substitutions": 4,
+       "deletions": 1,
+       "insertions": 2,
+       "referenceLength": 12,
+       "microRate": 0.5833,
+       "macroRate": 0.5
+      },
+      "cerWhitespaceInsensitive": {
+       "substitutions": 4,
+       "deletions": 1,
+       "insertions": 1,
+       "referenceLength": 12,
+       "microRate": 0.5,
+       "macroRate": 0.4375
+      },
+      "cerNumeralNormalized": {
+       "substitutions": 4,
+       "deletions": 1,
+       "insertions": 1,
+       "referenceLength": 12,
+       "microRate": 0.5,
+       "macroRate": 0.4375
+      },
+      "wer": {
+       "substitutions": 2,
+       "deletions": 0,
+       "insertions": 1,
+       "referenceLength": 4,
+       "microRate": 0.75,
+       "macroRate": 0.75
+      },
+      "samples": 4
+     },
+     "D_LONG": {
+      "cerStrict": {
+       "substitutions": 49,
+       "deletions": 0,
+       "insertions": 271,
+       "referenceLength": 159,
+       "microRate": 2.0126,
+       "macroRate": 2.2141
+      },
+      "cerNormalized": {
+       "substitutions": 43,
+       "deletions": 5,
+       "insertions": 13,
+       "referenceLength": 157,
+       "microRate": 0.3885,
+       "macroRate": 0.4204
+      },
+      "cerWhitespaceInsensitive": {
+       "substitutions": 43,
+       "deletions": 3,
+       "insertions": 5,
+       "referenceLength": 115,
+       "microRate": 0.4435,
+       "macroRate": 0.4861
+      },
+      "cerNumeralNormalized": {
+       "substitutions": 41,
+       "deletions": 3,
+       "insertions": 5,
+       "referenceLength": 115,
+       "microRate": 0.4261,
+       "macroRate": 0.4704
+      },
+      "wer": {
+       "substitutions": 26,
+       "deletions": 1,
+       "insertions": 7,
+       "referenceLength": 44,
+       "microRate": 0.7727,
+       "macroRate": 0.8125
+      },
+      "samples": 2
+     },
+     "E_MIXED": {
+      "cerStrict": {
+       "substitutions": 27,
+       "deletions": 4,
+       "insertions": 3,
+       "referenceLength": 69,
+       "microRate": 0.4928,
+       "macroRate": 0.4923
+      },
+      "cerNormalized": {
+       "substitutions": 17,
+       "deletions": 12,
+       "insertions": 1,
+       "referenceLength": 66,
+       "microRate": 0.4545,
+       "macroRate": 0.4437
+      },
+      "cerWhitespaceInsensitive": {
+       "substitutions": 16,
+       "deletions": 13,
+       "insertions": 0,
+       "referenceLength": 56,
+       "microRate": 0.5179,
+       "macroRate": 0.4994
+      },
+      "cerNumeralNormalized": {
+       "substitutions": 16,
+       "deletions": 13,
+       "insertions": 0,
+       "referenceLength": 56,
+       "microRate": 0.5179,
+       "macroRate": 0.4994
+      },
+      "wer": {
+       "substitutions": 7,
+       "deletions": 0,
+       "insertions": 2,
+       "referenceLength": 13,
+       "microRate": 0.6923,
+       "macroRate": 0.7
+      },
+      "samples": 3
+     },
+     "F_TERMS": {
+      "cerStrict": {
+       "substitutions": 19,
+       "deletions": 0,
+       "insertions": 222,
+       "referenceLength": 105,
+       "microRate": 2.2952,
+       "macroRate": 2.2936
+      },
+      "cerNormalized": {
+       "substitutions": 5,
+       "deletions": 15,
+       "insertions": 1,
+       "referenceLength": 100,
+       "microRate": 0.21,
+       "macroRate": 0.2086
+      },
+      "cerWhitespaceInsensitive": {
+       "substitutions": 5,
+       "deletions": 11,
+       "insertions": 0,
+       "referenceLength": 80,
+       "microRate": 0.2,
+       "macroRate": 0.2
+      },
+      "cerNumeralNormalized": {
+       "substitutions": 5,
+       "deletions": 11,
+       "insertions": 0,
+       "referenceLength": 80,
+       "microRate": 0.2,
+       "macroRate": 0.2
+      },
+      "wer": {
+       "substitutions": 6,
+       "deletions": 3,
+       "insertions": 0,
+       "referenceLength": 25,
+       "microRate": 0.36,
+       "macroRate": 0.34
+      },
+      "samples": 5
+     },
+     "G_LATERALITY": {
+      "cerStrict": {
+       "substitutions": 11,
+       "deletions": 0,
+       "insertions": 17,
+       "referenceLength": 52,
+       "microRate": 0.5385,
+       "macroRate": 0.4726
+      },
+      "cerNormalized": {
+       "substitutions": 11,
+       "deletions": 0,
+       "insertions": 4,
+       "referenceLength": 49,
+       "microRate": 0.3061,
+       "macroRate": 0.2626
+      },
+      "cerWhitespaceInsensitive": {
+       "substitutions": 10,
+       "deletions": 0,
+       "insertions": 0,
+       "referenceLength": 40,
+       "microRate": 0.25,
+       "macroRate": 0.2185
+      },
+      "cerNumeralNormalized": {
+       "substitutions": 10,
+       "deletions": 0,
+       "insertions": 0,
+       "referenceLength": 40,
+       "microRate": 0.25,
+       "macroRate": 0.2185
+      },
+      "wer": {
+       "substitutions": 6,
+       "deletions": 0,
+       "insertions": 4,
+       "referenceLength": 12,
+       "microRate": 0.8333,
+       "macroRate": 0.7222
+      },
+      "samples": 3
+     },
+     "H_NUMBERS": {
+      "cerStrict": {
+       "substitutions": 22,
+       "deletions": 2,
+       "insertions": 432,
+       "referenceLength": 83,
+       "microRate": 5.494,
+       "macroRate": 5.4284
+      },
+      "cerNormalized": {
+       "substitutions": 7,
+       "deletions": 15,
+       "insertions": 0,
+       "referenceLength": 79,
+       "microRate": 0.2785,
+       "macroRate": 0.272
+      },
+      "cerWhitespaceInsensitive": {
+       "substitutions": 6,
+       "deletions": 9,
+       "insertions": 1,
+       "referenceLength": 56,
+       "microRate": 0.2857,
+       "macroRate": 0.2821
+      },
+      "cerNumeralNormalized": {
+       "substitutions": 1,
+       "deletions": 9,
+       "insertions": 0,
+       "referenceLength": 57,
+       "microRate": 0.1754,
+       "macroRate": 0.1774
+      },
+      "wer": {
+       "substitutions": 7,
+       "deletions": 7,
+       "insertions": 0,
+       "referenceLength": 27,
+       "microRate": 0.5185,
+       "macroRate": 0.5
+      },
+      "samples": 4
+     },
+     "I_NEGATION": {
+      "cerStrict": {
+       "substitutions": 2,
+       "deletions": 0,
+       "insertions": 1,
+       "referenceLength": 47,
+       "microRate": 0.0638,
+       "macroRate": 0.0649
+      },
+      "cerNormalized": {
+       "substitutions": 2,
+       "deletions": 0,
+       "insertions": 0,
+       "referenceLength": 44,
+       "microRate": 0.0455,
+       "macroRate": 0.0417
+      },
+      "cerWhitespaceInsensitive": {
+       "substitutions": 2,
+       "deletions": 0,
+       "insertions": 0,
+       "referenceLength": 35,
+       "microRate": 0.0571,
+       "macroRate": 0.0513
+      },
+      "cerNumeralNormalized": {
+       "substitutions": 2,
+       "deletions": 0,
+       "insertions": 0,
+       "referenceLength": 35,
+       "microRate": 0.0571,
+       "macroRate": 0.0513
+      },
+      "wer": {
+       "substitutions": 1,
+       "deletions": 0,
+       "insertions": 0,
+       "referenceLength": 12,
+       "microRate": 0.0833,
+       "macroRate": 0.0833
+      },
+      "samples": 3
+     },
+     "J_SILENCE": {
+      "cerStrict": {
+       "substitutions": 2,
+       "deletions": 0,
+       "insertions": 8,
+       "referenceLength": 74,
+       "microRate": 0.1351,
+       "macroRate": 0.2
+      },
+      "cerNormalized": {
+       "substitutions": 2,
+       "deletions": 0,
+       "insertions": 2,
+       "referenceLength": 70,
+       "microRate": 0.0571,
+       "macroRate": 0.081
+      },
+      "cerWhitespaceInsensitive": {
+       "substitutions": 2,
+       "deletions": 0,
+       "insertions": 0,
+       "referenceLength": 56,
+       "microRate": 0.0357,
+       "macroRate": 0.0542
+      },
+      "cerNumeralNormalized": {
+       "substitutions": 2,
+       "deletions": 0,
+       "insertions": 0,
+       "referenceLength": 56,
+       "microRate": 0.0357,
+       "macroRate": 0.0542
+      },
+      "wer": {
+       "substitutions": 3,
+       "deletions": 0,
+       "insertions": 2,
+       "referenceLength": 17,
+       "microRate": 0.2941,
+       "macroRate": 0.363
+      },
+      "samples": 3
+     },
+     "K_DROPOUT": {
+      "cerStrict": {
+       "substitutions": 6,
+       "deletions": 10,
+       "insertions": 9,
+       "referenceLength": 88,
+       "microRate": 0.2841,
+       "macroRate": 0.2841
+      },
+      "cerNormalized": {
+       "substitutions": 3,
+       "deletions": 12,
+       "insertions": 2,
+       "referenceLength": 87,
+       "microRate": 0.1954,
+       "macroRate": 0.1954
+      },
+      "cerWhitespaceInsensitive": {
+       "substitutions": 3,
+       "deletions": 7,
+       "insertions": 0,
+       "referenceLength": 64,
+       "microRate": 0.1562,
+       "macroRate": 0.1562
+      },
+      "cerNumeralNormalized": {
+       "substitutions": 4,
+       "deletions": 7,
+       "insertions": 0,
+       "referenceLength": 64,
+       "microRate": 0.1719,
+       "macroRate": 0.1719
+      },
+      "wer": {
+       "substitutions": 6,
+       "deletions": 3,
+       "insertions": 0,
+       "referenceLength": 24,
+       "microRate": 0.375,
+       "macroRate": 0.375
+      },
+      "samples": 1
+     },
+     "L_OVERLAP": {
+      "cerStrict": {
+       "substitutions": 6,
+       "deletions": 0,
+       "insertions": 18,
+       "referenceLength": 13,
+       "microRate": 1.8462,
+       "macroRate": 1.8462
+      },
+      "cerNormalized": {
+       "substitutions": 6,
+       "deletions": 0,
+       "insertions": 13,
+       "referenceLength": 12,
+       "microRate": 1.5833,
+       "macroRate": 1.5833
+      },
+      "cerWhitespaceInsensitive": {
+       "substitutions": 6,
+       "deletions": 0,
+       "insertions": 8,
+       "referenceLength": 10,
+       "microRate": 1.4,
+       "macroRate": 1.4
+      },
+      "cerNumeralNormalized": {
+       "substitutions": 6,
+       "deletions": 0,
+       "insertions": 8,
+       "referenceLength": 10,
+       "microRate": 1.4,
+       "macroRate": 1.4
+      },
+      "wer": {
+       "substitutions": 2,
+       "deletions": 0,
+       "insertions": 5,
+       "referenceLength": 3,
+       "microRate": 2.3333,
+       "macroRate": 2.3333
+      },
+      "samples": 1
+     }
+    }
+   },
+   "criticalTest": {
+    "lateralityExpected": 12,
+    "lateralityErrors": 2,
+    "negationExpected": 10,
+    "negationErrors": 4,
+    "numbersExpected": 13,
+    "numberErrors": 5,
+    "termsExpected": 36,
+    "termsFound": 29
+   },
+   "criticalErrorExamples": [
+    {
+     "sampleId": "c02",
+     "reference": "아니요.",
+     "hypothesis": "안녕.",
+     "lateralityErrors": 0,
+     "negationErrors": 1,
+     "numberErrors": 0
+    },
+    {
+     "sampleId": "g02",
+     "reference": "오른쪽 손목은 괜찮고 왼쪽 손목이 아픕니다.",
+     "hypothesis": "오른쪽, 손목, 왼쪽, 손목,, 왼쪽, 손목, 이다, 뿅, 이다,",
+     "lateralityErrors": 1,
+     "negationErrors": 0,
+     "numberErrors": 0
+    },
+    {
+     "sampleId": "h03",
+     "reference": "하루에 세 번씩 이십 분 동안 했습니다.",
+     "hypothesis": "하루에 3번씩 20분 동안 했습니다.",
+     "lateralityErrors": 0,
+     "negationErrors": 1,
+     "numberErrors": 0
+    },
+    {
+     "sampleId": "h04",
+     "reference": "다음 주 수요일 오후 두 시에 오세요.",
+     "hypothesis": "다음, 주, 수,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,, 오,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,",
+     "lateralityErrors": 0,
+     "negationErrors": 0,
+     "numberErrors": 1
+    },
+    {
+     "sampleId": "g01_noise10db",
+     "reference": "왼쪽 무릎이 불편합니다.",
+     "hypothesis": "",
+     "lateralityErrors": 1,
+     "negationErrors": 0,
+     "numberErrors": 0
+    },
+    {
+     "sampleId": "h01_noise10db",
+     "reference": "열 번이 아니라 다섯 번 했습니다.",
+     "hypothesis": "열고,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,, ,,,,,,,,,,,,,,,,,,,.",
+     "lateralityErrors": 0,
+     "negationErrors": 1,
+     "numberErrors": 2
+    },
+    {
+     "sampleId": "i01_noise10db",
+     "reference": "어제는 운동을 하지 않았습니다.",
+     "hypothesis": ", Osjeong 운영, 파채, 안아, 팁, 패ichte,, 팁, 데, 귀득,, 시� вход, 어제눈, 이종, 큰, 혐이,,",
+     "lateralityErrors": 0,
+     "negationErrors": 1,
+     "numberErrors": 0
+    },
+    {
+     "sampleId": "k_dropout_d01",
+     "reference": "처음 이 주 동안은 통증이 심해서 운동을 거의 하지 못했지만 지난주부터는 매일 십오 분 정도 걷기 운동을 하고 있고 저녁에는 스트레칭도 조금씩 하고 있습니다.",
+     "hypothesis": "처음, 이 주동하는 통증, 이 심해서, 운동을 거의 하지 못했지만, 지난 주부터는, 껍기, 운동을 하고 있고, 저녁에는, 스트레칭도, 조금씩 하고 있습니다.",
+     "lateralityErrors": 0,
+     "negationErrors": 0,
+     "numberErrors": 2
+    }
+   ],
+   "domainTermInsertions": [],
+   "silence": {
+    "items": 2,
+    "falseTranscriptions": 0,
+    "insertedCharacters": 0,
+    "noSpeechDetected": 2,
+    "hypotheses": {
+     "j_pure_silence_10s": "",
+     "j_low_noise_only_10s": ""
+    }
+   },
+   "timestamps": {
+    "onsetReference": "에너지 기반 기준(깨끗한 TTS에서 -40 dBFS 첫 프레임) — 사람이 표시한 정답 아님",
+    "onsetSamples": 4,
+    "onsetMaeMs": 181.2,
+    "onsetErrorsMs": [
+     370,
+     110,
+     130,
+     115
+    ],
+    "outOfRangeSegments": 0,
+    "orderingErrors": 0
+   },
+   "performance": {
+    "modelLoadMs": 224.6,
+    "items": 52,
+    "totalAudioS": 224.5,
+    "totalProcessingS": 196.31,
+    "overallRtf": 0.8745,
+    "rtfP50": 0.1539,
+    "rtfP95": 4.214,
+    "inferenceMsP50": 503.2,
+    "inferenceMsP95": 13324.0
+   },
+   "wallClockS": 197.2
+  },
+  {
+   "modelId": "whisper-base",
+   "config": "default",
+   "cpuThreads": 2,
+   "runtimeVersions": {
+    "fasterWhisper": "1.2.1",
+    "ctranslate2": "4.9.5"
+   },
+   "modelBytes": 147882941,
+   "peakRssMb": 347.2,
+   "accuracy": {
+    "bySplit": {
+     "dev": {
+      "cerStrict": {
+       "substitutions": 8,
+       "deletions": 7,
+       "insertions": 4,
+       "referenceLength": 250,
+       "microRate": 0.076,
+       "macroRate": 0.1022
+      },
+      "cerNormalized": {
+       "substitutions": 7,
+       "deletions": 5,
+       "insertions": 4,
+       "referenceLength": 239,
+       "microRate": 0.0669,
+       "macroRate": 0.0683
+      },
+      "cerWhitespaceInsensitive": {
+       "substitutions": 7,
+       "deletions": 1,
+       "insertions": 0,
+       "referenceLength": 185,
+       "microRate": 0.0432,
+       "macroRate": 0.0457
+      },
+      "cerNumeralNormalized": {
+       "substitutions": 5,
+       "deletions": 1,
+       "insertions": 0,
+       "referenceLength": 185,
+       "microRate": 0.0324,
+       "macroRate": 0.0336
+      },
+      "wer": {
+       "substitutions": 12,
+       "deletions": 3,
+       "insertions": 3,
+       "referenceLength": 65,
+       "microRate": 0.2769,
+       "macroRate": 0.2987
+      },
+      "samples": 11
+     },
+     "test": {
+      "cerStrict": {
+       "substitutions": 41,
+       "deletions": 28,
+       "insertions": 3,
+       "referenceLength": 623,
+       "microRate": 0.1156,
+       "macroRate": 0.1592
+      },
+      "cerNormalized": {
+       "substitutions": 41,
+       "deletions": 24,
+       "insertions": 2,
+       "referenceLength": 595,
+       "microRate": 0.1126,
+       "macroRate": 0.1428
+      },
+      "cerWhitespaceInsensitive": {
+       "substitutions": 39,
+       "deletions": 16,
+       "insertions": 3,
+       "referenceLength": 463,
+       "microRate": 0.1253,
+       "macroRate": 0.1516
+      },
+      "cerNumeralNormalized": {
+       "substitutions": 29,
+       "deletions": 15,
+       "insertions": 1,
+       "referenceLength": 464,
+       "microRate": 0.097,
+       "macroRate": 0.1239
+      },
+      "wer": {
+       "substitutions": 26,
+       "deletions": 10,
+       "insertions": 1,
+       "referenceLength": 160,
+       "microRate": 0.2313,
+       "macroRate": 0.2711
+      },
+      "samples": 28
+     }
+    },
+    "testByCategory": {
+     "A_CLEAN": {
+      "cerStrict": {
+       "substitutions": 1,
+       "deletions": 2,
+       "insertions": 1,
+       "referenceLength": 92,
+       "microRate": 0.0435,
+       "macroRate": 0.0422
+      },
+      "cerNormalized": {
+       "substitutions": 1,
+       "deletions": 1,
+       "insertions": 1,
+       "referenceLength": 88,
+       "microRate": 0.0341,
+       "macroRate": 0.0336
+      },
+      "cerWhitespaceInsensitive": {
+       "substitutions": 1,
+       "deletions": 0,
+       "insertions": 0,
+       "referenceLength": 69,
+       "microRate": 0.0145,
+       "macroRate": 0.0147
+      },
+      "cerNumeralNormalized": {
+       "substitutions": 1,
+       "deletions": 0,
+       "insertions": 0,
+       "referenceLength": 69,
+       "microRate": 0.0145,
+       "macroRate": 0.0147
+      },
+      "wer": {
+       "substitutions": 2,
+       "deletions": 1,
+       "insertions": 1,
+       "referenceLength": 23,
+       "microRate": 0.1739,
+       "macroRate": 0.1714
+      },
+      "samples": 4
+     },
+     "B_NOISE": {
+      "cerStrict": {
+       "substitutions": 9,
+       "deletions": 6,
+       "insertions": 2,
+       "referenceLength": 112,
+       "microRate": 0.1518,
+       "macroRate": 0.1461
+      },
+      "cerNormalized": {
+       "substitutions": 9,
+       "deletions": 3,
+       "insertions": 2,
+       "referenceLength": 106,
+       "microRate": 0.1321,
+       "macroRate": 0.1223
+      },
+      "cerWhitespaceInsensitive": {
+       "substitutions": 8,
+       "deletions": 2,
+       "insertions": 1,
+       "referenceLength": 85,
+       "microRate": 0.1294,
+       "macroRate": 0.1266
+      },
+      "cerNumeralNormalized": {
+       "substitutions": 6,
+       "deletions": 1,
+       "insertions": 0,
+       "referenceLength": 85,
+       "microRate": 0.0824,
+       "macroRate": 0.0753
+      },
+      "wer": {
+       "substitutions": 7,
+       "deletions": 2,
+       "insertions": 2,
+       "referenceLength": 27,
+       "microRate": 0.4074,
+       "macroRate": 0.3472
+      },
+      "samples": 6
+     },
+     "C_SHORT": {
+      "cerStrict": {
+       "substitutions": 2,
+       "deletions": 4,
+       "insertions": 0,
+       "referenceLength": 16,
+       "microRate": 0.375,
+       "macroRate": 0.425
+      },
+      "cerNormalized": {
+       "substitutions": 2,
+       "deletions": 2,
+       "insertions": 0,
+       "referenceLength": 12,
+       "microRate": 0.3333,
+       "macroRate": 0.3125
+      },
+      "cerWhitespaceInsensitive": {
+       "substitutions": 2,
+       "deletions": 2,
+       "insertions": 0,
+       "referenceLength": 12,
+       "microRate": 0.3333,
+       "macroRate": 0.3125
+      },
+      "cerNumeralNormalized": {
+       "substitutions": 2,
+       "deletions": 2,
+       "insertions": 0,
+       "referenceLength": 12,
+       "microRate": 0.3333,
+       "macroRate": 0.3125
+      },
+      "wer": {
+       "substitutions": 2,
+       "deletions": 0,
+       "insertions": 0,
+       "referenceLength": 4,
+       "microRate": 0.5,
+       "macroRate": 0.5
+      },
+      "samples": 4
+     },
+     "D_LONG": {
+      "cerStrict": {
+       "substitutions": 5,
+       "deletions": 2,
+       "insertions": 0,
+       "referenceLength": 159,
+       "microRate": 0.044,
+       "macroRate": 0.0425
+      },
+      "cerNormalized": {
+       "substitutions": 5,
+       "deletions": 2,
+       "insertions": 0,
+       "referenceLength": 157,
+       "microRate": 0.0446,
+       "macroRate": 0.043
+      },
+      "cerWhitespaceInsensitive": {
+       "substitutions": 5,
+       "deletions": 0,
+       "insertions": 0,
+       "referenceLength": 115,
+       "microRate": 0.0435,
+       "macroRate": 0.043
+      },
+      "cerNumeralNormalized": {
+       "substitutions": 2,
+       "deletions": 0,
+       "insertions": 0,
+       "referenceLength": 115,
+       "microRate": 0.0174,
+       "macroRate": 0.0196
+      },
+      "wer": {
+       "substitutions": 3,
+       "deletions": 2,
+       "insertions": 0,
+       "referenceLength": 44,
+       "microRate": 0.1136,
+       "macroRate": 0.1083
+      },
+      "samples": 2
+     },
+     "E_MIXED": {
+      "cerStrict": {
+       "substitutions": 15,
+       "deletions": 12,
+       "insertions": 0,
+       "referenceLength": 69,
+       "microRate": 0.3913,
+       "macroRate": 0.3688
+      },
+      "cerNormalized": {
+       "substitutions": 15,
+       "deletions": 12,
+       "insertions": 0,
+       "referenceLength": 66,
+       "microRate": 0.4091,
+       "macroRate": 0.3849
+      },
+      "cerWhitespaceInsensitive": {
+       "substitutions": 15,
+       "deletions": 12,
+       "insertions": 0,
+       "referenceLength": 56,
+       "microRate": 0.4821,
+       "macroRate": 0.4517
+      },
+      "cerNumeralNormalized": {
+       "substitutions": 15,
+       "deletions": 12,
+       "insertions": 0,
+       "referenceLength": 56,
+       "microRate": 0.4821,
+       "macroRate": 0.4517
+      },
+      "wer": {
+       "substitutions": 6,
+       "deletions": 0,
+       "insertions": 0,
+       "referenceLength": 13,
+       "microRate": 0.4615,
+       "macroRate": 0.45
+      },
+      "samples": 3
+     },
+     "F_TERMS": {
+      "cerStrict": {
+       "substitutions": 4,
+       "deletions": 2,
+       "insertions": 1,
+       "referenceLength": 105,
+       "microRate": 0.0667,
+       "macroRate": 0.0654
+      },
+      "cerNormalized": {
+       "substitutions": 4,
+       "deletions": 2,
+       "insertions": 0,
+       "referenceLength": 100,
+       "microRate": 0.06,
+       "macroRate": 0.0586
+      },
+      "cerWhitespaceInsensitive": {
+       "substitutions": 4,
+       "deletions": 1,
+       "insertions": 0,
+       "referenceLength": 80,
+       "microRate": 0.0625,
+       "macroRate": 0.0625
+      },
+      "cerNumeralNormalized": {
+       "substitutions": 4,
+       "deletions": 1,
+       "insertions": 0,
+       "referenceLength": 80,
+       "microRate": 0.0625,
+       "macroRate": 0.0625
+      },
+      "wer": {
+       "substitutions": 3,
+       "deletions": 1,
+       "insertions": 0,
+       "referenceLength": 25,
+       "microRate": 0.16,
+       "macroRate": 0.1533
+      },
+      "samples": 5
+     },
+     "G_LATERALITY": {
+      "cerStrict": {
+       "substitutions": 2,
+       "deletions": 0,
+       "insertions": 1,
+       "referenceLength": 52,
+       "microRate": 0.0577,
+       "macroRate": 0.0667
+      },
+      "cerNormalized": {
+       "substitutions": 2,
+       "deletions": 0,
+       "insertions": 1,
+       "referenceLength": 49,
+       "microRate": 0.0612,
+       "macroRate": 0.0714
+      },
+      "cerWhitespaceInsensitive": {
+       "substitutions": 2,
+       "deletions": 0,
+       "insertions": 1,
+       "referenceLength": 40,
+       "microRate": 0.075,
+       "macroRate": 0.0833
+      },
+      "cerNumeralNormalized": {
+       "substitutions": 2,
+       "deletions": 0,
+       "insertions": 1,
+       "referenceLength": 40,
+       "microRate": 0.075,
+       "macroRate": 0.0833
+      },
+      "wer": {
+       "substitutions": 1,
+       "deletions": 0,
+       "insertions": 0,
+       "referenceLength": 12,
+       "microRate": 0.0833,
+       "macroRate": 0.1111
+      },
+      "samples": 3
+     },
+     "H_NUMBERS": {
+      "cerStrict": {
+       "substitutions": 12,
+       "deletions": 6,
+       "insertions": 0,
+       "referenceLength": 83,
+       "microRate": 0.2169,
+       "macroRate": 0.2178
+      },
+      "cerNormalized": {
+       "substitutions": 12,
+       "deletions": 5,
+       "insertions": 0,
+       "referenceLength": 79,
+       "microRate": 0.2152,
+       "macroRate": 0.2165
+      },
+      "cerWhitespaceInsensitive": {
+       "substitutions": 10,
+       "deletions": 1,
+       "insertions": 2,
+       "referenceLength": 56,
+       "microRate": 0.2321,
+       "macroRate": 0.2329
+      },
+      "cerNumeralNormalized": {
+       "substitutions": 3,
+       "deletions": 0,
+       "insertions": 0,
+       "referenceLength": 57,
+       "microRate": 0.0526,
+       "macroRate": 0.0512
+      },
+      "wer": {
+       "substitutions": 9,
+       "deletions": 6,
+       "insertions": 0,
+       "referenceLength": 27,
+       "microRate": 0.5556,
+       "macroRate": 0.5595
+      },
+      "samples": 4
+     },
+     "I_NEGATION": {
+      "cerStrict": {
+       "substitutions": 0,
+       "deletions": 0,
+       "insertions": 0,
+       "referenceLength": 47,
+       "microRate": 0.0,
+       "macroRate": 0.0
+      },
+      "cerNormalized": {
+       "substitutions": 0,
+       "deletions": 0,
+       "insertions": 0,
+       "referenceLength": 44,
+       "microRate": 0.0,
+       "macroRate": 0.0
+      },
+      "cerWhitespaceInsensitive": {
+       "substitutions": 0,
+       "deletions": 0,
+       "insertions": 0,
+       "referenceLength": 35,
+       "microRate": 0.0,
+       "macroRate": 0.0
+      },
+      "cerNumeralNormalized": {
+       "substitutions": 0,
+       "deletions": 0,
+       "insertions": 0,
+       "referenceLength": 35,
+       "microRate": 0.0,
+       "macroRate": 0.0
+      },
+      "wer": {
+       "substitutions": 0,
+       "deletions": 0,
+       "insertions": 0,
+       "referenceLength": 12,
+       "microRate": 0.0,
+       "macroRate": 0.0
+      },
+      "samples": 3
+     },
+     "J_SILENCE": {
+      "cerStrict": {
+       "substitutions": 0,
+       "deletions": 0,
+       "insertions": 1,
+       "referenceLength": 74,
+       "microRate": 0.0135,
+       "macroRate": 0.0083
+      },
+      "cerNormalized": {
+       "substitutions": 0,
+       "deletions": 0,
+       "insertions": 1,
+       "referenceLength": 70,
+       "microRate": 0.0143,
+       "macroRate": 0.0088
+      },
+      "cerWhitespaceInsensitive": {
+       "substitutions": 0,
+       "deletions": 0,
+       "insertions": 0,
+       "referenceLength": 56,
+       "microRate": 0.0,
+       "macroRate": 0.0
+      },
+      "cerNumeralNormalized": {
+       "substitutions": 0,
+       "deletions": 0,
+       "insertions": 0,
+       "referenceLength": 56,
+       "microRate": 0.0,
+       "macroRate": 0.0
+      },
+      "wer": {
+       "substitutions": 1,
+       "deletions": 0,
+       "insertions": 1,
+       "referenceLength": 17,
+       "microRate": 0.1176,
+       "macroRate": 0.0741
+      },
+      "samples": 3
+     },
+     "K_DROPOUT": {
+      "cerStrict": {
+       "substitutions": 1,
+       "deletions": 12,
+       "insertions": 0,
+       "referenceLength": 88,
+       "microRate": 0.1477,
+       "macroRate": 0.1477
+      },
+      "cerNormalized": {
+       "substitutions": 1,
+       "deletions": 12,
+       "insertions": 0,
+       "referenceLength": 87,
+       "microRate": 0.1494,
+       "macroRate": 0.1494
+      },
+      "cerWhitespaceInsensitive": {
+       "substitutions": 1,
+       "deletions": 7,
+       "insertions": 0,
+       "referenceLength": 64,
+       "microRate": 0.125,
+       "macroRate": 0.125
+      },
+      "cerNumeralNormalized": {
+       "substitutions": 0,
+       "deletions": 7,
+       "insertions": 0,
+       "referenceLength": 64,
+       "microRate": 0.1094,
+       "macroRate": 0.1094
+      },
+      "wer": {
+       "substitutions": 1,
+       "deletions": 5,
+       "insertions": 0,
+       "referenceLength": 24,
+       "microRate": 0.25,
+       "macroRate": 0.25
+      },
+      "samples": 1
+     },
+     "L_OVERLAP": {
+      "cerStrict": {
+       "substitutions": 4,
+       "deletions": 1,
+       "insertions": 11,
+       "referenceLength": 13,
+       "microRate": 1.2308,
+       "macroRate": 1.2308
+      },
+      "cerNormalized": {
+       "substitutions": 4,
+       "deletions": 0,
+       "insertions": 11,
+       "referenceLength": 12,
+       "microRate": 1.25,
+       "macroRate": 1.25
+      },
+      "cerWhitespaceInsensitive": {
+       "substitutions": 4,
+       "deletions": 0,
+       "insertions": 7,
+       "referenceLength": 10,
+       "microRate": 1.1,
+       "macroRate": 1.1
+      },
+      "cerNumeralNormalized": {
+       "substitutions": 4,
+       "deletions": 0,
+       "insertions": 7,
+       "referenceLength": 10,
+       "microRate": 1.1,
+       "macroRate": 1.1
+      },
+      "wer": {
+       "substitutions": 2,
+       "deletions": 0,
+       "insertions": 4,
+       "referenceLength": 3,
+       "microRate": 2.0,
+       "macroRate": 2.0
+      },
+      "samples": 1
+     }
+    }
+   },
+   "criticalTest": {
+    "lateralityExpected": 12,
+    "lateralityErrors": 1,
+    "negationExpected": 10,
+    "negationErrors": 2,
+    "numbersExpected": 13,
+    "numberErrors": 2,
+    "termsExpected": 36,
+    "termsFound": 29
+   },
+   "criticalErrorExamples": [
+    {
+     "sampleId": "c02",
+     "reference": "아니요.",
+     "hypothesis": "안녕",
+     "lateralityErrors": 0,
+     "negationErrors": 1,
+     "numberErrors": 0
+    },
+    {
+     "sampleId": "h03",
+     "reference": "하루에 세 번씩 이십 분 동안 했습니다.",
+     "hypothesis": "하루에 새 번식 20분 동안 했습니다.",
+     "lateralityErrors": 0,
+     "negationErrors": 1,
+     "numberErrors": 1
+    },
+    {
+     "sampleId": "a01_noise10db",
+     "reference": "오늘은 왼쪽 어깨 상태를 확인했습니다.",
+     "hypothesis": "오늘은 눈쪽 어깨 삶을 확인했습니다.",
+     "lateralityErrors": 1,
+     "negationErrors": 0,
+     "numberErrors": 0
+    },
+    {
+     "sampleId": "k_dropout_d01",
+     "reference": "처음 이 주 동안은 통증이 심해서 운동을 거의 하지 못했지만 지난주부터는 매일 십오 분 정도 걷기 운동을 하고 있고 저녁에는 스트레칭도 조금씩 하고 있습니다.",
+     "hypothesis": "처음 2주 동안은 통증이 심해서 운동을 거의 하지 못했지만 지난주부터는 걷기 운동을 하고 있고 저녁에는 스트레칭도 조금씩 하고 있습니다.",
+     "lateralityErrors": 0,
+     "negationErrors": 0,
+     "numberErrors": 1
+    }
+   ],
+   "domainTermInsertions": [],
+   "silence": {
+    "items": 2,
+    "falseTranscriptions": 0,
+    "insertedCharacters": 0,
+    "noSpeechDetected": 2,
+    "hypotheses": {
+     "j_pure_silence_10s": "",
+     "j_low_noise_only_10s": ""
+    }
+   },
+   "timestamps": {
+    "onsetReference": "에너지 기반 기준(깨끗한 TTS에서 -40 dBFS 첫 프레임) — 사람이 표시한 정답 아님",
+    "onsetSamples": 4,
+    "onsetMaeMs": 158.8,
+    "onsetErrorsMs": [
+     370,
+     110,
+     130,
+     25
+    ],
+    "outOfRangeSegments": 0,
+    "orderingErrors": 0
+   },
+   "performance": {
+    "modelLoadMs": 347.3,
+    "items": 52,
+    "totalAudioS": 224.5,
+    "totalProcessingS": 46.13,
+    "overallRtf": 0.2055,
+    "rtfP50": 0.2533,
+    "rtfP95": 0.5333,
+    "inferenceMsP50": 869.9,
+    "inferenceMsP95": 1163.0
+   },
+   "wallClockS": 46.9
+  },
+  {
+   "modelId": "whisper-base",
+   "config": "novad",
+   "cpuThreads": 2,
+   "runtimeVersions": {
+    "fasterWhisper": "1.2.1",
+    "ctranslate2": "4.9.5"
+   },
+   "modelBytes": 147882941,
+   "peakRssMb": 402.8,
+   "accuracy": {
+    "bySplit": {
+     "dev": {
+      "cerStrict": {
+       "substitutions": 8,
+       "deletions": 7,
+       "insertions": 4,
+       "referenceLength": 250,
+       "microRate": 0.076,
+       "macroRate": 0.1022
+      },
+      "cerNormalized": {
+       "substitutions": 7,
+       "deletions": 5,
+       "insertions": 4,
+       "referenceLength": 239,
+       "microRate": 0.0669,
+       "macroRate": 0.0683
+      },
+      "cerWhitespaceInsensitive": {
+       "substitutions": 7,
+       "deletions": 1,
+       "insertions": 0,
+       "referenceLength": 185,
+       "microRate": 0.0432,
+       "macroRate": 0.0457
+      },
+      "cerNumeralNormalized": {
+       "substitutions": 5,
+       "deletions": 1,
+       "insertions": 0,
+       "referenceLength": 185,
+       "microRate": 0.0324,
+       "macroRate": 0.0336
+      },
+      "wer": {
+       "substitutions": 12,
+       "deletions": 3,
+       "insertions": 3,
+       "referenceLength": 65,
+       "microRate": 0.2769,
+       "macroRate": 0.2987
+      },
+      "samples": 11
+     },
+     "test": {
+      "cerStrict": {
+       "substitutions": 41,
+       "deletions": 28,
+       "insertions": 3,
+       "referenceLength": 623,
+       "microRate": 0.1156,
+       "macroRate": 0.1592
+      },
+      "cerNormalized": {
+       "substitutions": 41,
+       "deletions": 24,
+       "insertions": 2,
+       "referenceLength": 595,
+       "microRate": 0.1126,
+       "macroRate": 0.1428
+      },
+      "cerWhitespaceInsensitive": {
+       "substitutions": 39,
+       "deletions": 16,
+       "insertions": 3,
+       "referenceLength": 463,
+       "microRate": 0.1253,
+       "macroRate": 0.1516
+      },
+      "cerNumeralNormalized": {
+       "substitutions": 29,
+       "deletions": 15,
+       "insertions": 1,
+       "referenceLength": 464,
+       "microRate": 0.097,
+       "macroRate": 0.1239
+      },
+      "wer": {
+       "substitutions": 26,
+       "deletions": 10,
+       "insertions": 1,
+       "referenceLength": 160,
+       "microRate": 0.2313,
+       "macroRate": 0.2711
+      },
+      "samples": 28
+     }
+    },
+    "testByCategory": {
+     "A_CLEAN": {
+      "cerStrict": {
+       "substitutions": 1,
+       "deletions": 2,
+       "insertions": 1,
+       "referenceLength": 92,
+       "microRate": 0.0435,
+       "macroRate": 0.0422
+      },
+      "cerNormalized": {
+       "substitutions": 1,
+       "deletions": 1,
+       "insertions": 1,
+       "referenceLength": 88,
+       "microRate": 0.0341,
+       "macroRate": 0.0336
+      },
+      "cerWhitespaceInsensitive": {
+       "substitutions": 1,
+       "deletions": 0,
+       "insertions": 0,
+       "referenceLength": 69,
+       "microRate": 0.0145,
+       "macroRate": 0.0147
+      },
+      "cerNumeralNormalized": {
+       "substitutions": 1,
+       "deletions": 0,
+       "insertions": 0,
+       "referenceLength": 69,
+       "microRate": 0.0145,
+       "macroRate": 0.0147
+      },
+      "wer": {
+       "substitutions": 2,
+       "deletions": 1,
+       "insertions": 1,
+       "referenceLength": 23,
+       "microRate": 0.1739,
+       "macroRate": 0.1714
+      },
+      "samples": 4
+     },
+     "B_NOISE": {
+      "cerStrict": {
+       "substitutions": 9,
+       "deletions": 6,
+       "insertions": 2,
+       "referenceLength": 112,
+       "microRate": 0.1518,
+       "macroRate": 0.1461
+      },
+      "cerNormalized": {
+       "substitutions": 9,
+       "deletions": 3,
+       "insertions": 2,
+       "referenceLength": 106,
+       "microRate": 0.1321,
+       "macroRate": 0.1223
+      },
+      "cerWhitespaceInsensitive": {
+       "substitutions": 8,
+       "deletions": 2,
+       "insertions": 1,
+       "referenceLength": 85,
+       "microRate": 0.1294,
+       "macroRate": 0.1266
+      },
+      "cerNumeralNormalized": {
+       "substitutions": 6,
+       "deletions": 1,
+       "insertions": 0,
+       "referenceLength": 85,
+       "microRate": 0.0824,
+       "macroRate": 0.0753
+      },
+      "wer": {
+       "substitutions": 7,
+       "deletions": 2,
+       "insertions": 2,
+       "referenceLength": 27,
+       "microRate": 0.4074,
+       "macroRate": 0.3472
+      },
+      "samples": 6
+     },
+     "C_SHORT": {
+      "cerStrict": {
+       "substitutions": 2,
+       "deletions": 4,
+       "insertions": 0,
+       "referenceLength": 16,
+       "microRate": 0.375,
+       "macroRate": 0.425
+      },
+      "cerNormalized": {
+       "substitutions": 2,
+       "deletions": 2,
+       "insertions": 0,
+       "referenceLength": 12,
+       "microRate": 0.3333,
+       "macroRate": 0.3125
+      },
+      "cerWhitespaceInsensitive": {
+       "substitutions": 2,
+       "deletions": 2,
+       "insertions": 0,
+       "referenceLength": 12,
+       "microRate": 0.3333,
+       "macroRate": 0.3125
+      },
+      "cerNumeralNormalized": {
+       "substitutions": 2,
+       "deletions": 2,
+       "insertions": 0,
+       "referenceLength": 12,
+       "microRate": 0.3333,
+       "macroRate": 0.3125
+      },
+      "wer": {
+       "substitutions": 2,
+       "deletions": 0,
+       "insertions": 0,
+       "referenceLength": 4,
+       "microRate": 0.5,
+       "macroRate": 0.5
+      },
+      "samples": 4
+     },
+     "D_LONG": {
+      "cerStrict": {
+       "substitutions": 5,
+       "deletions": 2,
+       "insertions": 0,
+       "referenceLength": 159,
+       "microRate": 0.044,
+       "macroRate": 0.0425
+      },
+      "cerNormalized": {
+       "substitutions": 5,
+       "deletions": 2,
+       "insertions": 0,
+       "referenceLength": 157,
+       "microRate": 0.0446,
+       "macroRate": 0.043
+      },
+      "cerWhitespaceInsensitive": {
+       "substitutions": 5,
+       "deletions": 0,
+       "insertions": 0,
+       "referenceLength": 115,
+       "microRate": 0.0435,
+       "macroRate": 0.043
+      },
+      "cerNumeralNormalized": {
+       "substitutions": 2,
+       "deletions": 0,
+       "insertions": 0,
+       "referenceLength": 115,
+       "microRate": 0.0174,
+       "macroRate": 0.0196
+      },
+      "wer": {
+       "substitutions": 3,
+       "deletions": 2,
+       "insertions": 0,
+       "referenceLength": 44,
+       "microRate": 0.1136,
+       "macroRate": 0.1083
+      },
+      "samples": 2
+     },
+     "E_MIXED": {
+      "cerStrict": {
+       "substitutions": 15,
+       "deletions": 12,
+       "insertions": 0,
+       "referenceLength": 69,
+       "microRate": 0.3913,
+       "macroRate": 0.3688
+      },
+      "cerNormalized": {
+       "substitutions": 15,
+       "deletions": 12,
+       "insertions": 0,
+       "referenceLength": 66,
+       "microRate": 0.4091,
+       "macroRate": 0.3849
+      },
+      "cerWhitespaceInsensitive": {
+       "substitutions": 15,
+       "deletions": 12,
+       "insertions": 0,
+       "referenceLength": 56,
+       "microRate": 0.4821,
+       "macroRate": 0.4517
+      },
+      "cerNumeralNormalized": {
+       "substitutions": 15,
+       "deletions": 12,
+       "insertions": 0,
+       "referenceLength": 56,
+       "microRate": 0.4821,
+       "macroRate": 0.4517
+      },
+      "wer": {
+       "substitutions": 6,
+       "deletions": 0,
+       "insertions": 0,
+       "referenceLength": 13,
+       "microRate": 0.4615,
+       "macroRate": 0.45
+      },
+      "samples": 3
+     },
+     "F_TERMS": {
+      "cerStrict": {
+       "substitutions": 4,
+       "deletions": 2,
+       "insertions": 1,
+       "referenceLength": 105,
+       "microRate": 0.0667,
+       "macroRate": 0.0654
+      },
+      "cerNormalized": {
+       "substitutions": 4,
+       "deletions": 2,
+       "insertions": 0,
+       "referenceLength": 100,
+       "microRate": 0.06,
+       "macroRate": 0.0586
+      },
+      "cerWhitespaceInsensitive": {
+       "substitutions": 4,
+       "deletions": 1,
+       "insertions": 0,
+       "referenceLength": 80,
+       "microRate": 0.0625,
+       "macroRate": 0.0625
+      },
+      "cerNumeralNormalized": {
+       "substitutions": 4,
+       "deletions": 1,
+       "insertions": 0,
+       "referenceLength": 80,
+       "microRate": 0.0625,
+       "macroRate": 0.0625
+      },
+      "wer": {
+       "substitutions": 3,
+       "deletions": 1,
+       "insertions": 0,
+       "referenceLength": 25,
+       "microRate": 0.16,
+       "macroRate": 0.1533
+      },
+      "samples": 5
+     },
+     "G_LATERALITY": {
+      "cerStrict": {
+       "substitutions": 2,
+       "deletions": 0,
+       "insertions": 1,
+       "referenceLength": 52,
+       "microRate": 0.0577,
+       "macroRate": 0.0667
+      },
+      "cerNormalized": {
+       "substitutions": 2,
+       "deletions": 0,
+       "insertions": 1,
+       "referenceLength": 49,
+       "microRate": 0.0612,
+       "macroRate": 0.0714
+      },
+      "cerWhitespaceInsensitive": {
+       "substitutions": 2,
+       "deletions": 0,
+       "insertions": 1,
+       "referenceLength": 40,
+       "microRate": 0.075,
+       "macroRate": 0.0833
+      },
+      "cerNumeralNormalized": {
+       "substitutions": 2,
+       "deletions": 0,
+       "insertions": 1,
+       "referenceLength": 40,
+       "microRate": 0.075,
+       "macroRate": 0.0833
+      },
+      "wer": {
+       "substitutions": 1,
+       "deletions": 0,
+       "insertions": 0,
+       "referenceLength": 12,
+       "microRate": 0.0833,
+       "macroRate": 0.1111
+      },
+      "samples": 3
+     },
+     "H_NUMBERS": {
+      "cerStrict": {
+       "substitutions": 12,
+       "deletions": 6,
+       "insertions": 0,
+       "referenceLength": 83,
+       "microRate": 0.2169,
+       "macroRate": 0.2178
+      },
+      "cerNormalized": {
+       "substitutions": 12,
+       "deletions": 5,
+       "insertions": 0,
+       "referenceLength": 79,
+       "microRate": 0.2152,
+       "macroRate": 0.2165
+      },
+      "cerWhitespaceInsensitive": {
+       "substitutions": 10,
+       "deletions": 1,
+       "insertions": 2,
+       "referenceLength": 56,
+       "microRate": 0.2321,
+       "macroRate": 0.2329
+      },
+      "cerNumeralNormalized": {
+       "substitutions": 3,
+       "deletions": 0,
+       "insertions": 0,
+       "referenceLength": 57,
+       "microRate": 0.0526,
+       "macroRate": 0.0512
+      },
+      "wer": {
+       "substitutions": 9,
+       "deletions": 6,
+       "insertions": 0,
+       "referenceLength": 27,
+       "microRate": 0.5556,
+       "macroRate": 0.5595
+      },
+      "samples": 4
+     },
+     "I_NEGATION": {
+      "cerStrict": {
+       "substitutions": 0,
+       "deletions": 0,
+       "insertions": 0,
+       "referenceLength": 47,
+       "microRate": 0.0,
+       "macroRate": 0.0
+      },
+      "cerNormalized": {
+       "substitutions": 0,
+       "deletions": 0,
+       "insertions": 0,
+       "referenceLength": 44,
+       "microRate": 0.0,
+       "macroRate": 0.0
+      },
+      "cerWhitespaceInsensitive": {
+       "substitutions": 0,
+       "deletions": 0,
+       "insertions": 0,
+       "referenceLength": 35,
+       "microRate": 0.0,
+       "macroRate": 0.0
+      },
+      "cerNumeralNormalized": {
+       "substitutions": 0,
+       "deletions": 0,
+       "insertions": 0,
+       "referenceLength": 35,
+       "microRate": 0.0,
+       "macroRate": 0.0
+      },
+      "wer": {
+       "substitutions": 0,
+       "deletions": 0,
+       "insertions": 0,
+       "referenceLength": 12,
+       "microRate": 0.0,
+       "macroRate": 0.0
+      },
+      "samples": 3
+     },
+     "J_SILENCE": {
+      "cerStrict": {
+       "substitutions": 0,
+       "deletions": 0,
+       "insertions": 1,
+       "referenceLength": 74,
+       "microRate": 0.0135,
+       "macroRate": 0.0083
+      },
+      "cerNormalized": {
+       "substitutions": 0,
+       "deletions": 0,
+       "insertions": 1,
+       "referenceLength": 70,
+       "microRate": 0.0143,
+       "macroRate": 0.0088
+      },
+      "cerWhitespaceInsensitive": {
+       "substitutions": 0,
+       "deletions": 0,
+       "insertions": 0,
+       "referenceLength": 56,
+       "microRate": 0.0,
+       "macroRate": 0.0
+      },
+      "cerNumeralNormalized": {
+       "substitutions": 0,
+       "deletions": 0,
+       "insertions": 0,
+       "referenceLength": 56,
+       "microRate": 0.0,
+       "macroRate": 0.0
+      },
+      "wer": {
+       "substitutions": 1,
+       "deletions": 0,
+       "insertions": 1,
+       "referenceLength": 17,
+       "microRate": 0.1176,
+       "macroRate": 0.0741
+      },
+      "samples": 3
+     },
+     "K_DROPOUT": {
+      "cerStrict": {
+       "substitutions": 1,
+       "deletions": 12,
+       "insertions": 0,
+       "referenceLength": 88,
+       "microRate": 0.1477,
+       "macroRate": 0.1477
+      },
+      "cerNormalized": {
+       "substitutions": 1,
+       "deletions": 12,
+       "insertions": 0,
+       "referenceLength": 87,
+       "microRate": 0.1494,
+       "macroRate": 0.1494
+      },
+      "cerWhitespaceInsensitive": {
+       "substitutions": 1,
+       "deletions": 7,
+       "insertions": 0,
+       "referenceLength": 64,
+       "microRate": 0.125,
+       "macroRate": 0.125
+      },
+      "cerNumeralNormalized": {
+       "substitutions": 0,
+       "deletions": 7,
+       "insertions": 0,
+       "referenceLength": 64,
+       "microRate": 0.1094,
+       "macroRate": 0.1094
+      },
+      "wer": {
+       "substitutions": 1,
+       "deletions": 5,
+       "insertions": 0,
+       "referenceLength": 24,
+       "microRate": 0.25,
+       "macroRate": 0.25
+      },
+      "samples": 1
+     },
+     "L_OVERLAP": {
+      "cerStrict": {
+       "substitutions": 4,
+       "deletions": 1,
+       "insertions": 11,
+       "referenceLength": 13,
+       "microRate": 1.2308,
+       "macroRate": 1.2308
+      },
+      "cerNormalized": {
+       "substitutions": 4,
+       "deletions": 0,
+       "insertions": 11,
+       "referenceLength": 12,
+       "microRate": 1.25,
+       "macroRate": 1.25
+      },
+      "cerWhitespaceInsensitive": {
+       "substitutions": 4,
+       "deletions": 0,
+       "insertions": 7,
+       "referenceLength": 10,
+       "microRate": 1.1,
+       "macroRate": 1.1
+      },
+      "cerNumeralNormalized": {
+       "substitutions": 4,
+       "deletions": 0,
+       "insertions": 7,
+       "referenceLength": 10,
+       "microRate": 1.1,
+       "macroRate": 1.1
+      },
+      "wer": {
+       "substitutions": 2,
+       "deletions": 0,
+       "insertions": 4,
+       "referenceLength": 3,
+       "microRate": 2.0,
+       "macroRate": 2.0
+      },
+      "samples": 1
+     }
+    }
+   },
+   "criticalTest": {
+    "lateralityExpected": 12,
+    "lateralityErrors": 1,
+    "negationExpected": 10,
+    "negationErrors": 2,
+    "numbersExpected": 13,
+    "numberErrors": 2,
+    "termsExpected": 36,
+    "termsFound": 29
+   },
+   "criticalErrorExamples": [
+    {
+     "sampleId": "c02",
+     "reference": "아니요.",
+     "hypothesis": "안녕",
+     "lateralityErrors": 0,
+     "negationErrors": 1,
+     "numberErrors": 0
+    },
+    {
+     "sampleId": "h03",
+     "reference": "하루에 세 번씩 이십 분 동안 했습니다.",
+     "hypothesis": "하루에 새 번식 20분 동안 했습니다.",
+     "lateralityErrors": 0,
+     "negationErrors": 1,
+     "numberErrors": 1
+    },
+    {
+     "sampleId": "a01_noise10db",
+     "reference": "오늘은 왼쪽 어깨 상태를 확인했습니다.",
+     "hypothesis": "오늘은 눈쪽 어깨 삶을 확인했습니다.",
+     "lateralityErrors": 1,
+     "negationErrors": 0,
+     "numberErrors": 0
+    },
+    {
+     "sampleId": "k_dropout_d01",
+     "reference": "처음 이 주 동안은 통증이 심해서 운동을 거의 하지 못했지만 지난주부터는 매일 십오 분 정도 걷기 운동을 하고 있고 저녁에는 스트레칭도 조금씩 하고 있습니다.",
+     "hypothesis": "처음 2주 동안은 통증이 심해서 운동을 거의 하지 못했지만 지난주부터는 걷기 운동을 하고 있고 저녁에는 스트레칭도 조금씩 하고 있습니다.",
+     "lateralityErrors": 0,
+     "negationErrors": 0,
+     "numberErrors": 1
+    }
+   ],
+   "domainTermInsertions": [],
+   "silence": {
+    "items": 2,
+    "falseTranscriptions": 0,
+    "insertedCharacters": 0,
+    "noSpeechDetected": 2,
+    "hypotheses": {
+     "j_pure_silence_10s": "",
+     "j_low_noise_only_10s": ""
+    }
+   },
+   "timestamps": {
+    "onsetReference": "에너지 기반 기준(깨끗한 TTS에서 -40 dBFS 첫 프레임) — 사람이 표시한 정답 아님",
+    "onsetSamples": 4,
+    "onsetMaeMs": 496.2,
+    "onsetErrorsMs": [
+     1150,
+     110,
+     130,
+     595
+    ],
+    "outOfRangeSegments": 0,
+    "orderingErrors": 0
+   },
+   "performance": {
+    "modelLoadMs": 341.3,
+    "items": 52,
+    "totalAudioS": 224.5,
+    "totalProcessingS": 52.56,
+    "overallRtf": 0.2341,
+    "rtfP50": 0.2517,
+    "rtfP95": 0.5892,
+    "inferenceMsP50": 880.2,
+    "inferenceMsP95": 1202.7
+   },
+   "wallClockS": 53.3
+  },
+  {
+   "modelId": "whisper-base",
+   "config": "prompt",
+   "cpuThreads": 2,
+   "runtimeVersions": {
+    "fasterWhisper": "1.2.1",
+    "ctranslate2": "4.9.5"
+   },
+   "modelBytes": 147882941,
+   "peakRssMb": 433.7,
+   "accuracy": {
+    "bySplit": {
+     "dev": {
+      "cerStrict": {
+       "substitutions": 7,
+       "deletions": 6,
+       "insertions": 46,
+       "referenceLength": 250,
+       "microRate": 0.236,
+       "macroRate": 0.5033
+      },
+      "cerNormalized": {
+       "substitutions": 7,
+       "deletions": 6,
+       "insertions": 37,
+       "referenceLength": 239,
+       "microRate": 0.2092,
+       "macroRate": 0.5224
+      },
+      "cerWhitespaceInsensitive": {
+       "substitutions": 7,
+       "deletions": 1,
+       "insertions": 23,
+       "referenceLength": 185,
+       "microRate": 0.1676,
+       "macroRate": 0.3755
+      },
+      "cerNumeralNormalized": {
+       "substitutions": 4,
+       "deletions": 1,
+       "insertions": 23,
+       "referenceLength": 185,
+       "microRate": 0.1514,
+       "macroRate": 0.3611
+      },
+      "wer": {
+       "substitutions": 9,
+       "deletions": 4,
+       "insertions": 13,
+       "referenceLength": 65,
+       "microRate": 0.4,
+       "macroRate": 0.7727
+      },
+      "samples": 11
+     },
+     "test": {
+      "cerStrict": {
+       "substitutions": 34,
+       "deletions": 14,
+       "insertions": 93,
+       "referenceLength": 623,
+       "microRate": 0.2263,
+       "macroRate": 0.5975
+      },
+      "cerNormalized": {
+       "substitutions": 30,
+       "deletions": 15,
+       "insertions": 74,
+       "referenceLength": 595,
+       "microRate": 0.2,
+       "macroRate": 0.739
+      },
+      "cerWhitespaceInsensitive": {
+       "substitutions": 29,
+       "deletions": 8,
+       "insertions": 52,
+       "referenceLength": 463,
+       "microRate": 0.1922,
+       "macroRate": 0.5835
+      },
+      "cerNumeralNormalized": {
+       "substitutions": 21,
+       "deletions": 8,
+       "insertions": 51,
+       "referenceLength": 464,
+       "microRate": 0.1724,
+       "macroRate": 0.5665
+      },
+      "wer": {
+       "substitutions": 25,
+       "deletions": 6,
+       "insertions": 21,
+       "referenceLength": 160,
+       "microRate": 0.325,
+       "macroRate": 0.6146
+      },
+      "samples": 28
+     }
+    },
+    "testByCategory": {
+     "A_CLEAN": {
+      "cerStrict": {
+       "substitutions": 1,
+       "deletions": 1,
+       "insertions": 14,
+       "referenceLength": 92,
+       "microRate": 0.1739,
+       "macroRate": 0.1707
+      },
+      "cerNormalized": {
+       "substitutions": 1,
+       "deletions": 1,
+       "insertions": 12,
+       "referenceLength": 88,
+       "microRate": 0.1591,
+       "macroRate": 0.1555
+      },
+      "cerWhitespaceInsensitive": {
+       "substitutions": 1,
+       "deletions": 0,
+       "insertions": 8,
+       "referenceLength": 69,
+       "microRate": 0.1304,
+       "macroRate": 0.1277
+      },
+      "cerNumeralNormalized": {
+       "substitutions": 1,
+       "deletions": 0,
+       "insertions": 8,
+       "referenceLength": 69,
+       "microRate": 0.1304,
+       "macroRate": 0.1277
+      },
+      "wer": {
+       "substitutions": 2,
+       "deletions": 1,
+       "insertions": 4,
+       "referenceLength": 23,
+       "microRate": 0.3043,
+       "macroRate": 0.2988
+      },
+      "samples": 4
+     },
+     "B_NOISE": {
+      "cerStrict": {
+       "substitutions": 8,
+       "deletions": 2,
+       "insertions": 10,
+       "referenceLength": 112,
+       "microRate": 0.1786,
+       "macroRate": 0.1658
+      },
+      "cerNormalized": {
+       "substitutions": 8,
+       "deletions": 2,
+       "insertions": 8,
+       "referenceLength": 106,
+       "microRate": 0.1698,
+       "macroRate": 0.1579
+      },
+      "cerWhitespaceInsensitive": {
+       "substitutions": 7,
+       "deletions": 1,
+       "insertions": 6,
+       "referenceLength": 85,
+       "microRate": 0.1647,
+       "macroRate": 0.161
+      },
+      "cerNumeralNormalized": {
+       "substitutions": 5,
+       "deletions": 0,
+       "insertions": 5,
+       "referenceLength": 85,
+       "microRate": 0.1176,
+       "macroRate": 0.1098
+      },
+      "wer": {
+       "substitutions": 7,
+       "deletions": 2,
+       "insertions": 3,
+       "referenceLength": 27,
+       "microRate": 0.4444,
+       "macroRate": 0.3944
+      },
+      "samples": 6
+     },
+     "C_SHORT": {
+      "cerStrict": {
+       "substitutions": 8,
+       "deletions": 0,
+       "insertions": 24,
+       "referenceLength": 16,
+       "microRate": 2.0,
+       "macroRate": 2.9125
+      },
+      "cerNormalized": {
+       "substitutions": 5,
+       "deletions": 0,
+       "insertions": 21,
+       "referenceLength": 12,
+       "microRate": 2.1667,
+       "macroRate": 4.0417
+      },
+      "cerWhitespaceInsensitive": {
+       "substitutions": 5,
+       "deletions": 0,
+       "insertions": 14,
+       "referenceLength": 12,
+       "microRate": 1.5833,
+       "macroRate": 3.0
+      },
+      "cerNumeralNormalized": {
+       "substitutions": 5,
+       "deletions": 0,
+       "insertions": 14,
+       "referenceLength": 12,
+       "microRate": 1.5833,
+       "macroRate": 3.0
+      },
+      "wer": {
+       "substitutions": 3,
+       "deletions": 0,
+       "insertions": 7,
+       "referenceLength": 4,
+       "microRate": 2.5,
+       "macroRate": 2.5
+      },
+      "samples": 4
+     },
+     "D_LONG": {
+      "cerStrict": {
+       "substitutions": 5,
+       "deletions": 2,
+       "insertions": 5,
+       "referenceLength": 159,
+       "microRate": 0.0755,
+       "macroRate": 0.0777
+      },
+      "cerNormalized": {
+       "substitutions": 5,
+       "deletions": 2,
+       "insertions": 4,
+       "referenceLength": 157,
+       "microRate": 0.0701,
+       "macroRate": 0.0716
+      },
+      "cerWhitespaceInsensitive": {
+       "substitutions": 5,
+       "deletions": 0,
+       "insertions": 3,
+       "referenceLength": 115,
+       "microRate": 0.0696,
+       "macroRate": 0.0725
+      },
+      "cerNumeralNormalized": {
+       "substitutions": 2,
+       "deletions": 0,
+       "insertions": 3,
+       "referenceLength": 115,
+       "microRate": 0.0435,
+       "macroRate": 0.049
+      },
+      "wer": {
+       "substitutions": 3,
+       "deletions": 2,
+       "insertions": 1,
+       "referenceLength": 44,
+       "microRate": 0.1364,
+       "macroRate": 0.1333
+      },
+      "samples": 2
+     },
+     "E_MIXED": {
+      "cerStrict": {
+       "substitutions": 7,
+       "deletions": 7,
+       "insertions": 2,
+       "referenceLength": 69,
+       "microRate": 0.2319,
+       "macroRate": 0.233
+      },
+      "cerNormalized": {
+       "substitutions": 7,
+       "deletions": 7,
+       "insertions": 2,
+       "referenceLength": 66,
+       "microRate": 0.2424,
+       "macroRate": 0.2439
+      },
+      "cerWhitespaceInsensitive": {
+       "substitutions": 7,
+       "deletions": 7,
+       "insertions": 1,
+       "referenceLength": 56,
+       "microRate": 0.2679,
+       "macroRate": 0.2699
+      },
+      "cerNumeralNormalized": {
+       "substitutions": 7,
+       "deletions": 7,
+       "insertions": 1,
+       "referenceLength": 56,
+       "microRate": 0.2679,
+       "macroRate": 0.2699
+      },
+      "wer": {
+       "substitutions": 3,
+       "deletions": 0,
+       "insertions": 1,
+       "referenceLength": 13,
+       "microRate": 0.3077,
+       "macroRate": 0.3167
+      },
+      "samples": 3
+     },
+     "F_TERMS": {
+      "cerStrict": {
+       "substitutions": 3,
+       "deletions": 1,
+       "insertions": 17,
+       "referenceLength": 105,
+       "microRate": 0.2,
+       "macroRate": 0.1997
+      },
+      "cerNormalized": {
+       "substitutions": 2,
+       "deletions": 2,
+       "insertions": 9,
+       "referenceLength": 100,
+       "microRate": 0.13,
+       "macroRate": 0.1306
+      },
+      "cerWhitespaceInsensitive": {
+       "substitutions": 2,
+       "deletions": 1,
+       "insertions": 6,
+       "referenceLength": 80,
+       "microRate": 0.1125,
+       "macroRate": 0.1125
+      },
+      "cerNumeralNormalized": {
+       "substitutions": 2,
+       "deletions": 1,
+       "insertions": 6,
+       "referenceLength": 80,
+       "microRate": 0.1125,
+       "macroRate": 0.1125
+      },
+      "wer": {
+       "substitutions": 5,
+       "deletions": 0,
+       "insertions": 2,
+       "referenceLength": 25,
+       "microRate": 0.28,
+       "macroRate": 0.2767
+      },
+      "samples": 5
+     },
+     "G_LATERALITY": {
+      "cerStrict": {
+       "substitutions": 2,
+       "deletions": 0,
+       "insertions": 6,
+       "referenceLength": 52,
+       "microRate": 0.1538,
+       "macroRate": 0.188
+      },
+      "cerNormalized": {
+       "substitutions": 2,
+       "deletions": 0,
+       "insertions": 5,
+       "referenceLength": 49,
+       "microRate": 0.1429,
+       "macroRate": 0.1746
+      },
+      "cerWhitespaceInsensitive": {
+       "substitutions": 2,
+       "deletions": 0,
+       "insertions": 3,
+       "referenceLength": 40,
+       "microRate": 0.125,
+       "macroRate": 0.1444
+      },
+      "cerNumeralNormalized": {
+       "substitutions": 2,
+       "deletions": 0,
+       "insertions": 3,
+       "referenceLength": 40,
+       "microRate": 0.125,
+       "macroRate": 0.1444
+      },
+      "wer": {
+       "substitutions": 1,
+       "deletions": 0,
+       "insertions": 2,
+       "referenceLength": 12,
+       "microRate": 0.25,
+       "macroRate": 0.3333
+      },
+      "samples": 3
+     },
+     "H_NUMBERS": {
+      "cerStrict": {
+       "substitutions": 8,
+       "deletions": 3,
+       "insertions": 13,
+       "referenceLength": 83,
+       "microRate": 0.2892,
+       "macroRate": 0.2866
+      },
+      "cerNormalized": {
+       "substitutions": 8,
+       "deletions": 3,
+       "insertions": 11,
+       "referenceLength": 79,
+       "microRate": 0.2785,
+       "macroRate": 0.2752
+      },
+      "cerWhitespaceInsensitive": {
+       "substitutions": 7,
+       "deletions": 0,
+       "insertions": 9,
+       "referenceLength": 56,
+       "microRate": 0.2857,
+       "macroRate": 0.2815
+      },
+      "cerNumeralNormalized": {
+       "substitutions": 2,
+       "deletions": 0,
+       "insertions": 8,
+       "referenceLength": 57,
+       "microRate": 0.1754,
+       "macroRate": 0.1744
+      },
+      "wer": {
+       "substitutions": 8,
+       "deletions": 3,
+       "insertions": 2,
+       "referenceLength": 27,
+       "microRate": 0.4815,
+       "macroRate": 0.4702
+      },
+      "samples": 4
+     },
+     "I_NEGATION": {
+      "cerStrict": {
+       "substitutions": 0,
+       "deletions": 0,
+       "insertions": 12,
+       "referenceLength": 47,
+       "microRate": 0.2553,
+       "macroRate": 0.2775
+      },
+      "cerNormalized": {
+       "substitutions": 0,
+       "deletions": 0,
+       "insertions": 10,
+       "referenceLength": 44,
+       "microRate": 0.2273,
+       "macroRate": 0.25
+      },
+      "cerWhitespaceInsensitive": {
+       "substitutions": 0,
+       "deletions": 0,
+       "insertions": 8,
+       "referenceLength": 35,
+       "microRate": 0.2286,
+       "macroRate": 0.25
+      },
+      "cerNumeralNormalized": {
+       "substitutions": 0,
+       "deletions": 0,
+       "insertions": 8,
+       "referenceLength": 35,
+       "microRate": 0.2286,
+       "macroRate": 0.25
+      },
+      "wer": {
+       "substitutions": 0,
+       "deletions": 0,
+       "insertions": 2,
+       "referenceLength": 12,
+       "microRate": 0.1667,
+       "macroRate": 0.1778
+      },
+      "samples": 3
+     },
+     "J_SILENCE": {
+      "cerStrict": {
+       "substitutions": 0,
+       "deletions": 0,
+       "insertions": 10,
+       "referenceLength": 74,
+       "microRate": 0.1351,
+       "macroRate": 0.185
+      },
+      "cerNormalized": {
+       "substitutions": 0,
+       "deletions": 0,
+       "insertions": 9,
+       "referenceLength": 70,
+       "microRate": 0.1286,
+       "macroRate": 0.1708
+      },
+      "cerWhitespaceInsensitive": {
+       "substitutions": 0,
+       "deletions": 0,
+       "insertions": 5,
+       "referenceLength": 56,
+       "microRate": 0.0893,
+       "macroRate": 0.1319
+      },
+      "cerNumeralNormalized": {
+       "substitutions": 0,
+       "deletions": 0,
+       "insertions": 5,
+       "referenceLength": 56,
+       "microRate": 0.0893,
+       "macroRate": 0.1319
+      },
+      "wer": {
+       "substitutions": 1,
+       "deletions": 0,
+       "insertions": 4,
+       "referenceLength": 17,
+       "microRate": 0.2941,
+       "macroRate": 0.2889
+      },
+      "samples": 3
+     },
+     "K_DROPOUT": {
+      "cerStrict": {
+       "substitutions": 2,
+       "deletions": 12,
+       "insertions": 5,
+       "referenceLength": 88,
+       "microRate": 0.2159,
+       "macroRate": 0.2159
+      },
+      "cerNormalized": {
+       "substitutions": 2,
+       "deletions": 12,
+       "insertions": 4,
+       "referenceLength": 87,
+       "microRate": 0.2069,
+       "macroRate": 0.2069
+      },
+      "cerWhitespaceInsensitive": {
+       "substitutions": 2,
+       "deletions": 7,
+       "insertions": 3,
+       "referenceLength": 64,
+       "microRate": 0.1875,
+       "macroRate": 0.1875
+      },
+      "cerNumeralNormalized": {
+       "substitutions": 1,
+       "deletions": 7,
+       "insertions": 3,
+       "referenceLength": 64,
+       "microRate": 0.1719,
+       "macroRate": 0.1719
+      },
+      "wer": {
+       "substitutions": 2,
+       "deletions": 5,
+       "insertions": 1,
+       "referenceLength": 24,
+       "microRate": 0.3333,
+       "macroRate": 0.3333
+      },
+      "samples": 1
+     },
+     "L_OVERLAP": {
+      "cerStrict": {
+       "substitutions": 4,
+       "deletions": 0,
+       "insertions": 26,
+       "referenceLength": 13,
+       "microRate": 2.3077,
+       "macroRate": 2.3077
+      },
+      "cerNormalized": {
+       "substitutions": 4,
+       "deletions": 0,
+       "insertions": 22,
+       "referenceLength": 12,
+       "microRate": 2.1667,
+       "macroRate": 2.1667
+      },
+      "cerWhitespaceInsensitive": {
+       "substitutions": 4,
+       "deletions": 0,
+       "insertions": 14,
+       "referenceLength": 10,
+       "microRate": 1.8,
+       "macroRate": 1.8
+      },
+      "cerNumeralNormalized": {
+       "substitutions": 4,
+       "deletions": 0,
+       "insertions": 14,
+       "referenceLength": 10,
+       "microRate": 1.8,
+       "macroRate": 1.8
+      },
+      "wer": {
+       "substitutions": 2,
+       "deletions": 0,
+       "insertions": 8,
+       "referenceLength": 3,
+       "microRate": 3.3333,
+       "macroRate": 3.3333
+      },
+      "samples": 1
+     }
+    }
+   },
+   "criticalTest": {
+    "lateralityExpected": 12,
+    "lateralityErrors": 1,
+    "negationExpected": 10,
+    "negationErrors": 2,
+    "numbersExpected": 13,
+    "numberErrors": 2,
+    "termsExpected": 36,
+    "termsFound": 33
+   },
+   "criticalErrorExamples": [
+    {
+     "sampleId": "c02",
+     "reference": "아니요.",
+     "hypothesis": "안녕. 이 영상은",
+     "lateralityErrors": 0,
+     "negationErrors": 1,
+     "numberErrors": 0
+    },
+    {
+     "sampleId": "h03",
+     "reference": "하루에 세 번씩 이십 분 동안 했습니다.",
+     "hypothesis": "하루에 새 번식 20분 동안 했습니다. 됩니다.",
+     "lateralityErrors": 0,
+     "negationErrors": 1,
+     "numberErrors": 1
+    },
+    {
+     "sampleId": "a01_noise10db",
+     "reference": "오늘은 왼쪽 어깨 상태를 확인했습니다.",
+     "hypothesis": "오늘은 눈쪽 어깨 상담을 확인했습니다.",
+     "lateralityErrors": 1,
+     "negationErrors": 0,
+     "numberErrors": 0
+    },
+    {
+     "sampleId": "k_dropout_d01",
+     "reference": "처음 이 주 동안은 통증이 심해서 운동을 거의 하지 못했지만 지난주부터는 매일 십오 분 정도 걷기 운동을 하고 있고 저녁에는 스트레칭도 조금씩 하고 있습니다.",
+     "hypothesis": "처음 2주 동안은 통증이 심해서 운동을 거의 하지 못했지만 지난주부터는 겉기 운동을 하고 있고 저녁에는 스트레칭도 조금씩 하고 있습니다. 됩니다.",
+     "lateralityErrors": 0,
+     "negationErrors": 0,
+     "numberErrors": 1
+    }
+   ],
+   "domainTermInsertions": [
+    {
+     "sampleId": "c01",
+     "terms": [
+      "어깨",
+      "팔꿈치",
+      "손목",
+      "무릎"
+     ]
+    }
+   ],
+   "silence": {
+    "items": 2,
+    "falseTranscriptions": 0,
+    "insertedCharacters": 0,
+    "noSpeechDetected": 2,
+    "hypotheses": {
+     "j_pure_silence_10s": "",
+     "j_low_noise_only_10s": ""
+    }
+   },
+   "timestamps": {
+    "onsetReference": "에너지 기반 기준(깨끗한 TTS에서 -40 dBFS 첫 프레임) — 사람이 표시한 정답 아님",
+    "onsetSamples": 4,
+    "onsetMaeMs": 631.2,
+    "onsetErrorsMs": [
+     370,
+     110,
+     130,
+     1915
+    ],
+    "outOfRangeSegments": 0,
+    "orderingErrors": 0
+   },
+   "performance": {
+    "modelLoadMs": 384.0,
+    "items": 52,
+    "totalAudioS": 224.5,
+    "totalProcessingS": 189.65,
+    "overallRtf": 0.8448,
+    "rtfP50": 0.6787,
+    "rtfP95": 3.609,
+    "inferenceMsP50": 2617.6,
+    "inferenceMsP95": 8310.0
+   },
+   "wallClockS": 190.4
+  },
+  {
+   "modelId": "whisper-small",
+   "config": "default",
+   "cpuThreads": 2,
+   "runtimeVersions": {
+    "fasterWhisper": "1.2.1",
+    "ctranslate2": "4.9.5"
+   },
+   "modelBytes": 486212372,
+   "peakRssMb": 693.0,
+   "accuracy": {
+    "bySplit": {
+     "dev": {
+      "cerStrict": {
+       "substitutions": 2,
+       "deletions": 10,
+       "insertions": 3,
+       "referenceLength": 250,
+       "microRate": 0.06,
+       "macroRate": 0.0796
+      },
+      "cerNormalized": {
+       "substitutions": 2,
+       "deletions": 7,
+       "insertions": 3,
+       "referenceLength": 239,
+       "microRate": 0.0502,
+       "macroRate": 0.055
+      },
+      "cerWhitespaceInsensitive": {
+       "substitutions": 2,
+       "deletions": 1,
+       "insertions": 0,
+       "referenceLength": 185,
+       "microRate": 0.0162,
+       "macroRate": 0.019
+      },
+      "cerNumeralNormalized": {
+       "substitutions": 2,
+       "deletions": 1,
+       "insertions": 0,
+       "referenceLength": 185,
+       "microRate": 0.0162,
+       "macroRate": 0.019
+      },
+      "wer": {
+       "substitutions": 9,
+       "deletions": 5,
+       "insertions": 2,
+       "referenceLength": 65,
+       "microRate": 0.2462,
+       "macroRate": 0.2909
+      },
+      "samples": 11
+     },
+     "test": {
+      "cerStrict": {
+       "substitutions": 36,
+       "deletions": 26,
+       "insertions": 1,
+       "referenceLength": 623,
+       "microRate": 0.1011,
+       "macroRate": 0.136
+      },
+      "cerNormalized": {
+       "substitutions": 36,
+       "deletions": 23,
+       "insertions": 1,
+       "referenceLength": 595,
+       "microRate": 0.1008,
+       "macroRate": 0.1201
+      },
+      "cerWhitespaceInsensitive": {
+       "substitutions": 34,
+       "deletions": 15,
+       "insertions": 2,
+       "referenceLength": 463,
+       "microRate": 0.1102,
+       "macroRate": 0.1267
+      },
+      "cerNumeralNormalized": {
+       "substitutions": 24,
+       "deletions": 14,
+       "insertions": 0,
+       "referenceLength": 464,
+       "microRate": 0.0819,
+       "macroRate": 0.0991
+      },
+      "wer": {
+       "substitutions": 24,
+       "deletions": 9,
+       "insertions": 0,
+       "referenceLength": 160,
+       "microRate": 0.2062,
+       "macroRate": 0.2029
+      },
+      "samples": 28
+     }
+    },
+    "testByCategory": {
+     "A_CLEAN": {
+      "cerStrict": {
+       "substitutions": 1,
+       "deletions": 1,
+       "insertions": 0,
+       "referenceLength": 92,
+       "microRate": 0.0217,
+       "macroRate": 0.0208
+      },
+      "cerNormalized": {
+       "substitutions": 1,
+       "deletions": 1,
+       "insertions": 0,
+       "referenceLength": 88,
+       "microRate": 0.0227,
+       "macroRate": 0.0217
+      },
+      "cerWhitespaceInsensitive": {
+       "substitutions": 1,
+       "deletions": 0,
+       "insertions": 0,
+       "referenceLength": 69,
+       "microRate": 0.0145,
+       "macroRate": 0.0147
+      },
+      "cerNumeralNormalized": {
+       "substitutions": 1,
+       "deletions": 0,
+       "insertions": 0,
+       "referenceLength": 69,
+       "microRate": 0.0145,
+       "macroRate": 0.0147
+      },
+      "wer": {
+       "substitutions": 1,
+       "deletions": 1,
+       "insertions": 0,
+       "referenceLength": 23,
+       "microRate": 0.087,
+       "macroRate": 0.0714
+      },
+      "samples": 4
+     },
+     "B_NOISE": {
+      "cerStrict": {
+       "substitutions": 3,
+       "deletions": 1,
+       "insertions": 1,
+       "referenceLength": 112,
+       "microRate": 0.0446,
+       "macroRate": 0.0446
+      },
+      "cerNormalized": {
+       "substitutions": 3,
+       "deletions": 0,
+       "insertions": 1,
+       "referenceLength": 106,
+       "microRate": 0.0377,
+       "macroRate": 0.0333
+      },
+      "cerWhitespaceInsensitive": {
+       "substitutions": 3,
+       "deletions": 0,
+       "insertions": 0,
+       "referenceLength": 85,
+       "microRate": 0.0353,
+       "macroRate": 0.0312
+      },
+      "cerNumeralNormalized": {
+       "substitutions": 3,
+       "deletions": 0,
+       "insertions": 0,
+       "referenceLength": 85,
+       "microRate": 0.0353,
+       "macroRate": 0.0312
+      },
+      "wer": {
+       "substitutions": 2,
+       "deletions": 0,
+       "insertions": 1,
+       "referenceLength": 27,
+       "microRate": 0.1111,
+       "macroRate": 0.1
+      },
+      "samples": 6
+     },
+     "C_SHORT": {
+      "cerStrict": {
+       "substitutions": 2,
+       "deletions": 3,
+       "insertions": 0,
+       "referenceLength": 16,
+       "microRate": 0.3125,
+       "macroRate": 0.375
+      },
+      "cerNormalized": {
+       "substitutions": 2,
+       "deletions": 1,
+       "insertions": 0,
+       "referenceLength": 12,
+       "microRate": 0.25,
+       "macroRate": 0.25
+      },
+      "cerWhitespaceInsensitive": {
+       "substitutions": 2,
+       "deletions": 1,
+       "insertions": 0,
+       "referenceLength": 12,
+       "microRate": 0.25,
+       "macroRate": 0.25
+      },
+      "cerNumeralNormalized": {
+       "substitutions": 2,
+       "deletions": 1,
+       "insertions": 0,
+       "referenceLength": 12,
+       "microRate": 0.25,
+       "macroRate": 0.25
+      },
+      "wer": {
+       "substitutions": 1,
+       "deletions": 0,
+       "insertions": 0,
+       "referenceLength": 4,
+       "microRate": 0.25,
+       "macroRate": 0.25
+      },
+      "samples": 4
+     },
+     "D_LONG": {
+      "cerStrict": {
+       "substitutions": 5,
+       "deletions": 2,
+       "insertions": 1,
+       "referenceLength": 159,
+       "microRate": 0.0503,
+       "macroRate": 0.0482
+      },
+      "cerNormalized": {
+       "substitutions": 5,
+       "deletions": 2,
+       "insertions": 1,
+       "referenceLength": 157,
+       "microRate": 0.051,
+       "macroRate": 0.0488
+      },
+      "cerWhitespaceInsensitive": {
+       "substitutions": 5,
+       "deletions": 0,
+       "insertions": 0,
+       "referenceLength": 115,
+       "microRate": 0.0435,
+       "macroRate": 0.043
+      },
+      "cerNumeralNormalized": {
+       "substitutions": 2,
+       "deletions": 0,
+       "insertions": 0,
+       "referenceLength": 115,
+       "microRate": 0.0174,
+       "macroRate": 0.0196
+      },
+      "wer": {
+       "substitutions": 6,
+       "deletions": 1,
+       "insertions": 0,
+       "referenceLength": 44,
+       "microRate": 0.1591,
+       "macroRate": 0.15
+      },
+      "samples": 2
+     },
+     "E_MIXED": {
+      "cerStrict": {
+       "substitutions": 14,
+       "deletions": 14,
+       "insertions": 0,
+       "referenceLength": 69,
+       "microRate": 0.4058,
+       "macroRate": 0.3873
+      },
+      "cerNormalized": {
+       "substitutions": 14,
+       "deletions": 14,
+       "insertions": 0,
+       "referenceLength": 66,
+       "microRate": 0.4242,
+       "macroRate": 0.4045
+      },
+      "cerWhitespaceInsensitive": {
+       "substitutions": 14,
+       "deletions": 13,
+       "insertions": 0,
+       "referenceLength": 56,
+       "microRate": 0.4821,
+       "macroRate": 0.4517
+      },
+      "cerNumeralNormalized": {
+       "substitutions": 14,
+       "deletions": 13,
+       "insertions": 0,
+       "referenceLength": 56,
+       "microRate": 0.4821,
+       "macroRate": 0.4517
+      },
+      "wer": {
+       "substitutions": 6,
+       "deletions": 1,
+       "insertions": 0,
+       "referenceLength": 13,
+       "microRate": 0.5385,
+       "macroRate": 0.5333
+      },
+      "samples": 3
+     },
+     "F_TERMS": {
+      "cerStrict": {
+       "substitutions": 3,
+       "deletions": 0,
+       "insertions": 0,
+       "referenceLength": 105,
+       "microRate": 0.0286,
+       "macroRate": 0.0286
+      },
+      "cerNormalized": {
+       "substitutions": 3,
+       "deletions": 0,
+       "insertions": 0,
+       "referenceLength": 100,
+       "microRate": 0.03,
+       "macroRate": 0.03
+      },
+      "cerWhitespaceInsensitive": {
+       "substitutions": 3,
+       "deletions": 0,
+       "insertions": 0,
+       "referenceLength": 80,
+       "microRate": 0.0375,
+       "macroRate": 0.0375
+      },
+      "cerNumeralNormalized": {
+       "substitutions": 3,
+       "deletions": 0,
+       "insertions": 0,
+       "referenceLength": 80,
+       "microRate": 0.0375,
+       "macroRate": 0.0375
+      },
+      "wer": {
+       "substitutions": 2,
+       "deletions": 0,
+       "insertions": 0,
+       "referenceLength": 25,
+       "microRate": 0.08,
+       "macroRate": 0.08
+      },
+      "samples": 5
+     },
+     "G_LATERALITY": {
+      "cerStrict": {
+       "substitutions": 0,
+       "deletions": 0,
+       "insertions": 0,
+       "referenceLength": 52,
+       "microRate": 0.0,
+       "macroRate": 0.0
+      },
+      "cerNormalized": {
+       "substitutions": 0,
+       "deletions": 0,
+       "insertions": 0,
+       "referenceLength": 49,
+       "microRate": 0.0,
+       "macroRate": 0.0
+      },
+      "cerWhitespaceInsensitive": {
+       "substitutions": 0,
+       "deletions": 0,
+       "insertions": 0,
+       "referenceLength": 40,
+       "microRate": 0.0,
+       "macroRate": 0.0
+      },
+      "cerNumeralNormalized": {
+       "substitutions": 0,
+       "deletions": 0,
+       "insertions": 0,
+       "referenceLength": 40,
+       "microRate": 0.0,
+       "macroRate": 0.0
+      },
+      "wer": {
+       "substitutions": 0,
+       "deletions": 0,
+       "insertions": 0,
+       "referenceLength": 12,
+       "microRate": 0.0,
+       "macroRate": 0.0
+      },
+      "samples": 3
+     },
+     "H_NUMBERS": {
+      "cerStrict": {
+       "substitutions": 11,
+       "deletions": 6,
+       "insertions": 0,
+       "referenceLength": 83,
+       "microRate": 0.2048,
+       "macroRate": 0.2059
+      },
+      "cerNormalized": {
+       "substitutions": 11,
+       "deletions": 5,
+       "insertions": 0,
+       "referenceLength": 79,
+       "microRate": 0.2025,
+       "macroRate": 0.204
+      },
+      "cerWhitespaceInsensitive": {
+       "substitutions": 9,
+       "deletions": 1,
+       "insertions": 2,
+       "referenceLength": 56,
+       "microRate": 0.2143,
+       "macroRate": 0.215
+      },
+      "cerNumeralNormalized": {
+       "substitutions": 2,
+       "deletions": 0,
+       "insertions": 0,
+       "referenceLength": 57,
+       "microRate": 0.0351,
+       "macroRate": 0.0333
+      },
+      "wer": {
+       "substitutions": 8,
+       "deletions": 6,
+       "insertions": 0,
+       "referenceLength": 27,
+       "microRate": 0.5185,
+       "macroRate": 0.5238
+      },
+      "samples": 4
+     },
+     "I_NEGATION": {
+      "cerStrict": {
+       "substitutions": 0,
+       "deletions": 0,
+       "insertions": 0,
+       "referenceLength": 47,
+       "microRate": 0.0,
+       "macroRate": 0.0
+      },
+      "cerNormalized": {
+       "substitutions": 0,
+       "deletions": 0,
+       "insertions": 0,
+       "referenceLength": 44,
+       "microRate": 0.0,
+       "macroRate": 0.0
+      },
+      "cerWhitespaceInsensitive": {
+       "substitutions": 0,
+       "deletions": 0,
+       "insertions": 0,
+       "referenceLength": 35,
+       "microRate": 0.0,
+       "macroRate": 0.0
+      },
+      "cerNumeralNormalized": {
+       "substitutions": 0,
+       "deletions": 0,
+       "insertions": 0,
+       "referenceLength": 35,
+       "microRate": 0.0,
+       "macroRate": 0.0
+      },
+      "wer": {
+       "substitutions": 0,
+       "deletions": 0,
+       "insertions": 0,
+       "referenceLength": 12,
+       "microRate": 0.0,
+       "macroRate": 0.0
+      },
+      "samples": 3
+     },
+     "J_SILENCE": {
+      "cerStrict": {
+       "substitutions": 0,
+       "deletions": 0,
+       "insertions": 0,
+       "referenceLength": 74,
+       "microRate": 0.0,
+       "macroRate": 0.0
+      },
+      "cerNormalized": {
+       "substitutions": 0,
+       "deletions": 0,
+       "insertions": 0,
+       "referenceLength": 70,
+       "microRate": 0.0,
+       "macroRate": 0.0
+      },
+      "cerWhitespaceInsensitive": {
+       "substitutions": 0,
+       "deletions": 0,
+       "insertions": 0,
+       "referenceLength": 56,
+       "microRate": 0.0,
+       "macroRate": 0.0
+      },
+      "cerNumeralNormalized": {
+       "substitutions": 0,
+       "deletions": 0,
+       "insertions": 0,
+       "referenceLength": 56,
+       "microRate": 0.0,
+       "macroRate": 0.0
+      },
+      "wer": {
+       "substitutions": 0,
+       "deletions": 0,
+       "insertions": 0,
+       "referenceLength": 17,
+       "microRate": 0.0,
+       "macroRate": 0.0
+      },
+      "samples": 3
+     },
+     "K_DROPOUT": {
+      "cerStrict": {
+       "substitutions": 1,
+       "deletions": 12,
+       "insertions": 0,
+       "referenceLength": 88,
+       "microRate": 0.1477,
+       "macroRate": 0.1477
+      },
+      "cerNormalized": {
+       "substitutions": 1,
+       "deletions": 12,
+       "insertions": 0,
+       "referenceLength": 87,
+       "microRate": 0.1494,
+       "macroRate": 0.1494
+      },
+      "cerWhitespaceInsensitive": {
+       "substitutions": 1,
+       "deletions": 7,
+       "insertions": 0,
+       "referenceLength": 64,
+       "microRate": 0.125,
+       "macroRate": 0.125
+      },
+      "cerNumeralNormalized": {
+       "substitutions": 0,
+       "deletions": 7,
+       "insertions": 0,
+       "referenceLength": 64,
+       "microRate": 0.1094,
+       "macroRate": 0.1094
+      },
+      "wer": {
+       "substitutions": 1,
+       "deletions": 5,
+       "insertions": 0,
+       "referenceLength": 24,
+       "microRate": 0.25,
+       "macroRate": 0.25
+      },
+      "samples": 1
+     },
+     "L_OVERLAP": {
+      "cerStrict": {
+       "substitutions": 3,
+       "deletions": 0,
+       "insertions": 10,
+       "referenceLength": 13,
+       "microRate": 1.0,
+       "macroRate": 1.0
+      },
+      "cerNormalized": {
+       "substitutions": 3,
+       "deletions": 0,
+       "insertions": 10,
+       "referenceLength": 12,
+       "microRate": 1.0833,
+       "macroRate": 1.0833
+      },
+      "cerWhitespaceInsensitive": {
+       "substitutions": 3,
+       "deletions": 0,
+       "insertions": 7,
+       "referenceLength": 10,
+       "microRate": 1.0,
+       "macroRate": 1.0
+      },
+      "cerNumeralNormalized": {
+       "substitutions": 3,
+       "deletions": 0,
+       "insertions": 7,
+       "referenceLength": 10,
+       "microRate": 1.0,
+       "macroRate": 1.0
+      },
+      "wer": {
+       "substitutions": 2,
+       "deletions": 0,
+       "insertions": 3,
+       "referenceLength": 3,
+       "microRate": 1.6667,
+       "macroRate": 1.6667
+      },
+      "samples": 1
+     }
+    }
+   },
+   "criticalTest": {
+    "lateralityExpected": 12,
+    "lateralityErrors": 1,
+    "negationExpected": 10,
+    "negationErrors": 3,
+    "numbersExpected": 13,
+    "numberErrors": 2,
+    "termsExpected": 36,
+    "termsFound": 31
+   },
+   "criticalErrorExamples": [
+    {
+     "sampleId": "c02",
+     "reference": "아니요.",
+     "hypothesis": "안녕",
+     "lateralityErrors": 0,
+     "negationErrors": 1,
+     "numberErrors": 0
+    },
+    {
+     "sampleId": "h03",
+     "reference": "하루에 세 번씩 이십 분 동안 했습니다.",
+     "hypothesis": "하루에 새 번식 20분 동안 했습니다.",
+     "lateralityErrors": 0,
+     "negationErrors": 1,
+     "numberErrors": 1
+    },
+    {
+     "sampleId": "a01_noise10db",
+     "reference": "오늘은 왼쪽 어깨 상태를 확인했습니다.",
+     "hypothesis": "오늘은 눈 쪽 어깨 찬트를 확인했습니다.",
+     "lateralityErrors": 1,
+     "negationErrors": 0,
+     "numberErrors": 0
+    },
+    {
+     "sampleId": "k_dropout_d01",
+     "reference": "처음 이 주 동안은 통증이 심해서 운동을 거의 하지 못했지만 지난주부터는 매일 십오 분 정도 걷기 운동을 하고 있고 저녁에는 스트레칭도 조금씩 하고 있습니다.",
+     "hypothesis": "처음 2주 동안은 통증이 심해서 운동을 거의 하지 못했지만 지난주부터는 걷기 운동을 하고 있고 저녁에는 스트레칭도 조금씩 하고 있습니다.",
+     "lateralityErrors": 0,
+     "negationErrors": 0,
+     "numberErrors": 1
+    },
+    {
+     "sampleId": "l_overlap_g01_h01",
+     "reference": "왼쪽 무릎이 불편합니다.",
+     "hypothesis": "왼쪽 무릎 10번이 아니라 5번 했습니다.",
+     "lateralityErrors": 0,
+     "negationErrors": 1,
+     "numberErrors": 0
+    }
+   ],
+   "domainTermInsertions": [],
+   "silence": {
+    "items": 2,
+    "falseTranscriptions": 0,
+    "insertedCharacters": 0,
+    "noSpeechDetected": 2,
+    "hypotheses": {
+     "j_pure_silence_10s": "",
+     "j_low_noise_only_10s": ""
+    }
+   },
+   "timestamps": {
+    "onsetReference": "에너지 기반 기준(깨끗한 TTS에서 -40 dBFS 첫 프레임) — 사람이 표시한 정답 아님",
+    "onsetSamples": 4,
+    "onsetMaeMs": 2581.2,
+    "onsetErrorsMs": [
+     370,
+     110,
+     130,
+     9715
+    ],
+    "outOfRangeSegments": 0,
+    "orderingErrors": 0
+   },
+   "performance": {
+    "modelLoadMs": 940.9,
+    "items": 52,
+    "totalAudioS": 224.5,
+    "totalProcessingS": 140.12,
+    "overallRtf": 0.6242,
+    "rtfP50": 0.7606,
+    "rtfP95": 1.6007,
+    "inferenceMsP50": 2711.3,
+    "inferenceMsP95": 3190.5
+   },
+   "wallClockS": 140.8
+  },
+  {
+   "modelId": "whisper-small",
+   "config": "novad",
+   "cpuThreads": 2,
+   "runtimeVersions": {
+    "fasterWhisper": "1.2.1",
+    "ctranslate2": "4.9.5"
+   },
+   "modelBytes": 486212372,
+   "peakRssMb": 685.0,
+   "accuracy": {
+    "bySplit": {
+     "dev": {
+      "cerStrict": {
+       "substitutions": 2,
+       "deletions": 10,
+       "insertions": 3,
+       "referenceLength": 250,
+       "microRate": 0.06,
+       "macroRate": 0.0796
+      },
+      "cerNormalized": {
+       "substitutions": 2,
+       "deletions": 7,
+       "insertions": 3,
+       "referenceLength": 239,
+       "microRate": 0.0502,
+       "macroRate": 0.055
+      },
+      "cerWhitespaceInsensitive": {
+       "substitutions": 2,
+       "deletions": 1,
+       "insertions": 0,
+       "referenceLength": 185,
+       "microRate": 0.0162,
+       "macroRate": 0.019
+      },
+      "cerNumeralNormalized": {
+       "substitutions": 2,
+       "deletions": 1,
+       "insertions": 0,
+       "referenceLength": 185,
+       "microRate": 0.0162,
+       "macroRate": 0.019
+      },
+      "wer": {
+       "substitutions": 9,
+       "deletions": 5,
+       "insertions": 2,
+       "referenceLength": 65,
+       "microRate": 0.2462,
+       "macroRate": 0.2909
+      },
+      "samples": 11
+     },
+     "test": {
+      "cerStrict": {
+       "substitutions": 36,
+       "deletions": 26,
+       "insertions": 1,
+       "referenceLength": 623,
+       "microRate": 0.1011,
+       "macroRate": 0.136
+      },
+      "cerNormalized": {
+       "substitutions": 36,
+       "deletions": 23,
+       "insertions": 1,
+       "referenceLength": 595,
+       "microRate": 0.1008,
+       "macroRate": 0.1201
+      },
+      "cerWhitespaceInsensitive": {
+       "substitutions": 34,
+       "deletions": 15,
+       "insertions": 2,
+       "referenceLength": 463,
+       "microRate": 0.1102,
+       "macroRate": 0.1267
+      },
+      "cerNumeralNormalized": {
+       "substitutions": 24,
+       "deletions": 14,
+       "insertions": 0,
+       "referenceLength": 464,
+       "microRate": 0.0819,
+       "macroRate": 0.0991
+      },
+      "wer": {
+       "substitutions": 24,
+       "deletions": 9,
+       "insertions": 0,
+       "referenceLength": 160,
+       "microRate": 0.2062,
+       "macroRate": 0.2029
+      },
+      "samples": 28
+     }
+    },
+    "testByCategory": {
+     "A_CLEAN": {
+      "cerStrict": {
+       "substitutions": 1,
+       "deletions": 1,
+       "insertions": 0,
+       "referenceLength": 92,
+       "microRate": 0.0217,
+       "macroRate": 0.0208
+      },
+      "cerNormalized": {
+       "substitutions": 1,
+       "deletions": 1,
+       "insertions": 0,
+       "referenceLength": 88,
+       "microRate": 0.0227,
+       "macroRate": 0.0217
+      },
+      "cerWhitespaceInsensitive": {
+       "substitutions": 1,
+       "deletions": 0,
+       "insertions": 0,
+       "referenceLength": 69,
+       "microRate": 0.0145,
+       "macroRate": 0.0147
+      },
+      "cerNumeralNormalized": {
+       "substitutions": 1,
+       "deletions": 0,
+       "insertions": 0,
+       "referenceLength": 69,
+       "microRate": 0.0145,
+       "macroRate": 0.0147
+      },
+      "wer": {
+       "substitutions": 1,
+       "deletions": 1,
+       "insertions": 0,
+       "referenceLength": 23,
+       "microRate": 0.087,
+       "macroRate": 0.0714
+      },
+      "samples": 4
+     },
+     "B_NOISE": {
+      "cerStrict": {
+       "substitutions": 3,
+       "deletions": 1,
+       "insertions": 1,
+       "referenceLength": 112,
+       "microRate": 0.0446,
+       "macroRate": 0.0446
+      },
+      "cerNormalized": {
+       "substitutions": 3,
+       "deletions": 0,
+       "insertions": 1,
+       "referenceLength": 106,
+       "microRate": 0.0377,
+       "macroRate": 0.0333
+      },
+      "cerWhitespaceInsensitive": {
+       "substitutions": 3,
+       "deletions": 0,
+       "insertions": 0,
+       "referenceLength": 85,
+       "microRate": 0.0353,
+       "macroRate": 0.0312
+      },
+      "cerNumeralNormalized": {
+       "substitutions": 3,
+       "deletions": 0,
+       "insertions": 0,
+       "referenceLength": 85,
+       "microRate": 0.0353,
+       "macroRate": 0.0312
+      },
+      "wer": {
+       "substitutions": 2,
+       "deletions": 0,
+       "insertions": 1,
+       "referenceLength": 27,
+       "microRate": 0.1111,
+       "macroRate": 0.1
+      },
+      "samples": 6
+     },
+     "C_SHORT": {
+      "cerStrict": {
+       "substitutions": 2,
+       "deletions": 3,
+       "insertions": 0,
+       "referenceLength": 16,
+       "microRate": 0.3125,
+       "macroRate": 0.375
+      },
+      "cerNormalized": {
+       "substitutions": 2,
+       "deletions": 1,
+       "insertions": 0,
+       "referenceLength": 12,
+       "microRate": 0.25,
+       "macroRate": 0.25
+      },
+      "cerWhitespaceInsensitive": {
+       "substitutions": 2,
+       "deletions": 1,
+       "insertions": 0,
+       "referenceLength": 12,
+       "microRate": 0.25,
+       "macroRate": 0.25
+      },
+      "cerNumeralNormalized": {
+       "substitutions": 2,
+       "deletions": 1,
+       "insertions": 0,
+       "referenceLength": 12,
+       "microRate": 0.25,
+       "macroRate": 0.25
+      },
+      "wer": {
+       "substitutions": 1,
+       "deletions": 0,
+       "insertions": 0,
+       "referenceLength": 4,
+       "microRate": 0.25,
+       "macroRate": 0.25
+      },
+      "samples": 4
+     },
+     "D_LONG": {
+      "cerStrict": {
+       "substitutions": 5,
+       "deletions": 2,
+       "insertions": 1,
+       "referenceLength": 159,
+       "microRate": 0.0503,
+       "macroRate": 0.0482
+      },
+      "cerNormalized": {
+       "substitutions": 5,
+       "deletions": 2,
+       "insertions": 1,
+       "referenceLength": 157,
+       "microRate": 0.051,
+       "macroRate": 0.0488
+      },
+      "cerWhitespaceInsensitive": {
+       "substitutions": 5,
+       "deletions": 0,
+       "insertions": 0,
+       "referenceLength": 115,
+       "microRate": 0.0435,
+       "macroRate": 0.043
+      },
+      "cerNumeralNormalized": {
+       "substitutions": 2,
+       "deletions": 0,
+       "insertions": 0,
+       "referenceLength": 115,
+       "microRate": 0.0174,
+       "macroRate": 0.0196
+      },
+      "wer": {
+       "substitutions": 6,
+       "deletions": 1,
+       "insertions": 0,
+       "referenceLength": 44,
+       "microRate": 0.1591,
+       "macroRate": 0.15
+      },
+      "samples": 2
+     },
+     "E_MIXED": {
+      "cerStrict": {
+       "substitutions": 14,
+       "deletions": 14,
+       "insertions": 0,
+       "referenceLength": 69,
+       "microRate": 0.4058,
+       "macroRate": 0.3873
+      },
+      "cerNormalized": {
+       "substitutions": 14,
+       "deletions": 14,
+       "insertions": 0,
+       "referenceLength": 66,
+       "microRate": 0.4242,
+       "macroRate": 0.4045
+      },
+      "cerWhitespaceInsensitive": {
+       "substitutions": 14,
+       "deletions": 13,
+       "insertions": 0,
+       "referenceLength": 56,
+       "microRate": 0.4821,
+       "macroRate": 0.4517
+      },
+      "cerNumeralNormalized": {
+       "substitutions": 14,
+       "deletions": 13,
+       "insertions": 0,
+       "referenceLength": 56,
+       "microRate": 0.4821,
+       "macroRate": 0.4517
+      },
+      "wer": {
+       "substitutions": 6,
+       "deletions": 1,
+       "insertions": 0,
+       "referenceLength": 13,
+       "microRate": 0.5385,
+       "macroRate": 0.5333
+      },
+      "samples": 3
+     },
+     "F_TERMS": {
+      "cerStrict": {
+       "substitutions": 3,
+       "deletions": 0,
+       "insertions": 0,
+       "referenceLength": 105,
+       "microRate": 0.0286,
+       "macroRate": 0.0286
+      },
+      "cerNormalized": {
+       "substitutions": 3,
+       "deletions": 0,
+       "insertions": 0,
+       "referenceLength": 100,
+       "microRate": 0.03,
+       "macroRate": 0.03
+      },
+      "cerWhitespaceInsensitive": {
+       "substitutions": 3,
+       "deletions": 0,
+       "insertions": 0,
+       "referenceLength": 80,
+       "microRate": 0.0375,
+       "macroRate": 0.0375
+      },
+      "cerNumeralNormalized": {
+       "substitutions": 3,
+       "deletions": 0,
+       "insertions": 0,
+       "referenceLength": 80,
+       "microRate": 0.0375,
+       "macroRate": 0.0375
+      },
+      "wer": {
+       "substitutions": 2,
+       "deletions": 0,
+       "insertions": 0,
+       "referenceLength": 25,
+       "microRate": 0.08,
+       "macroRate": 0.08
+      },
+      "samples": 5
+     },
+     "G_LATERALITY": {
+      "cerStrict": {
+       "substitutions": 0,
+       "deletions": 0,
+       "insertions": 0,
+       "referenceLength": 52,
+       "microRate": 0.0,
+       "macroRate": 0.0
+      },
+      "cerNormalized": {
+       "substitutions": 0,
+       "deletions": 0,
+       "insertions": 0,
+       "referenceLength": 49,
+       "microRate": 0.0,
+       "macroRate": 0.0
+      },
+      "cerWhitespaceInsensitive": {
+       "substitutions": 0,
+       "deletions": 0,
+       "insertions": 0,
+       "referenceLength": 40,
+       "microRate": 0.0,
+       "macroRate": 0.0
+      },
+      "cerNumeralNormalized": {
+       "substitutions": 0,
+       "deletions": 0,
+       "insertions": 0,
+       "referenceLength": 40,
+       "microRate": 0.0,
+       "macroRate": 0.0
+      },
+      "wer": {
+       "substitutions": 0,
+       "deletions": 0,
+       "insertions": 0,
+       "referenceLength": 12,
+       "microRate": 0.0,
+       "macroRate": 0.0
+      },
+      "samples": 3
+     },
+     "H_NUMBERS": {
+      "cerStrict": {
+       "substitutions": 11,
+       "deletions": 6,
+       "insertions": 0,
+       "referenceLength": 83,
+       "microRate": 0.2048,
+       "macroRate": 0.2059
+      },
+      "cerNormalized": {
+       "substitutions": 11,
+       "deletions": 5,
+       "insertions": 0,
+       "referenceLength": 79,
+       "microRate": 0.2025,
+       "macroRate": 0.204
+      },
+      "cerWhitespaceInsensitive": {
+       "substitutions": 9,
+       "deletions": 1,
+       "insertions": 2,
+       "referenceLength": 56,
+       "microRate": 0.2143,
+       "macroRate": 0.215
+      },
+      "cerNumeralNormalized": {
+       "substitutions": 2,
+       "deletions": 0,
+       "insertions": 0,
+       "referenceLength": 57,
+       "microRate": 0.0351,
+       "macroRate": 0.0333
+      },
+      "wer": {
+       "substitutions": 8,
+       "deletions": 6,
+       "insertions": 0,
+       "referenceLength": 27,
+       "microRate": 0.5185,
+       "macroRate": 0.5238
+      },
+      "samples": 4
+     },
+     "I_NEGATION": {
+      "cerStrict": {
+       "substitutions": 0,
+       "deletions": 0,
+       "insertions": 0,
+       "referenceLength": 47,
+       "microRate": 0.0,
+       "macroRate": 0.0
+      },
+      "cerNormalized": {
+       "substitutions": 0,
+       "deletions": 0,
+       "insertions": 0,
+       "referenceLength": 44,
+       "microRate": 0.0,
+       "macroRate": 0.0
+      },
+      "cerWhitespaceInsensitive": {
+       "substitutions": 0,
+       "deletions": 0,
+       "insertions": 0,
+       "referenceLength": 35,
+       "microRate": 0.0,
+       "macroRate": 0.0
+      },
+      "cerNumeralNormalized": {
+       "substitutions": 0,
+       "deletions": 0,
+       "insertions": 0,
+       "referenceLength": 35,
+       "microRate": 0.0,
+       "macroRate": 0.0
+      },
+      "wer": {
+       "substitutions": 0,
+       "deletions": 0,
+       "insertions": 0,
+       "referenceLength": 12,
+       "microRate": 0.0,
+       "macroRate": 0.0
+      },
+      "samples": 3
+     },
+     "J_SILENCE": {
+      "cerStrict": {
+       "substitutions": 0,
+       "deletions": 0,
+       "insertions": 0,
+       "referenceLength": 74,
+       "microRate": 0.0,
+       "macroRate": 0.0
+      },
+      "cerNormalized": {
+       "substitutions": 0,
+       "deletions": 0,
+       "insertions": 0,
+       "referenceLength": 70,
+       "microRate": 0.0,
+       "macroRate": 0.0
+      },
+      "cerWhitespaceInsensitive": {
+       "substitutions": 0,
+       "deletions": 0,
+       "insertions": 0,
+       "referenceLength": 56,
+       "microRate": 0.0,
+       "macroRate": 0.0
+      },
+      "cerNumeralNormalized": {
+       "substitutions": 0,
+       "deletions": 0,
+       "insertions": 0,
+       "referenceLength": 56,
+       "microRate": 0.0,
+       "macroRate": 0.0
+      },
+      "wer": {
+       "substitutions": 0,
+       "deletions": 0,
+       "insertions": 0,
+       "referenceLength": 17,
+       "microRate": 0.0,
+       "macroRate": 0.0
+      },
+      "samples": 3
+     },
+     "K_DROPOUT": {
+      "cerStrict": {
+       "substitutions": 1,
+       "deletions": 13,
+       "insertions": 0,
+       "referenceLength": 88,
+       "microRate": 0.1591,
+       "macroRate": 0.1591
+      },
+      "cerNormalized": {
+       "substitutions": 1,
+       "deletions": 12,
+       "insertions": 0,
+       "referenceLength": 87,
+       "microRate": 0.1494,
+       "macroRate": 0.1494
+      },
+      "cerWhitespaceInsensitive": {
+       "substitutions": 1,
+       "deletions": 7,
+       "insertions": 0,
+       "referenceLength": 64,
+       "microRate": 0.125,
+       "macroRate": 0.125
+      },
+      "cerNumeralNormalized": {
+       "substitutions": 0,
+       "deletions": 7,
+       "insertions": 0,
+       "referenceLength": 64,
+       "microRate": 0.1094,
+       "macroRate": 0.1094
+      },
+      "wer": {
+       "substitutions": 1,
+       "deletions": 5,
+       "insertions": 0,
+       "referenceLength": 24,
+       "microRate": 0.25,
+       "macroRate": 0.25
+      },
+      "samples": 1
+     },
+     "L_OVERLAP": {
+      "cerStrict": {
+       "substitutions": 3,
+       "deletions": 0,
+       "insertions": 10,
+       "referenceLength": 13,
+       "microRate": 1.0,
+       "macroRate": 1.0
+      },
+      "cerNormalized": {
+       "substitutions": 3,
+       "deletions": 0,
+       "insertions": 10,
+       "referenceLength": 12,
+       "microRate": 1.0833,
+       "macroRate": 1.0833
+      },
+      "cerWhitespaceInsensitive": {
+       "substitutions": 3,
+       "deletions": 0,
+       "insertions": 7,
+       "referenceLength": 10,
+       "microRate": 1.0,
+       "macroRate": 1.0
+      },
+      "cerNumeralNormalized": {
+       "substitutions": 3,
+       "deletions": 0,
+       "insertions": 7,
+       "referenceLength": 10,
+       "microRate": 1.0,
+       "macroRate": 1.0
+      },
+      "wer": {
+       "substitutions": 2,
+       "deletions": 0,
+       "insertions": 3,
+       "referenceLength": 3,
+       "microRate": 1.6667,
+       "macroRate": 1.6667
+      },
+      "samples": 1
+     }
+    }
+   },
+   "criticalTest": {
+    "lateralityExpected": 12,
+    "lateralityErrors": 1,
+    "negationExpected": 10,
+    "negationErrors": 3,
+    "numbersExpected": 13,
+    "numberErrors": 2,
+    "termsExpected": 36,
+    "termsFound": 31
+   },
+   "criticalErrorExamples": [
+    {
+     "sampleId": "c02",
+     "reference": "아니요.",
+     "hypothesis": "안녕",
+     "lateralityErrors": 0,
+     "negationErrors": 1,
+     "numberErrors": 0
+    },
+    {
+     "sampleId": "h03",
+     "reference": "하루에 세 번씩 이십 분 동안 했습니다.",
+     "hypothesis": "하루에 새 번식 20분 동안 했습니다.",
+     "lateralityErrors": 0,
+     "negationErrors": 1,
+     "numberErrors": 1
+    },
+    {
+     "sampleId": "a01_noise10db",
+     "reference": "오늘은 왼쪽 어깨 상태를 확인했습니다.",
+     "hypothesis": "오늘은 눈 쪽 어깨 찬트를 확인했습니다.",
+     "lateralityErrors": 1,
+     "negationErrors": 0,
+     "numberErrors": 0
+    },
+    {
+     "sampleId": "k_dropout_d01",
+     "reference": "처음 이 주 동안은 통증이 심해서 운동을 거의 하지 못했지만 지난주부터는 매일 십오 분 정도 걷기 운동을 하고 있고 저녁에는 스트레칭도 조금씩 하고 있습니다.",
+     "hypothesis": "처음 2주 동안은 통증이 심해서 운동을 거의 하지 못했지만 지난주부터는 걷기 운동을 하고 있고 저녁에는 스트레칭도 조금씩 하고 있습니다",
+     "lateralityErrors": 0,
+     "negationErrors": 0,
+     "numberErrors": 1
+    },
+    {
+     "sampleId": "l_overlap_g01_h01",
+     "reference": "왼쪽 무릎이 불편합니다.",
+     "hypothesis": "왼쪽 무릎 10번이 아니라 5번 했습니다.",
+     "lateralityErrors": 0,
+     "negationErrors": 1,
+     "numberErrors": 0
+    }
+   ],
+   "domainTermInsertions": [],
+   "silence": {
+    "items": 2,
+    "falseTranscriptions": 0,
+    "insertedCharacters": 0,
+    "noSpeechDetected": 2,
+    "hypotheses": {
+     "j_pure_silence_10s": "",
+     "j_low_noise_only_10s": ""
+    }
+   },
+   "timestamps": {
+    "onsetReference": "에너지 기반 기준(깨끗한 TTS에서 -40 dBFS 첫 프레임) — 사람이 표시한 정답 아님",
+    "onsetSamples": 4,
+    "onsetMaeMs": 321.2,
+    "onsetErrorsMs": [
+     930,
+     110,
+     130,
+     115
+    ],
+    "outOfRangeSegments": 0,
+    "orderingErrors": 0
+   },
+   "performance": {
+    "modelLoadMs": 905.5,
+    "items": 52,
+    "totalAudioS": 224.5,
+    "totalProcessingS": 136.82,
+    "overallRtf": 0.6095,
+    "rtfP50": 0.7122,
+    "rtfP95": 1.6382,
+    "inferenceMsP50": 2482.4,
+    "inferenceMsP95": 3313.5
+   },
+   "wallClockS": 137.6
+  },
+  {
+   "modelId": "whisper-small",
+   "config": "prompt",
+   "cpuThreads": 2,
+   "runtimeVersions": {
+    "fasterWhisper": "1.2.1",
+    "ctranslate2": "4.9.5"
+   },
+   "modelBytes": 486212372,
+   "peakRssMb": 658.5,
+   "accuracy": {
+    "bySplit": {
+     "dev": {
+      "cerStrict": {
+       "substitutions": 3,
+       "deletions": 4,
+       "insertions": 1,
+       "referenceLength": 250,
+       "microRate": 0.032,
+       "macroRate": 0.0468
+      },
+      "cerNormalized": {
+       "substitutions": 2,
+       "deletions": 4,
+       "insertions": 1,
+       "referenceLength": 239,
+       "microRate": 0.0293,
+       "macroRate": 0.03
+      },
+      "cerWhitespaceInsensitive": {
+       "substitutions": 2,
+       "deletions": 1,
+       "insertions": 0,
+       "referenceLength": 185,
+       "microRate": 0.0162,
+       "macroRate": 0.0152
+      },
+      "cerNumeralNormalized": {
+       "substitutions": 2,
+       "deletions": 1,
+       "insertions": 0,
+       "referenceLength": 185,
+       "microRate": 0.0162,
+       "macroRate": 0.0152
+      },
+      "wer": {
+       "substitutions": 4,
+       "deletions": 3,
+       "insertions": 1,
+       "referenceLength": 65,
+       "microRate": 0.1231,
+       "macroRate": 0.1429
+      },
+      "samples": 11
+     },
+     "test": {
+      "cerStrict": {
+       "substitutions": 25,
+       "deletions": 16,
+       "insertions": 1,
+       "referenceLength": 623,
+       "microRate": 0.0674,
+       "macroRate": 0.0601
+      },
+      "cerNormalized": {
+       "substitutions": 25,
+       "deletions": 16,
+       "insertions": 1,
+       "referenceLength": 595,
+       "microRate": 0.0706,
+       "macroRate": 0.063
+      },
+      "cerWhitespaceInsensitive": {
+       "substitutions": 23,
+       "deletions": 8,
+       "insertions": 2,
+       "referenceLength": 463,
+       "microRate": 0.0713,
+       "macroRate": 0.0654
+      },
+      "cerNumeralNormalized": {
+       "substitutions": 13,
+       "deletions": 7,
+       "insertions": 0,
+       "referenceLength": 464,
+       "microRate": 0.0431,
+       "macroRate": 0.0378
+      },
+      "wer": {
+       "substitutions": 19,
+       "deletions": 9,
+       "insertions": 0,
+       "referenceLength": 160,
+       "microRate": 0.175,
+       "macroRate": 0.1386
+      },
+      "samples": 28
+     }
+    },
+    "testByCategory": {
+     "A_CLEAN": {
+      "cerStrict": {
+       "substitutions": 1,
+       "deletions": 1,
+       "insertions": 0,
+       "referenceLength": 92,
+       "microRate": 0.0217,
+       "macroRate": 0.0208
+      },
+      "cerNormalized": {
+       "substitutions": 1,
+       "deletions": 1,
+       "insertions": 0,
+       "referenceLength": 88,
+       "microRate": 0.0227,
+       "macroRate": 0.0217
+      },
+      "cerWhitespaceInsensitive": {
+       "substitutions": 1,
+       "deletions": 0,
+       "insertions": 0,
+       "referenceLength": 69,
+       "microRate": 0.0145,
+       "macroRate": 0.0147
+      },
+      "cerNumeralNormalized": {
+       "substitutions": 1,
+       "deletions": 0,
+       "insertions": 0,
+       "referenceLength": 69,
+       "microRate": 0.0145,
+       "macroRate": 0.0147
+      },
+      "wer": {
+       "substitutions": 1,
+       "deletions": 1,
+       "insertions": 0,
+       "referenceLength": 23,
+       "microRate": 0.087,
+       "macroRate": 0.0714
+      },
+      "samples": 4
+     },
+     "B_NOISE": {
+      "cerStrict": {
+       "substitutions": 2,
+       "deletions": 1,
+       "insertions": 0,
+       "referenceLength": 112,
+       "microRate": 0.0268,
+       "macroRate": 0.0242
+      },
+      "cerNormalized": {
+       "substitutions": 2,
+       "deletions": 1,
+       "insertions": 0,
+       "referenceLength": 106,
+       "microRate": 0.0283,
+       "macroRate": 0.0254
+      },
+      "cerWhitespaceInsensitive": {
+       "substitutions": 2,
+       "deletions": 1,
+       "insertions": 0,
+       "referenceLength": 85,
+       "microRate": 0.0353,
+       "macroRate": 0.0312
+      },
+      "cerNumeralNormalized": {
+       "substitutions": 2,
+       "deletions": 1,
+       "insertions": 0,
+       "referenceLength": 85,
+       "microRate": 0.0353,
+       "macroRate": 0.0312
+      },
+      "wer": {
+       "substitutions": 2,
+       "deletions": 0,
+       "insertions": 0,
+       "referenceLength": 27,
+       "microRate": 0.0741,
+       "macroRate": 0.075
+      },
+      "samples": 6
+     },
+     "C_SHORT": {
+      "cerStrict": {
+       "substitutions": 0,
+       "deletions": 0,
+       "insertions": 0,
+       "referenceLength": 16,
+       "microRate": 0.0,
+       "macroRate": 0.0
+      },
+      "cerNormalized": {
+       "substitutions": 0,
+       "deletions": 0,
+       "insertions": 0,
+       "referenceLength": 12,
+       "microRate": 0.0,
+       "macroRate": 0.0
+      },
+      "cerWhitespaceInsensitive": {
+       "substitutions": 0,
+       "deletions": 0,
+       "insertions": 0,
+       "referenceLength": 12,
+       "microRate": 0.0,
+       "macroRate": 0.0
+      },
+      "cerNumeralNormalized": {
+       "substitutions": 0,
+       "deletions": 0,
+       "insertions": 0,
+       "referenceLength": 12,
+       "microRate": 0.0,
+       "macroRate": 0.0
+      },
+      "wer": {
+       "substitutions": 0,
+       "deletions": 0,
+       "insertions": 0,
+       "referenceLength": 4,
+       "microRate": 0.0,
+       "macroRate": 0.0
+      },
+      "samples": 4
+     },
+     "D_LONG": {
+      "cerStrict": {
+       "substitutions": 5,
+       "deletions": 2,
+       "insertions": 1,
+       "referenceLength": 159,
+       "microRate": 0.0503,
+       "macroRate": 0.0482
+      },
+      "cerNormalized": {
+       "substitutions": 5,
+       "deletions": 2,
+       "insertions": 1,
+       "referenceLength": 157,
+       "microRate": 0.051,
+       "macroRate": 0.0488
+      },
+      "cerWhitespaceInsensitive": {
+       "substitutions": 5,
+       "deletions": 0,
+       "insertions": 0,
+       "referenceLength": 115,
+       "microRate": 0.0435,
+       "macroRate": 0.043
+      },
+      "cerNumeralNormalized": {
+       "substitutions": 2,
+       "deletions": 0,
+       "insertions": 0,
+       "referenceLength": 115,
+       "microRate": 0.0174,
+       "macroRate": 0.0196
+      },
+      "wer": {
+       "substitutions": 6,
+       "deletions": 1,
+       "insertions": 0,
+       "referenceLength": 44,
+       "microRate": 0.1591,
+       "macroRate": 0.15
+      },
+      "samples": 2
+     },
+     "E_MIXED": {
+      "cerStrict": {
+       "substitutions": 7,
+       "deletions": 8,
+       "insertions": 0,
+       "referenceLength": 69,
+       "microRate": 0.2174,
+       "macroRate": 0.2269
+      },
+      "cerNormalized": {
+       "substitutions": 7,
+       "deletions": 8,
+       "insertions": 0,
+       "referenceLength": 66,
+       "microRate": 0.2273,
+       "macroRate": 0.2379
+      },
+      "cerWhitespaceInsensitive": {
+       "substitutions": 7,
+       "deletions": 7,
+       "insertions": 0,
+       "referenceLength": 56,
+       "microRate": 0.25,
+       "macroRate": 0.2548
+      },
+      "cerNumeralNormalized": {
+       "substitutions": 7,
+       "deletions": 7,
+       "insertions": 0,
+       "referenceLength": 56,
+       "microRate": 0.25,
+       "macroRate": 0.2548
+      },
+      "wer": {
+       "substitutions": 3,
+       "deletions": 1,
+       "insertions": 0,
+       "referenceLength": 13,
+       "microRate": 0.3077,
+       "macroRate": 0.3333
+      },
+      "samples": 3
+     },
+     "F_TERMS": {
+      "cerStrict": {
+       "substitutions": 1,
+       "deletions": 0,
+       "insertions": 0,
+       "referenceLength": 105,
+       "microRate": 0.0095,
+       "macroRate": 0.0095
+      },
+      "cerNormalized": {
+       "substitutions": 1,
+       "deletions": 0,
+       "insertions": 0,
+       "referenceLength": 100,
+       "microRate": 0.01,
+       "macroRate": 0.01
+      },
+      "cerWhitespaceInsensitive": {
+       "substitutions": 1,
+       "deletions": 0,
+       "insertions": 0,
+       "referenceLength": 80,
+       "microRate": 0.0125,
+       "macroRate": 0.0125
+      },
+      "cerNumeralNormalized": {
+       "substitutions": 1,
+       "deletions": 0,
+       "insertions": 0,
+       "referenceLength": 80,
+       "microRate": 0.0125,
+       "macroRate": 0.0125
+      },
+      "wer": {
+       "substitutions": 1,
+       "deletions": 0,
+       "insertions": 0,
+       "referenceLength": 25,
+       "microRate": 0.04,
+       "macroRate": 0.04
+      },
+      "samples": 5
+     },
+     "G_LATERALITY": {
+      "cerStrict": {
+       "substitutions": 0,
+       "deletions": 0,
+       "insertions": 0,
+       "referenceLength": 52,
+       "microRate": 0.0,
+       "macroRate": 0.0
+      },
+      "cerNormalized": {
+       "substitutions": 0,
+       "deletions": 0,
+       "insertions": 0,
+       "referenceLength": 49,
+       "microRate": 0.0,
+       "macroRate": 0.0
+      },
+      "cerWhitespaceInsensitive": {
+       "substitutions": 0,
+       "deletions": 0,
+       "insertions": 0,
+       "referenceLength": 40,
+       "microRate": 0.0,
+       "macroRate": 0.0
+      },
+      "cerNumeralNormalized": {
+       "substitutions": 0,
+       "deletions": 0,
+       "insertions": 0,
+       "referenceLength": 40,
+       "microRate": 0.0,
+       "macroRate": 0.0
+      },
+      "wer": {
+       "substitutions": 0,
+       "deletions": 0,
+       "insertions": 0,
+       "referenceLength": 12,
+       "microRate": 0.0,
+       "macroRate": 0.0
+      },
+      "samples": 3
+     },
+     "H_NUMBERS": {
+      "cerStrict": {
+       "substitutions": 11,
+       "deletions": 5,
+       "insertions": 0,
+       "referenceLength": 83,
+       "microRate": 0.1928,
+       "macroRate": 0.194
+      },
+      "cerNormalized": {
+       "substitutions": 11,
+       "deletions": 5,
+       "insertions": 0,
+       "referenceLength": 79,
+       "microRate": 0.2025,
+       "macroRate": 0.204
+      },
+      "cerWhitespaceInsensitive": {
+       "substitutions": 9,
+       "deletions": 1,
+       "insertions": 2,
+       "referenceLength": 56,
+       "microRate": 0.2143,
+       "macroRate": 0.215
+      },
+      "cerNumeralNormalized": {
+       "substitutions": 2,
+       "deletions": 0,
+       "insertions": 0,
+       "referenceLength": 57,
+       "microRate": 0.0351,
+       "macroRate": 0.0333
+      },
+      "wer": {
+       "substitutions": 8,
+       "deletions": 6,
+       "insertions": 0,
+       "referenceLength": 27,
+       "microRate": 0.5185,
+       "macroRate": 0.5238
+      },
+      "samples": 4
+     },
+     "I_NEGATION": {
+      "cerStrict": {
+       "substitutions": 0,
+       "deletions": 0,
+       "insertions": 0,
+       "referenceLength": 47,
+       "microRate": 0.0,
+       "macroRate": 0.0
+      },
+      "cerNormalized": {
+       "substitutions": 0,
+       "deletions": 0,
+       "insertions": 0,
+       "referenceLength": 44,
+       "microRate": 0.0,
+       "macroRate": 0.0
+      },
+      "cerWhitespaceInsensitive": {
+       "substitutions": 0,
+       "deletions": 0,
+       "insertions": 0,
+       "referenceLength": 35,
+       "microRate": 0.0,
+       "macroRate": 0.0
+      },
+      "cerNumeralNormalized": {
+       "substitutions": 0,
+       "deletions": 0,
+       "insertions": 0,
+       "referenceLength": 35,
+       "microRate": 0.0,
+       "macroRate": 0.0
+      },
+      "wer": {
+       "substitutions": 0,
+       "deletions": 0,
+       "insertions": 0,
+       "referenceLength": 12,
+       "microRate": 0.0,
+       "macroRate": 0.0
+      },
+      "samples": 3
+     },
+     "J_SILENCE": {
+      "cerStrict": {
+       "substitutions": 0,
+       "deletions": 0,
+       "insertions": 0,
+       "referenceLength": 74,
+       "microRate": 0.0,
+       "macroRate": 0.0
+      },
+      "cerNormalized": {
+       "substitutions": 0,
+       "deletions": 0,
+       "insertions": 0,
+       "referenceLength": 70,
+       "microRate": 0.0,
+       "macroRate": 0.0
+      },
+      "cerWhitespaceInsensitive": {
+       "substitutions": 0,
+       "deletions": 0,
+       "insertions": 0,
+       "referenceLength": 56,
+       "microRate": 0.0,
+       "macroRate": 0.0
+      },
+      "cerNumeralNormalized": {
+       "substitutions": 0,
+       "deletions": 0,
+       "insertions": 0,
+       "referenceLength": 56,
+       "microRate": 0.0,
+       "macroRate": 0.0
+      },
+      "wer": {
+       "substitutions": 0,
+       "deletions": 0,
+       "insertions": 0,
+       "referenceLength": 17,
+       "microRate": 0.0,
+       "macroRate": 0.0
+      },
+      "samples": 3
+     },
+     "K_DROPOUT": {
+      "cerStrict": {
+       "substitutions": 1,
+       "deletions": 12,
+       "insertions": 0,
+       "referenceLength": 88,
+       "microRate": 0.1477,
+       "macroRate": 0.1477
+      },
+      "cerNormalized": {
+       "substitutions": 1,
+       "deletions": 12,
+       "insertions": 0,
+       "referenceLength": 87,
+       "microRate": 0.1494,
+       "macroRate": 0.1494
+      },
+      "cerWhitespaceInsensitive": {
+       "substitutions": 1,
+       "deletions": 7,
+       "insertions": 0,
+       "referenceLength": 64,
+       "microRate": 0.125,
+       "macroRate": 0.125
+      },
+      "cerNumeralNormalized": {
+       "substitutions": 0,
+       "deletions": 7,
+       "insertions": 0,
+       "referenceLength": 64,
+       "microRate": 0.1094,
+       "macroRate": 0.1094
+      },
+      "wer": {
+       "substitutions": 1,
+       "deletions": 5,
+       "insertions": 0,
+       "referenceLength": 24,
+       "microRate": 0.25,
+       "macroRate": 0.25
+      },
+      "samples": 1
+     },
+     "L_OVERLAP": {
+      "cerStrict": {
+       "substitutions": 3,
+       "deletions": 0,
+       "insertions": 10,
+       "referenceLength": 13,
+       "microRate": 1.0,
+       "macroRate": 1.0
+      },
+      "cerNormalized": {
+       "substitutions": 3,
+       "deletions": 0,
+       "insertions": 10,
+       "referenceLength": 12,
+       "microRate": 1.0833,
+       "macroRate": 1.0833
+      },
+      "cerWhitespaceInsensitive": {
+       "substitutions": 3,
+       "deletions": 0,
+       "insertions": 7,
+       "referenceLength": 10,
+       "microRate": 1.0,
+       "macroRate": 1.0
+      },
+      "cerNumeralNormalized": {
+       "substitutions": 3,
+       "deletions": 0,
+       "insertions": 7,
+       "referenceLength": 10,
+       "microRate": 1.0,
+       "macroRate": 1.0
+      },
+      "wer": {
+       "substitutions": 2,
+       "deletions": 0,
+       "insertions": 3,
+       "referenceLength": 3,
+       "microRate": 1.6667,
+       "macroRate": 1.6667
+      },
+      "samples": 1
+     }
+    }
+   },
+   "criticalTest": {
+    "lateralityExpected": 12,
+    "lateralityErrors": 0,
+    "negationExpected": 10,
+    "negationErrors": 2,
+    "numbersExpected": 13,
+    "numberErrors": 2,
+    "termsExpected": 36,
+    "termsFound": 33
+   },
+   "criticalErrorExamples": [
+    {
+     "sampleId": "h03",
+     "reference": "하루에 세 번씩 이십 분 동안 했습니다.",
+     "hypothesis": "하루에 새 번식 20분 동안 했습니다.",
+     "lateralityErrors": 0,
+     "negationErrors": 1,
+     "numberErrors": 1
+    },
+    {
+     "sampleId": "k_dropout_d01",
+     "reference": "처음 이 주 동안은 통증이 심해서 운동을 거의 하지 못했지만 지난주부터는 매일 십오 분 정도 걷기 운동을 하고 있고 저녁에는 스트레칭도 조금씩 하고 있습니다.",
+     "hypothesis": "처음 2주 동안은 통증이 심해서 운동을 거의 하지 못했지만 지난주부터는 걷기 운동을 하고 있고 저녁에는 스트레칭도 조금씩 하고 있습니다.",
+     "lateralityErrors": 0,
+     "negationErrors": 0,
+     "numberErrors": 1
+    },
+    {
+     "sampleId": "l_overlap_g01_h01",
+     "reference": "왼쪽 무릎이 불편합니다.",
+     "hypothesis": "왼쪽 무릎 10번이 아니라 5번 했습니다.",
+     "lateralityErrors": 0,
+     "negationErrors": 1,
+     "numberErrors": 0
+    }
+   ],
+   "domainTermInsertions": [],
+   "silence": {
+    "items": 2,
+    "falseTranscriptions": 0,
+    "insertedCharacters": 0,
+    "noSpeechDetected": 2,
+    "hypotheses": {
+     "j_pure_silence_10s": "",
+     "j_low_noise_only_10s": ""
+    }
+   },
+   "timestamps": {
+    "onsetReference": "에너지 기반 기준(깨끗한 TTS에서 -40 dBFS 첫 프레임) — 사람이 표시한 정답 아님",
+    "onsetSamples": 4,
+    "onsetMaeMs": 2581.2,
+    "onsetErrorsMs": [
+     370,
+     110,
+     130,
+     9715
+    ],
+    "outOfRangeSegments": 0,
+    "orderingErrors": 0
+   },
+   "performance": {
+    "modelLoadMs": 881.0,
+    "items": 52,
+    "totalAudioS": 224.5,
+    "totalProcessingS": 162.28,
+    "overallRtf": 0.7229,
+    "rtfP50": 0.8885,
+    "rtfP95": 1.9008,
+    "inferenceMsP50": 3138.8,
+    "inferenceMsP95": 3816.2
+   },
+   "wallClockS": 163.0
+  }
+ ],
+ "measuredAt": "2026-12-30T17:35:15+0900"
+}

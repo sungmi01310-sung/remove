@@ -95,6 +95,8 @@ export function setupApp(app: INestApplication, logger: LoggerService) {
         .addTag('Posture Results', '좌표 기반 기하 자세 측정 결과 — 치료사 검토·환자 공개·과거 비교(진단·점수 없음)')
         // ── STEP 13 실시간 운동 분석 ──
         .addTag('Live Analysis', '실시간 잠정 분석(Socket.IO /live-analysis) — 일회용 Ticket·세션·종료·확정 분석 연결. 진단·응급 감시 아님')
+        // ── STEP 14 상담 음성 전사 ──
+        .addTag('Consultations', '상담 녹음·Whisper 전사(초안)·치료사 검토 Revision·확정·STEP 15 입력 Contract(LLM 미호출)')
         .addTag('Files', '서명 URL 업로드 → 서버 검증(크기·SHA-256·형식) → 서버 경유 다운로드')
         .build(),
     );

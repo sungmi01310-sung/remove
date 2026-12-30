@@ -22,6 +22,9 @@ export class WorkerRuntime implements OnApplicationShutdown {
   private readonly logger = new Logger('WorkerRuntime');
   private queue?: Queue<AnalysisQueuePayload>;
   private worker?: Worker<AnalysisQueuePayload>;
+  /** STEP 14: 음성 전사 전용 Queue·Worker(동시 실행 AI_SPEECH_WORKER_CONCURRENCY, 기본 1) */
+  private speechQueue?: Queue<AnalysisQueuePayload>;
+  private speechWorker?: Worker<AnalysisQueuePayload>;
   private outboxTimer?: NodeJS.Timeout;
   private maintenanceTimer?: NodeJS.Timeout;
   private metricsServer?: Server;
@@ -69,6 +72,18 @@ export class WorkerRuntime implements OnApplicationShutdown {
       },
     );
     this.worker.on('error', (e) => this.logger.warn({ message: 'worker_error', errorName: e.name }));
+    const speechName = `${name}-speech`;
+    this.speechQueue = new Queue<AnalysisQueuePayload>(speechName, { connection: bullConnection(this.config.redisUrl, 'producer') });
+    this.speechQueue.on('error', (e) => this.logger.warn({ message: 'queue_error', queue: 'speech', errorName: e.name }));
+    this.speechWorker = new Worker<AnalysisQueuePayload>(
+      speechName,
+      async (job: Job<AnalysisQueuePayload>) => {
+        if (job.name !== ANALYSIS_JOB_NAME) throw new Error('unknown job name');
+        return this.processor.process(job.data);
+      },
+      { connection: bullConnection(this.config.redisUrl, 'worker'), concurrency: this.config.aiSpeechWorkerConcurrency, lockDuration: 30_000, maxStalledCount: 2 },
+    );
+    this.speechWorker.on('error', (e) => this.logger.warn({ message: 'worker_error', queue: 'speech', errorName: e.name }));
     this.worker.on('failed', (job, err) =>
       this.logger.warn({ message: 'queue_job_failed', aiJobId: job?.data?.aiJobId, attemptsMade: job?.attemptsMade, errorName: err.name, errorCode: err.message.slice(0, 80) }),
     );
@@ -78,7 +93,7 @@ export class WorkerRuntime implements OnApplicationShutdown {
       if (this.stopping || this.polling || !this.queue) return;
       this.polling = true;
       try {
-        await this.publisher.publishBatch(this.queue);
+        await this.publisher.publishBatch(this.queue, this.speechQueue);
       } catch (e) {
         this.logger.warn({ message: 'outbox_poll_failed', errorName: e instanceof Error ? e.name : 'unknown' });
       } finally {
@@ -103,7 +118,7 @@ export class WorkerRuntime implements OnApplicationShutdown {
         }
       });
     }
-    this.logger.log({ message: 'worker_started', queue: name, concurrency: this.config.aiWorkerConcurrency, metricsPort: port ?? null });
+    this.logger.log({ message: 'worker_started', queue: name, concurrency: this.config.aiWorkerConcurrency, speechQueue: speechName, speechConcurrency: this.config.aiSpeechWorkerConcurrency, metricsPort: port ?? null });
   }
 
   async runMaintenance(): Promise<void> {
@@ -112,6 +127,7 @@ export class WorkerRuntime implements OnApplicationShutdown {
       await this.maintenance.recoverStaleJobs();
       await this.maintenance.cleanupStorage();
       await this.maintenance.expirePoseSessions();
+      await this.maintenance.purgeConsultationAudio();
     } catch (e) {
       this.logger.warn({ message: 'maintenance_failed', errorName: e instanceof Error ? e.name : 'unknown' });
     }
@@ -124,7 +140,9 @@ export class WorkerRuntime implements OnApplicationShutdown {
     this.metricsServer?.close();
     // 진행 중 작업 완료 대기 후 종료(잠금이 남아 있으면 BullMQ stalled 복구가 이어받는다)
     await this.worker?.close().catch(() => undefined);
+    await this.speechWorker?.close().catch(() => undefined);
     await this.queue?.close().catch(() => undefined);
+    await this.speechQueue?.close().catch(() => undefined);
     this.logger.log({ message: 'worker_stopped' });
   }
 }

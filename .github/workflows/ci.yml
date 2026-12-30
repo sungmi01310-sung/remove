@@ -7,7 +7,7 @@ on:
   pull_request:
   push:
     # step11: 작업 브랜치에서 PR 없이 전체 CI 실행(로컬 Windows에서 PyTorch 실행 불가 — 스마트 앱 컨트롤)
-    branches: [main, develop, step11, step12, step13]
+    branches: [main, develop, step11, step12, step13, step14]
   workflow_dispatch:
 
 permissions:
@@ -120,6 +120,8 @@ jobs:
         run: yarn workspace @remove/backend test:pose
       - name: 실시간 분석 Socket.IO 통합 테스트 (STEP 13, 단일 인스턴스 · LIVE_STORE=memory)
         run: yarn workspace @remove/backend test:live
+      - name: 상담 녹음·전사 API 통합 테스트 (STEP 14, 실제 PostgreSQL · 저장소/AI는 테스트 더블 · 실제 모델 출력 Fixture)
+        run: yarn workspace @remove/backend test:consultation
       - run: yarn workspace @remove/backend build
 
   # STEP 07: 실제 PostgreSQL + Redis(BullMQ) + FastAPI(uvicorn) + S3 호환 저장소(RustFS) 전 구간 E2E
@@ -172,6 +174,10 @@ jobs:
             -e RUSTFS_ADDRESS=0.0.0.0:9000 rustfs/rustfs:1.1.0
           for i in $(seq 1 30); do curl -fsS http://127.0.0.1:9000/health >/dev/null 2>&1 && break; sleep 2; done
           curl -fsS http://127.0.0.1:9000/health >/dev/null
+      # STEP 14: Whisper tiny(CTranslate2) 모델 — 공식 HF Revision 고정·파일별 SHA-256 검증, Git 미포함
+      - name: STT 모델 내려받기 (whisper-tiny, 체크섬 검증)
+        working-directory: .
+        run: node scripts/setup-stt-models.mjs --models whisper-tiny
       - name: FastAPI AI 서버 시작 (uvicorn, 내부 Token 필수)
         working-directory: apps/ai-server
         env:
@@ -184,8 +190,10 @@ jobs:
           # STEP 11: CI 테스트 전용 — Synthetic 전용 EXPERIMENTAL 분류 모델 허용(실제 서비스 모델 아님)
           AI_EXERCISE_CLASSIFICATION_MODEL_ID: exercise-classifier-syn-v0.1.0
           AI_EXERCISE_CLASSIFICATION_ALLOW_EXPERIMENTAL: "true"
+          # STEP 14: CI는 가장 작은 다국어 모델(whisper-tiny)로 실제 전사 — 정확도 기준 모델 아님
+          AI_STT_MODEL_ID: whisper-tiny
         run: |
-          python -m pip install -r requirements.txt -r requirements-ml-inference.txt
+          python -m pip install -r requirements.txt -r requirements-ml-inference.txt -r requirements-stt.txt
           nohup python -m uvicorn app.main:app --host 127.0.0.1 --port 8000 > "$RUNNER_TEMP/ai-server.log" 2>&1 &
           for i in $(seq 1 30); do curl -fsS http://127.0.0.1:8000/health/ready >/dev/null 2>&1 && break; sleep 1; done
           curl -fsS http://127.0.0.1:8000/health/ready
@@ -202,6 +210,7 @@ jobs:
           PIPELINE_STORAGE_ACCESS_KEY: ${{ env.CI_STORAGE_USER }}
           PIPELINE_STORAGE_SECRET_KEY: ${{ env.CI_STORAGE_PASSWORD }}
           PIPELINE_STORAGE_BUCKET: remove-test
+          PIPELINE_STT_MODEL_ID: whisper-tiny
         run: yarn workspace @remove/backend test:pipeline
       - name: FastAPI 단독 HTTP 벤치마크 (합성 좌표, 실제 uvicorn)
         working-directory: apps/ai-server
@@ -240,6 +249,14 @@ jobs:
           path: apps/backend/test-results/gait-pipeline-timings.json
           if-no-files-found: ignore
           retention-days: 14
+      - name: 상담 전사 파이프라인 측정 시간 (STEP 14)
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: stt-pipeline-timings
+          path: apps/backend/test-results/stt-pipeline-timings.json
+          if-no-files-found: ignore
+          retention-days: 14
       - name: AI 서버 로그 (실패 시)
         if: failure()
         run: tail -n 200 "$RUNNER_TEMP/ai-server.log" || true
@@ -247,7 +264,7 @@ jobs:
   ai-server:
     name: AI Server (ruff · pytest · AI 데이터 계약)
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     defaults:
       run:
         working-directory: apps/ai-server
@@ -261,6 +278,7 @@ jobs:
             apps/ai-server/requirements.txt
             apps/ai-server/requirements-dev.txt
             apps/ai-server/requirements-train.txt
+            apps/ai-server/requirements-stt.txt
       - uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
@@ -268,11 +286,15 @@ jobs:
       - name: Pose 모델·테스트 자산 내려받기 (체크섬 검증)
         working-directory: .
         run: node scripts/setup-pose-models.mjs --variants full --no-wasm
+      # STEP 14: Whisper tiny(CTranslate2) 모델 — 공식 HF Revision 고정·파일별 SHA-256 검증, Git 미포함
+      - name: STT 모델 내려받기 (whisper-tiny, 체크섬 검증)
+        working-directory: .
+        run: node scripts/setup-stt-models.mjs --models whisper-tiny
       # mediapipe(Linux)는 그래픽 런타임 라이브러리(libEGL·GLES)를 로드한다(CPU delegate여도 필요)
       - name: MediaPipe 런타임 시스템 라이브러리
         run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libegl1 libgles2 libgl1
       # STEP 11: 학습·추론 테스트용 CPU PyTorch + scikit-learn(운영 기본 이미지에는 포함하지 않음)
-      - run: python -m pip install -r requirements.txt -r requirements-dev.txt -r requirements-train.txt
+      - run: python -m pip install -r requirements.txt -r requirements-dev.txt -r requirements-train.txt -r requirements-stt.txt
       - run: python -m ruff check .
       - run: python -m ruff format --check .
       - run: python scripts/export_contract_schema.py --check
@@ -282,6 +304,9 @@ jobs:
         run: python -m pytest -rs
         env:
           POSE_REAL_MODEL_REQUIRED: "1"
+          # STEP 14: 실제 Whisper 추론 테스트 — 모델이 없으면 skip이 아니라 실패
+          STT_REAL_MODEL_REQUIRED: "1"
+          STT_TEST_MODEL: whisper-tiny
       # STEP 11: 실제 PyTorch 학습 Smoke(작은 Synthetic 데이터셋 — 성능 검증 아님, CLI가 끝까지 동작하는지 확인)
       - name: ML 학습 Smoke (CLI · CPU)
         run: |
@@ -342,17 +367,24 @@ jobs:
             -e RUSTFS_ADDRESS=0.0.0.0:9000 rustfs/rustfs:1.1.0
           for i in $(seq 1 30); do curl -fsS http://127.0.0.1:9000/health >/dev/null 2>&1 && break; sleep 2; done
           node -e "const {S3Client,CreateBucketCommand}=require('@aws-sdk/client-s3');new S3Client({endpoint:'http://127.0.0.1:9000',region:'us-east-1',forcePathStyle:true,credentials:{accessKeyId:process.env.CI_STORAGE_USER,secretAccessKey:process.env.CI_STORAGE_PASSWORD}}).send(new CreateBucketCommand({Bucket:'remove-test'})).then(()=>console.log('bucket ok'))"
+          # STEP 14: 브라우저가 서명 URL로 녹음 파일을 직접 PUT — 테스트 Origin만 허용하는 버킷 CORS(미지원이면 로그만 남김)
+          node -e "const {S3Client,PutBucketCorsCommand}=require('@aws-sdk/client-s3');new S3Client({endpoint:'http://127.0.0.1:9000',region:'us-east-1',forcePathStyle:true,credentials:{accessKeyId:process.env.CI_STORAGE_USER,secretAccessKey:process.env.CI_STORAGE_PASSWORD}}).send(new PutBucketCorsCommand({Bucket:'remove-test',CORSConfiguration:{CORSRules:[{AllowedOrigins:['http://localhost:3100'],AllowedMethods:['PUT','GET'],AllowedHeaders:['*'],ExposeHeaders:['ETag'],MaxAgeSeconds:600}]}})).then(()=>console.log('cors ok'),(e)=>console.log('cors not applied:',e.name))"
       - run: yarn workspace @remove/backend build
       - run: yarn workspace @remove/frontend build
         env:
           NEXT_PUBLIC_API_BASE_URL: http://localhost:4100/api/v1
-      - name: MediaPipe 런타임 라이브러리 + FastAPI 시작(STEP 09 자세 분석 엔진 · STEP 11 분류 모델)
+      # STEP 14: Whisper tiny(CTranslate2) 모델 — 공식 HF Revision 고정·파일별 SHA-256 검증, Git 미포함
+      - name: STT 모델 내려받기 (whisper-tiny, 체크섬 검증)
+        working-directory: .
+        run: node scripts/setup-stt-models.mjs --models whisper-tiny
+      - name: MediaPipe 런타임 라이브러리 + FastAPI 시작(STEP 09 자세 분석 엔진 · STEP 11 분류 모델 · STEP 14 Whisper tiny)
         working-directory: apps/ai-server
         env:
           APP_ENV: test
           # STEP 11: CI 테스트 전용 — Synthetic 전용 EXPERIMENTAL 분류 모델 허용(실제 서비스 모델 아님)
           AI_EXERCISE_CLASSIFICATION_MODEL_ID: exercise-classifier-syn-v0.1.0
           AI_EXERCISE_CLASSIFICATION_ALLOW_EXPERIMENTAL: "true"
+          AI_STT_MODEL_ID: whisper-tiny
           AI_INTERNAL_SERVICE_TOKEN: ${{ env.CI_INTERNAL_TOKEN }}
           OBJECT_STORAGE_ENDPOINT: http://127.0.0.1:9000
           OBJECT_STORAGE_BUCKET: remove-test
@@ -360,7 +392,7 @@ jobs:
           OBJECT_STORAGE_SECRET_KEY: ${{ env.CI_STORAGE_PASSWORD }}
         run: |
           sudo apt-get update && sudo apt-get install -y --no-install-recommends libegl1 libgles2 libgl1
-          python -m pip install -r requirements.txt -r requirements-ml-inference.txt
+          python -m pip install -r requirements.txt -r requirements-ml-inference.txt -r requirements-stt.txt
           nohup python -m uvicorn app.main:app --host 127.0.0.1 --port 8000 > "$RUNNER_TEMP/ai-server.log" 2>&1 &
           for i in $(seq 1 30); do curl -fsS http://127.0.0.1:8000/health/ready >/dev/null 2>&1 && break; sleep 1; done
           curl -fsS http://127.0.0.1:8000/health/ready
@@ -379,13 +411,14 @@ jobs:
           OBJECT_STORAGE_ACCESS_KEY: ${{ env.CI_STORAGE_USER }}
           OBJECT_STORAGE_SECRET_KEY: ${{ env.CI_STORAGE_PASSWORD }}
           OUTBOX_POLL_INTERVAL_MS: "200"
+          STT_MODEL_ID: whisper-tiny
           LOG_LEVEL: warn
         run: |
           yarn db:migrate:deploy
           nohup node apps/backend/dist/worker.main.js > "$RUNNER_TEMP/worker.log" 2>&1 &
           sleep 3
       - run: yarn workspace @remove/frontend exec playwright install --with-deps chromium
-      - name: Pose E2E (시나리오 01~07 + 미검출) + STEP 13 실시간 분석(live)
+      - name: Pose E2E (시나리오 01~07 + 미검출) + STEP 13 실시간 분석(live) + STEP 14 상담 녹음·전사(consultation)
         env:
           E2E_STORAGE_ENDPOINT: http://127.0.0.1:9000
           E2E_STORAGE_ACCESS_KEY: ${{ env.CI_STORAGE_USER }}
@@ -398,7 +431,7 @@ jobs:
           E2E_AI_INTERNAL_TOKEN: ${{ env.CI_INTERNAL_TOKEN }}
         run: |
           mkdir -p "$RUNNER_TEMP/step-shots"
-          E2E_SCREENSHOT_DIR="$RUNNER_TEMP/step-shots" yarn workspace @remove/frontend exec playwright test --project=pose --project=pose-nopose --project=live
+          E2E_SCREENSHOT_DIR="$RUNNER_TEMP/step-shots" yarn workspace @remove/frontend exec playwright test --project=pose --project=pose-nopose --project=live --project=consultation
       - uses: actions/upload-artifact@v7
         if: always()
         with:

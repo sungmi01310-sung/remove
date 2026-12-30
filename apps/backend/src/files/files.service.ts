@@ -64,9 +64,10 @@ export class FilesService {
     // 개발·테스트 전용 용도: PIPELINE_CHECK 또는 STEP 08 서버 Pose 진단이 켜진 비운영 환경에서만
     if (policy.devOnly && !this.config.devPipelineCheckEnabled && !this.config.aiPoseEngineEnabled) throw AiJobErrors.featureDisabled();
     if (policy.devOnly && ctx.role === 'PATIENT') throw AuthErrors.notFound();
+    if (policy.roles && !policy.roles.includes(ctx.role as 'THERAPIST' | 'PATIENT' | 'ADMIN')) throw AuthErrors.roleForbidden();
     const mediaType = policy.mimeTypes[dto.mimeType];
     if (!mediaType) throw AiJobErrors.fileTypeNotAllowed();
-    const max = policy.maxBytes({ analysisInputMax: this.config.fileMaxAnalysisInputBytes });
+    const max = policy.maxBytes({ analysisInputMax: this.config.fileMaxAnalysisInputBytes, audioMax: this.config.consultationAudioMaxBytes });
     if (dto.sizeBytes > max) throw AiJobErrors.fileTooLarge(max);
     const fileName = sanitizeFileName(dto.fileName);
     if (!fileName) throw DomainErrors.validation('fileName', 'invalid');
@@ -76,7 +77,7 @@ export class FilesService {
       if (!dto.patientId) throw DomainErrors.validation('patientId', 'required');
       const action = ctx.role === 'PATIENT' ? 'WRITE_OWN_RECORDS' : 'WRITE_CLINICAL';
       patientId = (await this.policy.resolve(ctx, dto.patientId, action, requestId)).id;
-      await this.consents.assertActive(ctx.organizationId, patientId, ANALYSIS_INPUT_CONSENTS);
+      await this.consents.assertActive(ctx.organizationId, patientId, (policy.consents as ConsentType[] | undefined) ?? ANALYSIS_INPUT_CONSENTS);
     } else if (dto.patientId) {
       throw DomainErrors.validation('patientId', 'not_allowed_for_purpose');
     }
@@ -228,7 +229,10 @@ export class FilesService {
     const file = await this.prisma.mediaAsset.findFirst({ where: { id: fileId, organizationId: ctx.organizationId, status: { not: 'DELETED' } } });
     let allowed = false;
     if (file) {
-      if (file.patientId) {
+      if (PURPOSE_POLICIES[file.purpose]?.noGenericDownload) {
+        // STEP 14 상담 음성: 범용 파일 API로는 조회·다운로드하지 않는다(상담 녹음 API가 동의·담당 관계를 확인)
+        allowed = false;
+      } else if (file.patientId) {
         allowed = await this.policy.can(ctx, file.patientId, ctx.role === 'PATIENT' ? 'VIEW_OWN_RECORDS' : 'VIEW_CLINICAL');
       } else if (file.purpose === 'DIAGNOSTIC_TEST') {
         allowed = ctx.role !== 'PATIENT' && (file.ownerUserId === ctx.userId || ctx.role === 'ADMIN');

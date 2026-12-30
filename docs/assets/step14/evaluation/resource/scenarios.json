@@ -1,0 +1,126 @@
+{
+ "measuredAt": "2026-12-30T17:38:17+0900",
+ "environment": {
+  "platform": "Windows-10-10.0.26300-SP0",
+  "processor": "AMD64 Family 25 Model 33 Stepping 2, AuthenticAMD",
+  "cpuCount": 12,
+  "sttCpuThreads": 2
+ },
+ "note": "역할별 별도 프로세스. 보행 입력은 합성 좌표, STT 입력은 생성 음성(TTS). 실제 환자 데이터 아님",
+ "geometryWindowS": 25.0,
+ "scenarios": [
+  {
+   "id": "A",
+   "label": "보행 분석 단독",
+   "geometryP95Ms": 92.07,
+   "geometry": {
+    "role": "geometry",
+    "window": [
+     1798619819.93,
+     1798619844.95
+    ],
+    "calls": 337,
+    "p50Ms": 70.15,
+    "p95Ms": 92.07,
+    "maxMs": 107.93
+   }
+  },
+  {
+   "id": "B",
+   "label": "STT 단독",
+   "sttRtf": 0.3178,
+   "stt": [
+    {
+     "role": "stt",
+     "window": [
+      1798619846.81,
+      1798619857.04
+     ],
+     "modelId": "whisper-small",
+     "audioS": 32.2,
+     "processingS": 10.23,
+     "rtf": 0.3178,
+     "inferenceMs": 10062.0,
+     "segments": 5
+    }
+   ]
+  },
+  {
+   "id": "C",
+   "geometryDuringStt": {
+    "calls": 111,
+    "p50Ms": 95.58,
+    "p95Ms": 116.57
+   },
+   "overlapS": 10.55,
+   "label": "보행 분석 + STT 동시",
+   "geometryP95Ms": 116.57,
+   "sttRtf": 0.3276,
+   "geometry": {
+    "role": "geometry",
+    "window": [
+     1798619858.64,
+     1798619883.68
+    ],
+    "calls": 314,
+    "p50Ms": 71.96,
+    "p95Ms": 108.45,
+    "maxMs": 139.92
+   },
+   "stt": [
+    {
+     "role": "stt",
+     "window": [
+      1798619859.07,
+      1798619869.62
+     ],
+     "modelId": "whisper-small",
+     "audioS": 32.2,
+     "processingS": 10.55,
+     "rtf": 0.3276,
+     "inferenceMs": 10361.0,
+     "segments": 5
+    }
+   ]
+  },
+  {
+   "id": "D",
+   "label": "STT 2개 동시",
+   "sttRtf": 0.3672,
+   "stt": [
+    {
+     "role": "stt",
+     "window": [
+      1798619885.95,
+      1798619897.77
+     ],
+     "modelId": "whisper-small",
+     "audioS": 32.2,
+     "processingS": 11.82,
+     "rtf": 0.3672,
+     "inferenceMs": 11643.3,
+     "segments": 5
+    },
+    {
+     "role": "stt",
+     "window": [
+      1798619885.97,
+      1798619897.78
+     ],
+     "modelId": "whisper-small",
+     "audioS": 32.2,
+     "processingS": 11.82,
+     "rtf": 0.367,
+     "inferenceMs": 11642.4,
+     "segments": 5
+    }
+   ]
+  },
+  {
+   "id": "E",
+   "label": "실시간 WebSocket + STT",
+   "status": "NOT_RUN",
+   "reason": "로컬에 Redis·Node 실시간 스택 없음"
+  }
+ ]
+}

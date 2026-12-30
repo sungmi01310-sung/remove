@@ -104,6 +104,38 @@ export class MaintenanceService {
     return { expired: res.count };
   }
 
+  /**
+   * STEP 14 상담 원본 음성 정리: 보관 만료(audioRetentionUntil, 데모 정책) 또는 삭제 요청·동의(AUDIO_STORAGE) 철회된 녹음의 음성 객체 삭제.
+   * 전사 텍스트는 별도 보관 정책(CONSULTATION_TRANSCRIPT_STORAGE·명시적 삭제 요청)으로 다룬다. 진행 중 전사가 있으면 다음 주기로 미룬다.
+   */
+  async purgeConsultationAudio(): Promise<{ purged: number }> {
+    if (!this.storage.configured) return { purged: 0 };
+    const now = new Date();
+    const rows = await this.prisma.consultationRecording.findMany({
+      where: { audioDeletedAt: null, fileId: { not: null }, OR: [{ audioRetentionUntil: { lt: now } }, { deletionRequestedAt: { not: null } }] },
+      take: BATCH,
+      select: { id: true, organizationId: true, status: true, file: { select: { id: true, storageKey: true, stagingKey: true, status: true } } },
+    });
+    let purged = 0;
+    for (const r of rows) {
+      const running = await this.prisma.aIJob.count({ where: { organizationId: r.organizationId, jobType: 'TRANSCRIPTION', status: { in: ['RUNNING', 'CANCEL_REQUESTED'] }, inputPayload: { path: ['recordingId'], equals: r.id } } });
+      if (running > 0) continue;
+      try {
+        if (r.file && r.file.status !== 'DELETED') {
+          await this.storage.delete(r.file.storageKey);
+          if (r.file.stagingKey) await this.storage.delete(r.file.stagingKey).catch(() => undefined);
+          await this.prisma.mediaAsset.update({ where: { id: r.file.id }, data: { status: 'DELETED', deletedAt: now } });
+        }
+        await this.prisma.consultationRecording.update({ where: { id: r.id }, data: { audioDeletedAt: now } });
+        purged += 1;
+      } catch {
+        this.logger.warn({ message: 'consultation_audio_purge_deferred', recordingId: r.id });
+      }
+    }
+    if (purged) this.logger.log(`consultation audio purged: ${purged}`);
+    return { purged };
+  }
+
   async cleanupStorage(): Promise<{ expired: number; deleted: number }> {
     if (!this.storage.configured) return { expired: 0, deleted: 0 };
     let expired = 0;

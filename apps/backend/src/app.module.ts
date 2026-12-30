@@ -38,6 +38,7 @@ import { ExerciseClassificationModule } from './exercise-classification/exercise
 import { GaitAnalysisModule } from './gait-analysis/gait-analysis.module.js';
 import { LiveAnalysisModule } from './live-analysis/live-analysis.module.js';
 import { LiveBusModule } from './live-analysis/live-bus.js';
+import { ConsultationsModule } from './consultations/consultations.module.js';
 
 @Module({
   imports: [
@@ -80,6 +81,7 @@ import { LiveBusModule } from './live-analysis/live-bus.js';
     GaitAnalysisModule,
     LiveBusModule,
     LiveAnalysisModule,
+    ConsultationsModule,
   ],
   providers: [
     { provide: APP_FILTER, useClass: AllExceptionsFilter },

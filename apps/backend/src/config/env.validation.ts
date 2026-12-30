@@ -397,6 +397,47 @@ export class EnvironmentVariables {
   @Max(20)
   LIVE_MAX_CONNECTIONS_PER_USER = 4;
 
+  // ── 상담 음성 전사 (STEP 14) ─────────────
+  /** 상담 음성 업로드 최대 크기(byte). 기본 50 MiB */
+  @Transform(intOr(50 * 1024 * 1024))
+  @IsInt()
+  @Min(1024)
+  @Max(200 * 1024 * 1024)
+  CONSULTATION_AUDIO_MAX_BYTES = 50 * 1024 * 1024;
+
+  /** 상담 녹음 최대 길이(초). 기본 15분 — FastAPI AI_STT_MAX_DURATION_SECONDS와 맞춘다 */
+  @Transform(intOr(900))
+  @IsInt()
+  @Min(10)
+  @Max(3600)
+  CONSULTATION_AUDIO_MAX_SECONDS = 900;
+
+  /** 원본 상담 음성 보관 기간(일, 데모 정책 — 법정 보관 기간이 아님). 지나면 정리 배치가 음성을 삭제 */
+  @Transform(intOr(30))
+  @IsInt()
+  @Min(1)
+  @Max(3650)
+  CONSULTATION_AUDIO_RETENTION_DAYS = 30;
+
+  /** 전사에 사용할 Whisper 모델(작업 생성 시 고정). AI 서버에 설치된 모델이어야 한다 */
+  @IsOptional()
+  @IsIn(['whisper-tiny', 'whisper-base', 'whisper-small'])
+  STT_MODEL_ID?: 'whisper-tiny' | 'whisper-base' | 'whisper-small';
+
+  /** STT 작업 HTTP Timeout 상한(초). 실제 Timeout = min(상한, 60초 + 음성 길이 × 3) */
+  @Transform(intOr(900))
+  @IsInt()
+  @Min(30)
+  @Max(3600)
+  AI_STT_TIMEOUT_SECONDS = 900;
+
+  /** 음성 전사 전용 BullMQ Worker 동시 실행 수(기존 분석 Queue와 분리) */
+  @Transform(intOr(1))
+  @IsInt()
+  @Min(1)
+  @Max(8)
+  AI_SPEECH_WORKER_CONCURRENCY = 1;
+
   /** 인스턴스 식별자(로그·지표용, 비밀 아님). 미설정 시 hostname+pid */
   @IsOptional()
   @IsString()

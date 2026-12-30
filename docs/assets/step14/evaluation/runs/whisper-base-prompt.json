@@ -1,0 +1,2510 @@
+{
+ "modelId": "whisper-base",
+ "config": "prompt",
+ "decodingConfig": {
+  "decodingConfigVersion": "1.0.0",
+  "modelId": "whisper-base",
+  "modelRevision": "ebe41f70d5b6dfa9166e2c581c45c9c0cfc57b66",
+  "task": "transcribe",
+  "language": "ko",
+  "beamSize": 5,
+  "temperature": [
+   0.0,
+   0.2,
+   0.4,
+   0.6,
+   0.8,
+   1.0
+  ],
+  "conditionOnPreviousText": false,
+  "vadFilter": true,
+  "vadParameters": {
+   "threshold": 0.5,
+   "minSpeechDurationMs": 0,
+   "maxSpeechDurationS": 30.0,
+   "minSilenceDurationMs": 1000,
+   "speechPadMs": 400
+  },
+  "wordTimestamps": true,
+  "initialPrompt": "ko-rehab-terms-v1",
+  "repetitionPenalty": 1.0,
+  "noRepeatNgramSize": 0,
+  "compressionRatioThreshold": 2.4,
+  "logProbThreshold": -1.0,
+  "noSpeechThreshold": 0.6,
+  "suppressBlank": true,
+  "randomSeed": 1234
+ },
+ "cpuThreads": 2,
+ "computeType": "int8",
+ "device": "cpu",
+ "runtimeVersions": {
+  "fasterWhisper": "1.2.1",
+  "ctranslate2": "4.9.5"
+ },
+ "modelBytes": 147882941,
+ "rssBeforeModelMb": 54.2,
+ "peakRssMb": 433.7,
+ "results": [
+  {
+   "sampleId": "a01",
+   "category": "A_CLEAN",
+   "split": "test",
+   "derived": false,
+   "reference": "오늘은 왼쪽 어깨 상태를 확인했습니다.",
+   "hypothesis": "오늘은 왼쪽 어깨 상태를 확인했습니다.",
+   "tags": {
+    "laterality": [
+     "왼쪽"
+    ],
+    "terms": [
+     "어깨"
+    ]
+   },
+   "speechOnsetsMs": [],
+   "segments": [
+    {
+     "startMs": 0,
+     "endMs": 2660,
+     "text": "오늘은 왼쪽 어깨 상태를 확인했습니다.",
+     "flags": [
+      "CRITICAL_TERM_REVIEW_REQUIRED"
+     ]
+    }
+   ],
+   "qualityStatus": "VALID",
+   "qualityFlags": [
+    "CRITICAL_TERM_REVIEW_REQUIRED"
+   ],
+   "language": "ko",
+   "audioDurationMs": 3630.0,
+   "speechDurationMs": 3630.0,
+   "timings": {
+    "modelLoadMs": 384.0,
+    "modelColdStart": true,
+    "decodeMs": 4.6,
+    "vadMs": 175.3,
+    "inferenceMs": 1623.4,
+    "postprocessMs": 0.2
+   },
+   "processingTimeMs": 2295.9,
+   "realTimeFactor": 0.6325,
+   "decodingConfigHash": "9084813d57c04c3557ad8fc3ad4fdd93ec94b55be5f818cf06d801cd672b9dce"
+  },
+  {
+   "sampleId": "a02",
+   "category": "A_CLEAN",
+   "split": "test",
+   "derived": false,
+   "reference": "지난주보다 걷는 시간이 조금 늘었습니다.",
+   "hypothesis": "지난 주보다 걷는 시간이 조금 늘었습니다. 됩니다.",
+   "tags": {
+    "terms": []
+   },
+   "speechOnsetsMs": [],
+   "segments": [
+    {
+     "startMs": 0,
+     "endMs": 2540,
+     "text": "지난 주보다 걷는 시간이 조금 늘었습니다.",
+     "flags": []
+    },
+    {
+     "startMs": 2540,
+     "endMs": 2800,
+     "text": "됩니다.",
+     "flags": [
+      "LOW_MODEL_SCORE"
+     ]
+    }
+   ],
+   "qualityStatus": "LOW_QUALITY",
+   "qualityFlags": [
+    "LOW_MODEL_SCORE"
+   ],
+   "language": "ko",
+   "audioDurationMs": 3595.0,
+   "speechDurationMs": 3595.0,
+   "timings": {
+    "modelLoadMs": 0.0,
+    "modelColdStart": false,
+    "decodeMs": 3.7,
+    "vadMs": 4.8,
+    "inferenceMs": 2510.5,
+    "postprocessMs": 0.1
+   },
+   "processingTimeMs": 2519.8,
+   "realTimeFactor": 0.7009,
+   "decodingConfigHash": "9084813d57c04c3557ad8fc3ad4fdd93ec94b55be5f818cf06d801cd672b9dce"
+  },
+  {
+   "sampleId": "a03",
+   "category": "A_CLEAN",
+   "split": "dev",
+   "derived": false,
+   "reference": "아침에 일어날 때 허리가 뻣뻣한 느낌이 있습니다.",
+   "hypothesis": "아침에 일어날 때 허리가 벗벗한 느낌이 있습니다. 됩니다.",
+   "tags": {
+    "terms": [
+     "허리"
+    ]
+   },
+   "speechOnsetsMs": [],
+   "segments": [
+    {
+     "startMs": 0,
+     "endMs": 3040,
+     "text": "아침에 일어날 때 허리가 벗벗한 느낌이 있습니다.",
+     "flags": [
+      "CRITICAL_TERM_REVIEW_REQUIRED"
+     ]
+    },
+    {
+     "startMs": 3040,
+     "endMs": 3340,
+     "text": "됩니다.",
+     "flags": [
+      "LOW_MODEL_SCORE"
+     ]
+    }
+   ],
+   "qualityStatus": "LOW_QUALITY",
+   "qualityFlags": [
+    "CRITICAL_TERM_REVIEW_REQUIRED",
+    "LOW_MODEL_SCORE"
+   ],
+   "language": "ko",
+   "audioDurationMs": 4130.0,
+   "speechDurationMs": 4130.0,
+   "timings": {
+    "modelLoadMs": 0.0,
+    "modelColdStart": false,
+    "decodeMs": 4.1,
+    "vadMs": 5.6,
+    "inferenceMs": 2616.8,
+    "postprocessMs": 0.2
+   },
+   "processingTimeMs": 2627.4,
+   "realTimeFactor": 0.6362,
+   "decodingConfigHash": "9084813d57c04c3557ad8fc3ad4fdd93ec94b55be5f818cf06d801cd672b9dce"
+  },
+  {
+   "sampleId": "a04",
+   "category": "A_CLEAN",
+   "split": "test",
+   "derived": false,
+   "reference": "다음 방문 때 운동 기록을 같이 보겠습니다.",
+   "hypothesis": "다음 방문대 운동 기록을 같이 보겠습니다. 이따.",
+   "tags": {
+    "terms": []
+   },
+   "speechOnsetsMs": [],
+   "segments": [
+    {
+     "startMs": 0,
+     "endMs": 3000,
+     "text": "다음 방문대 운동 기록을 같이 보겠습니다.",
+     "flags": []
+    },
+    {
+     "startMs": 3000,
+     "endMs": 3160,
+     "text": "이따.",
+     "flags": [
+      "LOW_MODEL_SCORE"
+     ]
+    }
+   ],
+   "qualityStatus": "LOW_QUALITY",
+   "qualityFlags": [
+    "LOW_MODEL_SCORE"
+   ],
+   "language": "ko",
+   "audioDurationMs": 3980.0,
+   "speechDurationMs": 3980.0,
+   "timings": {
+    "modelLoadMs": 0.0,
+    "modelColdStart": false,
+    "decodeMs": 4.9,
+    "vadMs": 5.6,
+    "inferenceMs": 2617.6,
+    "postprocessMs": 0.2
+   },
+   "processingTimeMs": 2629.0,
+   "realTimeFactor": 0.6605,
+   "decodingConfigHash": "9084813d57c04c3557ad8fc3ad4fdd93ec94b55be5f818cf06d801cd672b9dce"
+  },
+  {
+   "sampleId": "a05",
+   "category": "A_CLEAN",
+   "split": "test",
+   "derived": false,
+   "reference": "계단을 내려갈 때 조심해서 천천히 내려가세요.",
+   "hypothesis": "계단을 내려갈 때 조심해서 천천히 내려가세요. 저희도",
+   "tags": {
+    "terms": []
+   },
+   "speechOnsetsMs": [],
+   "segments": [
+    {
+     "startMs": 0,
+     "endMs": 3200,
+     "text": "계단을 내려갈 때 조심해서 천천히 내려가세요.",
+     "flags": []
+    },
+    {
+     "startMs": 3200,
+     "endMs": 4040,
+     "text": "저희도",
+     "flags": [
+      "LOW_MODEL_SCORE"
+     ]
+    }
+   ],
+   "qualityStatus": "LOW_QUALITY",
+   "qualityFlags": [
+    "LOW_MODEL_SCORE"
+   ],
+   "language": "ko",
+   "audioDurationMs": 4065.0,
+   "speechDurationMs": 4065.0,
+   "timings": {
+    "modelLoadMs": 0.0,
+    "modelColdStart": false,
+    "decodeMs": 5.5,
+    "vadMs": 7.1,
+    "inferenceMs": 5872.4,
+    "postprocessMs": 0.1
+   },
+   "processingTimeMs": 5885.8,
+   "realTimeFactor": 1.4479,
+   "decodingConfigHash": "9084813d57c04c3557ad8fc3ad4fdd93ec94b55be5f818cf06d801cd672b9dce"
+  },
+  {
+   "sampleId": "a06",
+   "category": "A_CLEAN",
+   "split": "dev",
+   "derived": false,
+   "reference": "집에서 하는 운동은 매일 저녁에 하고 있습니다.",
+   "hypothesis": "집에서 하는 운동은 매일 저녁에 하고 있습니다.",
+   "tags": {
+    "terms": []
+   },
+   "speechOnsetsMs": [],
+   "segments": [
+    {
+     "startMs": 0,
+     "endMs": 2880,
+     "text": "집에서 하는 운동은 매일 저녁에 하고 있습니다.",
+     "flags": []
+    }
+   ],
+   "qualityStatus": "VALID",
+   "qualityFlags": [],
+   "language": "ko",
+   "audioDurationMs": 3895.0,
+   "speechDurationMs": 3895.0,
+   "timings": {
+    "modelLoadMs": 0.0,
+    "modelColdStart": false,
+    "decodeMs": 4.0,
+    "vadMs": 5.3,
+    "inferenceMs": 1507.5,
+    "postprocessMs": 0.1
+   },
+   "processingTimeMs": 1517.6,
+   "realTimeFactor": 0.3896,
+   "decodingConfigHash": "9084813d57c04c3557ad8fc3ad4fdd93ec94b55be5f818cf06d801cd672b9dce"
+  },
+  {
+   "sampleId": "c01",
+   "category": "C_SHORT",
+   "split": "test",
+   "derived": false,
+   "reference": "네.",
+   "hypothesis": "어깨, 팔꿈치, 손목, 무릎,",
+   "tags": {
+    "terms": []
+   },
+   "speechOnsetsMs": [],
+   "segments": [
+    {
+     "startMs": 0,
+     "endMs": 1060,
+     "text": "어깨, 팔꿈치, 손목, 무릎,",
+     "flags": [
+      "CRITICAL_TERM_REVIEW_REQUIRED"
+     ]
+    }
+   ],
+   "qualityStatus": "VALID",
+   "qualityFlags": [
+    "CRITICAL_TERM_REVIEW_REQUIRED"
+   ],
+   "language": "ko",
+   "audioDurationMs": 1095.0,
+   "speechDurationMs": 1095.0,
+   "timings": {
+    "modelLoadMs": 0.0,
+    "modelColdStart": false,
+    "decodeMs": 2.7,
+    "vadMs": 1.7,
+    "inferenceMs": 7659.2,
+    "postprocessMs": 0.2
+   },
+   "processingTimeMs": 7664.4,
+   "realTimeFactor": 6.9994,
+   "decodingConfigHash": "9084813d57c04c3557ad8fc3ad4fdd93ec94b55be5f818cf06d801cd672b9dce"
+  },
+  {
+   "sampleId": "c02",
+   "category": "C_SHORT",
+   "split": "test",
+   "derived": false,
+   "reference": "아니요.",
+   "hypothesis": "안녕. 이 영상은",
+   "tags": {
+    "negation": true,
+    "terms": []
+   },
+   "speechOnsetsMs": [],
+   "segments": [
+    {
+     "startMs": 0,
+     "endMs": 440,
+     "text": "안녕.",
+     "flags": []
+    },
+    {
+     "startMs": 440,
+     "endMs": 1280,
+     "text": "이 영상은",
+     "flags": [
+      "LOW_MODEL_SCORE"
+     ]
+    }
+   ],
+   "qualityStatus": "LOW_QUALITY",
+   "qualityFlags": [
+    "LOW_MODEL_SCORE"
+   ],
+   "language": "ko",
+   "audioDurationMs": 1310.0,
+   "speechDurationMs": 1310.0,
+   "timings": {
+    "modelLoadMs": 0.0,
+    "modelColdStart": false,
+    "decodeMs": 3.8,
+    "vadMs": 2.4,
+    "inferenceMs": 6427.7,
+    "postprocessMs": 0.1
+   },
+   "processingTimeMs": 6434.7,
+   "realTimeFactor": 4.912,
+   "decodingConfigHash": "9084813d57c04c3557ad8fc3ad4fdd93ec94b55be5f818cf06d801cd672b9dce"
+  },
+  {
+   "sampleId": "c03",
+   "category": "C_SHORT",
+   "split": "test",
+   "derived": false,
+   "reference": "왼쪽이요.",
+   "hypothesis": "왼쪽이요.",
+   "tags": {
+    "laterality": [
+     "왼쪽"
+    ],
+    "terms": []
+   },
+   "speechOnsetsMs": [],
+   "segments": [
+    {
+     "startMs": 0,
+     "endMs": 720,
+     "text": "왼쪽이요.",
+     "flags": [
+      "CRITICAL_TERM_REVIEW_REQUIRED"
+     ]
+    }
+   ],
+   "qualityStatus": "VALID",
+   "qualityFlags": [
+    "CRITICAL_TERM_REVIEW_REQUIRED"
+   ],
+   "language": "ko",
+   "audioDurationMs": 1490.0,
+   "speechDurationMs": 1490.0,
+   "timings": {
+    "modelLoadMs": 0.0,
+    "modelColdStart": false,
+    "decodeMs": 3.0,
+    "vadMs": 2.2,
+    "inferenceMs": 1611.4,
+    "postprocessMs": 0.1
+   },
+   "processingTimeMs": 1617.2,
+   "realTimeFactor": 1.0853,
+   "decodingConfigHash": "9084813d57c04c3557ad8fc3ad4fdd93ec94b55be5f818cf06d801cd672b9dce"
+  },
+  {
+   "sampleId": "c04",
+   "category": "C_SHORT",
+   "split": "test",
+   "derived": false,
+   "reference": "조금이요.",
+   "hypothesis": "조금요. 이 영상은",
+   "tags": {
+    "terms": []
+   },
+   "speechOnsetsMs": [],
+   "segments": [
+    {
+     "startMs": 0,
+     "endMs": 660,
+     "text": "조금요.",
+     "flags": []
+    },
+    {
+     "startMs": 660,
+     "endMs": 1440,
+     "text": "이 영상은",
+     "flags": [
+      "LOW_MODEL_SCORE"
+     ]
+    }
+   ],
+   "qualityStatus": "LOW_QUALITY",
+   "qualityFlags": [
+    "LOW_MODEL_SCORE"
+   ],
+   "language": "ko",
+   "audioDurationMs": 1465.0,
+   "speechDurationMs": 1465.0,
+   "timings": {
+    "modelLoadMs": 0.0,
+    "modelColdStart": false,
+    "decodeMs": 3.1,
+    "vadMs": 2.8,
+    "inferenceMs": 3718.6,
+    "postprocessMs": 0.1
+   },
+   "processingTimeMs": 3725.2,
+   "realTimeFactor": 2.5428,
+   "decodingConfigHash": "9084813d57c04c3557ad8fc3ad4fdd93ec94b55be5f818cf06d801cd672b9dce"
+  },
+  {
+   "sampleId": "c05",
+   "category": "C_SHORT",
+   "split": "dev",
+   "derived": false,
+   "reference": "오른쪽이요.",
+   "hypothesis": "오른쪽이요.",
+   "tags": {
+    "laterality": [
+     "오른쪽"
+    ],
+    "terms": []
+   },
+   "speechOnsetsMs": [],
+   "segments": [
+    {
+     "startMs": 0,
+     "endMs": 820,
+     "text": "오른쪽이요.",
+     "flags": [
+      "CRITICAL_TERM_REVIEW_REQUIRED"
+     ]
+    }
+   ],
+   "qualityStatus": "VALID",
+   "qualityFlags": [
+    "CRITICAL_TERM_REVIEW_REQUIRED"
+   ],
+   "language": "ko",
+   "audioDurationMs": 1585.0,
+   "speechDurationMs": 1585.0,
+   "timings": {
+    "modelLoadMs": 0.0,
+    "modelColdStart": false,
+    "decodeMs": 3.3,
+    "vadMs": 3.0,
+    "inferenceMs": 5713.1,
+    "postprocessMs": 0.2
+   },
+   "processingTimeMs": 5720.3,
+   "realTimeFactor": 3.609,
+   "decodingConfigHash": "9084813d57c04c3557ad8fc3ad4fdd93ec94b55be5f818cf06d801cd672b9dce"
+  },
+  {
+   "sampleId": "c06",
+   "category": "C_SHORT",
+   "split": "dev",
+   "derived": false,
+   "reference": "괜찮아요.",
+   "hypothesis": "괜찮아요? 자, 그럼 다음 영상에서 만나요.",
+   "tags": {
+    "terms": []
+   },
+   "speechOnsetsMs": [],
+   "segments": [
+    {
+     "startMs": 0,
+     "endMs": 760,
+     "text": "괜찮아요?",
+     "flags": []
+    },
+    {
+     "startMs": 760,
+     "endMs": 1540,
+     "text": "자, 그럼 다음 영상에서 만나요.",
+     "flags": [
+      "LOW_MODEL_SCORE"
+     ]
+    }
+   ],
+   "qualityStatus": "LOW_QUALITY",
+   "qualityFlags": [
+    "LOW_MODEL_SCORE"
+   ],
+   "language": "ko",
+   "audioDurationMs": 1560.0,
+   "speechDurationMs": 1560.0,
+   "timings": {
+    "modelLoadMs": 0.0,
+    "modelColdStart": false,
+    "decodeMs": 3.5,
+    "vadMs": 2.3,
+    "inferenceMs": 2444.7,
+    "postprocessMs": 0.2
+   },
+   "processingTimeMs": 2451.2,
+   "realTimeFactor": 1.5713,
+   "decodingConfigHash": "9084813d57c04c3557ad8fc3ad4fdd93ec94b55be5f818cf06d801cd672b9dce"
+  },
+  {
+   "sampleId": "d01",
+   "category": "D_LONG",
+   "split": "test",
+   "derived": false,
+   "reference": "처음 이 주 동안은 통증이 심해서 운동을 거의 하지 못했지만 지난주부터는 매일 십오 분 정도 걷기 운동을 하고 있고 저녁에는 스트레칭도 조금씩 하고 있습니다.",
+   "hypothesis": "처음 2주 동안은 통증이 심해서 운동을 거의 하지 못했지만 지난주부터는 매일 15분 정도 걷기 운동을 하고 있고 저녁에는 스트레칭도 조금씩 하고 있습니다.",
+   "tags": {
+    "negation": true,
+    "numbers": [
+     "이 주",
+     "십오 분"
+    ],
+    "terms": [
+     "통증",
+     "스트레칭"
+    ]
+   },
+   "speechOnsetsMs": [],
+   "segments": [
+    {
+     "startMs": 0,
+     "endMs": 5260,
+     "text": "처음 2주 동안은 통증이 심해서 운동을 거의 하지 못했지만 지난주부터는",
+     "flags": [
+      "CRITICAL_TERM_REVIEW_REQUIRED"
+     ]
+    },
+    {
+     "startMs": 5260,
+     "endMs": 11020,
+     "text": "매일 15분 정도 걷기 운동을 하고 있고 저녁에는 스트레칭도 조금씩 하고 있습니다.",
+     "flags": [
+      "CRITICAL_TERM_REVIEW_REQUIRED"
+     ]
+    }
+   ],
+   "qualityStatus": "VALID",
+   "qualityFlags": [
+    "CRITICAL_TERM_REVIEW_REQUIRED"
+   ],
+   "language": "ko",
+   "audioDurationMs": 12045.0,
+   "speechDurationMs": 12045.0,
+   "timings": {
+    "modelLoadMs": 0.0,
+    "modelColdStart": false,
+    "decodeMs": 9.9,
+    "vadMs": 20.9,
+    "inferenceMs": 1491.0,
+    "postprocessMs": 0.2
+   },
+   "processingTimeMs": 1524.2,
+   "realTimeFactor": 0.1265,
+   "decodingConfigHash": "9084813d57c04c3557ad8fc3ad4fdd93ec94b55be5f818cf06d801cd672b9dce"
+  },
+  {
+   "sampleId": "d02",
+   "category": "D_LONG",
+   "split": "test",
+   "derived": false,
+   "reference": "오른쪽 무릎은 계단을 오를 때보다 내려올 때 더 불편하고 오래 앉아 있다가 일어날 때도 처음 몇 걸음은 뻣뻣한 느낌이 있습니다.",
+   "hypothesis": "오른쪽 무릎은 계단을 오를 때보다 내려올 때 더 불편하고 오래 앉아 있다가 일어날 때도 처음 몇 걸음은 벗벗한 느낌이 있습니다. 됩니다.",
+   "tags": {
+    "laterality": [
+     "오른쪽"
+    ],
+    "terms": [
+     "무릎"
+    ]
+   },
+   "speechOnsetsMs": [],
+   "segments": [
+    {
+     "startMs": 0,
+     "endMs": 8300,
+     "text": "오른쪽 무릎은 계단을 오를 때보다 내려올 때 더 불편하고 오래 앉아 있다가 일어날 때도 처음 몇 걸음은 벗벗한 느낌이 있습니다.",
+     "flags": [
+      "CRITICAL_TERM_REVIEW_REQUIRED"
+     ]
+    },
+    {
+     "startMs": 8300,
+     "endMs": 8600,
+     "text": "됩니다.",
+     "flags": [
+      "LOW_MODEL_SCORE"
+     ]
+    }
+   ],
+   "qualityStatus": "LOW_QUALITY",
+   "qualityFlags": [
+    "CRITICAL_TERM_REVIEW_REQUIRED",
+    "LOW_MODEL_SCORE"
+   ],
+   "language": "ko",
+   "audioDurationMs": 9400.0,
+   "speechDurationMs": 9400.0,
+   "timings": {
+    "modelLoadMs": 0.0,
+    "modelColdStart": false,
+    "decodeMs": 6.9,
+    "vadMs": 12.7,
+    "inferenceMs": 3001.7,
+    "postprocessMs": 0.2
+   },
+   "processingTimeMs": 3022.8,
+   "realTimeFactor": 0.3216,
+   "decodingConfigHash": "9084813d57c04c3557ad8fc3ad4fdd93ec94b55be5f818cf06d801cd672b9dce"
+  },
+  {
+   "sampleId": "d03",
+   "category": "D_LONG",
+   "split": "dev",
+   "derived": false,
+   "reference": "오늘은 어깨 가동범위를 다시 확인하고 집에서 할 수 있는 운동을 두 가지로 줄여서 설명드렸습니다.",
+   "hypothesis": "오늘은 어깨 가동범위를 다시 확인하고 집에서 할 수 있는 운동을 2가지로 줄여서 설명드렸습니다.",
+   "tags": {
+    "numbers": [
+     "두 가지"
+    ],
+    "terms": [
+     "어깨",
+     "가동범위"
+    ]
+   },
+   "speechOnsetsMs": [],
+   "segments": [
+    {
+     "startMs": 0,
+     "endMs": 6840,
+     "text": "오늘은 어깨 가동범위를 다시 확인하고 집에서 할 수 있는 운동을 2가지로 줄여서 설명드렸습니다.",
+     "flags": [
+      "CRITICAL_TERM_REVIEW_REQUIRED"
+     ]
+    }
+   ],
+   "qualityStatus": "VALID",
+   "qualityFlags": [
+    "CRITICAL_TERM_REVIEW_REQUIRED"
+   ],
+   "language": "ko",
+   "audioDurationMs": 7750.0,
+   "speechDurationMs": 7750.0,
+   "timings": {
+    "modelLoadMs": 0.0,
+    "modelColdStart": false,
+    "decodeMs": 6.0,
+    "vadMs": 12.6,
+    "inferenceMs": 1849.7,
+    "postprocessMs": 0.2
+   },
+   "processingTimeMs": 1869.7,
+   "realTimeFactor": 0.2413,
+   "decodingConfigHash": "9084813d57c04c3557ad8fc3ad4fdd93ec94b55be5f818cf06d801cd672b9dce"
+  },
+  {
+   "sampleId": "e01",
+   "category": "E_MIXED",
+   "split": "test",
+   "derived": false,
+   "reference": "Elastic band 운동을 진행했습니다.",
+   "hypothesis": "인렛스틱 밴드 운동을 진행했습니다.",
+   "tags": {
+    "terms": [
+     "Elastic band"
+    ]
+   },
+   "speechOnsetsMs": [],
+   "segments": [
+    {
+     "startMs": 0,
+     "endMs": 2300,
+     "text": "인렛스틱 밴드 운동을 진행했습니다.",
+     "flags": []
+    }
+   ],
+   "qualityStatus": "VALID",
+   "qualityFlags": [],
+   "language": "ko",
+   "audioDurationMs": 3385.0,
+   "speechDurationMs": 3385.0,
+   "timings": {
+    "modelLoadMs": 0.0,
+    "modelColdStart": false,
+    "decodeMs": 4.5,
+    "vadMs": 5.1,
+    "inferenceMs": 1611.4,
+    "postprocessMs": 0.1
+   },
+   "processingTimeMs": 1621.8,
+   "realTimeFactor": 0.4791,
+   "decodingConfigHash": "9084813d57c04c3557ad8fc3ad4fdd93ec94b55be5f818cf06d801cd672b9dce"
+  },
+  {
+   "sampleId": "e02",
+   "category": "E_MIXED",
+   "split": "test",
+   "derived": false,
+   "reference": "어깨 ROM을 다시 측정했습니다.",
+   "hypothesis": "어깨 람을 다시 측정했습니다.",
+   "tags": {
+    "terms": [
+     "ROM",
+     "어깨"
+    ]
+   },
+   "speechOnsetsMs": [],
+   "segments": [
+    {
+     "startMs": 0,
+     "endMs": 2120,
+     "text": "어깨 람을 다시 측정했습니다.",
+     "flags": [
+      "CRITICAL_TERM_REVIEW_REQUIRED"
+     ]
+    }
+   ],
+   "qualityStatus": "VALID",
+   "qualityFlags": [
+    "CRITICAL_TERM_REVIEW_REQUIRED"
+   ],
+   "language": "ko",
+   "audioDurationMs": 3075.0,
+   "speechDurationMs": 3075.0,
+   "timings": {
+    "modelLoadMs": 0.0,
+    "modelColdStart": false,
+    "decodeMs": 3.7,
+    "vadMs": 4.2,
+    "inferenceMs": 1484.5,
+    "postprocessMs": 0.1
+   },
+   "processingTimeMs": 1493.2,
+   "realTimeFactor": 0.4856,
+   "decodingConfigHash": "9084813d57c04c3557ad8fc3ad4fdd93ec94b55be5f818cf06d801cd672b9dce"
+  },
+  {
+   "sampleId": "e03",
+   "category": "E_MIXED",
+   "split": "test",
+   "derived": false,
+   "reference": "Range of Motion 기록을 확인했습니다.",
+   "hypothesis": "Range of Motion 기록을 확인했습니다. 와",
+   "tags": {
+    "terms": [
+     "Range of Motion"
+    ]
+   },
+   "speechOnsetsMs": [],
+   "segments": [
+    {
+     "startMs": 0,
+     "endMs": 2580,
+     "text": "Range of Motion 기록을 확인했습니다.",
+     "flags": []
+    },
+    {
+     "startMs": 2580,
+     "endMs": 2680,
+     "text": "와",
+     "flags": [
+      "LOW_MODEL_SCORE"
+     ]
+    }
+   ],
+   "qualityStatus": "LOW_QUALITY",
+   "qualityFlags": [
+    "LOW_MODEL_SCORE"
+   ],
+   "language": "ko",
+   "audioDurationMs": 3470.0,
+   "speechDurationMs": 3470.0,
+   "timings": {
+    "modelLoadMs": 0.0,
+    "modelColdStart": false,
+    "decodeMs": 4.0,
+    "vadMs": 4.7,
+    "inferenceMs": 5646.6,
+    "postprocessMs": 0.1
+   },
+   "processingTimeMs": 5656.1,
+   "realTimeFactor": 1.63,
+   "decodingConfigHash": "9084813d57c04c3557ad8fc3ad4fdd93ec94b55be5f818cf06d801cd672b9dce"
+  },
+  {
+   "sampleId": "e04",
+   "category": "E_MIXED",
+   "split": "dev",
+   "derived": false,
+   "reference": "폼롤러로 종아리를 풀어 주세요.",
+   "hypothesis": "폼 놀러로 종아리를 풀어주세요. 어?",
+   "tags": {
+    "terms": [
+     "폼롤러",
+     "종아리"
+    ]
+   },
+   "speechOnsetsMs": [],
+   "segments": [
+    {
+     "startMs": 0,
+     "endMs": 2120,
+     "text": "폼 놀러로 종아리를 풀어주세요.",
+     "flags": [
+      "CRITICAL_TERM_REVIEW_REQUIRED"
+     ]
+    },
+    {
+     "startMs": 2120,
+     "endMs": 2920,
+     "text": "어?",
+     "flags": [
+      "LOW_MODEL_SCORE"
+     ]
+    }
+   ],
+   "qualityStatus": "LOW_QUALITY",
+   "qualityFlags": [
+    "CRITICAL_TERM_REVIEW_REQUIRED",
+    "LOW_MODEL_SCORE"
+   ],
+   "language": "ko",
+   "audioDurationMs": 2945.0,
+   "speechDurationMs": 2945.0,
+   "timings": {
+    "modelLoadMs": 0.0,
+    "modelColdStart": false,
+    "decodeMs": 4.4,
+    "vadMs": 5.4,
+    "inferenceMs": 5604.3,
+    "postprocessMs": 0.1
+   },
+   "processingTimeMs": 5614.9,
+   "realTimeFactor": 1.9066,
+   "decodingConfigHash": "9084813d57c04c3557ad8fc3ad4fdd93ec94b55be5f818cf06d801cd672b9dce"
+  },
+  {
+   "sampleId": "f01",
+   "category": "F_TERMS",
+   "split": "test",
+   "derived": false,
+   "reference": "도수치료 후에 물리치료를 받았습니다.",
+   "hypothesis": "도수치료 후에 물리치료를 받았습니다. 이따.",
+   "tags": {
+    "terms": [
+     "도수치료",
+     "물리치료"
+    ]
+   },
+   "speechOnsetsMs": [],
+   "segments": [
+    {
+     "startMs": 0,
+     "endMs": 2440,
+     "text": "도수치료 후에 물리치료를 받았습니다.",
+     "flags": [
+      "CRITICAL_TERM_REVIEW_REQUIRED"
+     ]
+    },
+    {
+     "startMs": 2440,
+     "endMs": 2620,
+     "text": "이따.",
+     "flags": [
+      "LOW_MODEL_SCORE"
+     ]
+    }
+   ],
+   "qualityStatus": "LOW_QUALITY",
+   "qualityFlags": [
+    "CRITICAL_TERM_REVIEW_REQUIRED",
+    "LOW_MODEL_SCORE"
+   ],
+   "language": "ko",
+   "audioDurationMs": 3440.0,
+   "speechDurationMs": 3440.0,
+   "timings": {
+    "modelLoadMs": 0.0,
+    "modelColdStart": false,
+    "decodeMs": 3.7,
+    "vadMs": 5.0,
+    "inferenceMs": 2627.5,
+    "postprocessMs": 0.1
+   },
+   "processingTimeMs": 2637.0,
+   "realTimeFactor": 0.7666,
+   "decodingConfigHash": "9084813d57c04c3557ad8fc3ad4fdd93ec94b55be5f818cf06d801cd672b9dce"
+  },
+  {
+   "sampleId": "f02",
+   "category": "F_TERMS",
+   "split": "test",
+   "derived": false,
+   "reference": "팔꿈치 굽힘과 폄 동작을 확인했습니다.",
+   "hypothesis": "팔꿈치, 굽힘과 편동작을 확인했습니다. 1.",
+   "tags": {
+    "terms": [
+     "팔꿈치",
+     "굽힘",
+     "폄"
+    ]
+   },
+   "speechOnsetsMs": [],
+   "segments": [
+    {
+     "startMs": 0,
+     "endMs": 3060,
+     "text": "팔꿈치, 굽힘과 편동작을 확인했습니다.",
+     "flags": [
+      "CRITICAL_TERM_REVIEW_REQUIRED"
+     ]
+    },
+    {
+     "startMs": 3060,
+     "endMs": 3600,
+     "text": "1.",
+     "flags": [
+      "LOW_MODEL_SCORE",
+      "CRITICAL_TERM_REVIEW_REQUIRED"
+     ]
+    }
+   ],
+   "qualityStatus": "LOW_QUALITY",
+   "qualityFlags": [
+    "CRITICAL_TERM_REVIEW_REQUIRED",
+    "LOW_MODEL_SCORE"
+   ],
+   "language": "ko",
+   "audioDurationMs": 3945.0,
+   "speechDurationMs": 3945.0,
+   "timings": {
+    "modelLoadMs": 0.0,
+    "modelColdStart": false,
+    "decodeMs": 4.9,
+    "vadMs": 5.4,
+    "inferenceMs": 8310.0,
+    "postprocessMs": 0.1
+   },
+   "processingTimeMs": 8321.1,
+   "realTimeFactor": 2.1093,
+   "decodingConfigHash": "9084813d57c04c3557ad8fc3ad4fdd93ec94b55be5f818cf06d801cd672b9dce"
+  },
+  {
+   "sampleId": "f03",
+   "category": "F_TERMS",
+   "split": "test",
+   "derived": false,
+   "reference": "손목과 발목에 저림이 있다고 했습니다.",
+   "hypothesis": "손목과 발목에 저림이 있다고 했습니다. 갑니다.",
+   "tags": {
+    "terms": [
+     "손목",
+     "발목",
+     "저림"
+    ]
+   },
+   "speechOnsetsMs": [],
+   "segments": [
+    {
+     "startMs": 0,
+     "endMs": 2460,
+     "text": "손목과 발목에 저림이 있다고 했습니다.",
+     "flags": [
+      "CRITICAL_TERM_REVIEW_REQUIRED"
+     ]
+    },
+    {
+     "startMs": 2460,
+     "endMs": 2760,
+     "text": "갑니다.",
+     "flags": [
+      "LOW_MODEL_SCORE"
+     ]
+    }
+   ],
+   "qualityStatus": "LOW_QUALITY",
+   "qualityFlags": [
+    "CRITICAL_TERM_REVIEW_REQUIRED",
+    "LOW_MODEL_SCORE"
+   ],
+   "language": "ko",
+   "audioDurationMs": 3555.0,
+   "speechDurationMs": 3555.0,
+   "timings": {
+    "modelLoadMs": 0.0,
+    "modelColdStart": false,
+    "decodeMs": 4.9,
+    "vadMs": 6.3,
+    "inferenceMs": 2735.7,
+    "postprocessMs": 0.1
+   },
+   "processingTimeMs": 2747.7,
+   "realTimeFactor": 0.7729,
+   "decodingConfigHash": "9084813d57c04c3557ad8fc3ad4fdd93ec94b55be5f818cf06d801cd672b9dce"
+  },
+  {
+   "sampleId": "f04",
+   "category": "F_TERMS",
+   "split": "test",
+   "derived": false,
+   "reference": "어깨 외전과 내전 범위를 측정했습니다.",
+   "hypothesis": "어깨, 외전과 내전 범위를 측정했습니다.",
+   "tags": {
+    "terms": [
+     "어깨",
+     "외전",
+     "내전"
+    ]
+   },
+   "speechOnsetsMs": [],
+   "segments": [
+    {
+     "startMs": 0,
+     "endMs": 2820,
+     "text": "어깨, 외전과 내전 범위를 측정했습니다.",
+     "flags": [
+      "CRITICAL_TERM_REVIEW_REQUIRED"
+     ]
+    }
+   ],
+   "qualityStatus": "VALID",
+   "qualityFlags": [
+    "CRITICAL_TERM_REVIEW_REQUIRED"
+   ],
+   "language": "ko",
+   "audioDurationMs": 3775.0,
+   "speechDurationMs": 3775.0,
+   "timings": {
+    "modelLoadMs": 0.0,
+    "modelColdStart": false,
+    "decodeMs": 4.3,
+    "vadMs": 5.2,
+    "inferenceMs": 1780.5,
+    "postprocessMs": 0.2
+   },
+   "processingTimeMs": 1790.8,
+   "realTimeFactor": 0.4744,
+   "decodingConfigHash": "9084813d57c04c3557ad8fc3ad4fdd93ec94b55be5f818cf06d801cd672b9dce"
+  },
+  {
+   "sampleId": "f05",
+   "category": "F_TERMS",
+   "split": "test",
+   "derived": false,
+   "reference": "무릎 굴곡과 신전 때 불편감이 있습니다.",
+   "hypothesis": "무릎, 굴곡, 신전, 대, 불편감이 있습니다.",
+   "tags": {
+    "terms": [
+     "무릎",
+     "굴곡",
+     "신전",
+     "불편감"
+    ]
+   },
+   "speechOnsetsMs": [],
+   "segments": [
+    {
+     "startMs": 0,
+     "endMs": 2720,
+     "text": "무릎, 굴곡, 신전, 대, 불편감이 있습니다.",
+     "flags": [
+      "CRITICAL_TERM_REVIEW_REQUIRED"
+     ]
+    }
+   ],
+   "qualityStatus": "VALID",
+   "qualityFlags": [
+    "CRITICAL_TERM_REVIEW_REQUIRED"
+   ],
+   "language": "ko",
+   "audioDurationMs": 3830.0,
+   "speechDurationMs": 3830.0,
+   "timings": {
+    "modelLoadMs": 0.0,
+    "modelColdStart": false,
+    "decodeMs": 4.3,
+    "vadMs": 5.2,
+    "inferenceMs": 1739.0,
+    "postprocessMs": 0.2
+   },
+   "processingTimeMs": 1749.3,
+   "realTimeFactor": 0.4567,
+   "decodingConfigHash": "9084813d57c04c3557ad8fc3ad4fdd93ec94b55be5f818cf06d801cd672b9dce"
+  },
+  {
+   "sampleId": "f06",
+   "category": "F_TERMS",
+   "split": "dev",
+   "derived": false,
+   "reference": "재활 운동 중 통증이 생기면 바로 멈추세요.",
+   "hypothesis": "재활 운동 중통증이 생기면 바로 멈추세요. 자, 자, 자, 자.",
+   "tags": {
+    "terms": [
+     "재활 운동",
+     "통증"
+    ]
+   },
+   "speechOnsetsMs": [],
+   "segments": [
+    {
+     "startMs": 0,
+     "endMs": 3320,
+     "text": "재활 운동 중통증이 생기면 바로 멈추세요.",
+     "flags": [
+      "CRITICAL_TERM_REVIEW_REQUIRED"
+     ]
+    },
+    {
+     "startMs": 3320,
+     "endMs": 4160,
+     "text": "자, 자, 자, 자.",
+     "flags": [
+      "LOW_MODEL_SCORE"
+     ]
+    }
+   ],
+   "qualityStatus": "LOW_QUALITY",
+   "qualityFlags": [
+    "CRITICAL_TERM_REVIEW_REQUIRED",
+    "LOW_MODEL_SCORE"
+   ],
+   "language": "ko",
+   "audioDurationMs": 4185.0,
+   "speechDurationMs": 4185.0,
+   "timings": {
+    "modelLoadMs": 0.0,
+    "modelColdStart": false,
+    "decodeMs": 4.8,
+    "vadMs": 7.1,
+    "inferenceMs": 5670.2,
+    "postprocessMs": 0.2
+   },
+   "processingTimeMs": 5683.1,
+   "realTimeFactor": 1.358,
+   "decodingConfigHash": "9084813d57c04c3557ad8fc3ad4fdd93ec94b55be5f818cf06d801cd672b9dce"
+  },
+  {
+   "sampleId": "f07",
+   "category": "F_TERMS",
+   "split": "dev",
+   "derived": false,
+   "reference": "발목 가동범위가 지난번보다 넓어졌습니다.",
+   "hypothesis": "발목 가동범위가 지난 번보다 넓어졌습니다.",
+   "tags": {
+    "terms": [
+     "발목",
+     "가동범위"
+    ]
+   },
+   "speechOnsetsMs": [],
+   "segments": [
+    {
+     "startMs": 0,
+     "endMs": 3100,
+     "text": "발목 가동범위가 지난 번보다 넓어졌습니다.",
+     "flags": [
+      "CRITICAL_TERM_REVIEW_REQUIRED"
+     ]
+    }
+   ],
+   "qualityStatus": "VALID",
+   "qualityFlags": [
+    "CRITICAL_TERM_REVIEW_REQUIRED"
+   ],
+   "language": "ko",
+   "audioDurationMs": 4005.0,
+   "speechDurationMs": 4005.0,
+   "timings": {
+    "modelLoadMs": 0.0,
+    "modelColdStart": false,
+    "decodeMs": 4.3,
+    "vadMs": 5.4,
+    "inferenceMs": 1764.2,
+    "postprocessMs": 0.2
+   },
+   "processingTimeMs": 1774.9,
+   "realTimeFactor": 0.4432,
+   "decodingConfigHash": "9084813d57c04c3557ad8fc3ad4fdd93ec94b55be5f818cf06d801cd672b9dce"
+  },
+  {
+   "sampleId": "g01",
+   "category": "G_LATERALITY",
+   "split": "test",
+   "derived": false,
+   "reference": "왼쪽 무릎이 불편합니다.",
+   "hypothesis": "왼쪽 무릎이 불편합니다. 1.",
+   "tags": {
+    "laterality": [
+     "왼쪽"
+    ],
+    "terms": [
+     "무릎"
+    ]
+   },
+   "speechOnsetsMs": [],
+   "segments": [
+    {
+     "startMs": 0,
+     "endMs": 1720,
+     "text": "왼쪽 무릎이 불편합니다.",
+     "flags": [
+      "CRITICAL_TERM_REVIEW_REQUIRED"
+     ]
+    },
+    {
+     "startMs": 1720,
+     "endMs": 1820,
+     "text": "1.",
+     "flags": [
+      "LOW_MODEL_SCORE",
+      "CRITICAL_TERM_REVIEW_REQUIRED"
+     ]
+    }
+   ],
+   "qualityStatus": "LOW_QUALITY",
+   "qualityFlags": [
+    "CRITICAL_TERM_REVIEW_REQUIRED",
+    "LOW_MODEL_SCORE"
+   ],
+   "language": "ko",
+   "audioDurationMs": 2615.0,
+   "speechDurationMs": 2615.0,
+   "timings": {
+    "modelLoadMs": 0.0,
+    "modelColdStart": false,
+    "decodeMs": 3.7,
+    "vadMs": 3.5,
+    "inferenceMs": 2690.5,
+    "postprocessMs": 0.1
+   },
+   "processingTimeMs": 2698.4,
+   "realTimeFactor": 1.0319,
+   "decodingConfigHash": "9084813d57c04c3557ad8fc3ad4fdd93ec94b55be5f818cf06d801cd672b9dce"
+  },
+  {
+   "sampleId": "g02",
+   "category": "G_LATERALITY",
+   "split": "test",
+   "derived": false,
+   "reference": "오른쪽 손목은 괜찮고 왼쪽 손목이 아픕니다.",
+   "hypothesis": "오른쪽 손목은 괜찮고 왼쪽 손목이 아픕니다.",
+   "tags": {
+    "laterality": [
+     "오른쪽",
+     "왼쪽"
+    ],
+    "terms": [
+     "손목"
+    ]
+   },
+   "speechOnsetsMs": [],
+   "segments": [
+    {
+     "startMs": 0,
+     "endMs": 3380,
+     "text": "오른쪽 손목은 괜찮고 왼쪽 손목이 아픕니다.",
+     "flags": [
+      "CRITICAL_TERM_REVIEW_REQUIRED"
+     ]
+    }
+   ],
+   "qualityStatus": "VALID",
+   "qualityFlags": [
+    "CRITICAL_TERM_REVIEW_REQUIRED"
+   ],
+   "language": "ko",
+   "audioDurationMs": 4215.0,
+   "speechDurationMs": 4215.0,
+   "timings": {
+    "modelLoadMs": 0.0,
+    "modelColdStart": false,
+    "decodeMs": 4.7,
+    "vadMs": 5.6,
+    "inferenceMs": 8481.2,
+    "postprocessMs": 0.3
+   },
+   "processingTimeMs": 8492.6,
+   "realTimeFactor": 2.0149,
+   "decodingConfigHash": "9084813d57c04c3557ad8fc3ad4fdd93ec94b55be5f818cf06d801cd672b9dce"
+  },
+  {
+   "sampleId": "g03",
+   "category": "G_LATERALITY",
+   "split": "test",
+   "derived": false,
+   "reference": "오른쪽 발목을 접질렸습니다.",
+   "hypothesis": "오른쪽 발목을 접지이었습니다. 와",
+   "tags": {
+    "laterality": [
+     "오른쪽"
+    ],
+    "terms": [
+     "발목"
+    ]
+   },
+   "speechOnsetsMs": [],
+   "segments": [
+    {
+     "startMs": 0,
+     "endMs": 2040,
+     "text": "오른쪽 발목을 접지이었습니다.",
+     "flags": [
+      "CRITICAL_TERM_REVIEW_REQUIRED"
+     ]
+    },
+    {
+     "startMs": 2040,
+     "endMs": 2140,
+     "text": "와",
+     "flags": [
+      "LOW_MODEL_SCORE"
+     ]
+    }
+   ],
+   "qualityStatus": "LOW_QUALITY",
+   "qualityFlags": [
+    "CRITICAL_TERM_REVIEW_REQUIRED",
+    "LOW_MODEL_SCORE"
+   ],
+   "language": "ko",
+   "audioDurationMs": 2930.0,
+   "speechDurationMs": 2930.0,
+   "timings": {
+    "modelLoadMs": 0.0,
+    "modelColdStart": false,
+    "decodeMs": 4.2,
+    "vadMs": 4.0,
+    "inferenceMs": 5373.0,
+    "postprocessMs": 0.1
+   },
+   "processingTimeMs": 5382.0,
+   "realTimeFactor": 1.8369,
+   "decodingConfigHash": "9084813d57c04c3557ad8fc3ad4fdd93ec94b55be5f818cf06d801cd672b9dce"
+  },
+  {
+   "sampleId": "g04",
+   "category": "G_LATERALITY",
+   "split": "dev",
+   "derived": false,
+   "reference": "왼쪽 어깨를 들어 올릴 때 걸리는 느낌이 있습니다.",
+   "hypothesis": "왼쪽 어깨를 들어 올릴 때 걸리는 느낌이 있습니다.",
+   "tags": {
+    "laterality": [
+     "왼쪽"
+    ],
+    "terms": [
+     "어깨"
+    ]
+   },
+   "speechOnsetsMs": [],
+   "segments": [
+    {
+     "startMs": 0,
+     "endMs": 3020,
+     "text": "왼쪽 어깨를 들어 올릴 때 걸리는 느낌이 있습니다.",
+     "flags": [
+      "CRITICAL_TERM_REVIEW_REQUIRED"
+     ]
+    }
+   ],
+   "qualityStatus": "VALID",
+   "qualityFlags": [
+    "CRITICAL_TERM_REVIEW_REQUIRED"
+   ],
+   "language": "ko",
+   "audioDurationMs": 4115.0,
+   "speechDurationMs": 4115.0,
+   "timings": {
+    "modelLoadMs": 0.0,
+    "modelColdStart": false,
+    "decodeMs": 11.7,
+    "vadMs": 7.2,
+    "inferenceMs": 1576.5,
+    "postprocessMs": 0.1
+   },
+   "processingTimeMs": 1596.4,
+   "realTimeFactor": 0.3879,
+   "decodingConfigHash": "9084813d57c04c3557ad8fc3ad4fdd93ec94b55be5f818cf06d801cd672b9dce"
+  },
+  {
+   "sampleId": "h01",
+   "category": "H_NUMBERS",
+   "split": "test",
+   "derived": false,
+   "reference": "열 번이 아니라 다섯 번 했습니다.",
+   "hypothesis": "열 번이 아니라 다섯 번 했습니다. 됩니다.",
+   "tags": {
+    "negation": true,
+    "numbers": [
+     "열 번",
+     "다섯 번"
+    ],
+    "terms": []
+   },
+   "speechOnsetsMs": [],
+   "segments": [
+    {
+     "startMs": 0,
+     "endMs": 1960,
+     "text": "열 번이 아니라 다섯 번 했습니다.",
+     "flags": [
+      "CRITICAL_TERM_REVIEW_REQUIRED"
+     ]
+    },
+    {
+     "startMs": 1960,
+     "endMs": 2280,
+     "text": "됩니다.",
+     "flags": [
+      "LOW_MODEL_SCORE"
+     ]
+    }
+   ],
+   "qualityStatus": "LOW_QUALITY",
+   "qualityFlags": [
+    "CRITICAL_TERM_REVIEW_REQUIRED",
+    "LOW_MODEL_SCORE"
+   ],
+   "language": "ko",
+   "audioDurationMs": 3070.0,
+   "speechDurationMs": 3070.0,
+   "timings": {
+    "modelLoadMs": 0.0,
+    "modelColdStart": false,
+    "decodeMs": 4.0,
+    "vadMs": 5.5,
+    "inferenceMs": 2684.9,
+    "postprocessMs": 0.1
+   },
+   "processingTimeMs": 2695.2,
+   "realTimeFactor": 0.8779,
+   "decodingConfigHash": "9084813d57c04c3557ad8fc3ad4fdd93ec94b55be5f818cf06d801cd672b9dce"
+  },
+  {
+   "sampleId": "h02",
+   "category": "H_NUMBERS",
+   "split": "test",
+   "derived": false,
+   "reference": "통증은 십 점 중에 삼 점 정도입니다.",
+   "hypothesis": "통증은 10점 중에 3점 정도입니다. 봐봐",
+   "tags": {
+    "numbers": [
+     "십 점",
+     "삼 점"
+    ],
+    "terms": [
+     "통증"
+    ]
+   },
+   "speechOnsetsMs": [],
+   "segments": [
+    {
+     "startMs": 0,
+     "endMs": 2760,
+     "text": "통증은 10점 중에 3점 정도입니다.",
+     "flags": [
+      "CRITICAL_TERM_REVIEW_REQUIRED"
+     ]
+    },
+    {
+     "startMs": 2760,
+     "endMs": 2980,
+     "text": "봐봐",
+     "flags": [
+      "LOW_MODEL_SCORE"
+     ]
+    }
+   ],
+   "qualityStatus": "LOW_QUALITY",
+   "qualityFlags": [
+    "CRITICAL_TERM_REVIEW_REQUIRED",
+    "LOW_MODEL_SCORE"
+   ],
+   "language": "ko",
+   "audioDurationMs": 3690.0,
+   "speechDurationMs": 3690.0,
+   "timings": {
+    "modelLoadMs": 0.0,
+    "modelColdStart": false,
+    "decodeMs": 4.1,
+    "vadMs": 5.8,
+    "inferenceMs": 2493.8,
+    "postprocessMs": 0.1
+   },
+   "processingTimeMs": 2504.6,
+   "realTimeFactor": 0.6787,
+   "decodingConfigHash": "9084813d57c04c3557ad8fc3ad4fdd93ec94b55be5f818cf06d801cd672b9dce"
+  },
+  {
+   "sampleId": "h03",
+   "category": "H_NUMBERS",
+   "split": "test",
+   "derived": false,
+   "reference": "하루에 세 번씩 이십 분 동안 했습니다.",
+   "hypothesis": "하루에 새 번식 20분 동안 했습니다. 됩니다.",
+   "tags": {
+    "numbers": [
+     "세 번",
+     "이십 분"
+    ],
+    "terms": []
+   },
+   "speechOnsetsMs": [],
+   "segments": [
+    {
+     "startMs": 0,
+     "endMs": 2480,
+     "text": "하루에 새 번식 20분 동안 했습니다.",
+     "flags": [
+      "CRITICAL_TERM_REVIEW_REQUIRED"
+     ]
+    },
+    {
+     "startMs": 2480,
+     "endMs": 2740,
+     "text": "됩니다.",
+     "flags": [
+      "LOW_MODEL_SCORE"
+     ]
+    }
+   ],
+   "qualityStatus": "LOW_QUALITY",
+   "qualityFlags": [
+    "CRITICAL_TERM_REVIEW_REQUIRED",
+    "LOW_MODEL_SCORE"
+   ],
+   "language": "ko",
+   "audioDurationMs": 3545.0,
+   "speechDurationMs": 3545.0,
+   "timings": {
+    "modelLoadMs": 0.0,
+    "modelColdStart": false,
+    "decodeMs": 4.0,
+    "vadMs": 4.9,
+    "inferenceMs": 2368.4,
+    "postprocessMs": 0.2
+   },
+   "processingTimeMs": 2378.1,
+   "realTimeFactor": 0.6708,
+   "decodingConfigHash": "9084813d57c04c3557ad8fc3ad4fdd93ec94b55be5f818cf06d801cd672b9dce"
+  },
+  {
+   "sampleId": "h04",
+   "category": "H_NUMBERS",
+   "split": "test",
+   "derived": false,
+   "reference": "다음 주 수요일 오후 두 시에 오세요.",
+   "hypothesis": "다음 주 수요일 오후 2시에 오세요.",
+   "tags": {
+    "numbers": [
+     "두 시"
+    ],
+    "terms": []
+   },
+   "speechOnsetsMs": [],
+   "segments": [
+    {
+     "startMs": 0,
+     "endMs": 2480,
+     "text": "다음 주 수요일 오후 2시에 오세요.",
+     "flags": [
+      "CRITICAL_TERM_REVIEW_REQUIRED"
+     ]
+    }
+   ],
+   "qualityStatus": "VALID",
+   "qualityFlags": [
+    "CRITICAL_TERM_REVIEW_REQUIRED"
+   ],
+   "language": "ko",
+   "audioDurationMs": 3245.0,
+   "speechDurationMs": 3245.0,
+   "timings": {
+    "modelLoadMs": 0.0,
+    "modelColdStart": false,
+    "decodeMs": 5.6,
+    "vadMs": 6.5,
+    "inferenceMs": 953.1,
+    "postprocessMs": 0.1
+   },
+   "processingTimeMs": 966.0,
+   "realTimeFactor": 0.2977,
+   "decodingConfigHash": "9084813d57c04c3557ad8fc3ad4fdd93ec94b55be5f818cf06d801cd672b9dce"
+  },
+  {
+   "sampleId": "h05",
+   "category": "H_NUMBERS",
+   "split": "dev",
+   "derived": false,
+   "reference": "한 세트에 열두 개씩 세 세트 했습니다.",
+   "hypothesis": "한 세트의 12개씩 세트 했습니다. 됩니다.",
+   "tags": {
+    "numbers": [
+     "열두 개",
+     "세 세트"
+    ],
+    "terms": []
+   },
+   "speechOnsetsMs": [],
+   "segments": [
+    {
+     "startMs": 0,
+     "endMs": 2740,
+     "text": "한 세트의 12개씩 세트 했습니다.",
+     "flags": [
+      "CRITICAL_TERM_REVIEW_REQUIRED"
+     ]
+    },
+    {
+     "startMs": 2740,
+     "endMs": 3000,
+     "text": "됩니다.",
+     "flags": [
+      "LOW_MODEL_SCORE"
+     ]
+    }
+   ],
+   "qualityStatus": "LOW_QUALITY",
+   "qualityFlags": [
+    "CRITICAL_TERM_REVIEW_REQUIRED",
+    "LOW_MODEL_SCORE"
+   ],
+   "language": "ko",
+   "audioDurationMs": 3800.0,
+   "speechDurationMs": 3800.0,
+   "timings": {
+    "modelLoadMs": 0.0,
+    "modelColdStart": false,
+    "decodeMs": 3.7,
+    "vadMs": 5.2,
+    "inferenceMs": 2384.4,
+    "postprocessMs": 0.1
+   },
+   "processingTimeMs": 2394.0,
+   "realTimeFactor": 0.63,
+   "decodingConfigHash": "9084813d57c04c3557ad8fc3ad4fdd93ec94b55be5f818cf06d801cd672b9dce"
+  },
+  {
+   "sampleId": "i01",
+   "category": "I_NEGATION",
+   "split": "test",
+   "derived": false,
+   "reference": "어제는 운동을 하지 않았습니다.",
+   "hypothesis": "어제는 운동을 하지 않았습니다.",
+   "tags": {
+    "negation": true,
+    "terms": []
+   },
+   "speechOnsetsMs": [],
+   "segments": [
+    {
+     "startMs": 0,
+     "endMs": 2080,
+     "text": "어제는 운동을 하지 않았습니다.",
+     "flags": [
+      "CRITICAL_TERM_REVIEW_REQUIRED"
+     ]
+    }
+   ],
+   "qualityStatus": "VALID",
+   "qualityFlags": [
+    "CRITICAL_TERM_REVIEW_REQUIRED"
+   ],
+   "language": "ko",
+   "audioDurationMs": 2945.0,
+   "speechDurationMs": 2945.0,
+   "timings": {
+    "modelLoadMs": 0.0,
+    "modelColdStart": false,
+    "decodeMs": 4.6,
+    "vadMs": 4.1,
+    "inferenceMs": 4232.7,
+    "postprocessMs": 0.2
+   },
+   "processingTimeMs": 4242.2,
+   "realTimeFactor": 1.4405,
+   "decodingConfigHash": "9084813d57c04c3557ad8fc3ad4fdd93ec94b55be5f818cf06d801cd672b9dce"
+  },
+  {
+   "sampleId": "i02",
+   "category": "I_NEGATION",
+   "split": "test",
+   "derived": false,
+   "reference": "이제는 아프지 않습니다.",
+   "hypothesis": "이제는 아프지 않습니다. 고맙습니다.",
+   "tags": {
+    "negation": true,
+    "terms": []
+   },
+   "speechOnsetsMs": [],
+   "segments": [
+    {
+     "startMs": 0,
+     "endMs": 1640,
+     "text": "이제는 아프지 않습니다.",
+     "flags": [
+      "CRITICAL_TERM_REVIEW_REQUIRED"
+     ]
+    },
+    {
+     "startMs": 1640,
+     "endMs": 2500,
+     "text": "고맙습니다.",
+     "flags": [
+      "LOW_MODEL_SCORE"
+     ]
+    }
+   ],
+   "qualityStatus": "LOW_QUALITY",
+   "qualityFlags": [
+    "CRITICAL_TERM_REVIEW_REQUIRED",
+    "LOW_MODEL_SCORE"
+   ],
+   "language": "ko",
+   "audioDurationMs": 2520.0,
+   "speechDurationMs": 2520.0,
+   "timings": {
+    "modelLoadMs": 0.0,
+    "modelColdStart": false,
+    "decodeMs": 4.6,
+    "vadMs": 4.5,
+    "inferenceMs": 7450.7,
+    "postprocessMs": 0.1
+   },
+   "processingTimeMs": 7460.7,
+   "realTimeFactor": 2.9606,
+   "decodingConfigHash": "9084813d57c04c3557ad8fc3ad4fdd93ec94b55be5f818cf06d801cd672b9dce"
+  },
+  {
+   "sampleId": "i03",
+   "category": "I_NEGATION",
+   "split": "test",
+   "derived": false,
+   "reference": "계단은 아직 오를 수 없습니다.",
+   "hypothesis": "계단은 아직 오를 수 없습니다. 됩니다.",
+   "tags": {
+    "negation": true,
+    "terms": []
+   },
+   "speechOnsetsMs": [],
+   "segments": [
+    {
+     "startMs": 0,
+     "endMs": 1960,
+     "text": "계단은 아직 오를 수 없습니다.",
+     "flags": [
+      "CRITICAL_TERM_REVIEW_REQUIRED"
+     ]
+    },
+    {
+     "startMs": 1960,
+     "endMs": 2160,
+     "text": "됩니다.",
+     "flags": [
+      "LOW_MODEL_SCORE"
+     ]
+    }
+   ],
+   "qualityStatus": "LOW_QUALITY",
+   "qualityFlags": [
+    "CRITICAL_TERM_REVIEW_REQUIRED",
+    "LOW_MODEL_SCORE"
+   ],
+   "language": "ko",
+   "audioDurationMs": 2960.0,
+   "speechDurationMs": 2960.0,
+   "timings": {
+    "modelLoadMs": 0.0,
+    "modelColdStart": false,
+    "decodeMs": 4.4,
+    "vadMs": 5.6,
+    "inferenceMs": 2531.7,
+    "postprocessMs": 0.1
+   },
+   "processingTimeMs": 2542.6,
+   "realTimeFactor": 0.859,
+   "decodingConfigHash": "9084813d57c04c3557ad8fc3ad4fdd93ec94b55be5f818cf06d801cd672b9dce"
+  },
+  {
+   "sampleId": "i04",
+   "category": "I_NEGATION",
+   "split": "dev",
+   "derived": false,
+   "reference": "저림은 없고 통증만 조금 있습니다.",
+   "hypothesis": "저림은 없고 통증만 조금 있습니다.",
+   "tags": {
+    "negation": true,
+    "terms": [
+     "저림",
+     "통증"
+    ]
+   },
+   "speechOnsetsMs": [],
+   "segments": [
+    {
+     "startMs": 0,
+     "endMs": 2360,
+     "text": "저림은 없고 통증만 조금 있습니다.",
+     "flags": [
+      "CRITICAL_TERM_REVIEW_REQUIRED"
+     ]
+    }
+   ],
+   "qualityStatus": "VALID",
+   "qualityFlags": [
+    "CRITICAL_TERM_REVIEW_REQUIRED"
+   ],
+   "language": "ko",
+   "audioDurationMs": 3445.0,
+   "speechDurationMs": 3445.0,
+   "timings": {
+    "modelLoadMs": 0.0,
+    "modelColdStart": false,
+    "decodeMs": 3.7,
+    "vadMs": 4.7,
+    "inferenceMs": 1688.6,
+    "postprocessMs": 0.2
+   },
+   "processingTimeMs": 1698.0,
+   "realTimeFactor": 0.4929,
+   "decodingConfigHash": "9084813d57c04c3557ad8fc3ad4fdd93ec94b55be5f818cf06d801cd672b9dce"
+  },
+  {
+   "sampleId": "a01_noise10db",
+   "category": "B_NOISE",
+   "split": "test",
+   "derived": true,
+   "reference": "오늘은 왼쪽 어깨 상태를 확인했습니다.",
+   "hypothesis": "오늘은 눈쪽 어깨 상담을 확인했습니다.",
+   "tags": {
+    "laterality": [
+     "왼쪽"
+    ],
+    "terms": [
+     "어깨"
+    ]
+   },
+   "speechOnsetsMs": [],
+   "segments": [
+    {
+     "startMs": 0,
+     "endMs": 2720,
+     "text": "오늘은 눈쪽 어깨 상담을 확인했습니다.",
+     "flags": [
+      "CRITICAL_TERM_REVIEW_REQUIRED"
+     ]
+    }
+   ],
+   "qualityStatus": "VALID",
+   "qualityFlags": [
+    "CRITICAL_TERM_REVIEW_REQUIRED"
+   ],
+   "language": "ko",
+   "audioDurationMs": 3630.0,
+   "speechDurationMs": 3630.0,
+   "timings": {
+    "modelLoadMs": 0.0,
+    "modelColdStart": false,
+    "decodeMs": 8.0,
+    "vadMs": 5.4,
+    "inferenceMs": 1570.6,
+    "postprocessMs": 0.2
+   },
+   "processingTimeMs": 1584.9,
+   "realTimeFactor": 0.4366,
+   "decodingConfigHash": "9084813d57c04c3557ad8fc3ad4fdd93ec94b55be5f818cf06d801cd672b9dce"
+  },
+  {
+   "sampleId": "a02_noise10db",
+   "category": "B_NOISE",
+   "split": "test",
+   "derived": true,
+   "reference": "지난주보다 걷는 시간이 조금 늘었습니다.",
+   "hypothesis": "지난 주 보다 걷는 시간이 조금 늘었습니다. 고맙습니다.",
+   "tags": {
+    "terms": []
+   },
+   "speechOnsetsMs": [],
+   "segments": [
+    {
+     "startMs": 0,
+     "endMs": 2580,
+     "text": "지난 주 보다 걷는 시간이 조금 늘었습니다.",
+     "flags": []
+    },
+    {
+     "startMs": 2580,
+     "endMs": 3260,
+     "text": "고맙습니다.",
+     "flags": [
+      "LOW_MODEL_SCORE"
+     ]
+    }
+   ],
+   "qualityStatus": "LOW_QUALITY",
+   "qualityFlags": [
+    "LOW_MODEL_SCORE"
+   ],
+   "language": "ko",
+   "audioDurationMs": 3595.0,
+   "speechDurationMs": 3595.0,
+   "timings": {
+    "modelLoadMs": 0.0,
+    "modelColdStart": false,
+    "decodeMs": 5.7,
+    "vadMs": 4.9,
+    "inferenceMs": 7218.3,
+    "postprocessMs": 0.1
+   },
+   "processingTimeMs": 7229.8,
+   "realTimeFactor": 2.0111,
+   "decodingConfigHash": "9084813d57c04c3557ad8fc3ad4fdd93ec94b55be5f818cf06d801cd672b9dce"
+  },
+  {
+   "sampleId": "g01_noise10db",
+   "category": "B_NOISE",
+   "split": "test",
+   "derived": true,
+   "reference": "왼쪽 무릎이 불편합니다.",
+   "hypothesis": "왼쪽 무릎의 불편합니다.",
+   "tags": {
+    "laterality": [
+     "왼쪽"
+    ],
+    "terms": [
+     "무릎"
+    ]
+   },
+   "speechOnsetsMs": [],
+   "segments": [
+    {
+     "startMs": 0,
+     "endMs": 1680,
+     "text": "왼쪽 무릎의 불편합니다.",
+     "flags": [
+      "CRITICAL_TERM_REVIEW_REQUIRED"
+     ]
+    }
+   ],
+   "qualityStatus": "VALID",
+   "qualityFlags": [
+    "CRITICAL_TERM_REVIEW_REQUIRED"
+   ],
+   "language": "ko",
+   "audioDurationMs": 2615.0,
+   "speechDurationMs": 2615.0,
+   "timings": {
+    "modelLoadMs": 0.0,
+    "modelColdStart": false,
+    "decodeMs": 7.6,
+    "vadMs": 4.8,
+    "inferenceMs": 1640.5,
+    "postprocessMs": 0.1
+   },
+   "processingTimeMs": 1653.7,
+   "realTimeFactor": 0.6324,
+   "decodingConfigHash": "9084813d57c04c3557ad8fc3ad4fdd93ec94b55be5f818cf06d801cd672b9dce"
+  },
+  {
+   "sampleId": "h01_noise10db",
+   "category": "B_NOISE",
+   "split": "test",
+   "derived": true,
+   "reference": "열 번이 아니라 다섯 번 했습니다.",
+   "hypothesis": "10번이 아니라 5번 됐습니다.",
+   "tags": {
+    "negation": true,
+    "numbers": [
+     "열 번",
+     "다섯 번"
+    ],
+    "terms": []
+   },
+   "speechOnsetsMs": [],
+   "segments": [
+    {
+     "startMs": 0,
+     "endMs": 2200,
+     "text": "10번이 아니라 5번 됐습니다.",
+     "flags": [
+      "CRITICAL_TERM_REVIEW_REQUIRED"
+     ]
+    }
+   ],
+   "qualityStatus": "VALID",
+   "qualityFlags": [
+    "CRITICAL_TERM_REVIEW_REQUIRED"
+   ],
+   "language": "ko",
+   "audioDurationMs": 3070.0,
+   "speechDurationMs": 3070.0,
+   "timings": {
+    "modelLoadMs": 0.0,
+    "modelColdStart": false,
+    "decodeMs": 7.6,
+    "vadMs": 4.5,
+    "inferenceMs": 1761.3,
+    "postprocessMs": 0.2
+   },
+   "processingTimeMs": 1774.2,
+   "realTimeFactor": 0.5779,
+   "decodingConfigHash": "9084813d57c04c3557ad8fc3ad4fdd93ec94b55be5f818cf06d801cd672b9dce"
+  },
+  {
+   "sampleId": "i01_noise10db",
+   "category": "B_NOISE",
+   "split": "test",
+   "derived": true,
+   "reference": "어제는 운동을 하지 않았습니다.",
+   "hypothesis": "어제는 운동을 하지 않았습니다.",
+   "tags": {
+    "negation": true,
+    "terms": []
+   },
+   "speechOnsetsMs": [],
+   "segments": [
+    {
+     "startMs": 0,
+     "endMs": 2040,
+     "text": "어제는 운동을 하지 않았습니다.",
+     "flags": [
+      "CRITICAL_TERM_REVIEW_REQUIRED"
+     ]
+    }
+   ],
+   "qualityStatus": "VALID",
+   "qualityFlags": [
+    "CRITICAL_TERM_REVIEW_REQUIRED"
+   ],
+   "language": "ko",
+   "audioDurationMs": 2945.0,
+   "speechDurationMs": 2945.0,
+   "timings": {
+    "modelLoadMs": 0.0,
+    "modelColdStart": false,
+    "decodeMs": 7.5,
+    "vadMs": 4.2,
+    "inferenceMs": 4640.4,
+    "postprocessMs": 0.2
+   },
+   "processingTimeMs": 4652.9,
+   "realTimeFactor": 1.5799,
+   "decodingConfigHash": "9084813d57c04c3557ad8fc3ad4fdd93ec94b55be5f818cf06d801cd672b9dce"
+  },
+  {
+   "sampleId": "f01_noise10db",
+   "category": "B_NOISE",
+   "split": "test",
+   "derived": true,
+   "reference": "도수치료 후에 물리치료를 받았습니다.",
+   "hypothesis": "도수치료, 후에 물리치료를 받았습니다.",
+   "tags": {
+    "terms": [
+     "도수치료",
+     "물리치료"
+    ]
+   },
+   "speechOnsetsMs": [],
+   "segments": [
+    {
+     "startMs": 0,
+     "endMs": 2400,
+     "text": "도수치료, 후에 물리치료를 받았습니다.",
+     "flags": [
+      "CRITICAL_TERM_REVIEW_REQUIRED"
+     ]
+    }
+   ],
+   "qualityStatus": "VALID",
+   "qualityFlags": [
+    "CRITICAL_TERM_REVIEW_REQUIRED"
+   ],
+   "language": "ko",
+   "audioDurationMs": 3440.0,
+   "speechDurationMs": 3440.0,
+   "timings": {
+    "modelLoadMs": 0.0,
+    "modelColdStart": false,
+    "decodeMs": 8.3,
+    "vadMs": 5.5,
+    "inferenceMs": 1711.5,
+    "postprocessMs": 0.2
+   },
+   "processingTimeMs": 1726.2,
+   "realTimeFactor": 0.5018,
+   "decodingConfigHash": "9084813d57c04c3557ad8fc3ad4fdd93ec94b55be5f818cf06d801cd672b9dce"
+  },
+  {
+   "sampleId": "j_pure_silence_10s",
+   "category": "J_SILENCE",
+   "split": "test",
+   "derived": true,
+   "reference": "",
+   "hypothesis": "",
+   "tags": {},
+   "speechOnsetsMs": [],
+   "segments": [],
+   "qualityStatus": "NO_SPEECH",
+   "qualityFlags": [
+    "LOW_AUDIO_LEVEL",
+    "NO_SPEECH_DETECTED"
+   ],
+   "language": "ko",
+   "audioDurationMs": 10000.0,
+   "speechDurationMs": 0,
+   "timings": {
+    "modelLoadMs": 0.0,
+    "modelColdStart": false,
+    "decodeMs": 11.4,
+    "vadMs": 17.3,
+    "inferenceMs": 19.4,
+    "postprocessMs": 0.0
+   },
+   "processingTimeMs": 50.1,
+   "realTimeFactor": 0.005,
+   "decodingConfigHash": "9084813d57c04c3557ad8fc3ad4fdd93ec94b55be5f818cf06d801cd672b9dce"
+  },
+  {
+   "sampleId": "j_low_noise_only_10s",
+   "category": "J_SILENCE",
+   "split": "test",
+   "derived": true,
+   "reference": "",
+   "hypothesis": "",
+   "tags": {},
+   "speechOnsetsMs": [],
+   "segments": [],
+   "qualityStatus": "NO_SPEECH",
+   "qualityFlags": [
+    "LOW_AUDIO_LEVEL",
+    "NO_SPEECH_DETECTED"
+   ],
+   "language": "ko",
+   "audioDurationMs": 10000.0,
+   "speechDurationMs": 0,
+   "timings": {
+    "modelLoadMs": 0.0,
+    "modelColdStart": false,
+    "decodeMs": 12.0,
+    "vadMs": 15.6,
+    "inferenceMs": 16.8,
+    "postprocessMs": 0.0
+   },
+   "processingTimeMs": 46.6,
+   "realTimeFactor": 0.0047,
+   "decodingConfigHash": "9084813d57c04c3557ad8fc3ad4fdd93ec94b55be5f818cf06d801cd672b9dce"
+  },
+  {
+   "sampleId": "j_lead_silence_3s_a01",
+   "category": "J_SILENCE",
+   "split": "test",
+   "derived": true,
+   "reference": "오늘은 왼쪽 어깨 상태를 확인했습니다.",
+   "hypothesis": "오늘은 왼쪽 어깨 상태를 확인했습니다. 다",
+   "tags": {
+    "laterality": [
+     "왼쪽"
+    ],
+    "terms": [
+     "어깨"
+    ]
+   },
+   "speechOnsetsMs": [
+    3110.0
+   ],
+   "segments": [
+    {
+     "startMs": 2740,
+     "endMs": 5700,
+     "text": "오늘은 왼쪽 어깨 상태를 확인했습니다.",
+     "flags": [
+      "CRITICAL_TERM_REVIEW_REQUIRED"
+     ]
+    },
+    {
+     "startMs": 5700,
+     "endMs": 5840,
+     "text": "다",
+     "flags": [
+      "LOW_MODEL_SCORE"
+     ]
+    }
+   ],
+   "qualityStatus": "LOW_QUALITY",
+   "qualityFlags": [
+    "CRITICAL_TERM_REVIEW_REQUIRED",
+    "LOW_MODEL_SCORE"
+   ],
+   "language": "ko",
+   "audioDurationMs": 6630.0,
+   "speechDurationMs": 3894.0,
+   "timings": {
+    "modelLoadMs": 0.0,
+    "modelColdStart": false,
+    "decodeMs": 7.7,
+    "vadMs": 11.9,
+    "inferenceMs": 3985.0,
+    "postprocessMs": 0.1
+   },
+   "processingTimeMs": 4005.7,
+   "realTimeFactor": 0.6042,
+   "decodingConfigHash": "9084813d57c04c3557ad8fc3ad4fdd93ec94b55be5f818cf06d801cd672b9dce"
+  },
+  {
+   "sampleId": "j_trail_silence_4s_g01",
+   "category": "J_SILENCE",
+   "split": "test",
+   "derived": true,
+   "reference": "왼쪽 무릎이 불편합니다.",
+   "hypothesis": "왼쪽 무릎이 불편합니다. 고마워!",
+   "tags": {
+    "laterality": [
+     "왼쪽"
+    ],
+    "terms": [
+     "무릎"
+    ]
+   },
+   "speechOnsetsMs": [
+    110.0
+   ],
+   "segments": [
+    {
+     "startMs": 0,
+     "endMs": 1760,
+     "text": "왼쪽 무릎이 불편합니다.",
+     "flags": [
+      "CRITICAL_TERM_REVIEW_REQUIRED"
+     ]
+    },
+    {
+     "startMs": 1760,
+     "endMs": 1880,
+     "text": "고마워!",
+     "flags": [
+      "LOW_MODEL_SCORE"
+     ]
+    }
+   ],
+   "qualityStatus": "LOW_QUALITY",
+   "qualityFlags": [
+    "CRITICAL_TERM_REVIEW_REQUIRED",
+    "LOW_MODEL_SCORE"
+   ],
+   "language": "ko",
+   "audioDurationMs": 6615.0,
+   "speechDurationMs": 2288.0,
+   "timings": {
+    "modelLoadMs": 0.0,
+    "modelColdStart": false,
+    "decodeMs": 9.0,
+    "vadMs": 12.1,
+    "inferenceMs": 10141.9,
+    "postprocessMs": 0.1
+   },
+   "processingTimeMs": 10164.4,
+   "realTimeFactor": 1.5366,
+   "decodingConfigHash": "9084813d57c04c3557ad8fc3ad4fdd93ec94b55be5f818cf06d801cd672b9dce"
+  },
+  {
+   "sampleId": "j_long_gap_6s_a02_i01",
+   "category": "J_SILENCE",
+   "split": "test",
+   "derived": true,
+   "reference": "지난주보다 걷는 시간이 조금 늘었습니다. 어제는 운동을 하지 않았습니다.",
+   "hypothesis": "지난 주보다 걷는 시간이 조금 늘었습니다. 어제는 운동을 하지 않았습니다. 와",
+   "tags": {
+    "negation": true
+   },
+   "speechOnsetsMs": [
+    130.0,
+    9715.0
+   ],
+   "segments": [
+    {
+     "startMs": 0,
+     "endMs": 11630,
+     "text": "지난 주보다 걷는 시간이 조금 늘었습니다. 어제는 운동을 하지 않았습니다.",
+     "flags": [
+      "CRITICAL_TERM_REVIEW_REQUIRED",
+      "TIMESTAMP_UNCERTAIN"
+     ]
+    },
+    {
+     "startMs": 11630,
+     "endMs": 11750,
+     "text": "와",
+     "flags": [
+      "LOW_MODEL_SCORE"
+     ]
+    }
+   ],
+   "qualityStatus": "LOW_QUALITY",
+   "qualityFlags": [
+    "CRITICAL_TERM_REVIEW_REQUIRED",
+    "LOW_MODEL_SCORE",
+    "TIMESTAMP_UNCERTAIN"
+   ],
+   "language": "ko",
+   "audioDurationMs": 12540.0,
+   "speechDurationMs": 6492.0,
+   "timings": {
+    "modelLoadMs": 0.0,
+    "modelColdStart": false,
+    "decodeMs": 9.3,
+    "vadMs": 19.5,
+    "inferenceMs": 2650.3,
+    "postprocessMs": 0.2
+   },
+   "processingTimeMs": 2681.2,
+   "realTimeFactor": 0.2138,
+   "decodingConfigHash": "9084813d57c04c3557ad8fc3ad4fdd93ec94b55be5f818cf06d801cd672b9dce"
+  },
+  {
+   "sampleId": "k_dropout_d01",
+   "category": "K_DROPOUT",
+   "split": "test",
+   "derived": true,
+   "reference": "처음 이 주 동안은 통증이 심해서 운동을 거의 하지 못했지만 지난주부터는 매일 십오 분 정도 걷기 운동을 하고 있고 저녁에는 스트레칭도 조금씩 하고 있습니다.",
+   "hypothesis": "처음 2주 동안은 통증이 심해서 운동을 거의 하지 못했지만 지난주부터는 겉기 운동을 하고 있고 저녁에는 스트레칭도 조금씩 하고 있습니다. 됩니다.",
+   "tags": {
+    "negation": true,
+    "numbers": [
+     "이 주",
+     "십오 분"
+    ],
+    "terms": [
+     "통증",
+     "스트레칭"
+    ]
+   },
+   "speechOnsetsMs": [],
+   "segments": [
+    {
+     "startMs": 0,
+     "endMs": 11000,
+     "text": "처음 2주 동안은 통증이 심해서 운동을 거의 하지 못했지만 지난주부터는 겉기 운동을 하고 있고 저녁에는 스트레칭도 조금씩 하고 있습니다.",
+     "flags": [
+      "CRITICAL_TERM_REVIEW_REQUIRED"
+     ]
+    },
+    {
+     "startMs": 11000,
+     "endMs": 11240,
+     "text": "됩니다.",
+     "flags": [
+      "LOW_MODEL_SCORE"
+     ]
+    }
+   ],
+   "qualityStatus": "LOW_QUALITY",
+   "qualityFlags": [
+    "CRITICAL_TERM_REVIEW_REQUIRED",
+    "LOW_MODEL_SCORE"
+   ],
+   "language": "ko",
+   "audioDurationMs": 12045.0,
+   "speechDurationMs": 11309.0,
+   "timings": {
+    "modelLoadMs": 0.0,
+    "modelColdStart": false,
+    "decodeMs": 11.7,
+    "vadMs": 16.3,
+    "inferenceMs": 2842.4,
+    "postprocessMs": 0.2
+   },
+   "processingTimeMs": 2872.3,
+   "realTimeFactor": 0.2385,
+   "decodingConfigHash": "9084813d57c04c3557ad8fc3ad4fdd93ec94b55be5f818cf06d801cd672b9dce"
+  },
+  {
+   "sampleId": "l_overlap_g01_h01",
+   "category": "L_OVERLAP",
+   "split": "test",
+   "derived": true,
+   "reference": "왼쪽 무릎이 불편합니다.",
+   "hypothesis": "왼쪽 무릎, 열리 번리, 바늘, 바섯, 뻔 했습니다. 이 영상은 영상도",
+   "tags": {
+    "laterality": [
+     "왼쪽"
+    ],
+    "terms": [
+     "무릎"
+    ]
+   },
+   "speechOnsetsMs": [],
+   "segments": [
+    {
+     "startMs": 0,
+     "endMs": 2780,
+     "text": "왼쪽 무릎, 열리 번리, 바늘, 바섯, 뻔 했습니다.",
+     "flags": [
+      "CRITICAL_TERM_REVIEW_REQUIRED"
+     ]
+    },
+    {
+     "startMs": 2780,
+     "endMs": 3640,
+     "text": "이 영상은 영상도",
+     "flags": [
+      "LOW_MODEL_SCORE"
+     ]
+    }
+   ],
+   "qualityStatus": "LOW_QUALITY",
+   "qualityFlags": [
+    "CRITICAL_TERM_REVIEW_REQUIRED",
+    "LOW_MODEL_SCORE"
+   ],
+   "language": "ko",
+   "audioDurationMs": 3670.0,
+   "speechDurationMs": 3670.0,
+   "timings": {
+    "modelLoadMs": 0.0,
+    "modelColdStart": false,
+    "decodeMs": 5.8,
+    "vadMs": 5.0,
+    "inferenceMs": 15550.9,
+    "postprocessMs": 0.2
+   },
+   "processingTimeMs": 15562.5,
+   "realTimeFactor": 4.2405,
+   "decodingConfigHash": "9084813d57c04c3557ad8fc3ad4fdd93ec94b55be5f818cf06d801cd672b9dce"
+  }
+ ]
+}

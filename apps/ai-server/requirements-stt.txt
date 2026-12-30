@@ -1,0 +1,100 @@
+# 이 파일은 requirements-stt.in 에서 생성된 잠금 파일이다 (Python 3.11, 모든 플랫폼). 직접 수정하지 말 것.
+# 재생성: uv pip compile requirements-stt.in -o requirements-stt.txt --python-version 3.11 --universal --no-header
+anyio==4.16.0 ; sys_platform != 'emscripten'
+    # via
+    #   -c requirements.txt
+    #   httpx2
+av==18.1.1
+    # via
+    #   -r requirements-stt.in
+    #   faster-whisper
+click==8.5.1
+    # via
+    #   -c requirements.txt
+    #   huggingface-hub
+    #   jiwer
+colorama==0.4.6 ; sys_platform == 'win32'
+    # via tqdm
+ctranslate2==4.9.5
+    # via
+    #   -r requirements-stt.in
+    #   faster-whisper
+faster-whisper==1.2.1
+    # via -r requirements-stt.in
+filelock==4.7.0
+    # via huggingface-hub
+flatbuffers==25.12.19
+    # via
+    #   -c requirements.txt
+    #   onnxruntime
+fsspec==2026.9.0
+    # via huggingface-hub
+h11==0.16.0 ; sys_platform != 'emscripten'
+    # via
+    #   -c requirements.txt
+    #   httpcore2
+hf-xet==1.8.2 ; platform_machine == 'AMD64' or platform_machine == 'ARM64' or platform_machine == 'aarch64' or platform_machine == 'amd64' or platform_machine == 'arm64' or platform_machine == 'x86_64'
+    # via huggingface-hub
+httpcore2==2.18.4 ; sys_platform != 'emscripten'
+    # via httpx2
+httpx2==2.18.4
+    # via huggingface-hub
+httpx2-jsfetch==1.0 ; python_full_version >= '3.12' and sys_platform == 'emscripten'
+    # via httpx2
+huggingface-hub==2.8.0
+    # via
+    #   faster-whisper
+    #   tokenizers
+idna==3.22
+    # via
+    #   -c requirements.txt
+    #   anyio
+    #   httpx2
+jiwer==4.0.0
+    # via -r requirements-stt.in
+numpy==2.4.6 ; python_full_version < '3.12'
+    # via
+    #   -c requirements.txt
+    #   ctranslate2
+    #   onnxruntime
+numpy==2.6.0 ; python_full_version >= '3.12'
+    # via
+    #   -c requirements.txt
+    #   ctranslate2
+    #   onnxruntime
+onnxruntime==1.32.0
+    # via
+    #   -r requirements-stt.in
+    #   faster-whisper
+packaging==26.4
+    # via
+    #   -c requirements.txt
+    #   huggingface-hub
+    #   onnxruntime
+protobuf==7.37.1
+    # via onnxruntime
+psutil==7.2.2
+    # via -r requirements-stt.in
+pyyaml==6.0.5
+    # via
+    #   -c requirements.txt
+    #   ctranslate2
+    #   huggingface-hub
+rapidfuzz==4.0.1
+    # via jiwer
+tokenizers==0.23.3
+    # via faster-whisper
+tqdm==4.70.2
+    # via
+    #   faster-whisper
+    #   huggingface-hub
+truststore==0.10.5 ; sys_platform != 'emscripten'
+    # via
+    #   httpcore2
+    #   httpx2
+typing-extensions==4.16.0
+    # via
+    #   -c requirements.txt
+    #   anyio
+    #   httpx2
+    #   huggingface-hub

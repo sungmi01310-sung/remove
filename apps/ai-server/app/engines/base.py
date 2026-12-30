@@ -39,6 +39,8 @@ class EngineOutput:
     exercise_classification: dict[str, Any] | None = None
     # GAIT_ANALYSIS 전용(STEP 12): GaitAnalysisOutput 필드(dict, camelCase)
     gait: dict[str, Any] | None = None
+    # TRANSCRIPTION 전용(STEP 14): SpeechTranscriptionOutput 필드(dict, camelCase)
+    transcription: dict[str, Any] | None = None
 
 
 @dataclass(frozen=True)

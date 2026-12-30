@@ -23,7 +23,12 @@ def test_build_registry_registers_only_implemented_engine() -> None:
     engine, ok, _ = reg.status("GAIT_ANALYSIS")
     assert ok is True and engine is not None and engine.info.engine_name == "gait-analysis"
     assert engine.info.kind == "GEOMETRY_ALGORITHM"
-    for t in ("TRANSCRIPTION", "REPORT_GENERATION", "KNOWLEDGE_INDEXING"):
+    # STEP 14: TRANSCRIPTION 등록(사전 학습 Whisper). 실행 가능 여부는 모델 설치·런타임에 따라 health_check가 판단
+    engine, _ok, reason = reg.status("TRANSCRIPTION")
+    assert engine is not None and engine.info.engine_name == "consultation-transcription"
+    assert engine.info.kind == "AI_MODEL"
+    assert reason in (None, "MODEL_NOT_INSTALLED", "STT_RUNTIME_UNAVAILABLE")
+    for t in ("REPORT_GENERATION", "KNOWLEDGE_INDEXING"):
         engine, ok, reason = reg.status(t)
         assert engine is None and ok is False and reason == "NOT_IMPLEMENTED"
 

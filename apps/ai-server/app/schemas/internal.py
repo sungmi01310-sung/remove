@@ -23,6 +23,7 @@ from app.schemas.exercise_classification import (
 from app.schemas.exercise_motion import ExerciseMotionAnalysisInput, ExerciseMotionAnalysisOutput
 from app.schemas.gait import GaitAnalysisInput, GaitAnalysisOutput
 from app.schemas.posture import PostureAnalysisInput, PostureAnalysisOutput
+from app.schemas.transcription import SpeechTranscriptionOutput, TranscriptionInput
 
 ANALYSIS_SCHEMA_VERSION = "1.0"
 
@@ -95,6 +96,8 @@ class AnalysisExecuteRequest(ContractModel):
     classification_input: ExerciseClassificationInput | None = None
     # GAIT_ANALYSIS 전용(STEP 12): 좌표 chunk 참조 + 보행 촬영 프로토콜(captureView·walkingDirection·walkingMode)
     gait_input: GaitAnalysisInput | None = None
+    # TRANSCRIPTION 전용(STEP 14): 상담·녹음 ID + 작업 생성 시 고정한 모델 ID·Revision. 음성은 input_file로 참조
+    transcription_input: TranscriptionInput | None = None
 
 
 class AnalysisMetric(ContractModel):
@@ -179,6 +182,8 @@ class AnalysisExecuteResponse(ContractModel):
     exercise_classification: ExerciseClassificationOutput | None = None
     # GAIT_ANALYSIS 전용(STEP 12)
     gait: GaitAnalysisOutput | None = None
+    # TRANSCRIPTION 전용(STEP 14)
+    transcription: SpeechTranscriptionOutput | None = None
 
 
 class Capability(ContractModel):
@@ -215,4 +220,6 @@ INTERNAL_CONTRACT_MODELS: dict[str, type[ContractModel]] = {
     "ClassificationModelsResponse": ClassificationModelsResponse,
     "GaitAnalysisInput": GaitAnalysisInput,
     "GaitAnalysisOutput": GaitAnalysisOutput,
+    "TranscriptionInput": TranscriptionInput,
+    "SpeechTranscriptionOutput": SpeechTranscriptionOutput,
 }

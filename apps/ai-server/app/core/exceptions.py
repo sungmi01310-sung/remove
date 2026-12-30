@@ -47,6 +47,8 @@ ErrorCode = Literal[
     # STEP 11 운동 종류 분류(학습 모델) — 모델 없음·검증 실패·고정한 모델과 다름(재시도 불가)
     "MODEL_UNAVAILABLE",
     "MODEL_VERSION_MISMATCH",
+    # STEP 14 음성 전사: 음성 파일 거부(컨테이너·코덱·영상 스트림·길이·손상) — 세부 사유는 로그에만
+    "AUDIO_INVALID",
 ]
 # 향후 AI 단계 예약 코드(현재 미사용): POSE_DETECTION_FAILED, LOW_CONFIDENCE, INVALID_MOTION_SEQUENCE,
 # MODEL_NOT_READY, TRANSCRIPTION_FAILED, RAG_RETRIEVAL_FAILED
@@ -88,6 +90,7 @@ _MESSAGES: dict[ErrorCode, str] = {
     "ANALYSIS_INVARIANT_VIOLATION": "분석 알고리즘의 내부 일관성 검사에 실패했습니다.",
     "MODEL_UNAVAILABLE": "운동 분류 모델을 사용할 수 없습니다.",
     "MODEL_VERSION_MISMATCH": "작업에 고정된 모델 버전과 서버 모델이 다릅니다.",
+    "AUDIO_INVALID": "음성 파일을 처리할 수 없습니다(형식·길이·손상).",
 }
 
 

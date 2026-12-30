@@ -36,6 +36,15 @@ class AiMetrics:
     exercise_repetitions_detected: Histogram
     exercise_valid_angle_ratio: Histogram
     exercise_comparison_total: Counter
+    # STEP 14 상담 음성 전사(라벨: 결과 상태·사유 코드·모델 ID처럼 종류가 정해진 값만 — 환자·상담 내용 없음)
+    stt_jobs_total: Counter
+    stt_jobs_failed_total: Counter
+    stt_inference_duration_seconds: Histogram
+    stt_audio_duration_seconds: Histogram
+    stt_real_time_factor: Histogram
+    stt_model_load_duration_seconds: Histogram
+    stt_active_jobs: Gauge
+    stt_audio_validation_rejections_total: Counter
 
 
 def build_metrics() -> AiMetrics:
@@ -113,5 +122,38 @@ def build_metrics() -> AiMetrics:
         ),
         exercise_comparison_total=Counter(
             "remove_exercise_reference_comparison_total", "Reference 비교 상태 수", ["status"], registry=registry
+        ),
+        stt_jobs_total=Counter("ai_stt_jobs_total", "STT 실행 수", ["model_id", "quality_status"], registry=registry),
+        stt_jobs_failed_total=Counter("ai_stt_jobs_failed_total", "STT 실패 수", ["error_code"], registry=registry),
+        stt_inference_duration_seconds=Histogram(
+            "ai_stt_inference_duration_seconds",
+            "Whisper 추론 시간(초)",
+            ["model_id"],
+            buckets=(0.5, 1, 2, 5, 10, 20, 30, 60, 120, 300, 600),
+            registry=registry,
+        ),
+        stt_audio_duration_seconds=Histogram(
+            "ai_stt_audio_duration_seconds",
+            "전사한 음성 길이(초)",
+            buckets=(1, 5, 10, 30, 60, 120, 300, 600, 900),
+            registry=registry,
+        ),
+        stt_real_time_factor=Histogram(
+            "ai_stt_real_time_factor",
+            "전체 처리 시간 / 음성 길이",
+            ["model_id"],
+            buckets=(0.05, 0.1, 0.25, 0.5, 1, 2, 4, 8),
+            registry=registry,
+        ),
+        stt_model_load_duration_seconds=Histogram(
+            "ai_stt_model_load_duration_seconds",
+            "모델 로드 시간(초, Cold Start)",
+            ["model_id"],
+            buckets=(0.1, 0.5, 1, 2, 5, 10, 30),
+            registry=registry,
+        ),
+        stt_active_jobs=Gauge("ai_stt_active_jobs", "진행 중 STT 수", registry=registry),
+        stt_audio_validation_rejections_total=Counter(
+            "ai_stt_audio_validation_rejections_total", "음성 검증 거부 수", ["reason"], registry=registry
         ),
     )

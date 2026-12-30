@@ -1,0 +1,10 @@
+# STEP 14 상담 음성 전사(faster-whisper/CTranslate2, CPU int8 기본). 모델 파일은 별도: yarn setup:stt-models
+# 설치하지 않으면 TRANSCRIPTION 엔진은 STT_RUNTIME_UNAVAILABLE로 비활성(다른 엔진 영향 없음).
+# numpy 등 공통 패키지는 requirements.txt와 같은 버전으로 맞춘다(-c 제약).
+-c requirements.txt
+faster-whisper==1.2.1
+ctranslate2==4.9.5
+av==18.1.1
+onnxruntime==1.32.0
+jiwer==4.0.0
+psutil==7.2.2

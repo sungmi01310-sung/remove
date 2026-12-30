@@ -1,9 +1,9 @@
-import { GAIT_CONTRACT_KEYS, GAIT_ENGINE_NAME, GAIT_QUALITY_STATUSES, CLASSIFICATION_CLASSES, CLASSIFICATION_CONTRACT_KEYS, CLASSIFICATION_ENGINE_NAME, CLASSIFICATION_STATUSES, EXERCISE_CONTRACT_KEYS, EXERCISE_MOTION_ENGINE_NAME, EXERCISE_QUALITY_STATUSES, EXERCISE_REPETITION_STATUSES, EXERCISE_TYPES, POSE_LANDMARK_COUNT, POSE_MODEL_FILE_VERSION, POSE_MODEL_NAME, POSE_MODEL_SHA256, POSE_QUALITY_FLAGS, type AnalysisExecuteResponse, type PoseModelVariant } from '@remove/shared-types';
+import { STT_ENGINE_NAME, STT_QUALITY_STATUSES, TRANSCRIPTION_CONTRACT_KEYS, GAIT_CONTRACT_KEYS, GAIT_ENGINE_NAME, GAIT_QUALITY_STATUSES, CLASSIFICATION_CLASSES, CLASSIFICATION_CONTRACT_KEYS, CLASSIFICATION_ENGINE_NAME, CLASSIFICATION_STATUSES, EXERCISE_CONTRACT_KEYS, EXERCISE_MOTION_ENGINE_NAME, EXERCISE_QUALITY_STATUSES, EXERCISE_REPETITION_STATUSES, EXERCISE_TYPES, POSE_LANDMARK_COUNT, POSE_MODEL_FILE_VERSION, POSE_MODEL_NAME, POSE_MODEL_SHA256, POSE_QUALITY_FLAGS, type AnalysisExecuteResponse, type PoseModelVariant } from '@remove/shared-types';
 
 const UNITS = new Set(['deg', 'count', 'normalized_coordinate', 'bytes', 'ms']);
 const DEVICES = new Set(['cpu', 'cuda', 'mps']);
 const CODE = /^[A-Z][A-Z0-9_]{1,63}$/;
-const TOP_KEYS = new Set(['schemaVersion', 'requestId', 'jobId', 'attemptId', 'analysisType', 'status', 'source', 'engine', 'metrics', 'qualityFlags', 'warnings', 'execution', 'pose', 'posture', 'exerciseMotion', 'exerciseClassification', 'gait']);
+const TOP_KEYS = new Set(['schemaVersion', 'requestId', 'jobId', 'attemptId', 'analysisType', 'status', 'source', 'engine', 'metrics', 'qualityFlags', 'warnings', 'execution', 'pose', 'posture', 'exerciseMotion', 'exerciseClassification', 'gait', 'transcription']);
 const POSE_KEYS = new Set(['inferenceSource', 'modelName', 'modelVariant', 'modelFileVersion', 'modelChecksum', 'sdkVersion', 'frameWidth', 'frameHeight', 'detectedPoseCount', 'normalized', 'world', 'qualityFlags', 'inferenceDurationMs']);
 const POSE_FLAGS = new Set<string>(POSE_QUALITY_FLAGS);
 /** 개발·테스트 진단 유형(환자 데이터 아님) — 결과 출처 SYNTHETIC_TEST */
@@ -23,6 +23,8 @@ export interface ExpectedAttempt {
   classification?: { motionSessionId: string; modelId: string; modelPackageChecksum: string; landmarkSource: string };
   /** STEP 12: 좌표 세션 기반 GAIT_ANALYSIS 작업이면 gait 블록 필수(세션·좌표 출처·촬영 프로토콜이 요청과 같아야 함) */
   gait?: { motionSessionId: string; landmarkSource: string; captureView: string; walkingDirection: string; walkingMode: string };
+  /** STEP 14: TRANSCRIPTION 작업이면 transcription 블록 필수(녹음·음성 해시·고정 모델이 요청과 같아야 함) */
+  transcription?: { consultationId: string; recordingId: string; audioSha256: string; modelId: string; modelRevision: string };
 }
 
 type Result = { ok: true; value: AnalysisExecuteResponse } | { ok: false; reason: string };
@@ -84,6 +86,14 @@ export function validateExecuteResponse(data: unknown, expected: ExpectedAttempt
     if (!isObj(data.engine) || data.engine.kind !== 'GEOMETRY_ALGORITHM' || data.engine.name !== GAIT_ENGINE_NAME || data.engine.modelName !== null) return { ok: false, reason: 'ENGINE_KIND' };
   } else if (data.gait !== undefined && data.gait !== null) {
     return { ok: false, reason: 'UNEXPECTED_GAIT' };
+  }
+
+  if (expected.transcription) {
+    const reason = validateTranscription(data.transcription, expected.transcription);
+    if (reason) return { ok: false, reason };
+    if (!isObj(data.engine) || data.engine.kind !== 'AI_MODEL' || data.engine.name !== STT_ENGINE_NAME || data.engine.modelName !== expected.transcription.modelId) return { ok: false, reason: 'ENGINE_KIND' };
+  } else if (data.transcription !== undefined && data.transcription !== null) {
+    return { ok: false, reason: 'UNEXPECTED_TRANSCRIPTION' };
   }
 
   const e = data.engine;
@@ -384,6 +394,44 @@ function validateGait(p: unknown, exp: NonNullable<ExpectedAttempt['gait']>): st
     const n = Array.isArray(f.frameIndex) ? f.frameIndex.length : -1;
     if (n < 0 || n > MAX_TS_FRAMES) return 'GAIT_TIME_SERIES';
     for (const k of GAIT_TS_FRAME_KEYS) if (!Array.isArray(f[k]) || (f[k] as unknown[]).length !== n) return 'GAIT_TIME_SERIES';
+  }
+  return null;
+}
+
+const STT_TOP = new Set<string>(TRANSCRIPTION_CONTRACT_KEYS.SpeechTranscriptionOutput);
+const STT_SEG = new Set(['segmentIndex', 'startMs', 'endMs', 'text', 'avgLogprob', 'noSpeechProb', 'compressionRatio', 'temperature', 'qualityFlags', 'criticalSpans', 'words']);
+const STT_CRIT = new Set(['LATERALITY', 'NEGATION', 'NUMBER_OR_COUNT', 'PAIN', 'BODY_PART', 'TIME_OR_DATE', 'MEDICATION', 'POSSIBILITY']);
+const intOrNull = (v: unknown) => v === null || (typeof v === 'number' && Number.isInteger(v) && v >= -1_000_000 && v <= 100_000_000);
+const sttNumOrNull = (v: unknown) => v === null || (typeof v === 'number' && Number.isFinite(v));
+const codeList = (v: unknown) => Array.isArray(v) && v.length <= 30 && v.every((c) => typeof c === 'string' && /^[A-Z][A-Z0-9_]{1,63}$/.test(c));
+
+/** STEP 14 전사 결과 검증: 계약 키·녹음/음성/모델 일치·세그먼트 형식(순서·텍스트 길이). 값 내용(전사 문장)은 바꾸지 않는다 */
+function validateTranscription(p: unknown, exp: NonNullable<ExpectedAttempt['transcription']>): string | null {
+  if (!isObj(p) || !onlyKeys(p, STT_TOP) || Object.keys(p).length !== STT_TOP.size) return 'TRANSCRIPTION_SHAPE';
+  if (p.schemaVersion !== '1.0' || p.engineName !== STT_ENGINE_NAME || p.draft !== true || p.reviewRequired !== true) return 'TRANSCRIPTION_SHAPE';
+  if (p.recordingId !== exp.recordingId || p.consultationId !== exp.consultationId) return 'TRANSCRIPTION_TARGET_MISMATCH';
+  if (p.audioArtifactHash !== exp.audioSha256) return 'TRANSCRIPTION_AUDIO_MISMATCH';
+  const model = p.model;
+  if (!isObj(model) || model.modelId !== exp.modelId || model.modelRevision !== exp.modelRevision) return 'TRANSCRIPTION_MODEL_MISMATCH';
+  if (!(STT_QUALITY_STATUSES as readonly string[]).includes(p.qualityStatus as string) || !codeList(p.qualityFlags)) return 'TRANSCRIPTION_QUALITY';
+  if (typeof p.audioDurationMs !== 'number' || p.audioDurationMs < 0 || typeof p.speechDurationMs !== 'number' || p.speechDurationMs < 0) return 'TRANSCRIPTION_DURATION';
+  if (typeof p.transcriptionText !== 'string' || p.transcriptionText.length > 200_000) return 'TRANSCRIPTION_TEXT';
+  if (typeof p.decodingConfigHash !== 'string' || !/^[0-9a-f]{64}$/.test(p.decodingConfigHash)) return 'TRANSCRIPTION_CONFIG';
+  if (!Array.isArray(p.segments) || p.segments.length > 5000) return 'TRANSCRIPTION_SEGMENTS';
+  let prev = -1;
+  for (const seg of p.segments as unknown[]) {
+    if (!isObj(seg) || !onlyKeys(seg, STT_SEG)) return 'TRANSCRIPTION_SEGMENT_SHAPE';
+    if (typeof seg.segmentIndex !== 'number' || !Number.isInteger(seg.segmentIndex) || seg.segmentIndex <= prev) return 'TRANSCRIPTION_SEGMENT_ORDER';
+    prev = seg.segmentIndex;
+    if (typeof seg.text !== 'string' || seg.text.length > 4000) return 'TRANSCRIPTION_SEGMENT_TEXT';
+    if (!intOrNull(seg.startMs) || !intOrNull(seg.endMs) || !sttNumOrNull(seg.avgLogprob) || !sttNumOrNull(seg.noSpeechProb) || !sttNumOrNull(seg.compressionRatio)) return 'TRANSCRIPTION_SEGMENT_VALUES';
+    if (!codeList(seg.qualityFlags) || !Array.isArray(seg.criticalSpans) || !Array.isArray(seg.words) || seg.words.length > 2000) return 'TRANSCRIPTION_SEGMENT_SHAPE';
+    for (const c of seg.criticalSpans as unknown[]) {
+      if (!isObj(c) || !STT_CRIT.has(c.category as string) || typeof c.text !== 'string') return 'TRANSCRIPTION_CRITICAL_SPAN';
+    }
+    for (const w of seg.words as unknown[]) {
+      if (!isObj(w) || typeof w.word !== 'string' || !intOrNull(w.startMs) || !intOrNull(w.endMs) || !(w.probability === null || (typeof w.probability === 'number' && w.probability >= 0 && w.probability <= 1))) return 'TRANSCRIPTION_WORD';
+    }
   }
   return null;
 }

@@ -286,6 +286,17 @@
           "const": "1.0",
           "title": "Schemaversion",
           "type": "string"
+        },
+        "transcriptionInput": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/TranscriptionInput"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
         }
       },
       "required": [
@@ -435,6 +446,17 @@
           "default": "COMPLETED",
           "title": "Status",
           "type": "string"
+        },
+        "transcription": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/SpeechTranscriptionOutput"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
         },
         "warnings": {
           "items": {
@@ -1129,6 +1151,47 @@
         "rejectedWindows"
       ],
       "title": "ClassificationObservationSummary",
+      "type": "object"
+    },
+    "CriticalSpan": {
+      "additionalProperties": false,
+      "properties": {
+        "category": {
+          "enum": [
+            "LATERALITY",
+            "NEGATION",
+            "NUMBER_OR_COUNT",
+            "PAIN",
+            "BODY_PART",
+            "TIME_OR_DATE",
+            "MEDICATION",
+            "POSSIBILITY"
+          ],
+          "title": "Category",
+          "type": "string"
+        },
+        "end": {
+          "minimum": 0,
+          "title": "End",
+          "type": "integer"
+        },
+        "start": {
+          "minimum": 0,
+          "title": "Start",
+          "type": "integer"
+        },
+        "text": {
+          "title": "Text",
+          "type": "string"
+        }
+      },
+      "required": [
+        "category",
+        "start",
+        "end",
+        "text"
+      ],
+      "title": "CriticalSpan",
       "type": "object"
     },
     "DecisionThresholdsView": {
@@ -7382,6 +7445,263 @@
       "title": "SoapSection",
       "type": "object"
     },
+    "SpeechTranscriptionOutput": {
+      "additionalProperties": false,
+      "properties": {
+        "audio": {
+          "additionalProperties": true,
+          "title": "Audio",
+          "type": "object"
+        },
+        "audioArtifactHash": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Audioartifacthash",
+          "type": "string"
+        },
+        "audioDurationMs": {
+          "minimum": 0,
+          "title": "Audiodurationms",
+          "type": "number"
+        },
+        "computeType": {
+          "title": "Computetype",
+          "type": "string"
+        },
+        "consultationId": {
+          "format": "uuid",
+          "title": "Consultationid",
+          "type": "string"
+        },
+        "cpuThreads": {
+          "minimum": 1,
+          "title": "Cputhreads",
+          "type": "integer"
+        },
+        "decodingConfig": {
+          "additionalProperties": true,
+          "title": "Decodingconfig",
+          "type": "object"
+        },
+        "decodingConfigHash": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Decodingconfighash",
+          "type": "string"
+        },
+        "draft": {
+          "const": true,
+          "title": "Draft",
+          "type": "boolean"
+        },
+        "engineName": {
+          "const": "consultation-transcription",
+          "title": "Enginename",
+          "type": "string"
+        },
+        "engineVersion": {
+          "title": "Engineversion",
+          "type": "string"
+        },
+        "inferenceDevice": {
+          "enum": [
+            "cpu",
+            "cuda"
+          ],
+          "title": "Inferencedevice",
+          "type": "string"
+        },
+        "inferenceRuntime": {
+          "title": "Inferenceruntime",
+          "type": "string"
+        },
+        "language": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Language"
+        },
+        "languageProbability": {
+          "anyOf": [
+            {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Languageprobability"
+        },
+        "model": {
+          "additionalProperties": true,
+          "title": "Model",
+          "type": "object"
+        },
+        "preprocessingVersion": {
+          "title": "Preprocessingversion",
+          "type": "string"
+        },
+        "processingTimeMs": {
+          "minimum": 0,
+          "title": "Processingtimems",
+          "type": "number"
+        },
+        "qualityFlags": {
+          "items": {
+            "pattern": "^[A-Z][A-Z0-9_]{1,63}$",
+            "type": "string"
+          },
+          "title": "Qualityflags",
+          "type": "array"
+        },
+        "qualityStatus": {
+          "enum": [
+            "VALID",
+            "REVIEW_REQUIRED",
+            "LOW_QUALITY",
+            "NO_SPEECH",
+            "INSUFFICIENT_AUDIO",
+            "TRANSCRIPTION_FAILED"
+          ],
+          "title": "Qualitystatus",
+          "type": "string"
+        },
+        "realTimeFactor": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Realtimefactor"
+        },
+        "recordingId": {
+          "format": "uuid",
+          "title": "Recordingid",
+          "type": "string"
+        },
+        "reviewRequired": {
+          "const": true,
+          "title": "Reviewrequired",
+          "type": "boolean"
+        },
+        "runtimeVersions": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "title": "Runtimeversions",
+          "type": "object"
+        },
+        "schemaVersion": {
+          "const": "1.0",
+          "title": "Schemaversion",
+          "type": "string"
+        },
+        "segments": {
+          "items": {
+            "$ref": "#/$defs/TranscriptSegmentOut"
+          },
+          "maxItems": 5000,
+          "title": "Segments",
+          "type": "array"
+        },
+        "speechCoverage": {
+          "anyOf": [
+            {
+              "maximum": 1.0001,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Speechcoverage"
+        },
+        "speechDurationMs": {
+          "minimum": 0,
+          "title": "Speechdurationms",
+          "type": "number"
+        },
+        "timings": {
+          "additionalProperties": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "boolean"
+              }
+            ]
+          },
+          "title": "Timings",
+          "type": "object"
+        },
+        "transcriptionText": {
+          "maxLength": 200000,
+          "title": "Transcriptiontext",
+          "type": "string"
+        },
+        "vadSegments": {
+          "items": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object"
+          },
+          "title": "Vadsegments",
+          "type": "array"
+        },
+        "wordTimestampsAvailable": {
+          "title": "Wordtimestampsavailable",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "schemaVersion",
+        "engineName",
+        "engineVersion",
+        "preprocessingVersion",
+        "consultationId",
+        "recordingId",
+        "audioArtifactHash",
+        "model",
+        "inferenceRuntime",
+        "runtimeVersions",
+        "inferenceDevice",
+        "computeType",
+        "cpuThreads",
+        "decodingConfig",
+        "decodingConfigHash",
+        "language",
+        "languageProbability",
+        "audio",
+        "audioDurationMs",
+        "speechDurationMs",
+        "speechCoverage",
+        "vadSegments",
+        "qualityStatus",
+        "qualityFlags",
+        "segments",
+        "wordTimestampsAvailable",
+        "transcriptionText",
+        "timings",
+        "processingTimeMs",
+        "realTimeFactor",
+        "reviewRequired",
+        "draft"
+      ],
+      "title": "SpeechTranscriptionOutput",
+      "type": "object"
+    },
     "SpeechTranscriptionResult": {
       "additionalProperties": false,
       "properties": {
@@ -7634,6 +7954,127 @@
       "title": "TimeSeriesSegment",
       "type": "object"
     },
+    "TranscriptSegmentOut": {
+      "additionalProperties": false,
+      "properties": {
+        "avgLogprob": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Avglogprob"
+        },
+        "compressionRatio": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Compressionratio"
+        },
+        "criticalSpans": {
+          "items": {
+            "$ref": "#/$defs/CriticalSpan"
+          },
+          "title": "Criticalspans",
+          "type": "array"
+        },
+        "endMs": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Endms"
+        },
+        "noSpeechProb": {
+          "anyOf": [
+            {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Nospeechprob"
+        },
+        "qualityFlags": {
+          "items": {
+            "pattern": "^[A-Z][A-Z0-9_]{1,63}$",
+            "type": "string"
+          },
+          "title": "Qualityflags",
+          "type": "array"
+        },
+        "segmentIndex": {
+          "minimum": 0,
+          "title": "Segmentindex",
+          "type": "integer"
+        },
+        "startMs": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Startms"
+        },
+        "temperature": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Temperature"
+        },
+        "text": {
+          "maxLength": 4000,
+          "title": "Text",
+          "type": "string"
+        },
+        "words": {
+          "items": {
+            "$ref": "#/$defs/TranscriptWord"
+          },
+          "title": "Words",
+          "type": "array"
+        }
+      },
+      "required": [
+        "segmentIndex",
+        "startMs",
+        "endMs",
+        "text",
+        "avgLogprob",
+        "noSpeechProb",
+        "compressionRatio",
+        "temperature",
+        "qualityFlags",
+        "criticalSpans",
+        "words"
+      ],
+      "title": "TranscriptSegmentOut",
+      "type": "object"
+    },
     "TranscriptSegmentResult": {
       "additionalProperties": false,
       "properties": {
@@ -7694,6 +8135,113 @@
         "text"
       ],
       "title": "TranscriptSegmentResult",
+      "type": "object"
+    },
+    "TranscriptWord": {
+      "additionalProperties": false,
+      "properties": {
+        "endMs": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Endms"
+        },
+        "probability": {
+          "anyOf": [
+            {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Probability"
+        },
+        "startMs": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Startms"
+        },
+        "word": {
+          "title": "Word",
+          "type": "string"
+        }
+      },
+      "required": [
+        "word",
+        "startMs",
+        "endMs",
+        "probability"
+      ],
+      "title": "TranscriptWord",
+      "type": "object"
+    },
+    "TranscriptionInput": {
+      "additionalProperties": false,
+      "properties": {
+        "consultationId": {
+          "format": "uuid",
+          "title": "Consultationid",
+          "type": "string"
+        },
+        "domainPrompt": {
+          "default": false,
+          "title": "Domainprompt",
+          "type": "boolean"
+        },
+        "language": {
+          "default": "ko",
+          "enum": [
+            "ko",
+            "en",
+            "auto"
+          ],
+          "title": "Language",
+          "type": "string"
+        },
+        "modelId": {
+          "pattern": "^whisper-(tiny|base|small)$",
+          "title": "Modelid",
+          "type": "string"
+        },
+        "modelRevision": {
+          "pattern": "^[0-9a-f]{40}$",
+          "title": "Modelrevision",
+          "type": "string"
+        },
+        "recordingId": {
+          "format": "uuid",
+          "title": "Recordingid",
+          "type": "string"
+        },
+        "vadFilter": {
+          "default": true,
+          "title": "Vadfilter",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "consultationId",
+        "recordingId",
+        "modelId",
+        "modelRevision"
+      ],
+      "title": "TranscriptionInput",
       "type": "object"
     },
     "VelocityStats": {
@@ -7892,7 +8440,9 @@
     "PostureAnalysisOutput",
     "PostureAnalysisRequest",
     "PostureAnalysisResult",
+    "SpeechTranscriptionOutput",
     "SpeechTranscriptionResult",
-    "TherapyNoteResult"
+    "TherapyNoteResult",
+    "TranscriptionInput"
   ]
 }

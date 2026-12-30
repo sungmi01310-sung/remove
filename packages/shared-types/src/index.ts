@@ -22,3 +22,4 @@ export * from './auth.js';
 export * from './rehab-crm.js';
 export * from './live-engine.js';
 export * from './live-analysis.js';
+export * from './transcription.js';

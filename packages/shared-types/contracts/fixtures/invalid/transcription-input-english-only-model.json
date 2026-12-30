@@ -1,0 +1,11 @@
+{
+  "model": "TranscriptionInput",
+  "schemaDetectable": true,
+  "reason": "영어 전용 .en 모델·미등록 모델은 한국어 기본값으로 허용하지 않음",
+  "payload": {
+    "consultationId": "01940000-0000-7000-8000-0000000014a1",
+    "recordingId": "01940000-0000-7000-8000-0000000014b1",
+    "modelId": "whisper-small.en",
+    "modelRevision": "536b0662742c02347bc0e980a01041f333bce120"
+  }
+}

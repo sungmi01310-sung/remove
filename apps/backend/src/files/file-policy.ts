@@ -3,7 +3,13 @@ import type { MediaPurpose, MediaType } from '@remove/shared-types';
 export interface PurposePolicy {
   /** 허용 MIME → 저장 media_type */
   mimeTypes: Record<string, MediaType>;
-  maxBytes: (cfg: { analysisInputMax: number }) => number;
+  maxBytes: (cfg: { analysisInputMax: number; audioMax: number }) => number;
+  /** 업로드 허용 역할(없으면 PATIENT·THERAPIST 정책 기본) */
+  roles?: readonly ('THERAPIST' | 'PATIENT' | 'ADMIN')[];
+  /** 환자 연결 용도의 필수 동의(없으면 분석 입력 기본 동의) */
+  consents?: readonly string[];
+  /** 범용 /files 다운로드 차단(전용 API에서만 접근) */
+  noGenericDownload?: boolean;
   /** 환자 연결 필요 여부 */
   requiresPatient: boolean;
   /** 개발·테스트 전용(ENABLE_DEV_PIPELINE_CHECK) */
@@ -29,6 +35,20 @@ export const PURPOSE_POLICIES: Partial<Record<MediaPurpose, PurposePolicy>> = {
     requiresPatient: true,
     devOnly: false,
   },
+  /**
+   * STEP 14 상담 음성(담당 치료사만). 여기서는 앞부분 시그니처로 컨테이너 종류만 확인하고,
+   * 실제 코덱·오디오 스트림·영상 스트림·길이는 전사 단계(FastAPI PyAV)에서 디코딩해 검증한다.
+   * 재생은 상담 녹음 전용 API로만(범용 /files 다운로드 차단).
+   */
+  AUDIO_RECORDING: {
+    mimeTypes: { 'audio/webm': 'AUDIO', 'audio/ogg': 'AUDIO', 'audio/wav': 'AUDIO', 'audio/mpeg': 'AUDIO', 'audio/mp4': 'AUDIO', 'audio/flac': 'AUDIO' },
+    maxBytes: (cfg) => cfg.audioMax,
+    requiresPatient: true,
+    devOnly: false,
+    roles: ['THERAPIST'],
+    consents: ['AUDIO_RECORDING', 'AUDIO_STORAGE'],
+    noGenericDownload: true,
+  },
 };
 
 /** 표시용 파일명 정리: 경로 성분·제어 문자 제거, 길이 제한. 저장 키에는 사용하지 않는다. */
@@ -53,7 +73,19 @@ export function matchesDeclaredType(mimeType: string, head: Buffer, whole?: Buff
     case 'video/mp4':
       return head.length >= 12 && head.subarray(4, 8).toString('latin1') === 'ftyp';
     case 'video/webm':
+    case 'audio/webm':
       return startsWith([0x1a, 0x45, 0xdf, 0xa3]);
+    case 'audio/ogg':
+      return head.subarray(0, 4).toString('latin1') === 'OggS';
+    case 'audio/wav':
+      return head.length >= 12 && head.subarray(0, 4).toString('latin1') === 'RIFF' && head.subarray(8, 12).toString('latin1') === 'WAVE';
+    case 'audio/flac':
+      return head.subarray(0, 4).toString('latin1') === 'fLaC';
+    case 'audio/mp4':
+      return head.length >= 12 && head.subarray(4, 8).toString('latin1') === 'ftyp';
+    case 'audio/mpeg':
+      // ID3 태그 또는 MPEG 프레임 동기(11비트 1)
+      return head.subarray(0, 3).toString('latin1') === 'ID3' || (head[0] === 0xff && ((head[1] ?? 0) & 0xe0) === 0xe0);
     case 'text/plain':
     case 'application/json': {
       if (!whole) return false;

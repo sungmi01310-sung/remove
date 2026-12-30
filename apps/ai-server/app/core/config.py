@@ -72,6 +72,21 @@ class Settings(BaseSettings):
         default="cpu", alias="AI_EXERCISE_CLASSIFICATION_DEVICE"
     )
     exercise_classification_threads: int = Field(default=2, ge=1, le=16, alias="AI_EXERCISE_CLASSIFICATION_THREADS")
+    # ── STEP 14 상담 음성 전사(faster-whisper, 로컬 추론) ─
+    stt_enabled: bool = Field(default=True, alias="AI_STT_ENABLED")
+    stt_model_id: Literal["whisper-tiny", "whisper-base", "whisper-small"] = Field(
+        default="whisper-small", alias="AI_STT_MODEL_ID"
+    )
+    stt_models_dir: str = Field(default="models/stt", alias="AI_STT_MODELS_DIR")
+    stt_device: Literal["cpu", "cuda"] = Field(default="cpu", alias="AI_STT_DEVICE")
+    stt_compute_type: Literal["int8", "int8_float32", "float32", "float16", "int8_float16"] = Field(
+        default="int8", alias="AI_STT_COMPUTE_TYPE"
+    )
+    stt_cpu_threads: int = Field(default=2, ge=1, le=32, alias="AI_STT_CPU_THREADS")
+    stt_max_concurrency: int = Field(default=1, ge=1, le=8, alias="AI_STT_MAX_CONCURRENCY")
+    stt_inference_timeout_seconds: float = Field(default=900.0, gt=0, le=3600, alias="AI_STT_TIMEOUT_SECONDS")
+    stt_max_audio_bytes: int = Field(default=50 * 1024 * 1024, ge=1024, alias="AI_STT_MAX_AUDIO_BYTES")
+    stt_max_duration_seconds: float = Field(default=900.0, gt=0, le=3600, alias="AI_STT_MAX_DURATION_SECONDS")
     max_pose_image_pixels: int = Field(default=4096 * 4096, ge=64 * 64, alias="AI_POSE_MAX_IMAGE_PIXELS")
 
     # ── Object Storage (S3 호환: MinIO/RustFS) ─
@@ -80,7 +95,8 @@ class Settings(BaseSettings):
     storage_bucket: str = Field(default="remove-private", alias="OBJECT_STORAGE_BUCKET")
     storage_access_key: SecretStr | None = Field(default=None, alias="OBJECT_STORAGE_ACCESS_KEY")
     storage_secret_key: SecretStr | None = Field(default=None, alias="OBJECT_STORAGE_SECRET_KEY")
-    storage_max_read_bytes: int = Field(default=20 * 1024 * 1024, ge=1, alias="AI_STORAGE_MAX_READ_BYTES")
+    # STEP 14: 상담 음성(최대 50 MiB)을 읽을 수 있도록 기본 상한을 64 MiB로 조정(용도별 상한은 각 엔진이 다시 확인)
+    storage_max_read_bytes: int = Field(default=64 * 1024 * 1024, ge=1, alias="AI_STORAGE_MAX_READ_BYTES")
 
     @model_validator(mode="after")
     def _production_requirements(self) -> Self:

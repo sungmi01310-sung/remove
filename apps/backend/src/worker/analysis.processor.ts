@@ -72,7 +72,8 @@ const REQUIRED_CONSENTS: Partial<Record<string, ConsentType[]>> = {
   MOTION_ANALYSIS: ['CAMERA', 'AI_PROCESSING'],
   EXERCISE_CLASSIFICATION: ['CAMERA', 'AI_PROCESSING'],
   GAIT_ANALYSIS: ['CAMERA', 'AI_PROCESSING'],
-  TRANSCRIPTION: ['AUDIO_RECORDING', 'AI_PROCESSING'],
+  // STEP 14 상담 음성 전사: 목적별 음성 동의 4종(카메라·자세 AI 동의와 독립)
+  TRANSCRIPTION: ['AUDIO_RECORDING', 'AUDIO_TRANSCRIPTION_PROCESSING', 'AUDIO_STORAGE', 'CONSULTATION_TRANSCRIPT_STORAGE'],
   NOTE_GENERATION: ['AUDIO_RECORDING', 'AI_PROCESSING'],
 };
 
@@ -104,6 +105,18 @@ const classificationPayload = (row: AIJob): ClassificationPayload => (row.inputP
 const isClassificationJob = (row: AIJob) => row.jobType === 'EXERCISE_CLASSIFICATION' && Boolean(row.motionSessionId);
 /** STEP 12 보행 분석(좌표 기록 세션 대상). 프로토콜은 세션에 기록된 사용자 선택값 */
 const isGaitJob = (row: AIJob) => row.jobType === 'GAIT_ANALYSIS' && Boolean(row.motionSessionId);
+
+/** STEP 14 전사 작업 입력 — 작업 생성 시 고정한 녹음·모델 */
+interface TranscriptionPayload {
+  recordingId?: string;
+  consultationId?: string;
+  modelId?: string;
+  modelRevision?: string;
+  language?: 'ko' | 'en' | 'auto';
+  domainPrompt?: boolean;
+}
+const transcriptionPayload = (row: AIJob): TranscriptionPayload => (row.inputPayload ?? {}) as TranscriptionPayload;
+const isTranscriptionJob = (row: AIJob) => row.jobType === 'TRANSCRIPTION' && Boolean(row.consultationId) && Boolean(row.inputFileId);
 
 /** 저장 전에 올린 시계열 아티팩트 */
 interface StoredTimeSeries {
@@ -230,7 +243,7 @@ export class AnalysisProcessor {
     const controller = new AbortController();
     const stopWatch = this.watch(row.id, attempt.id, controller);
     try {
-      const raw = await this.ai.executeAnalysis(request, row.requestId ?? row.id, controller.signal);
+      const raw = await this.ai.executeAnalysis(request, row.requestId ?? row.id, controller.signal, isTranscriptionJob(row) ? await this.sttTimeoutMs(row) : undefined);
       const checked = validateExecuteResponse(raw, {
         jobId: row.id,
         attemptId: attempt.id,
@@ -247,6 +260,15 @@ export class AnalysisProcessor {
               captureView: request.gaitInput!.captureView,
               walkingDirection: request.gaitInput!.walkingDirection,
               walkingMode: request.gaitInput!.walkingMode,
+            }
+          : undefined,
+        transcription: isTranscriptionJob(row)
+          ? {
+              consultationId: row.consultationId!,
+              recordingId: request.transcriptionInput!.recordingId,
+              audioSha256: request.inputFile!.sha256,
+              modelId: request.transcriptionInput!.modelId,
+              modelRevision: request.transcriptionInput!.modelRevision,
             }
           : undefined,
       });
@@ -268,7 +290,7 @@ export class AnalysisProcessor {
         throw error;
       }
       if (timeSeries && saved !== 'succeeded') await this.discardTimeSeries(timeSeries.key);
-      if (saved === 'consent_revoked' || saved === 'input_mismatch') {
+      if (saved === 'consent_revoked' || saved === 'input_mismatch' || saved === 'care_assignment_ended') {
         // 저장 직전 재검증 실패: 결과를 저장하지 않고 작업을 실패로 종료(트랜잭션 안에서 기록됨)
         outcomeTimer('failed');
         this.metrics.recordOutcome(row.jobType, 'failed');
@@ -456,6 +478,17 @@ export class AnalysisProcessor {
       });
       if (!s || s._count.seriesArtifacts === 0 || !p.modelId || !p.modelPackageChecksum) return 'CLASSIFICATION_INPUT_UNAVAILABLE';
     }
+    if (isTranscriptionJob(row)) {
+      // 대기 중 녹음 삭제 요청·음성 삭제·파일 상태 확인(삭제 요청된 녹음은 전사하지 않음)
+      const p = transcriptionPayload(row);
+      const rec = p.recordingId
+        ? await this.prisma.consultationRecording.findFirst({
+            where: { id: p.recordingId, organizationId: row.organizationId, consultationId: row.consultationId!, fileId: row.inputFileId, deletionRequestedAt: null, audioDeletedAt: null },
+            select: { file: { select: { status: true } } },
+          })
+        : null;
+      if (!rec || rec.file?.status !== 'READY' || !p.modelId || !p.modelRevision) return 'TRANSCRIPTION_INPUT_UNAVAILABLE';
+    }
     if (isGaitJob(row)) {
       // 대기 중 세션 취소·좌표 삭제·프로토콜 누락 확인
       const s = await this.prisma.motionSession.findFirst({
@@ -498,6 +531,18 @@ export class AnalysisProcessor {
     if (isExerciseJob(row)) req.exerciseInput = await this.buildExerciseInput(row);
     if (isClassificationJob(row)) req.classificationInput = await this.buildClassificationInput(row);
     if (isGaitJob(row)) req.gaitInput = await this.buildGaitInput(row);
+    if (isTranscriptionJob(row)) {
+      const p = transcriptionPayload(row);
+      req.transcriptionInput = {
+        consultationId: row.consultationId!,
+        recordingId: p.recordingId!,
+        modelId: p.modelId as 'whisper-tiny' | 'whisper-base' | 'whisper-small',
+        modelRevision: p.modelRevision!,
+        language: p.language ?? 'ko',
+        domainPrompt: Boolean(p.domainPrompt),
+        vadFilter: true,
+      };
+    }
     if (row.inputFileId) {
       const file = await this.prisma.mediaAsset.findFirst({ where: { id: row.inputFileId, organizationId: row.organizationId, status: 'READY' } });
       if (!file || !file.checksum) throw new Error('input file unavailable');
@@ -732,7 +777,7 @@ export class AnalysisProcessor {
     res: Awaited<ReturnType<AiIntegrationService['executeAnalysis']>>,
     latencyMs: number,
     timeSeries: StoredTimeSeries | null = null,
-  ): Promise<'succeeded' | 'cancelled' | 'late_discarded' | 'consent_revoked' | 'input_mismatch'> {
+  ): Promise<'succeeded' | 'cancelled' | 'late_discarded' | 'consent_revoked' | 'input_mismatch' | 'care_assignment_ended'> {
     try {
       return await this.prisma.$transaction(async (tx) => {
         const [locked] = await tx.$queryRaw<{ status: string; current_attempt_id: string | null }[]>`
@@ -924,6 +969,14 @@ export class AnalysisProcessor {
               details: details as unknown as Prisma.InputJsonValue,
             },
           });
+        } else if (isTranscriptionJob(row)) {
+          const guard = await this.transcriptionSaveGuard(tx, row);
+          if (guard) {
+            await tx.aIExecution.update({ where: { id: attemptId }, data: { status: 'FAILED', errorCode: guard.toUpperCase(), retryable: false, finishedAt: now, latencyMs } });
+            await tx.aIJob.update({ where: { id: row.id }, data: { status: 'FAILED', finishedAt: now, leaseExpiresAt: null, errorCode: guard.toUpperCase() } });
+            return guard;
+          }
+          await this.saveTranscription(tx, row, res, common);
         } else {
           if (!row.patientId) throw new Error('patient job without patient');
           await tx.analysisResult.create({
@@ -1030,6 +1083,118 @@ export class AnalysisProcessor {
     const cp = g.captureProtocol;
     if (cp.captureView !== (session.captureView ?? 'UNKNOWN') || cp.walkingDirection !== session.walkingDirection || cp.walkingMode !== session.walkingMode) return 'input_mismatch';
     return null;
+  }
+
+  /** STEP 14: STT HTTP Timeout = min(상한, 60초 + 음성 길이 × 3). 길이는 브라우저 보고값 또는 크기 기반 보수적 추정(32 kbit/s) */
+  private async sttTimeoutMs(row: AIJob): Promise<number> {
+    const p = transcriptionPayload(row);
+    const rec = p.recordingId ? await this.prisma.consultationRecording.findFirst({ where: { id: p.recordingId, organizationId: row.organizationId }, select: { clientDurationMs: true, sizeBytes: true } }) : null;
+    const byClient = rec?.clientDurationMs ?? 0;
+    const bySize = rec?.sizeBytes ? (Number(rec.sizeBytes) * 8) / 32_000 * 1000 : 0;
+    const durationMs = Math.max(byClient, Math.min(bySize, this.config.consultationAudioMaxSeconds * 1000));
+    return Math.min(this.config.aiSttTimeoutMs, 60_000 + durationMs * 3);
+  }
+
+  /**
+   * STEP 14 저장 직전 재검증(같은 트랜잭션): 음성 동의 4종(FOR SHARE) + 요청 치료사의 담당 관계(FOR SHARE) + 녹음이 삭제 요청되지 않았는지.
+   * 결과 저장 직전에 담당 관계가 끝났거나 동의가 철회되면 저장하지 않는다.
+   */
+  private async transcriptionSaveGuard(tx: Prisma.TransactionClient, row: AIJob): Promise<'consent_revoked' | 'input_mismatch' | 'care_assignment_ended' | null> {
+    const types = requiredConsents(row);
+    const rows = await tx.$queryRaw<Array<{ consent_type: string }>>`
+      SELECT consent_type::text AS consent_type FROM consents
+      WHERE organization_id = ${row.organizationId}::uuid AND patient_id = ${row.patientId}::uuid AND status = 'GRANTED'
+      FOR SHARE`;
+    const granted = new Set(rows.map((r) => r.consent_type));
+    if (!types.every((t) => granted.has(t))) return 'consent_revoked';
+    const assign = await tx.$queryRaw<Array<{ id: string }>>`
+      SELECT ca.id FROM care_assignments ca JOIN therapists t ON t.id = ca.therapist_id
+      WHERE ca.organization_id = ${row.organizationId}::uuid AND ca.patient_id = ${row.patientId}::uuid AND ca.status = 'ACTIVE'
+        AND t.membership_id = ${row.requestedByMembershipId}::uuid
+      FOR SHARE OF ca`;
+    if (assign.length === 0) return 'care_assignment_ended';
+    const p = transcriptionPayload(row);
+    const [rec] = await tx.$queryRaw<Array<{ id: string }>>`
+      SELECT id FROM consultation_recordings
+      WHERE id = ${p.recordingId ?? null}::uuid AND organization_id = ${row.organizationId}::uuid AND deletion_requested_at IS NULL AND audio_deleted_at IS NULL
+      FOR UPDATE`;
+    if (!rec) return 'input_mismatch';
+    return null;
+  }
+
+  /**
+   * STEP 14 Raw AI Transcript 저장: transcripts(버전 +1) + transcript_segments(불변). AI 결과 행(analysis_results)에는
+   * 전사 텍스트를 두지 않고 메타데이터만(삭제 정책 시 텍스트가 남지 않도록). 녹음은 검토 필요(REVIEW_REQUIRED) — 자동 확정 없음.
+   */
+  private async saveTranscription(tx: Prisma.TransactionClient, row: AIJob, res: AnalysisExecuteResponse, common: Record<string, unknown>): Promise<void> {
+    const t = res.transcription!;
+    const p = transcriptionPayload(row);
+    const { segments, transcriptionText: _text, vadSegments, ...meta } = t;
+    await tx.analysisResult.create({
+      data: {
+        ...(common as Prisma.AnalysisResultUncheckedCreateInput),
+        patientId: row.patientId!,
+        analysisType: 'TRANSCRIPTION',
+        engineKind: res.engine.kind,
+        modelName: res.engine.modelName,
+        modelVersion: res.engine.modelVersion,
+        qualityStatus: t.qualityStatus,
+        inputManifestHash: t.audioArtifactHash,
+        configurationHash: t.decodingConfigHash,
+        details: { ...meta, segmentCount: segments.length, vadSegmentCount: vadSegments.length, textStoredIn: 'transcripts' } as unknown as Prisma.InputJsonValue,
+      },
+    });
+    const last = await tx.transcript.findFirst({ where: { consultationId: row.consultationId! }, orderBy: { version: 'desc' }, select: { version: true } });
+    const transcript = await tx.transcript.create({
+      data: {
+        organizationId: row.organizationId,
+        consultationId: row.consultationId!,
+        origin: 'STT',
+        language: (t.language ?? p.language ?? 'ko').slice(0, 10),
+        transcriptText: t.transcriptionText,
+        status: 'COMPLETED',
+        processingTimeMs: Math.round(t.processingTimeMs),
+        version: (last?.version ?? 0) + 1,
+        recordingId: p.recordingId!,
+        aiJobId: row.id,
+        reviewStatus: 'REVIEW_REQUIRED',
+        qualityStatus: t.qualityStatus,
+        qualityFlags: t.qualityFlags as unknown as Prisma.InputJsonValue,
+        modelId: String(t.model.modelId),
+        modelRevision: String(t.model.modelRevision),
+        decodingConfigHash: t.decodingConfigHash,
+        decodingConfig: t.decodingConfig as unknown as Prisma.InputJsonValue,
+        sourceArtifactHash: t.audioArtifactHash,
+        audioDurationMs: Math.round(t.audioDurationMs),
+        speechDurationMs: Math.round(t.speechDurationMs),
+        realTimeFactor: t.realTimeFactor,
+      },
+    });
+    if (segments.length) {
+      await tx.transcriptSegment.createMany({
+        data: segments.map((s) => {
+          // DB에는 표시 가능한 값만(음수·역전은 0·시작값으로) — 원본이 불확실하면 TIMESTAMP_UNCERTAIN Flag가 이미 붙어 있다
+          const start = Math.max(0, s.startMs ?? 0);
+          return {
+            organizationId: row.organizationId,
+            transcriptId: transcript.id,
+            segmentIndex: s.segmentIndex,
+            startOffsetMs: start,
+            endOffsetMs: Math.max(start, s.endMs ?? start),
+            text: s.text,
+            speakerLabel: 'UNKNOWN',
+            confidence: null,
+            avgLogprob: s.avgLogprob,
+            noSpeechProb: s.noSpeechProb,
+            compressionRatio: s.compressionRatio,
+            qualityFlags: s.qualityFlags as unknown as Prisma.InputJsonValue,
+            criticalSpans: s.criticalSpans as unknown as Prisma.InputJsonValue,
+            words: s.words as unknown as Prisma.InputJsonValue,
+          };
+        }),
+      });
+    }
+    await tx.consultationRecording.update({ where: { id: p.recordingId! }, data: { status: 'REVIEW_REQUIRED' } });
   }
 
   /** 시도 실패 처리: 재시도(RETRYING) 또는 최종 실패(FAILED). 현재 시도가 아니면 실행 기록만 남긴다. */

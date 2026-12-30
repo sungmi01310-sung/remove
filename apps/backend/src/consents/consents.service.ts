@@ -8,6 +8,9 @@ import { isUniqueViolation } from '../common/errors/domain-errors.js';
 import { ClockService } from '../common/time/clock.service.js';
 import { PrismaService } from '../database/prisma.service.js';
 import { POSE_RECORDING_CONSENTS, PoseSessionsService } from '../pose-sessions/pose-sessions.service.js';
+import { cancelTranscriptionJobs } from '../consultations/transcription-jobs.js';
+
+const AUDIO_CONSENTS = ['AUDIO_RECORDING', 'AUDIO_TRANSCRIPTION_PROCESSING', 'AUDIO_STORAGE', 'CONSULTATION_TRANSCRIPT_STORAGE'] as const;
 import { LiveBus } from '../live-analysis/live-bus.js';
 
 /** 동의 이력: 철회는 같은 행 REVOKED(grantedAt 보존, 트리거로 되돌림 금지), 재동의는 새 행. */
@@ -75,6 +78,13 @@ export class ConsentsService {
       await this.audit.write(tx, { ...auditActor(ctx, requestId), action: 'CONSENT_CHANGED', resourceType: 'Consent', resourceId: active.id, metadata: { consentType: type, change: 'REVOKED' } });
       // STEP 08: 좌표 기록에 필요한 동의가 철회되면 진행 중 기록을 즉시 중단(이후 배치는 거부)
       if ((POSE_RECORDING_CONSENTS as readonly string[]).includes(type)) await this.poseSessions.cancelActiveForConsentRevocation(tx, ctx.organizationId, patientId);
+      // STEP 14: 음성 동의 철회 → 진행 중 전사 취소(늦게 온 결과는 저장 직전 재검증·Fencing으로 버림). AUDIO_STORAGE 철회는 원본 음성 삭제 예약
+      if ((AUDIO_CONSENTS as readonly string[]).includes(type)) {
+        await cancelTranscriptionJobs(tx as unknown as PrismaService, { organizationId: ctx.organizationId, patientId });
+        if (type === 'AUDIO_STORAGE') {
+          await tx.consultationRecording.updateMany({ where: { organizationId: ctx.organizationId, patientId, audioDeletedAt: null, deletionRequestedAt: null }, data: { deletionRequestedAt: this.clock.now() } });
+        }
+      }
     });
     // STEP 13: 실시간 분석·모니터링 Socket은 커밋 후 다시 검증(철회된 동의로 계속 전송·구독하지 못하게)
     this.liveBus?.publish({ kind: 'PATIENT_ACCESS_CHANGED', organizationId: ctx.organizationId, patientId, reason: 'CONSENT_REVOKED' });

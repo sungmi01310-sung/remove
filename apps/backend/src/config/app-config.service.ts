@@ -233,6 +233,26 @@ export class AppConfigService {
     return this.config.get('LIVE_INSTANCE_ID', { infer: true }) ?? undefined;
   }
 
+  // ── STEP 14 상담 음성 전사 ──
+  get consultationAudioMaxBytes(): number {
+    return this.config.get('CONSULTATION_AUDIO_MAX_BYTES', { infer: true });
+  }
+  get consultationAudioMaxSeconds(): number {
+    return this.config.get('CONSULTATION_AUDIO_MAX_SECONDS', { infer: true });
+  }
+  get consultationAudioRetentionDays(): number {
+    return this.config.get('CONSULTATION_AUDIO_RETENTION_DAYS', { infer: true });
+  }
+  get sttModelId(): 'whisper-tiny' | 'whisper-base' | 'whisper-small' {
+    return this.config.get('STT_MODEL_ID', { infer: true }) ?? 'whisper-small';
+  }
+  get aiSttTimeoutMs(): number {
+    return this.config.get('AI_STT_TIMEOUT_SECONDS', { infer: true }) * 1000;
+  }
+  get aiSpeechWorkerConcurrency(): number {
+    return this.config.get('AI_SPEECH_WORKER_CONCURRENCY', { infer: true });
+  }
+
   get exposeDevInvitationToken(): boolean {
     return this.config.get('EXPOSE_DEV_INVITATION_TOKEN', { infer: true }) === true && !this.isProduction;
   }

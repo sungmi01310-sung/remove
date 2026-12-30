@@ -53,7 +53,8 @@ export class OutboxPublisher {
   ) {}
 
   /** 한 번의 폴링. 발행한 이벤트 수를 반환한다. */
-  async publishBatch(queue: Queue): Promise<number> {
+  /** STEP 14: TRANSCRIPTION 작업은 speechQueue(있으면)로 — 긴 STT가 기존 분석 Queue를 막지 않게 분리 */
+  async publishBatch(queue: Queue, speechQueue?: Queue): Promise<number> {
     let published = 0;
     await this.prisma.$transaction(
       async (tx) => {
@@ -78,7 +79,7 @@ export class OutboxPublisher {
           const payload: AnalysisQueuePayload = { aiJobId: event.aggregate_id, organizationId: event.organization_id, requestId: job.requestId, schemaVersion: '1.0' };
           try {
             await withTimeout(
-              queue.add(ANALYSIS_JOB_NAME, payload, {
+              (job.jobType === 'TRANSCRIPTION' && speechQueue ? speechQueue : queue).add(ANALYSIS_JOB_NAME, payload, {
                 jobId: event.id,
                 attempts: Math.max(1, job.maxAttempts - job.attempts),
                 backoff: { type: 'exponential', delay: this.config.aiJobBackoffMs },

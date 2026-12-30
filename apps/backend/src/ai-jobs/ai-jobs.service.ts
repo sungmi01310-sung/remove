@@ -435,6 +435,26 @@ export class AiJobsService {
     return { stored: `idem:${sha256(`${ctx.membershipId}:${key}`)}`.slice(0, 100), explicit: true };
   }
 
+  /**
+   * STEP 14 상담 음성 전사 작업(TRANSCRIPTION). 권한·동의·녹음 상태는 ConsultationsService가 확인한 뒤 호출한다.
+   * 모델 ID·Revision을 작업 입력에 고정한다(실행 중 다른 모델로 바뀌지 않음). 재전사는 새 작업·새 Raw Transcript.
+   */
+  async createTranscriptionJob(
+    ctx: AuthContext,
+    input: { patientId: string; consultationId: string; recordingId: string; fileId: string; modelId: string; modelRevision: string; language: 'ko' | 'en' | 'auto'; domainPrompt: boolean; idempotencyKey: string; requestId: string },
+  ): Promise<AnalysisJobAccepted> {
+    return this.createJob(ctx, {
+      jobType: 'TRANSCRIPTION',
+      patientId: input.patientId,
+      inputFileId: input.fileId,
+      consultationId: input.consultationId,
+      configVersion: input.modelRevision.slice(0, 40),
+      inputPayload: { recordingId: input.recordingId, consultationId: input.consultationId, modelId: input.modelId, modelRevision: input.modelRevision, language: input.language, domainPrompt: input.domainPrompt },
+      idempotencyKey: input.idempotencyKey,
+      requestId: input.requestId,
+    });
+  }
+
   private async createJob(
     ctx: AuthContext,
     input: {
@@ -446,6 +466,7 @@ export class AiJobsService {
       requestId: string;
       motionSessionId?: string | null;
       configVersion?: string | null;
+      consultationId?: string | null;
     },
   ): Promise<AnalysisJobAccepted> {
     const idem = this.resolveIdempotency(ctx, input.idempotencyKey);
@@ -471,6 +492,7 @@ export class AiJobsService {
             inputPayload: JSON.parse(JSON.stringify(input.inputPayload)) as Prisma.InputJsonValue,
             inputFileId: input.inputFileId,
             motionSessionId: input.motionSessionId ?? null,
+            consultationId: input.consultationId ?? null,
             configVersion: input.configVersion ?? null,
             maxAttempts: this.config.aiJobMaxAttempts,
             requestId: input.requestId.slice(0, 128),

@@ -25,6 +25,7 @@ from app.engines.exercise_motion import ExerciseJob
 from app.engines.gait_analysis import GaitJob
 from app.engines.posture_analysis import PostureJob
 from app.engines.registry import EngineRegistry
+from app.engines.speech_transcription import TranscriptionJob
 from app.ml.exercise_classification.package import ModelUnavailable
 from app.schemas.exercise_classification import ExerciseClassificationInput, ExerciseClassificationOutput
 from app.schemas.exercise_motion import ExerciseMotionAnalysisInput, ExerciseMotionAnalysisOutput
@@ -38,7 +39,9 @@ from app.schemas.internal import (
     PoseEstimationOutput,
 )
 from app.schemas.posture import PostureAnalysisInput, PostureAnalysisOutput
+from app.schemas.transcription import SpeechTranscriptionOutput
 from app.services.storage import StorageReader
+from app.speech.exceptions import AudioInvalid
 
 logger = logging.getLogger("app.inference")
 
@@ -56,6 +59,8 @@ class InferenceService:
         self._metrics = metrics
         self._storage = storage
         self._semaphore = asyncio.Semaphore(settings.max_concurrent_executions)
+        # STEP 14: 긴 STT 작업이 일반 분석 슬롯을 차지하지 않도록 별도 슬롯·별도 Timeout
+        self._stt_semaphore = asyncio.Semaphore(settings.stt_max_concurrency)
 
     def _fail(self, analysis_type: str, code: str) -> None:
         self._metrics.execution_errors.labels(analysis_type, code).inc()
@@ -72,8 +77,11 @@ class InferenceService:
         if options and options.simulation != "NONE" and not self._settings.failure_simulation_allowed:
             raise AppError("INPUT_INVALID", status_code=422, retryable=False)
 
+        is_stt = analysis_type == "TRANSCRIPTION"
+        slot = self._stt_semaphore if is_stt else self._semaphore
+        timeout = self._settings.stt_inference_timeout_seconds if is_stt else self._settings.inference_timeout_seconds
         try:
-            await asyncio.wait_for(self._semaphore.acquire(), timeout=self._settings.concurrency_wait_seconds)
+            await asyncio.wait_for(slot.acquire(), timeout=self._settings.concurrency_wait_seconds)
         except TimeoutError as exc:
             self._metrics.capacity_rejections.inc()
             self._metrics.execution_total.labels(analysis_type, "capacity_exceeded").inc()
@@ -83,10 +91,12 @@ class InferenceService:
         started = time.time()
         perf = time.perf_counter()
         self._metrics.in_flight.inc()
+        if is_stt:
+            self._metrics.stt_active_jobs.inc()
         outcome = "error"
         error_code: str | None = None
         try:
-            output = await asyncio.wait_for(self._run(req, engine), timeout=self._settings.inference_timeout_seconds)
+            output = await asyncio.wait_for(self._run(req, engine), timeout=timeout)
             outcome = "success"
         except TimeoutError as exc:
             outcome, error_code = "timeout", "INFERENCE_TIMEOUT"
@@ -105,6 +115,14 @@ class InferenceService:
             # 운동 분석 전용 코드(정의 해시 불일치·Reference 체크섬 불일치·불변식 위반) — 재시도 불가
             outcome, error_code = "input_invalid", exc.code
             raise AppError(exc.code, status_code=422, retryable=False) from exc  # type: ignore[arg-type]
+        except AudioInvalid as exc:
+            # 음성 거부 사유(AUDIO_*)는 지표·로그에만 남긴다(음성 내용·파일명 없음)
+            outcome, error_code = "input_invalid", "AUDIO_INVALID"
+            self._metrics.stt_audio_validation_rejections_total.labels(exc.code).inc()
+            logger.warning(
+                "audio_invalid", extra={"event": "AUDIO_INVALID", "reason": exc.code, "jobId": str(req.job_id)}
+            )
+            raise AppError("AUDIO_INVALID", status_code=422, retryable=False) from exc
         except EngineInputError as exc:
             outcome, error_code = "input_invalid", "INPUT_INVALID"
             raise AppError("INPUT_INVALID", status_code=422, retryable=False) from exc
@@ -122,7 +140,11 @@ class InferenceService:
                     self._metrics.posture_analysis_failed.labels(error_code).inc()
                 if analysis_type == "MOTION_ANALYSIS":
                     self._metrics.exercise_analysis_failed.labels(error_code).inc()
-            self._semaphore.release()
+            if is_stt:
+                self._metrics.stt_active_jobs.dec()
+                if error_code:
+                    self._metrics.stt_jobs_failed_total.labels(error_code).inc()
+            slot.release()
             logger.info(
                 "analysis_executed",
                 extra={
@@ -140,6 +162,9 @@ class InferenceService:
         finished = time.time()
         info = engine.info
         cls = output.exercise_classification
+        stt = output.transcription
+        if stt is not None:
+            self._record_stt(stt)
         if output.posture is not None:
             self._record_posture(output.posture, time.perf_counter() - perf)
         if output.exercise_motion is not None:
@@ -155,9 +180,13 @@ class InferenceService:
                 version=info.engine_version,
                 kind=info.kind,
                 # 학습 모델 엔진은 실제 실행한 모델 ID·버전·장치를 기록(STEP 11)
-                model_name=str(cls["classificationModelId"]) if cls else info.model_name,
-                model_version=str(cls["classificationModelVersion"]) if cls else info.model_version,
-                device=cls["inferenceDevice"] if cls else self._settings.device,  # type: ignore[arg-type]
+                model_name=str(cls["classificationModelId"])
+                if cls
+                else (str(stt["model"]["modelId"]) if stt else info.model_name),
+                model_version=str(cls["classificationModelVersion"])
+                if cls
+                else (str(stt["model"]["modelRevision"])[:40] if stt else info.model_version),
+                device=cls["inferenceDevice"] if cls else (stt["inferenceDevice"] if stt else self._settings.device),  # type: ignore[arg-type]
             ),
             metrics=[AnalysisMetric(code=m.code, value=m.value, unit=m.unit) for m in output.metrics],  # type: ignore[arg-type]
             quality_flags=output.quality_flags,
@@ -175,12 +204,24 @@ class InferenceService:
                 else None
             ),
             gait=GaitAnalysisOutput.model_validate(output.gait) if output.gait is not None else None,
+            transcription=SpeechTranscriptionOutput.model_validate(stt) if stt is not None else None,
             execution=ExecutionInfo(
                 duration_ms=round((time.perf_counter() - perf) * 1000, 3),
                 started_at=_iso(started),
                 finished_at=_iso(finished),
             ),
         )
+
+    def _record_stt(self, stt: dict[str, object]) -> None:
+        model_id = str(stt["model"]["modelId"])  # type: ignore[index]
+        timings = stt["timings"]  # type: ignore[assignment]
+        self._metrics.stt_jobs_total.labels(model_id, str(stt["qualityStatus"])).inc()
+        self._metrics.stt_inference_duration_seconds.labels(model_id).observe(float(timings["inferenceMs"]) / 1000)  # type: ignore[index]
+        self._metrics.stt_audio_duration_seconds.observe(float(stt["audioDurationMs"]) / 1000)  # type: ignore[arg-type]
+        if stt.get("realTimeFactor") is not None:
+            self._metrics.stt_real_time_factor.labels(model_id).observe(float(stt["realTimeFactor"]))  # type: ignore[arg-type]
+        if timings.get("modelColdStart"):  # type: ignore[union-attr]
+            self._metrics.stt_model_load_duration_seconds.labels(model_id).observe(float(timings["modelLoadMs"]) / 1000)  # type: ignore[index]
 
     def _record_posture(self, posture: dict[str, object], seconds: float) -> None:
         """자세 분석 운영 지표. 측정값·좌표·환자 정보는 기록하지 않는다(품질 상태·비율·Metric 코드만)."""
@@ -243,6 +284,16 @@ class InferenceService:
             exercise_input = req.exercise_input
             chunks = await asyncio.to_thread(self._read_chunks, exercise_input, str(req.organization_id))
             return await asyncio.to_thread(engine.run, ExerciseJob(exercise_input, chunks), None)
+        if req.transcription_input is not None:
+            # STEP 14: 음성 파일을 저장소에서 크기·SHA-256 검증 후 메모리로 읽어 전달(임시 파일 없음)
+            if req.input_file is None:
+                raise EngineInputError("TRANSCRIPTION requires input_file")
+            if req.input_file.size_bytes > self._settings.stt_max_audio_bytes:
+                raise AudioInvalid("AUDIO_TOO_LARGE")
+            audio = await asyncio.to_thread(self._storage.read_verified, req.input_file, str(req.organization_id))
+            return await asyncio.to_thread(
+                engine.run, TranscriptionJob(req.transcription_input, audio, req.input_file.sha256), None
+            )
         file_bytes: bytes | None = None
         if req.input_file is not None:
             file_bytes = await asyncio.to_thread(self._storage.read_verified, req.input_file, str(req.organization_id))

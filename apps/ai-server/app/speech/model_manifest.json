@@ -1,0 +1,40 @@
+{
+  "description": "STEP 14 Whisper STT 모델(faster-whisper/CTranslate2 변환본). 공식 배포처 Hugging Face Systran/faster-whisper-* 의 고정 Revision·파일별 SHA-256. 원본: OpenAI Whisper(MIT). 변환본 라이선스: MIT(모델 카드 표기).",
+  "source": "https://huggingface.co",
+  "license": "MIT",
+  "models": {
+    "whisper-tiny": {
+      "upstreamModelId": "Systran/faster-whisper-tiny",
+      "modelRevision": "d90ca5fe260221311c53c58e660288d3deb8d356",
+      "modelSize": "tiny",
+      "files": {
+        "config.json": { "size": 2249, "sha256": "a73a28cdfe1c43ccc7202fa333d1f89c202477271407ae9a7f19afa52039cac8" },
+        "model.bin": { "size": 75538270, "sha256": "dcb76c6586fc06cbdac6dd21f14cfd129cc4cdd9dce19bf4ffa62e59cbe6e6d1" },
+        "tokenizer.json": { "size": 2203239, "sha256": "fb7b63191e9bb045082c79fd742a3106a12c99513ab30df4a0d47fa6cb6fd0ab" },
+        "vocabulary.txt": { "size": 459861, "sha256": "34ce3fe1c5041027b3f8d42912270993f986dbc4bb34cf27f951e34a1e453913" }
+      }
+    },
+    "whisper-base": {
+      "upstreamModelId": "Systran/faster-whisper-base",
+      "modelRevision": "ebe41f70d5b6dfa9166e2c581c45c9c0cfc57b66",
+      "modelSize": "base",
+      "files": {
+        "config.json": { "size": 2309, "sha256": "56a6d8110d311f19c8f0471e562832c7527f146b567275bfca59fcf7c184da9a" },
+        "model.bin": { "size": 145217532, "sha256": "d01c3014881c9c6f3133c182f3d2887eb6ca1c789a7538c5c007196857a0a6a9" },
+        "tokenizer.json": { "size": 2203239, "sha256": "fb7b63191e9bb045082c79fd742a3106a12c99513ab30df4a0d47fa6cb6fd0ab" },
+        "vocabulary.txt": { "size": 459861, "sha256": "34ce3fe1c5041027b3f8d42912270993f986dbc4bb34cf27f951e34a1e453913" }
+      }
+    },
+    "whisper-small": {
+      "upstreamModelId": "Systran/faster-whisper-small",
+      "modelRevision": "536b0662742c02347bc0e980a01041f333bce120",
+      "modelSize": "small",
+      "files": {
+        "config.json": { "size": 2370, "sha256": "b55496ac7940a7ae47d2c01eab40edfd8701feec1229d9cce3b40014383fb828" },
+        "model.bin": { "size": 483546902, "sha256": "3e305921506d8872816023e4c273e75d2419fb89b24da97b4fe7bce14170d671" },
+        "tokenizer.json": { "size": 2203239, "sha256": "fb7b63191e9bb045082c79fd742a3106a12c99513ab30df4a0d47fa6cb6fd0ab" },
+        "vocabulary.txt": { "size": 459861, "sha256": "34ce3fe1c5041027b3f8d42912270993f986dbc4bb34cf27f951e34a1e453913" }
+      }
+    }
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "model": "TranscriptionInput",
+  "reason": "STEP 14 STT 작업 입력 예시 — 녹음 바이트는 inputFile(Object Storage 참조)로만 전달, 경로·이름·연락처 없음",
+  "payload": {
+    "consultationId": "01940000-0000-7000-8000-0000000014a1",
+    "recordingId": "01940000-0000-7000-8000-0000000014b1",
+    "modelId": "whisper-small",
+    "modelRevision": "536b0662742c02347bc0e980a01041f333bce120",
+    "language": "ko",
+    "domainPrompt": false,
+    "vadFilter": true
+  }
+}

@@ -137,14 +137,22 @@ def test_contract_violations_are_validation_errors(internal_client: TestClient, 
 
 
 # STEP 10에서 MOTION_ANALYSIS가 구현되어 미구현 목록에서 REPORT_GENERATION으로 대체(동작 검증은 test_exercise_engine.py)
-# STEP 12에서 GAIT_ANALYSIS가 구현되어 KNOWLEDGE_INDEXING으로 대체(동작 검증은 test_gait_engine.py·test_gait_api.py)
-@pytest.mark.parametrize(
-    "analysis_type", ["REPORT_GENERATION", "KNOWLEDGE_INDEXING", "TRANSCRIPTION", "NOTE_GENERATION"]
-)
+# STEP 12에서 GAIT_ANALYSIS, STEP 14에서 TRANSCRIPTION이 구현되어 목록에서 제외
+# (TRANSCRIPTION 동작 검증은 test_stt_*.py — 입력 없는 요청 거부는 아래 테스트)
+@pytest.mark.parametrize("analysis_type", ["REPORT_GENERATION", "KNOWLEDGE_INDEXING", "NOTE_GENERATION"])
 def test_unimplemented_engines_are_unavailable(internal_client: TestClient, analysis_type: str) -> None:
     res = internal_client.post("/internal/v1/analysis/execute", json=body(analysisType=analysis_type))
     assert res.status_code == 422
     assert res.json()["error"]["code"] == "ENGINE_UNAVAILABLE"
+    assert res.json()["error"]["retryable"] is False
+
+
+def test_transcription_without_input_is_rejected(internal_client: TestClient) -> None:
+    """STEP 14: 음성 참조·전사 입력이 없는 TRANSCRIPTION 요청은 결과를 만들지 않는다
+    (모델 미설치면 ENGINE_UNAVAILABLE)."""
+    res = internal_client.post("/internal/v1/analysis/execute", json=body(analysisType="TRANSCRIPTION"))
+    assert res.status_code == 422
+    assert res.json()["error"]["code"] in ("INPUT_INVALID", "ENGINE_UNAVAILABLE")
     assert res.json()["error"]["retryable"] is False
 
 
@@ -183,9 +191,15 @@ def test_capabilities_report_implemented_engines_by_default(internal_client: Tes
         "MOTION_ANALYSIS",
         "EXERCISE_CLASSIFICATION",
         "GAIT_ANALYSIS",
+        "TRANSCRIPTION",
     )
+    # STEP 14 TRANSCRIPTION(사전 학습 Whisper): 엔진 등록. 모델이 설치되지 않았으면 사용 불가(사유 코드)
+    stt = by_type["TRANSCRIPTION"]
+    assert stt["engineName"] == "consultation-transcription" and stt["engineKind"] == "AI_MODEL"
+    assert stt["requiresStorage"] is True
+    assert stt["available"] is True or stt["unavailableReason"] in ("MODEL_NOT_INSTALLED", "STT_RUNTIME_UNAVAILABLE")
     others = [e for t, e in by_type.items() if t not in implemented]
-    assert len(others) == 4 and all(e["available"] is False for e in others)
+    assert len(others) == 3 and all(e["available"] is False for e in others)
     # 미구현 유형은 엔진 클래스 자체가 없다(엔진 이름·버전 null)
     assert all(e["unavailableReason"] == "NOT_IMPLEMENTED" and e["engineName"] is None for e in others)
 

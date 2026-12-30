@@ -85,14 +85,15 @@ export class AiIntegrationService {
   }
 
   /** 분석 실행 (Worker 전용). 응답 계약 검증은 호출자가 validateExecuteResponse로 수행한다. */
-  async executeAnalysis(body: AnalysisExecuteRequest, requestId: string, signal?: AbortSignal): Promise<AnalysisExecuteResponse> {
+  async executeAnalysis(body: AnalysisExecuteRequest, requestId: string, signal?: AbortSignal, timeoutMs?: number): Promise<AnalysisExecuteResponse> {
     const { data } = await this.request<AnalysisExecuteResponse>('/internal/v1/analysis/execute', {
       method: 'POST',
       body,
       requestId,
       internal: true,
       signal,
-      timeoutMs: this.config.aiInferenceTimeoutMs,
+      // STEP 14: 음성 전사는 음성 길이에 비례한 작업별 Timeout(호출자가 상한 안에서 계산)
+      timeoutMs: timeoutMs ?? this.config.aiInferenceTimeoutMs,
     });
     return data;
   }
