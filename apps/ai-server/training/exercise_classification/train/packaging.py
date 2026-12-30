@@ -19,6 +19,17 @@ from app.ml.exercise_classification.sequences import feature_schema
 
 MODELS_ROOT = Path(__file__).resolve().parents[3] / "models" / "exercise_classification"
 REGISTRY_PATH = MODELS_ROOT / "registry.json"
+CURVE_KEYS = (
+    "epoch",
+    "trainLoss",
+    "validationLoss",
+    "trainAccuracy",
+    "validationAccuracy",
+    "trainMacroF1",
+    "validationMacroF1",
+    "learningRate",
+    "elapsedTimeSeconds",
+)
 
 
 def _w(path: Path, obj: object) -> None:
@@ -126,10 +137,7 @@ def write_package(
         "unknownMotion": evaluation["unknownMotion"],
         "reproducibility": evaluation.get("reproducibility"),
         # 선택 모델의 Epoch별 학습 기록(Learning Curve 화면용 — 실제 학습 결과)
-        "learningCurve": [
-            {k: h[k] for k in ("epoch", "trainLoss", "validationLoss", "trainAccuracy", "validationAccuracy", "trainMacroF1", "validationMacroF1", "learningRate", "elapsedTimeSeconds")}
-            for h in sel["train"].history
-        ],
+        "learningCurve": [{k: h[k] for k in CURVE_KEYS} for h in sel["train"].history],
         "testRecordingConfusion": evaluation["recording"].get("confusionMatrix"),
         "experiments": summary["experiments"],
         "dataSources": sources,

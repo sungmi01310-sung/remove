@@ -56,6 +56,21 @@ async function instrumentCamera(page: Page) {
 }
 const gumCalls = (page: Page) => page.evaluate(() => (window as unknown as { __gum: Array<{ audio: unknown }> }).__gum);
 
+/** STEP 11: 확인 기반 MOTION_ANALYSIS 결과가 생길 때까지(최대 90초) — 결과 수 반환 */
+async function motionCount(page: Page, patientId: string): Promise<number> {
+  const r = await (await apiCall(page, "GET", `/patients/${patientId}/exercise-analysis-results`)).json();
+  return Array.isArray(r.data) ? r.data.length : 0;
+}
+
+async function waitForMotion(page: Page, patientId: string, before: number): Promise<number> {
+  for (let i = 0; i < 90; i++) {
+    const n = await motionCount(page, patientId);
+    if (n > before) return n;
+    await page.waitForTimeout(1000);
+  }
+  return 0;
+}
+
 async function startCameraAndTrack(page: Page) {
   await page.getByRole("button", { name: "카메라 시작" }).click();
   await expect(page.getByTestId("pose-tracking")).toHaveAttribute("data-state", "TRACKING", { timeout: 120_000 });
@@ -309,6 +324,74 @@ test.describe("STEP 08 실시간 Pose (실제 모델 · 가짜 카메라)", () =
     await expect(page.getByTestId("live-angle-value")).toHaveText(/^\d+°$/);
     await expect(page.getByTestId("rec-start")).toBeDisabled();
     await shot(page, "step10-00-exercise-live-angle-patient");
+  });
+
+  test("10 AI 운동 인식: 운동 선택 없이 기록 → 실제 PyTorch 모델 분류 → 치료사 확인 → STEP 10 동작 분석 요청 → 검토·공개 → 환자 조회 · 관리자 모델 정보", async ({ page, browser }) => {
+    test.skip(process.env.E2E_POSTURE_PIPELINE !== "1", "BLOCKED(로컬): Redis·FastAPI(PyTorch)·Worker·S3 저장소 필요 — CI pose-e2e 잡에서 실행");
+    test.setTimeout(240_000);
+    // CI 분류 모델은 Synthetic 데이터로만 학습한 EXPERIMENTAL 테스트 모델이다(테스트 전용 허용). 입력은 정지 이미지라 어떤 판정이든 허용하고,
+    // 실제 모델 실행·결과 표시·확인·연동 흐름을 검증한다(예측 정확도 검증 아님).
+    await login(page, "patient03.demo@example.test");
+    await setConsents(page, ["CAMERA", "AI_PROCESSING", "LANDMARK_DATA_STORAGE"]);
+    const patientId = ((await (await apiCall(page, "GET", "/patients/me")).json()).data.id) as string;
+    const tc = await browser.newContext();
+    const tp = await tc.newPage();
+    await login(tp, "therapist.demo@example.test");
+    await tp.goto(`/therapist/patients/${patientId}/analysis/exercise-recognition`);
+    await tp.getByTestId("capture-view").selectOption("FRONT");
+    await startCameraAndTrack(tp);
+    await tp.getByTestId("rec-start").click();
+    await expect(tp.getByTestId("pose-recording")).toHaveAttribute("data-state", "RECORDING");
+    await tp.waitForTimeout(8500);
+    await tp.getByTestId("rec-finish").click();
+    await expect(tp.getByTestId("rec-completed")).toBeVisible({ timeout: 60_000 });
+    await shot(tp, "step11-01-classify-capture");
+    await tp.getByTestId("request-classification").first().click();
+    await expect(tp.getByTestId("classification-request").first()).toContainText("완료", { timeout: 90_000 });
+    const detail = tp.getByTestId("classification-result-detail");
+    await expect(detail).toBeVisible({ timeout: 30_000 });
+    await expect(detail).toContainText("Synthetic 데이터로만 학습한 실험용 모델");
+    await expect(tp.getByTestId("classification-windows")).toBeVisible();
+    await expect(tp.getByTestId("classification-results")).not.toContainText(/정상 범위|비정상|진단합니다|처방/);
+    await shot(tp, "step11-02-classification-result");
+    // 치료사 확인: 정면 촬영이므로 '팔 옆으로 들기'(정면 정의)를 직접 선택(MANUAL 또는 예측 수용)
+    const catalog = (await (await apiCall(tp, "GET", "/exercise-analysis/catalog")).json()).data as Array<{ exerciseTemplateId: string; exerciseType: string }>;
+    const lateral = catalog.find((c) => c.exerciseType === "LATERAL_ARM_RAISE")!;
+    await tp.getByTestId("confirm-exercise").selectOption(lateral.exerciseTemplateId);
+    await tp.getByTestId("confirm-side").selectOption("LEFT");
+    await tp.getByTestId("confirm-submit").click();
+    await expect(detail).toContainText("치료사 확인 이력");
+    const motionBefore = await motionCount(tp, patientId);
+    await tp.getByTestId("request-motion-from-confirmation").click();
+    await expect(tp.getByTestId("request-motion-from-confirmation")).toBeDisabled({ timeout: 15_000 });
+    await tp.getByTestId("classification-review-approve").click();
+    await expect(detail).toContainText("검토 완료");
+    await tp.getByTestId("classification-publish").click();
+    await expect(tp.getByTestId("classification-publish")).toHaveText("공개됨");
+    await shot(tp, "step11-03-therapist-confirm-review");
+    // STEP 10 결과: 확인한 운동·측면으로 실제 기하 분석 완료(정지 입력 → 0회 또는 판정 불가)
+    const jobs = await waitForMotion(tp, patientId, motionBefore);
+    expect(jobs).toBe(motionBefore + 1);
+    await tp.goto(`/therapist/patients/${patientId}/analysis/exercise`);
+    await expect(tp.getByTestId("exercise-result-detail")).toBeVisible({ timeout: 30_000 });
+    await shot(tp, "step11-04-step10-linked-result");
+    await tc.close();
+    await page.goto("/patient/analysis/exercise-recognition");
+    await expect(page.getByTestId("classification-result-detail")).toBeVisible({ timeout: 30_000 });
+    await expect(page.getByTestId("classification-confirm")).toHaveCount(0);
+    await shot(page, "step11-05-patient-published-classification");
+    // 관리자: 모델 정보(개인정보 없음) — 실제 평가 산출물
+    const ac = await browser.newContext();
+    const ap = await ac.newPage();
+    await login(ap, "admin.demo@example.test");
+    await ap.goto("/admin/models");
+    await expect(ap.getByTestId("model-availability")).toContainText("사용 가능", { timeout: 30_000 });
+    await expect(ap.getByTestId("experiment-table")).toContainText("EXP02-random-forest");
+    await expect(ap.getByTestId("confusion-matrix")).toBeVisible();
+    await shot(ap, "step11-06-admin-model-dashboard");
+    await ap.getByTestId("tab-real").click();
+    await expect(ap.getByTestId("model-evaluation")).toContainText("미평가");
+    await ac.close();
   });
 
   test("07 치료사: 환자 동의는 읽기 전용 · ADMIN은 좌표 기록 API에 접근할 수 없다", async ({ page, browser }) => {
