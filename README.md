@@ -12,7 +12,7 @@
 
 | 항목 | 상태 |
 |---|---|
-| 진행 단계 | **STEP 10 — 관절 각도·재활 운동 동작 분석(반복 인식·DTW)** (STEP 01~09 완료: 기획·개발 환경·DB·UI·인증·환자 CRM·비동기 AI 파이프라인·실시간 Pose 추정·자세 측정) |
+| 진행 단계 | **STEP 11 — PyTorch 운동 종류 분류 모델·ML 파이프라인** (STEP 01~10 완료: 기획·개발 환경·DB·UI·인증·환자 CRM·비동기 AI 파이프라인·실시간 Pose 추정·자세 측정·운동 동작 분석) |
 | 구현 코드 | 개발 환경 + DB(Prisma 46 모델·마이그레이션 4개·Seed) + 프론트엔드 UI + 실제 인증(STEP 05) + **실제 환자 관리·재활: 환자 CRM·등록 초대·담당 배정, 치료사 평가·목표, 재활 프로그램(상태 전환·버전·낙관적 잠금)·템플릿, 운동 라이브러리(콘텐츠 버전), 날짜 단위 일정, 수동 운동 기록(멱등)·자기보고·피드백, 운동 이행률·대시보드, 동의 관리, AI 연동 계약.** + **STEP 07 비동기 AI 파이프라인: FastAPI 내부 API(내부 서비스 인증·엔진 레지스트리·동시 실행 제한·지표), Transactional Outbox → Redis/BullMQ → 독립 Worker → FastAPI → PostgreSQL, Idempotency·재시도·timeout·취소·fencing·장애 복구, S3 호환 파일 업로드 검증·서버 경유 다운로드, 작업 상태 폴링 화면.** 실행 엔진은 개발용 PIPELINE_CHECK(NumPy 수치 연산)뿐이며 실제 AI 모델 추론·상담 기록은 미구현(시연 데이터) |
 | 배포 | 없음 |
 | AI 성능 수치 | **아직 측정하지 않음** — 모든 수치는 실제 실험 후 [docs/09-ai-evaluation.md](docs/09-ai-evaluation.md)에 기록 |
@@ -138,6 +138,7 @@ flowchart TB
 | PLATFORM | 비동기 AI 파이프라인(Queue·Worker·Outbox·Object Storage) | MVP 기반 | ✅ (STEP 07, PIPELINE_CHECK로 전 구간 검증) |
 | CORE AI | 실시간 자세 추정·관절 좌표 추출(MediaPipe Pose Landmarker) | MVP | ✅ (STEP 08, 브라우저 실제 모델 추론·좌표 기록) |
 | CORE AI | 자세 측정(정면·측면 기하 Metric 11종, 강건 통계, 품질, 검토·공개·비교) | MVP | ✅ (STEP 09, 서버 Python 분석 — 진단·점수 없음) |
+| CORE AI | 자체 학습 운동 종류 분류(PyTorch LSTM·1D CNN, 데이터셋·Split·학습·평가·레지스트리·서빙·치료사 확인 → STEP 10 연동) | MVP | 🟨 (STEP 11, Synthetic 학습 EXPERIMENTAL 모델 — 실제 사람 데이터 평가 미수행) |
 | CORE AI | 관절 각도·운동 동작 분석(팔꿈치·무릎·팔 옆으로 들기: 각도 시계열·평활·각속도·상태 머신 반복 인식·DTW 기준 비교) | MVP | ✅ (STEP 10, 서버 Python 분석 — 점수·처방 없음, 실제 동작 영상 검증은 미수행) |
 
 > 🖥 표시는 STEP 04에서 **화면과 상호작용만** 가상 데이터로 구현했다는 뜻이다. AI 추론·저장·인증은 연결되지 않았다. 화면별 상태: [docs/18](docs/18-ui-screen-specification.md).
@@ -355,6 +356,23 @@ python apps/ai-server/scripts/benchmark_exercise.py          # 100/300/1000/6000
 - 영상 평면 2D 각도(PROJECTED_2D_ANGLE)이며 각도계 측정·정상 판정·점수·처방이 아니다. 반복 인식 기준은 엔지니어링 설정. 운동 수행 기록·재활 계획을 자동으로 바꾸지 않는다.
 - 문서: [64 개요](docs/64-exercise-motion-analysis-overview.md) · [65 아키텍처](docs/65-exercise-analysis-architecture.md) · [66 관절 각도](docs/66-joint-angle-algorithm.md) · [67 시계열](docs/67-motion-time-series-processing.md) · [68 상태 머신](docs/68-repetition-state-machine.md) · [69 기준 동작·DTW](docs/69-reference-motion-and-dtw.md) · [70 API](docs/70-exercise-analysis-api.md) · [71 검증](docs/71-exercise-algorithm-evaluation.md) · [72 벤치마크](docs/72-exercise-performance-benchmark.md) · [73 결과](docs/73-step10-development-result.md)
 
+### 운동 종류 분류 모델 (STEP 11)
+
+```bash
+cd apps/ai-server
+python -m pip install -r requirements.txt -r requirements-dev.txt -r requirements-train.txt     # CPU PyTorch·scikit-learn(학습 전용)
+python -m training.exercise_classification.cli dataset:generate-synthetic --version syn-v0.1.0 --seed 20270110 --participants 40 --recordings-per-class 2
+python -m training.exercise_classification.cli dataset:split --version syn-v0.1.0 --seed 20270111
+python -m training.exercise_classification.cli model:run-experiments --config training/exercise_classification/configs/experiments.yaml
+python -m training.exercise_classification.cli model:verify --model-id exercise-classifier-syn-v0.1.0
+python -m pytest tests/ml                                                                     # Feature·Split·Leakage·지표·레지스트리·(PyTorch 설치 시) 학습 Smoke·실제 가중치 추론
+```
+
+- 서빙: `requirements-ml-inference.txt`(CPU PyTorch) 설치 + `AI_EXERCISE_CLASSIFICATION_MODEL_ID` 지정. 지정하지 않으면 `MODEL_UNAVAILABLE`(랜덤 가중치 대체 없음). 현재 모델은 Synthetic 전용 **EXPERIMENTAL**이라 개발·테스트에서 `AI_EXERCISE_CLASSIFICATION_ALLOW_EXPERIMENTAL=true`일 때만 로드된다.
+- 화면: 환자 `/patient/analysis/exercise-recognition`, 치료사 `/therapist/patients/[id]/analysis/exercise-recognition`(분류 요청·확인·STEP 10 연동·검토·공개), 관리자 `/admin/models`(실제 평가 산출물), 개발용 수집 `/admin/developer/dataset-capture`(`NEXT_PUBLIC_ENABLE_DEV_DATASET_CAPTURE=1`).
+- 결과(Synthetic Test): Random Forest Macro F1 0.918 > 1D CNN 0.829 > LSTM 0.800 — 실제 사람 운동 분류 성능 아님.
+- 문서: [74 개요](docs/74-step11-overview.md) · [75 아키텍처](docs/75-exercise-classification-architecture.md) · [76 데이터셋](docs/76-training-dataset-design.md) · [77 Feature](docs/77-feature-engineering.md) · [78 LSTM·CNN](docs/78-pytorch-lstm-model.md) · [79 학습](docs/79-model-training-pipeline.md) · [80 평가](docs/80-model-evaluation-and-experiments.md) · [81 레지스트리·서빙](docs/81-model-registry-and-serving.md) · [82 API](docs/82-exercise-classification-api.md) · [83 벤치마크](docs/83-model-benchmark.md) · [84 결과](docs/84-step11-development-result.md) · [Model Card](docs/model-cards/exercise-classifier-syn-v0.1.0.md)
+
 ### 프론트엔드 (STEP 04)
 
 - 구조·상태 관리·Demo Repository: [docs/17](docs/17-frontend-architecture.md) · 화면 목록·구현 상태: [docs/18](docs/18-ui-screen-specification.md) · 이미지 자산: [docs/19](docs/19-image-assets.md) · 검증 결과·스크린샷: [docs/20](docs/20-frontend-verification.md)
@@ -419,6 +437,8 @@ python apps/ai-server/scripts/benchmark_exercise.py          # 100/300/1000/6000
 | 63 | [STEP 09 결과](docs/63-step09-development-result.md) | 최종 보고(20개 항목) |
 | 64~72 | [개요](docs/64-exercise-motion-analysis-overview.md) · [아키텍처](docs/65-exercise-analysis-architecture.md) · [관절 각도](docs/66-joint-angle-algorithm.md) · [시계열](docs/67-motion-time-series-processing.md) · [상태 머신](docs/68-repetition-state-machine.md) · [기준 동작·DTW](docs/69-reference-motion-and-dtw.md) · [API](docs/70-exercise-analysis-api.md) · [검증](docs/71-exercise-algorithm-evaluation.md) · [벤치마크](docs/72-exercise-performance-benchmark.md) | STEP 10 운동 동작 분석 |
 | 73 | [STEP 10 결과](docs/73-step10-development-result.md) | 최종 보고(28개 항목) |
+| 74~83 | [개요](docs/74-step11-overview.md) · [아키텍처](docs/75-exercise-classification-architecture.md) · [데이터셋](docs/76-training-dataset-design.md) · [Feature](docs/77-feature-engineering.md) · [LSTM·CNN](docs/78-pytorch-lstm-model.md) · [학습](docs/79-model-training-pipeline.md) · [평가](docs/80-model-evaluation-and-experiments.md) · [레지스트리·서빙](docs/81-model-registry-and-serving.md) · [API](docs/82-exercise-classification-api.md) · [벤치마크](docs/83-model-benchmark.md) | STEP 11 운동 분류 모델 |
+| 84 | [STEP 11 결과](docs/84-step11-development-result.md) · [Model Card](docs/model-cards/exercise-classifier-syn-v0.1.0.md) | 최종 보고(42개 항목) |
 
 ---
 
