@@ -1,0 +1,16 @@
+{
+  "kind": "MEMORY_ROUNDS",
+  "note": "라운드마다 새 환자 10명·새 세션·새 연결(DB 픽스처가 계속 늘어난다 — Prisma 캐시 포함). --expose-gc 사용 여부: true",
+  "heapUsedStartMb": 132.3,
+  "heapUsedAfterEachRoundMb": [
+    131.2,
+    131.5,
+    131.5,
+    131.6,
+    131.5
+  ],
+  "liveSocketsAfter": 0,
+  "writerRuntimesAfter": 0,
+  "sessionMetaCacheAfter": 0,
+  "measuredAt": "2026-12-30T06:48:06.095Z"
+}

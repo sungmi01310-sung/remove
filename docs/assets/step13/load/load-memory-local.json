@@ -22,178 +22,178 @@
   "results": [
     {
       "clients": 1,
-      "durationMs": 20003,
+      "durationMs": 20001,
       "batchesSent": 40,
       "batchesAccepted": 40,
       "errors": 0,
       "errorRate": 0,
       "framesPerSecondAccepted": 10,
       "ackRttMs": {
-        "p50": 1.28,
-        "p95": 6.09,
-        "p99": 6.11,
-        "max": 6.11
+        "p50": 1.3,
+        "p95": 7.23,
+        "p99": 68.08,
+        "max": 68.08
       },
       "serverProcessingMs": {
-        "p50": 0.1,
-        "p95": 0.57,
-        "p99": 1.2
+        "p50": 0.11,
+        "p95": 0.5,
+        "p99": 2.17
       },
       "backpressureDroppedFrames": 0,
       "memoryMb": {
-        "rssBefore": 398.2,
-        "rssAfter": 215.7,
-        "heapUsedBefore": 124.7,
-        "heapUsedAfter": 126.8
+        "rssBefore": 398.7,
+        "rssAfter": 217.6,
+        "heapUsedBefore": 126.4,
+        "heapUsedAfter": 128.1
       },
       "writerRuntimesDuring": 1,
       "writerRuntimesAfterDisconnect": 0
     },
     {
       "clients": 5,
-      "durationMs": 20404,
+      "durationMs": 20410,
       "batchesSent": 200,
       "batchesAccepted": 200,
       "errors": 0,
       "errorRate": 0,
       "framesPerSecondAccepted": 49,
       "ackRttMs": {
-        "p50": 0.93,
-        "p95": 5.62,
-        "p99": 8.22,
-        "max": 8.35
+        "p50": 0.9,
+        "p95": 5.2,
+        "p99": 7.38,
+        "max": 7.98
       },
       "serverProcessingMs": {
         "p50": 0.07,
-        "p95": 0.12,
-        "p99": 0.17
+        "p95": 0.11,
+        "p99": 0.14
       },
       "backpressureDroppedFrames": 0,
       "memoryMb": {
-        "rssBefore": 292.8,
-        "rssAfter": 232,
-        "heapUsedBefore": 126.3,
-        "heapUsedAfter": 136.6
+        "rssBefore": 293.8,
+        "rssAfter": 234.3,
+        "heapUsedBefore": 128,
+        "heapUsedAfter": 133.2
       },
       "writerRuntimesDuring": 5,
       "writerRuntimesAfterDisconnect": 0
     },
     {
       "clients": 10,
-      "durationMs": 20458,
+      "durationMs": 20455,
       "batchesSent": 400,
       "batchesAccepted": 400,
       "errors": 0,
       "errorRate": 0,
       "framesPerSecondAccepted": 97.8,
       "ackRttMs": {
-        "p50": 0.84,
-        "p95": 5.23,
-        "p99": 5.89,
-        "max": 7.96
+        "p50": 0.78,
+        "p95": 4.8,
+        "p99": 5.74,
+        "max": 6.12
       },
       "serverProcessingMs": {
-        "p50": 0.06,
-        "p95": 0.09,
-        "p99": 0.12
+        "p50": 0.05,
+        "p95": 0.08,
+        "p99": 0.11
       },
       "backpressureDroppedFrames": 0,
       "memoryMb": {
-        "rssBefore": 302.1,
-        "rssAfter": 246.5,
-        "heapUsedBefore": 127.9,
-        "heapUsedAfter": 136.8
+        "rssBefore": 309,
+        "rssAfter": 249.2,
+        "heapUsedBefore": 129.7,
+        "heapUsedAfter": 138.1
       },
       "writerRuntimesDuring": 10,
       "writerRuntimesAfterDisconnect": 0
     },
     {
       "clients": 25,
-      "durationMs": 20492,
+      "durationMs": 20486,
       "batchesSent": 1000,
       "batchesAccepted": 1000,
       "errors": 0,
       "errorRate": 0,
-      "framesPerSecondAccepted": 244,
+      "framesPerSecondAccepted": 244.1,
       "ackRttMs": {
-        "p50": 0.63,
-        "p95": 4.53,
-        "p99": 5.57,
-        "max": 8.44
+        "p50": 0.64,
+        "p95": 4.69,
+        "p99": 5.8,
+        "max": 6.82
       },
       "serverProcessingMs": {
         "p50": 0.04,
-        "p95": 0.06,
+        "p95": 0.07,
         "p99": 0.09
       },
       "backpressureDroppedFrames": 0,
       "memoryMb": {
-        "rssBefore": 327.6,
-        "rssAfter": 279.5,
-        "heapUsedBefore": 129.5,
-        "heapUsedAfter": 147.5
+        "rssBefore": 336.8,
+        "rssAfter": 281.8,
+        "heapUsedBefore": 131.3,
+        "heapUsedAfter": 149.6
       },
       "writerRuntimesDuring": 25,
       "writerRuntimesAfterDisconnect": 0
     },
     {
       "clients": 50,
-      "durationMs": 20501,
+      "durationMs": 20500,
       "batchesSent": 2001,
       "batchesAccepted": 2001,
       "errors": 0,
       "errorRate": 0,
-      "framesPerSecondAccepted": 488,
+      "framesPerSecondAccepted": 488.1,
       "ackRttMs": {
-        "p50": 0.77,
-        "p95": 4.5,
-        "p99": 5.92,
-        "max": 8.5
+        "p50": 0.76,
+        "p95": 4.55,
+        "p99": 5.67,
+        "max": 10.69
       },
       "serverProcessingMs": {
         "p50": 0.04,
-        "p95": 0.23,
-        "p99": 0.45
+        "p95": 0.22,
+        "p99": 0.4
       },
       "backpressureDroppedFrames": 0,
       "memoryMb": {
-        "rssBefore": 373.4,
-        "rssAfter": 337.5,
-        "heapUsedBefore": 131.8,
-        "heapUsedAfter": 150.4
+        "rssBefore": 381.4,
+        "rssAfter": 339.5,
+        "heapUsedBefore": 133.6,
+        "heapUsedAfter": 142.7
       },
       "writerRuntimesDuring": 50,
       "writerRuntimesAfterDisconnect": 0
     },
     {
       "clients": 100,
-      "durationMs": 20495,
+      "durationMs": 20494,
       "batchesSent": 4000,
       "batchesAccepted": 4000,
       "errors": 0,
       "errorRate": 0,
-      "framesPerSecondAccepted": 975.8,
+      "framesPerSecondAccepted": 975.9,
       "ackRttMs": {
-        "p50": 1.1,
-        "p95": 6.1,
-        "p99": 8.93,
-        "max": 15.19
+        "p50": 1.03,
+        "p95": 5.22,
+        "p99": 7.29,
+        "max": 9.61
       },
       "serverProcessingMs": {
-        "p50": 0.18,
-        "p95": 0.43,
-        "p99": 0.72
+        "p50": 0.17,
+        "p95": 0.4,
+        "p99": 0.64
       },
       "backpressureDroppedFrames": 0,
       "memoryMb": {
-        "rssBefore": 401.6,
-        "rssAfter": 350.3,
-        "heapUsedBefore": 134.7,
-        "heapUsedAfter": 189.1
+        "rssBefore": 341.9,
+        "rssAfter": 369.5,
+        "heapUsedBefore": 136.5,
+        "heapUsedAfter": 189.9
       },
       "writerRuntimesDuring": 100,
       "writerRuntimesAfterDisconnect": 0
     }
   ],
-  "measuredAt": "2026-12-30T06:14:21.968Z"
+  "measuredAt": "2026-12-30T06:41:16.157Z"
 }

@@ -28,6 +28,13 @@ describe("실시간 분석 화면 상태(STEP 13)", () => {
     expect(s[s.length - 1]!.t - s[0]!.t).toBeLessThanOrEqual(LIVE_WINDOW_SEC);
   });
 
+  it("품질은 Metric마다 갱신된다(구독 시점 Snapshot에 고정되지 않음)", () => {
+    const m = metrics(1, 0, 3);
+    useLiveStore.getState().pushMetrics({ ...m, latestQuality: { ...m.latestQuality, status: "INSUFFICIENT" } });
+    useLiveStore.getState().pushMetrics(metrics(1, 1000, 3));
+    expect(useLiveStore.getState().quality?.status).toBe("GOOD");
+  });
+
   it("이전 세대 Metric은 무시한다(Writer 교체 후 늦게 온 결과)", () => {
     useLiveStore.getState().pushMetrics(metrics(2, 0, 5, 3));
     useLiveStore.getState().pushMetrics(metrics(1, 1000, 5, 9));
@@ -79,10 +86,16 @@ describe("잠정·확정 결과 분리 표시", () => {
     expect(screen.getByTestId("live-result-summary").textContent).toContain("담당 치료사가 확정 분석을 요청");
   });
   it("값이 다르면 차이를 안내(덮어쓰지 않음)", () => {
-    render(<LiveSummaryCard s={{ ...base, final: { ...base.final, stage: "PUBLISHED", repetitionCount: 4, minAngle: 11, maxAngle: 110, algorithmVersion: "1.0.0" }, differenceNotes: ["PROVISIONAL_AND_FINAL_COUNT_DIFFER"] }} />);
+    render(<LiveSummaryCard s={{ ...base, final: { ...base.final, stage: "PUBLISHED", analysisResultId: "r1", aiJobId: "j1", repetitionCount: 4, minAngle: 11, maxAngle: 110, algorithmVersion: "1.0.0" }, differenceNotes: ["PROVISIONAL_AND_FINAL_COUNT_DIFFER"] }} />);
     const t = screen.getByTestId("live-result-summary").textContent!;
     expect(t).toContain("잠정 반복 5회");
     expect(t).toContain("반복 4회");
     expect(t).toContain("확정 결과를 기준으로");
+  });
+  it("확정 분석이 끝났지만 반복 수가 판정 불가이면 '기다리는 중'이 아니라 판정 불가로 표시", () => {
+    render(<LiveSummaryCard s={{ ...base, final: { ...base.final, stage: "FINAL_ANALYSIS_COMPLETED", analysisResultId: "r1", aiJobId: "j1", qualityStatus: "NOT_ANALYZABLE", algorithmVersion: "1.0.0" } }} />);
+    const t = screen.getByTestId("live-final-values").textContent!;
+    expect(t).toContain("반복 수 판정 불가");
+    expect(screen.getByTestId("live-result-summary").textContent).not.toContain("기다리는 중");
   });
 });

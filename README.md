@@ -416,7 +416,7 @@ yarn workspace @remove/backend live:replay --synthetic 5 # 스트림 재생 도�
   - 로그아웃·동의 철회·담당 종료 시 즉시 회수한다.
 - 분산: Redis 저장소(Lua 원자 연산), Writer Lease·세대 Fencing, `@socket.io/redis-adapter`, Pub/Sub 회수 신호. 프레임은 DB에 저장하지 않는다.
 - 범위: 진단·처방·자동 강도 조절·위험 예측·정확도 점수 없음. 응급 감시 기능이 아니며 치료사 연결은 의료 감독이 아니다.
-- 로컬 부하 측정(자동화 클라이언트, 동일 프로세스, memory 저장소): 1~100 클라이언트 모두 오류 0, ACK p95 ≤ 6.1 ms. 실제 사용자 수·production 성능이 아니다.
+- 로컬 부하 측정(자동화 클라이언트, 동일 프로세스, memory 저장소): 1~100 클라이언트 모두 오류 0, ACK p95 ≤ 7.3 ms. 실제 사용자 수·production 성능이 아니다.
 - 문서: [95 개요](docs/95-step13-overview.md) · [96 아키텍처](docs/96-realtime-analysis-architecture.md) · [97 이벤트 계약](docs/97-websocket-event-contract.md) · [98 인증·권한](docs/98-websocket-authentication.md) · [99 스트리밍 엔진](docs/99-streaming-analysis-engine.md) · [100 Redis 분산 세션](docs/100-redis-distributed-session.md) · [101 재연결·Backpressure](docs/101-reconnection-and-backpressure.md) · [102 API·화면·테스트](docs/102-live-analysis-api.md) · [103 성능](docs/103-realtime-performance-benchmark.md) · [104 결과](docs/104-step13-development-result.md)
 
 ### 프론트엔드 (STEP 04)

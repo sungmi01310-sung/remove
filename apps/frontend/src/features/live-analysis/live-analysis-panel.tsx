@@ -133,8 +133,10 @@ export function LiveSummaryCard({ s }: { s: LiveSessionSummary }) {
       </div>
       <div className="rounded-lg border border-line p-3">
         <p className="text-[13px] font-semibold text-ink">확정 분석 <Badge tone={s.final.stage === "PUBLISHED" ? "success" : "info"}>{STAGE_LABEL[s.final.stage]}</Badge></p>
-        {s.final.repetitionCount !== null ? (
-          <p className="mt-1 text-[13px] text-ink-2">반복 {s.final.repetitionCount}회 · 관측 범위 {fmt(s.final.minAngle)}~{fmt(s.final.maxAngle)} · 알고리즘 {s.final.algorithmVersion}</p>
+        {s.final.analysisResultId ? (
+          <p className="mt-1 text-[13px] text-ink-2" data-testid="live-final-values">
+            {s.final.repetitionCount !== null ? `반복 ${s.final.repetitionCount}회` : "반복 수 판정 불가"} · 관측 범위 {fmt(s.final.minAngle)}~{fmt(s.final.maxAngle)} · 품질 {s.final.qualityStatus ?? "—"} · 알고리즘 {s.final.algorithmVersion}
+          </p>
         ) : (
           <p className="mt-1 text-[13px] text-ink-2">{s.final.aiJobId ? "확정 분석 결과를 기다리는 중이거나 아직 공개되지 않았습니다." : "기록 종료 후 담당 치료사가 확정 분석을 요청할 수 있습니다."}</p>
         )}

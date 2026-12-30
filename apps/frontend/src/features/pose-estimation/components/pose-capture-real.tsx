@@ -142,10 +142,10 @@ function PoseCaptureInner({ patientId, mode }: { patientId?: string; mode: PoseC
               onRecordingSession={exerciseMode ? setRecordingSessionId : undefined}
               onRecordedFrame={exerciseMode ? onRecordedFrame : undefined}
             />
-            {exerciseMode ? <LiveAnalysisPanel recordingSessionId={recordingSessionId} remoteConsent={status.LIVE_REMOTE_ANALYSIS === true} monitoringConsent={status.LIVE_THERAPIST_MONITORING === true} registerTap={registerLiveTap} /> : null}
           </>
         )}
       />
+      {exerciseMode ? <LiveAnalysisPanel recordingSessionId={recordingSessionId} remoteConsent={status.LIVE_REMOTE_ANALYSIS === true} monitoringConsent={status.LIVE_THERAPIST_MONITORING === true} registerTap={registerLiveTap} /> : null}
       <Panel title="최근 좌표 기록" description="저장된 기록의 메타데이터입니다. 성능 값은 기록한 브라우저가 보고한 값입니다.">
         {sessions.isError ? (
           <Alert tone="danger" title="기록 목록을 불러오지 못했습니다." />

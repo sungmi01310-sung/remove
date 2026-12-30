@@ -8,7 +8,7 @@ import { LiveCharts } from "./live-charts";
 /** 실시간 상태 요약(연결·잠정 반복·동작 상태·품질·최근 피드백) + 6개 그래프. 결과는 모두 '실시간 잠정 값' */
 export function LiveStatusView({ showNetwork }: { showNetwork: boolean }) {
   const s = useLiveStore();
-  const q = s.snapshot?.latestQuality;
+  const q = s.quality ?? s.snapshot?.latestQuality;
   const range = s.snapshot ? { lower: s.snapshot.configuredRange.lower, upper: s.snapshot.configuredRange.upper } : null;
   const last = s.series.length ? s.series[s.series.length - 1]! : null;
   return (
@@ -28,9 +28,13 @@ export function LiveStatusView({ showNetwork }: { showNetwork: boolean }) {
         ))}
       </ul>
       <LiveCharts series={s.series} network={s.network} range={range} showNetwork={showNetwork} />
-      <p className="text-[12px] text-ink-3" data-testid="live-counters">
-        전송 Batch {s.counters.sentBatches} · 수락 {s.counters.acceptedBatches} · 중복 {s.counters.duplicateBatches} · 브라우저에서 건너뛴 프레임 {s.counters.clientDroppedFrames} · 서버에서 건너뛴 프레임 {s.counters.serverDroppedFrames} · 세대 {s.generation}
-      </p>
+      {showNetwork ? (
+        <p className="text-[12px] text-ink-3" data-testid="live-counters">
+          전송 Batch {s.counters.sentBatches} · 수락 {s.counters.acceptedBatches} · 중복 {s.counters.duplicateBatches} · 브라우저에서 건너뛴 프레임 {s.counters.clientDroppedFrames} · 서버에서 건너뛴 프레임 {s.counters.serverDroppedFrames} · 세대 {s.generation}
+        </p>
+      ) : (
+        <p className="text-[12px] text-ink-3" data-testid="live-counters">서버에서 건너뛴 프레임 {s.counters.serverDroppedFrames} · 세대 {s.generation}</p>
+      )}
     </div>
   );
 }

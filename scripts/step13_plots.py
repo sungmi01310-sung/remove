@@ -8,11 +8,13 @@
 from __future__ import annotations
 
 import json
+import logging
 from pathlib import Path
 
 import matplotlib
 
 matplotlib.use("Agg")
+logging.getLogger("matplotlib.font_manager").setLevel(logging.ERROR)
 import matplotlib.pyplot as plt  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -45,24 +47,38 @@ def title(ax, text: str, tag: str) -> None:
 
 
 def frames_plot(name: str, out: str, heading: str, lower: float = 30, upper: float = 90) -> None:
-    data = json.loads((ASSETS / "replay" / name).read_text(encoding="utf-8"))["frames"]
+    raw_frames = json.loads((ASSETS / "replay" / name).read_text(encoding="utf-8"))["frames"]
+    # 공백(> 300 ms)·구간 변경 지점에서 선을 끊는다(화면에서 누락 구간을 이어 그리지 않음)
+    data: list[dict] = []
+    gaps: list[tuple[float, float]] = []
+    for f in raw_frames:
+        if data and (f["t"] - data[-1]["t"] > 300 or f["segmentId"] != data[-1]["segmentId"]):
+            gaps.append((data[-1]["t"] / 1000, f["t"] / 1000))
+            data.append({**f, "t": data[-1]["t"] + 1, "raw": None, "smoothed": None, "brk": True})
+        data.append(f)
     t = [f["t"] / 1000 for f in data]
+    nan = float("nan")
     fig, axes = plt.subplots(3, 1, figsize=(9, 7.2), sharex=True, gridspec_kw={"height_ratios": [3, 1.2, 1.2]})
     ax = axes[0]
-    ax.plot(t, [f["raw"] for f in data], color=CONTEXT, lw=1.2, label="원본 각도")
-    ax.plot(t, [f["smoothed"] for f in data], color=SERIES[0], lw=2, label="평활 각도(Causal EMA)")
+    ax.plot(t, [nan if f["raw"] is None else f["raw"] for f in data], color=CONTEXT, lw=1.2, label="원본 각도")
+    ax.plot(t, [nan if f["smoothed"] is None else f["smoothed"] for f in data], color=SERIES[0], lw=2, label="평활 각도(Causal EMA)")
+    for a, b in gaps:
+        for axx in axes:
+            axx.axvspan(a, b, color="#f3d9e4", alpha=0.6, lw=0)
+    if gaps:
+        ax.text(gaps[0][0], ax.get_ylim()[1] * 0.95, " 누락 구간(추정 안 함)", color=INK2, fontsize=9, va="top")
     for y in (lower, upper):
         ax.axhline(y, color=INK2, ls="--", lw=0.8)
     ax.set_ylabel("굴곡 Proxy 각도 (°)")
-    ax.legend(loc="upper right", frameon=False)
+    fig.legend(*ax.get_legend_handles_labels(), loc="lower center", ncol=2, frameon=False, fontsize=9)
     title(ax, heading, "서버 스트리밍 런타임 재생 · 합성 팔꿈치 동작(실제 사람 아님) · 점선 = 데모 설정 범위")
-    axes[1].step(t, [STATE_LEVEL[f["state"]] for f in data], where="post", color=SERIES[1], lw=1.8)
+    axes[1].step(t, [nan if f.get("brk") else STATE_LEVEL[f["state"]] for f in data], where="post", color=SERIES[1], lw=1.8)
     axes[1].set_yticks([0, 1, 2, 3], ["확인 중", "준비", "이동", "설정 범위"])
     axes[1].set_ylabel("상태")
     axes[2].step(t, [f["count"] for f in data], where="post", color=SERIES[2], lw=1.8)
     axes[2].set_ylabel("잠정 반복")
     axes[2].set_xlabel("촬영 시각 (초)")
-    fig.tight_layout()
+    fig.tight_layout(rect=(0, 0.04, 1, 1))
     fig.savefig(OUT / out, dpi=150)
     plt.close(fig)
 

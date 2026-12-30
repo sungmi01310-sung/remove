@@ -1,5 +1,5 @@
 import { create } from "zustand";
-import type { LiveAnalysisSnapshot, LiveConnectionStatus, LiveFeedbackEvent, LiveMetricsEvent, LiveMotionState, LiveRepetitionEvent } from "@remove/shared-types";
+import type { LiveAnalysisSnapshot, LiveConnectionStatus, LiveFeedbackEvent, LiveMetricsEvent, LiveMotionState, LiveQuality, LiveRepetitionEvent } from "@remove/shared-types";
 import { MOTION_STATE_LEVEL } from "./labels";
 
 /** 그래프 표시 창(초)·최대 점 수 — 메모리 상한(오래된 점은 버린다) */
@@ -32,6 +32,8 @@ interface LiveState {
   snapshot: LiveAnalysisSnapshot | null;
   motionState: LiveMotionState;
   count: number;
+  /** 최신 품질(Metric마다 갱신 — 구독 시점 Snapshot 값에 고정되지 않게) */
+  quality: LiveQuality | null;
   series: LivePoint[];
   network: NetPoint[];
   feedback: LiveFeedbackEvent[];
@@ -56,6 +58,7 @@ const initial = {
   snapshot: null,
   motionState: "UNINITIALIZED" as LiveMotionState,
   count: 0,
+  quality: null as LiveQuality | null,
   series: [] as LivePoint[],
   network: [] as NetPoint[],
   feedback: [] as LiveFeedbackEvent[],
@@ -83,7 +86,7 @@ export const useLiveStore = create<LiveState>((set) => ({
       if (add.length && s.series.length && add[0]!.t < s.series[s.series.length - 1]!.t) series = add;
       series = series.filter((p) => p.t >= last - LIVE_WINDOW_SEC);
       if (series.length > MAX_POINTS) series = series.slice(-MAX_POINTS);
-      return { series, motionState: m.motionState, count: m.provisionalRepetitionCount, generation: Math.max(s.generation, m.sessionGeneration), counters: { ...s.counters, serverDroppedFrames: m.droppedFrameCount } };
+      return { series, motionState: m.motionState, count: m.provisionalRepetitionCount, quality: m.latestQuality, generation: Math.max(s.generation, m.sessionGeneration), counters: { ...s.counters, serverDroppedFrames: m.droppedFrameCount } };
     }),
   pushNet: (p) => set((s) => ({ network: s.network.concat(p).filter((x) => x.t >= p.t - LIVE_WINDOW_SEC).slice(-MAX_NET_POINTS) })),
   pushFeedback: (f) => set((s) => ({ feedback: [f, ...s.feedback].slice(0, 5) })),
