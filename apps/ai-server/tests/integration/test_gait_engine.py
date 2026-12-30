@@ -224,7 +224,7 @@ def test_minimum_frames_pass_the_frame_gate() -> None:
     from app.analysis.gait.registry import DEFAULT_CONFIG
 
     r = analyze_gait(_truncated(DEFAULT_CONFIG.min_analysis_frames), req(), input_artifact_hash="d" * 64)
-    # 프레임 게이트는 통과(다음 단계 기준 — 짧은 기록이라 보행 구간 부족으로 데이터 부족일 수 있으나 사유는 프레임 부족이 아님)
+    # 프레임 게이트는 통과. 짧은 기록이라 다음 단계에서 데이터 부족일 수 있으나 사유는 프레임 부족이 아니다
     assert "INSUFFICIENT_FRAMES" not in r["insufficientReasons"]
     assert "NO_BODY_REFERENCE" not in r["insufficientReasons"]
 

@@ -40,14 +40,16 @@ function setup(port: number, timeoutMs = 300) {
 
 describe('DependencyChecks (실제 소켓 연결, DB 서버 없음)', () => {
   it('PostgreSQL(Prisma)에 연결할 수 없으면 down/CONNECTION_FAILED', async () => {
-    const { prisma, checks } = setup(await freePort());
+    // 연결 거부는 즉시 오지만, 바쁜 CI 러너에서 드라이버 초기화가 300 ms를 넘으면 거부보다 타임아웃이 먼저 날 수 있다(main CI 52687581274).
+    // 이 시나리오는 '거부 → CONNECTION_FAILED' 판정을 검증하므로 타임아웃을 넉넉히 둔다(TIMEOUT 판정은 아래 별도 시나리오).
+    const { prisma, checks } = setup(await freePort(), 5000);
     const result = await checks.postgres();
     await prisma.$disconnect();
     expect(result).toMatchObject({ status: 'down', reason: 'CONNECTION_FAILED' });
   });
 
   it('Redis에 연결할 수 없으면 down/CONNECTION_FAILED', async () => {
-    const { prisma, checks } = setup(await freePort());
+    const { prisma, checks } = setup(await freePort(), 5000);
     const result = await checks.redis();
     await prisma.$disconnect();
     expect(result).toMatchObject({ status: 'down', reason: 'CONNECTION_FAILED' });
