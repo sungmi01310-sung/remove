@@ -34,7 +34,13 @@ from training.exercise_classification.data.manifest import finish_recording  # n
 
 SESSION = "01940000-0000-7000-8000-0000000000ee"
 ORG = "01940000-0000-7000-8000-000000000001"
-POSE = {"name": "mediapipe-pose-landmarker", "variant": "FULL", "version": "float16/1", "checksum": "5134a3aad27a58b93da0088d431f366da362b44e3ccfbe3462b3827a839011b1", "sdkVersion": "1.5.0"}
+POSE = {
+    "name": "mediapipe-pose-landmarker",
+    "variant": "FULL",
+    "version": "float16/1",
+    "checksum": "5134a3aad27a58b93da0088d431f366da362b44e3ccfbe3462b3827a839011b1",
+    "sdkVersion": "1.5.0",
+}
 
 
 def _w(path: Path, obj: object) -> None:
@@ -45,7 +51,11 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--model-id", required=True)
     a = ap.parse_args()
-    settings = Settings(AI_EXERCISE_CLASSIFICATION_MODEL_ID=a.model_id, AI_EXERCISE_CLASSIFICATION_ALLOW_EXPERIMENTAL=True, APP_ENV="test")  # type: ignore[call-arg]
+    settings = Settings(
+        AI_EXERCISE_CLASSIFICATION_MODEL_ID=a.model_id,
+        AI_EXERCISE_CLASSIFICATION_ALLOW_EXPERIMENTAL=True,
+        APP_ENV="test",
+    )  # type: ignore[call-arg]
     eng = ExerciseClassificationEngine(settings)
     ok, reason = eng.health_check()
     if not ok:
@@ -55,41 +65,123 @@ def main() -> int:
     assert pkg is not None  # noqa: S101
     rng = np.random.default_rng(20270111)
     prof = synthetic.make_profile("FIXTURE", rng)
-    raw = synthetic.generate_recording(rng, prof, "LATERAL_ARM_RAISE", "LATERAL_RAISE", "FIXTURE-R1", view="FRONT", duration_s=12.0)
-    rec = finish_recording(raw, "FIXTURE", "SYNTHETIC", "FIXTURE", ("SYNTHETIC_GENERATOR", synthetic.GENERATOR_VERSION), None, "SYNTHETIC_GENERATED", 0)
+    raw = synthetic.generate_recording(
+        rng, prof, "LATERAL_ARM_RAISE", "LATERAL_RAISE", "FIXTURE-R1", view="FRONT", duration_s=12.0
+    )
+    rec = finish_recording(
+        raw,
+        "FIXTURE",
+        "SYNTHETIC",
+        "FIXTURE",
+        ("SYNTHETIC_GENERATOR", synthetic.GENERATOR_VERSION),
+        None,
+        "SYNTHETIC_GENERATED",
+        0,
+    )
     chunks, refs = [], []
     frames = rec["frames"]
     for k in range(0, len(frames), 30):
         seq = k // 30 + 1
-        b = {"schemaVersion": "1.0", "batchId": str(uuid.UUID(int=seq)), "sequenceNumber": seq, "segmentIndex": 0, "frameCount": len(frames[k : k + 30]), "frames": frames[k : k + 30]}
+        b = {
+            "schemaVersion": "1.0",
+            "batchId": str(uuid.UUID(int=seq)),
+            "sequenceNumber": seq,
+            "segmentIndex": 0,
+            "frameCount": len(frames[k : k + 30]),
+            "frames": frames[k : k + 30],
+        }
         gz = gzip.compress(json.dumps(b).encode(), mtime=0)
         digest = hashlib.sha256(gz).hexdigest()
         chunks.append((seq, gz))
-        refs.append({"bucket": "remove-private", "key": f"organizations/{ORG}/motion-sessions/{SESSION}/chunks/{seq:06d}-{uuid.UUID(int=seq)}-{digest[:12]}.json.gz", "sizeBytes": len(gz), "sha256": digest, "sequenceNumber": seq})
-    inp = {"motionSessionId": SESSION, "captureView": "FRONT", "landmarkSource": "CLIENT_MODEL", "coordinateSchemaVersion": "1.0", "poseModel": POSE, "chunks": refs, "modelId": pkg.model_id, "modelPackageChecksum": pkg.package_checksum}
+        refs.append(
+            {
+                "bucket": "remove-private",
+                "key": f"organizations/{ORG}/motion-sessions/{SESSION}/chunks/{seq:06d}-{uuid.UUID(int=seq)}-{digest[:12]}.json.gz",
+                "sizeBytes": len(gz),
+                "sha256": digest,
+                "sequenceNumber": seq,
+            }
+        )
+    inp = {
+        "motionSessionId": SESSION,
+        "captureView": "FRONT",
+        "landmarkSource": "CLIENT_MODEL",
+        "coordinateSchemaVersion": "1.0",
+        "poseModel": POSE,
+        "chunks": refs,
+        "modelId": pkg.model_id,
+        "modelPackageChecksum": pkg.package_checksum,
+    }
     parsed = ExerciseClassificationInput.model_validate(inp)
     out = eng.run(ClassificationJob(parsed, chunks), None).exercise_classification
     assert out is not None  # noqa: S101
-    out = {**out, "inferenceTimeMs": 1.0, "timingsMs": {"preprocessing": 1.0, "forward": 1.0, "postprocessing": 1.0, "modelLoad": 1.0, "warmup": 1.0}}
+    out = {
+        **out,
+        "inferenceTimeMs": 1.0,
+        "timingsMs": {"preprocessing": 1.0, "forward": 1.0, "postprocessing": 1.0, "modelLoad": 1.0, "warmup": 1.0},
+    }
     payload = ExerciseClassificationOutput.model_validate(out).model_dump(mode="json")
     reason_txt = "Synthetic 좌표(팔 옆으로 들기 형태)를 Synthetic으로만 학습한 EXPERIMENTAL 모델로 실제 추론한 결과 — 실제 환자·사람 데이터 아님"
-    _w(FIX / "valid" / "exercise-classification-input.json", {"model": "ExerciseClassificationInput", "reason": "Synthetic 좌표 chunk 참조 + 고정한 모델 ID·패키지 체크섬", "payload": inp})
-    _w(FIX / "valid" / "exercise-classification-output.json", {"model": "ExerciseClassificationOutput", "reason": reason_txt, "payload": payload})
+    _w(
+        FIX / "valid" / "exercise-classification-input.json",
+        {
+            "model": "ExerciseClassificationInput",
+            "reason": "Synthetic 좌표 chunk 참조 + 고정한 모델 ID·패키지 체크섬",
+            "payload": inp,
+        },
+    )
+    _w(
+        FIX / "valid" / "exercise-classification-output.json",
+        {"model": "ExerciseClassificationOutput", "reason": reason_txt, "payload": payload},
+    )
     inv = [
-        ("exercise-classification-output-score-over-one", "점수는 0~1(Softmax) 범위", lambda p: p.update(predictedScore=1.5)),
-        ("exercise-classification-output-diagnosis-field", "진단 필드 없음(extra 금지)", lambda p: p.update(diagnosis="NORMAL")),
-        ("exercise-classification-output-server-model-source", "분류 출처는 SERVER_TRAINED_MODEL만", lambda p: p.update(classificationSource="SERVER_MODEL")),
-        ("exercise-classification-output-unknown-class", "학습 클래스 외 예측 금지", lambda p: p.update(predictedExerciseType="SQUAT")),
-        ("exercise-classification-output-treatment-action", "다음 행동은 화면 작업 안내만", lambda p: p.update(recommendedNextAction="INCREASE_EXERCISE_INTENSITY")),
+        (
+            "exercise-classification-output-score-over-one",
+            "점수는 0~1(Softmax) 범위",
+            lambda p: p.update(predictedScore=1.5),
+        ),
+        (
+            "exercise-classification-output-diagnosis-field",
+            "진단 필드 없음(extra 금지)",
+            lambda p: p.update(diagnosis="NORMAL"),
+        ),
+        (
+            "exercise-classification-output-server-model-source",
+            "분류 출처는 SERVER_TRAINED_MODEL만",
+            lambda p: p.update(classificationSource="SERVER_MODEL"),
+        ),
+        (
+            "exercise-classification-output-unknown-class",
+            "학습 클래스 외 예측 금지",
+            lambda p: p.update(predictedExerciseType="SQUAT"),
+        ),
+        (
+            "exercise-classification-output-treatment-action",
+            "다음 행동은 화면 작업 안내만",
+            lambda p: p.update(recommendedNextAction="INCREASE_EXERCISE_INTENSITY"),
+        ),
     ]
     for name, why, fn in inv:
         p = copy.deepcopy(payload)
         fn(p)
-        _w(FIX / "invalid" / f"{name}.json", {"model": "ExerciseClassificationOutput", "reason": why, "schemaDetectable": True, "payload": p})
+        _w(
+            FIX / "invalid" / f"{name}.json",
+            {"model": "ExerciseClassificationOutput", "reason": why, "schemaDetectable": True, "payload": p},
+        )
     bad_in = copy.deepcopy(inp)
     bad_in["modelPackageChecksum"] = "abc"
-    _w(FIX / "invalid" / "exercise-classification-input-bad-checksum.json", {"model": "ExerciseClassificationInput", "reason": "모델 패키지 체크섬은 SHA-256", "schemaDetectable": True, "payload": bad_in})
-    print(f"status={payload['classificationStatus']} predicted={payload['predictedExerciseType']} score={payload['predictedScore']}")
+    _w(
+        FIX / "invalid" / "exercise-classification-input-bad-checksum.json",
+        {
+            "model": "ExerciseClassificationInput",
+            "reason": "모델 패키지 체크섬은 SHA-256",
+            "schemaDetectable": True,
+            "payload": bad_in,
+        },
+    )
+    print(
+        f"status={payload['classificationStatus']} predicted={payload['predictedExerciseType']} score={payload['predictedScore']}"
+    )
     return 0
 
 
