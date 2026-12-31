@@ -26,3 +26,6 @@ export * from './transcription.js';
 export * from './therapy-note.js';
 export * from './knowledge.js';
 export * from './agent.js';
+export * from './record-labels.js';
+export * from './analytics-period.js';
+export * from './analytics.js';

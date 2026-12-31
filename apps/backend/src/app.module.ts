@@ -42,6 +42,7 @@ import { ConsultationsModule } from './consultations/consultations.module.js';
 import { TherapyNotesModule } from './therapy-notes/therapy-notes.module.js';
 import { AgentModule } from './agent/agent.module.js';
 import { KnowledgeModule } from './knowledge/knowledge.module.js';
+import { AnalyticsModule } from './analytics/analytics.module.js';
 
 @Module({
   imports: [
@@ -90,6 +91,8 @@ import { KnowledgeModule } from './knowledge/knowledge.module.js';
     KnowledgeModule,
     // STEP 17 LangGraph AI Copilot
     AgentModule,
+    // STEP 18 기록 통계
+    AnalyticsModule,
   ],
   providers: [
     { provide: APP_FILTER, useClass: AllExceptionsFilter },

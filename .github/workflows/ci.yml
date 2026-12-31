@@ -124,6 +124,8 @@ jobs:
         run: yarn workspace @remove/backend test:consultation
       - name: 지식 문서·검색·답변 통합 테스트 (STEP 16, 실제 PostgreSQL + pgvector · 저장소/AI 서버는 테스트 더블)
         run: yarn workspace @remove/backend test:knowledge
+      - name: 기록 통계 정확성·권한·경계 테스트 (STEP 18, 실제 PostgreSQL)
+        run: yarn workspace @remove/backend test:analytics
       - name: Copilot Tool Gateway·실행 수명·보안·경쟁 조건 테스트 (STEP 17, 실제 PostgreSQL + pgvector · AI 서버는 테스트 더블)
         run: yarn workspace @remove/backend test:agent
       - run: yarn workspace @remove/backend build
