@@ -1,6 +1,6 @@
 import type { PostureCaptureView } from "@remove/shared-types";
-import { JOINT, spineZ, type Vec3 } from "./skeleton-model";
-import type { MeasureLine } from "./skeleton-renderer";
+import { JOINT, type Vec3 } from "./skeleton-model";
+import type { MeasureLine } from "./skeleton-scene";
 
 const flip = (v: Vec3): Vec3 => [-v[0], v[1], v[2]];
 const pair = (v: Vec3): Vec3[] => [v, flip(v)];
@@ -55,7 +55,7 @@ export function measureLine(code: string, value: number | null): MeasureLine | n
     case "SIDE_TRUNK_LEAN_DEG":
       return { from: [0, JOINT.hip[1], 0], to: [0, JOINT.hip[1] + len * Math.cos(r), len * Math.sin(r)], refFrom: [0, JOINT.hip[1] - 0.05, 0], refTo: [0, JOINT.shoulder[1] + 0.12, 0] };
     case "EAR_SHOULDER_LINE_ANGLE_DEG": {
-      const o: Vec3 = [0, JOINT.shoulder[1], spineZ(JOINT.shoulder[1]) + 0.05];
+      const o: Vec3 = [0, JOINT.shoulder[1], JOINT.shoulder[2]];
       return { from: o, to: [0, o[1] + 0.27 * Math.sin(r), o[2] + 0.27 * Math.cos(r)], refFrom: o, refTo: [0, o[1], o[2] + 0.27] };
     }
     default:

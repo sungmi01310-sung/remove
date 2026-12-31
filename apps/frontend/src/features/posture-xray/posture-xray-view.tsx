@@ -55,6 +55,12 @@ export function PostureXrayView({ analysis, comparison, selected, onSelect }: { 
             label={`표준 골격 모형${sel ? `. ${name(sel.code)} 측정 위치를 표시함` : ""}`}
           />
           <p className="mt-2 text-center text-[12px] leading-5 text-[#a9c9d8]">표준 골격 모형입니다. 실제 뼈나 체형을 촬영한 것이 아닙니다.</p>
+          <p className="text-center text-[11px] leading-4 text-[#86a9ba]" lang="en">
+            BodyParts3D, © The Database Center for Life Science licensed under{" "}
+            <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer" className="underline focus-visible:outline-white">
+              CC Attribution 4.0 International
+            </a>
+          </p>
         </div>
         <div className="order-3">{group("상대 위치", ratios)}</div>
       </div>

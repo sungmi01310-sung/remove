@@ -1,11 +1,15 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { gunzipSync } from "node:zlib";
 import type { PostureAnalysisOutput, PostureComparisonView, PostureMetricResult } from "@remove/shared-types";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { Vector3 } from "three";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 import { measureLine, viewYaw } from "@/features/posture-xray/metric-overlay";
 import { PostureXrayView, deltaOf } from "@/features/posture-xray/posture-xray-view";
-import { buildSkeleton } from "@/features/posture-xray/skeleton-model";
-import { createProjector } from "@/features/posture-xray/skeleton-renderer";
+import { JOINT, parseModel } from "@/features/posture-xray/skeleton-model";
+import { cameraDistance, modelRotation } from "@/features/posture-xray/skeleton-scene";
 
 const metric = (o: Partial<PostureMetricResult>): PostureMetricResult => ({ code: "SHOULDER_TILT_DEG", displayName: "", unit: "deg", value: 2.34, qualityStatus: "AVAILABLE", qualityFlags: [], invalidReasons: {}, validSamples: 40, invalidSamples: 0, coverageRatio: 1, mean: 2.3, median: 2.34, min: 1, max: 4, std: 0.1, q1: 2, q3: 3, iqr: 1, mad: 0.1, meanMinusMedian: 0, outlierCount: 0, outlierCheckApplied: true, medianExcludingOutliers: 2.34, signDefinition: "", metricVersion: "1", ...o });
 const analysis = (metrics: PostureMetricResult[]) => ({ captureView: "FRONT", metrics }) as unknown as PostureAnalysisOutput;
@@ -17,20 +21,37 @@ beforeAll(() => {
 });
 
 describe("표준 골격 모형", () => {
-  it("좌우가 대칭이고 좌표가 모두 유효하다", () => {
-    const pts = buildSkeleton().flatMap((p) => (p.kind === "bone" ? [p.from, p.to] : p.kind === "ellipsoid" ? [p.center] : p.points));
-    expect(pts.length).toBeGreaterThan(500);
-    expect(pts.flat().every(Number.isFinite)).toBe(true);
-    const key = (x: number, y: number, z: number) => [x, y, z].map((v) => (Math.round(v * 1e4) || 0).toString()).join();
-    const set = new Set(pts.map(([x, y, z]) => key(x, y, z)));
-    expect(pts.filter(([x, y, z]) => !set.has(key(-x, y, z)))).toEqual([]);
+  const gz = readFileSync(join(import.meta.dirname, "../../public/xray/skeleton.bin"));
+  const raw = gunzipSync(gz);
+  const parts = parseModel(raw.buffer.slice(raw.byteOffset, raw.byteOffset + raw.byteLength) as ArrayBuffer);
+
+  it("파일이 뼈·연골·몸 윤곽으로 나뉘고 좌표와 삼각형 번호가 유효하다", () => {
+    expect(gz.length).toBeLessThan(1_000_000);
+    expect(parts.map((p) => p.name)).toEqual(["bone", "cartilage", "skin"]);
+    for (const p of parts) {
+      expect(p.positions.every((v) => Number.isFinite(v) && Math.abs(v) < 1.8)).toBe(true);
+      expect(p.indices.length % 3).toBe(0);
+      expect(p.indices.every((v) => v < p.positions.length / 3)).toBe(true);
+    }
+  });
+  it("노랗게 밝히는 관절 위치에 실제로 뼈가 있다", () => {
+    const bone = parts[0]!.positions;
+    for (const j of Object.values(JOINT)) {
+      for (const side of [1, -1]) {
+        let best = Infinity;
+        for (let i = 0; i < bone.length; i += 3) best = Math.min(best, Math.hypot(bone[i]! - j[0] * side, bone[i + 1]! - j[1], bone[i + 2]! - j[2]));
+        expect(best).toBeLessThan(0.035);
+      }
+    }
   });
   it("정면에서는 사람의 왼쪽이 화면 오른쪽, 왼쪽 측면에서는 앞이 화면 왼쪽이다", () => {
-    const front = createProjector(400, 600, 0);
-    expect(front.project([0.1, 1, 0]).x).toBeGreaterThan(200);
-    const left = createProjector(400, 600, (viewYaw("LEFT_SIDE") * Math.PI) / 180);
-    expect(left.project([0, 1, 0.1]).x).toBeLessThan(200);
-    expect(left.project([0.1, 1, 0]).z).toBeGreaterThan(0); // 왼쪽 몸이 가까움
+    const turn = (v: [number, number, number], deg: number) => new Vector3(...v).applyAxisAngle(new Vector3(0, 1, 0), modelRotation((deg * Math.PI) / 180));
+    expect(turn([0.1, 1, 0], viewYaw("FRONT")).x).toBeGreaterThan(0);
+    expect(turn([0, 1, 0.1], viewYaw("LEFT_SIDE")).x).toBeLessThan(0);
+    expect(turn([0.1, 1, 0], viewYaw("LEFT_SIDE")).z).toBeGreaterThan(0); // 왼쪽 몸이 가까움
+  });
+  it("화면이 좁으면 팔이 잘리지 않게 더 멀리서 본다", () => {
+    expect(cameraDistance(0.4)).toBeGreaterThan(cameraDistance(0.8));
   });
 });
 
@@ -67,6 +88,7 @@ describe("PostureXrayView", () => {
     expect(none).toHaveTextContent("측정 불가");
     expect(none).not.toHaveTextContent("0.0");
     expect(screen.getByTestId("posture-xray")).toHaveTextContent("표준 골격 모형입니다");
+    expect(screen.getByTestId("posture-xray")).toHaveTextContent("BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International");
     expect(screen.getByTestId("posture-xray")).not.toHaveTextContent(/정상 범위|점수|체지방|cm/);
     await userEvent.click(none);
     expect(onSelect).toHaveBeenCalledWith("HIP_HEIGHT_OFFSET_RATIO");

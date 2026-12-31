@@ -3,7 +3,8 @@
 import { Rotate3d } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { metricRegion, measureLine } from "./metric-overlay";
-import { renderSkeleton } from "./skeleton-renderer";
+import { loadModel } from "./skeleton-model";
+import type { SkeletonScene } from "./skeleton-scene";
 
 const wrap = (deg: number) => ((deg % 360) + 360) % 360;
 const SPIN_MS = 5200;
@@ -17,6 +18,29 @@ export function SkeletonCanvas({ metric, value, startYaw, label }: { metric: str
   const [yaw, setYaw] = useState(startYaw);
   const [size, setSize] = useState({ width: 0, height: 0 });
   const [spinning, setSpinning] = useState(false);
+  const [scene, setScene] = useState<SkeletonScene | null>(null);
+  const [failed, setFailed] = useState(false);
+
+  // three.js와 모형 파일은 이 화면을 열 때만 내려받는다. WebGL이 없거나 실패해도 수치 카드는 그대로 쓸 수 있다
+  useEffect(() => {
+    const el = canvas.current;
+    let made: SkeletonScene | null = null;
+    let gone = false;
+    void Promise.all([import("./skeleton-scene"), loadModel()])
+      .then(([m, parts]) => {
+        if (gone || !el) return;
+        made = new m.SkeletonScene(el, parts);
+        setScene(made);
+      })
+      .catch(() => {
+        if (!gone) setFailed(true);
+      });
+    return () => {
+      gone = true;
+      made?.dispose();
+      setScene(null);
+    };
+  }, []);
 
   useEffect(() => {
     const el = box.current;
@@ -27,18 +51,10 @@ export function SkeletonCanvas({ metric, value, startYaw, label }: { metric: str
   }, []);
 
   useEffect(() => {
-    const el = canvas.current;
-    const ctx = el?.getContext("2d");
-    if (!el || !ctx || size.width === 0) return;
+    if (!scene || size.width === 0 || size.height === 0) return;
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    const w = Math.round(size.width * dpr);
-    const h = Math.round(size.height * dpr);
-    if (el.width !== w || el.height !== h) {
-      el.width = w;
-      el.height = h;
-    }
-    renderSkeleton(ctx, { ...size, dpr, yaw: (yaw * Math.PI) / 180, highlight: metric ? metricRegion(metric) : [], line: metric ? measureLine(metric, value) : null });
-  }, [yaw, size, metric, value]);
+    scene.render({ ...size, dpr, yaw: (yaw * Math.PI) / 180, highlight: metric ? metricRegion(metric) : [], line: metric ? measureLine(metric, value) : null });
+  }, [scene, yaw, size, metric, value]);
 
   const stop = useCallback(() => {
     cancelAnimationFrame(frame.current);
@@ -65,14 +81,15 @@ export function SkeletonCanvas({ metric, value, startYaw, label }: { metric: str
 
   return (
     <div className="flex flex-col items-center">
-      <div ref={box} className="relative h-[460px] w-full md:h-[600px]">
+      <div ref={box} className="relative h-[520px] w-full md:h-[680px]">
         <canvas
           ref={canvas}
           role="img"
           aria-label={label}
           data-testid="xray-canvas"
           data-yaw={Math.round(yaw)}
-          className="absolute inset-0 h-full w-full cursor-grab touch-pan-y active:cursor-grabbing"
+          data-ready={scene !== null}
+          className="absolute inset-0 h-full w-full drop-shadow-[0_0_7px_rgba(120,215,255,0.45)] cursor-grab touch-pan-y active:cursor-grabbing"
           onPointerDown={(e) => {
             stop();
             drag.current = { x: e.clientX, yaw };
@@ -84,6 +101,11 @@ export function SkeletonCanvas({ metric, value, startYaw, label }: { metric: str
           onPointerUp={() => (drag.current = null)}
           onPointerCancel={() => (drag.current = null)}
         />
+        {scene ? null : (
+          <p role="status" className="pointer-events-none absolute inset-0 grid place-items-center px-6 text-center text-[13.5px] leading-6 text-[#a9c9d8]">
+            {failed ? "이 기기에서는 3D 모형을 표시할 수 없습니다. 측정값은 그대로 확인할 수 있습니다." : "모형을 불러오는 중입니다."}
+          </p>
+        )}
       </div>
       <div className="flex w-full max-w-[320px] items-center gap-3">
         <button

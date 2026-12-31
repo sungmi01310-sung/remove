@@ -243,6 +243,8 @@ test.describe("STEP 08 실시간 Pose (실제 모델 · 가짜 카메라)", () =
     await expect(xray).toContainText("표준 골격 모형입니다");
     await expect(xray).not.toContainText(/체지방|점수|정상 범위/);
     await expect(tp.getByTestId("xray-canvas")).toHaveAttribute("data-yaw", "0");
+    await expect(tp.getByTestId("xray-canvas")).toHaveAttribute("data-ready", "true", { timeout: 30_000 });
+    await tp.setViewportSize({ width: 1280, height: 1200 }); // 고정 머리글이 모형을 가리지 않게
     await xray.screenshot({ path: shotPath("posture-xray-01-front") });
     await tp.getByLabel("모형 방향").fill("40");
     await tp.getByTestId("xray-card-HIP_LINE_TILT_DEG").click();
@@ -255,6 +257,7 @@ test.describe("STEP 08 실시간 Pose (실제 모델 · 가짜 카메라)", () =
     await tp.setViewportSize({ width: 390, height: 844 });
     await tp.getByLabel("모형 방향").fill("0");
     await expect.poll(() => tp.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
+    await tp.setViewportSize({ width: 390, height: 1600 });
     await xray.screenshot({ path: shotPath("posture-xray-03-mobile") });
     await tp.setViewportSize({ width: 1280, height: 900 });
     // 검토 → 공개
