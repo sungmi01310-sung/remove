@@ -242,7 +242,8 @@ export function createApiClient(config: ApiClientConfig) {
     get: <T>(path: string, options?: NoBody) => request<T>(path, { ...options, method: "GET" }),
     post: <T>(path: string, body?: unknown, options?: NoBody) => request<T>(path, { ...options, method: "POST", body: body ?? {} }),
     patch: <T>(path: string, body?: unknown, options?: NoBody) => request<T>(path, { ...options, method: "PATCH", body: body ?? {} }),
-    delete: <T>(path: string, options?: NoBody) => request<T>(path, { ...options, method: "DELETE" }),
+    put: <T>(path: string, body?: unknown, options?: NoBody) => request<T>(path, { ...options, method: "PUT", body }),
+    delete: <T>(path: string, options?: RequestOptions) => request<T>(path, { ...options, method: "DELETE" }),
   };
 }
 

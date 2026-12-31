@@ -1,25 +1,24 @@
 import { ModeSwitch } from "@/components/layout/shell-mode";
-import { PendingFeature } from "@/features/rehab/pending-feature";
 import type { Metadata } from "next";
 import { PageHeader } from "@/components/layout/page-header";
 import { Badge } from "@/components/ui/badge";
 import { DemoBadge } from "@/components/ui/demo-notice";
-import { PendingBadge } from "@/components/ui/integration-pending";
 import { Panel } from "@/components/ui/panel";
 import { KnowledgeAssistant } from "@/features/knowledge/knowledge-assistant";
+import { KnowledgeSearch } from "@/features/knowledge/knowledge-search";
 import { repositories } from "@/repositories";
 import { formatDate } from "@/utils/format";
 
-export const metadata: Metadata = { title: "지식 자료" };
+export const metadata: Metadata = { title: "AI 지식 검색" };
 const AUD = { THERAPIST: "치료사", PATIENT: "환자", ALL: "전체" } as const;
 
 async function DemoKnowledgePage() {
   const [threads, documents] = await Promise.all([repositories.knowledge.threads(), repositories.knowledge.documents()]);
   return (
     <>
-      <PageHeader title="지식 자료" description="승인된 재활 자료에서 근거를 찾아 답하는 검색 도구입니다. 진단·처방 질문은 제한됩니다." badges={<DemoBadge label="시연 응답" />} />
+      <PageHeader title="AI 지식 검색" description="승인된 재활 자료에서 근거를 찾아 답하는 검색 도구입니다. 진단·처방 질문은 제한됩니다." badges={<DemoBadge label="시연 응답" />} />
       <KnowledgeAssistant audience="THERAPIST" threads={threads} documents={documents} />
-      <Panel className="mt-6" title="자료 관리" description="문서 업로드·색인(KNOWLEDGE_INDEXING)은 STEP 16에서 연결됩니다." action={<PendingBadge step="STEP 16" />}>
+      <Panel className="mt-6" title="자료 관리" description="시연용 가상 문서입니다. 실제 문서 등록과 검색은 로그인 모드에서 할 수 있습니다.">
         <div className="overflow-x-auto" role="region" aria-label="지식 문서 표" tabIndex={0}>
           <table className="w-full min-w-[640px] text-left text-sm">
             <caption className="sr-only">지식 문서 목록</caption>
@@ -42,7 +41,17 @@ async function DemoKnowledgePage() {
   );
 }
 
-/** 시연 모드: STEP 04 가상 화면 · 실제 인증 모드: 개발 예정 안내(가상 결과 미표시) */
+/** 시연 모드: STEP 04 가상 화면 · 실제 인증 모드: 등록 문서 검색과 근거 기반 답변(실제 API) */
 export default function KnowledgePage() {
-  return <ModeSwitch demo={<DemoKnowledgePage />} auth={<><PageHeader title="지식 자료(RAG)" /><PendingFeature title="지식 자료(RAG)" step="STEP 16" description="지식 문서 업로드·색인·검색은 아직 연결되지 않았습니다." /></>} />;
+  return (
+    <ModeSwitch
+      demo={<DemoKnowledgePage />}
+      auth={
+        <>
+          <PageHeader title="AI 지식 검색" description="공개된 문서에서 내용을 찾고, 원문 근거가 확인된 답변만 보여 줍니다." />
+          <KnowledgeSearch />
+        </>
+      }
+    />
+  );
 }

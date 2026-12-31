@@ -20,5 +20,5 @@ async function DemoAssistantPage() {
 
 /** 시연 모드: STEP 04 가상 화면 · 실제 인증 모드: 개발 예정 안내(가상 결과 미표시) */
 export default function AssistantPage() {
-  return <ModeSwitch demo={<DemoAssistantPage />} auth={<><PageHeader title="AI 재활 정보 검색" /><PendingFeature title="AI 재활 정보 검색" step="STEP 16" description="RAG 기반 정보 검색은 아직 연결되지 않았습니다." /></>} />;
+  return <ModeSwitch demo={<DemoAssistantPage />} auth={<><PageHeader title="AI 재활 정보 검색" /><PendingFeature title="AI 재활 정보 검색" step="미정" description="지식 검색은 지금 치료사에게만 제공합니다. 환자용 검색은 아직 연결되지 않았습니다." /></>} />;
 }

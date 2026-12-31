@@ -256,7 +256,7 @@ test.describe("STEP 06 환자 관리 · 재활 (실제 DB)", () => {
     await expect(p.page.getByText(/기록 완료/).first()).toBeVisible(); // Seed 실제 세션
     await p.ctx.close();
     const t = await asUser(browser, "therapist.demo@example.test");
-    for (const path of ["/therapist/notes", "/therapist/consultations", "/therapist/knowledge"]) {
+    for (const path of ["/therapist/notes", "/therapist/consultations"]) {
       await t.page.goto(path);
       await expect(t.page.getByText(/실제 연동 미완료/)).toBeVisible();
     }

@@ -46,7 +46,7 @@ export const technologies: TechnologyItem[] = [
     id: "knowledge-intelligence", no: "05", en: "Knowledge Intelligence", title: "근거 기반 재활 정보 검색",
     summary: "치료사가 승인한 자료 안에서만 답하고, 답변마다 문서 제목·버전·페이지를 함께 보여 줍니다.",
     details: ["승인 문서 기반 검색(RAG)", "근거가 없으면 답하지 않음", "진단·처방 요청 제한"],
-    asset: "therapistWork", href: "/technology#knowledge-intelligence", status: "DEMO_READY", plannedStep: "STEP 16~17", stack: "임베딩 · Qdrant · LangGraph",
+    asset: "therapistWork", href: "/technology#knowledge-intelligence", status: "DEMO_READY", plannedStep: "STEP 16", stack: "E5 임베딩 · pgvector · 로컬 LLM",
   },
 ];
 
