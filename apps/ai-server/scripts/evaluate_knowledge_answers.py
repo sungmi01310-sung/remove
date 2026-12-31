@@ -18,8 +18,8 @@ from pathlib import Path
 
 from app.core.config import Settings
 from app.engines.therapy_note import build_provider
-from app.llm.model_registry import resolve_model
-from app.llm.providers import GenerationConfig
+from app.llm.model_registry import load_manifest, resolve_model
+from app.llm.providers import GenerationConfig, MockProvider
 from app.rag.evaluation.metrics import Span, coverage, grade, percentile
 from app.rag.generation.pipeline import AbstentionThresholds, AnswerConfig, AnswerState, answer_question
 from app.rag.generation.prompts import DEFAULT_RAG_PROMPT, RAG_PROMPTS
@@ -123,10 +123,24 @@ def dump_state(s: AnswerState) -> dict:
     }
 
 
+def raw_output(row: dict) -> str:
+    cl = [
+        {"text": c["text"], "citations": [{"sourceId": k["sourceId"], "quote": k["quote"]} for k in c["citations"]]}
+        for c in row["claims"]
+    ]
+    return json.dumps({"status": row["rawStatus"], "claims": cl, "limitations": row["limitations"]}, ensure_ascii=False)
+
+
 def cmd_run(a: argparse.Namespace) -> None:
-    st = Settings()
-    spec = resolve_model(a.model, "development", "ollama")
-    provider = build_provider(st.model_copy(update={"llm_base_url": a.base_url}), spec)
+    replay = {}
+    if a.replay:  # 저장한 LLM 출력을 다시 검증한다(LLM 재실행 없음 — 검증 규칙을 바꿨을 때 dev에서 확인)
+        replay = {
+            (r["condition"], r["questionId"]): r for r in map(json.loads, a.replay.read_text("utf-8").splitlines())
+        }
+        mock_spec = next(s for s in load_manifest().values() if s.is_mock)
+    else:
+        spec = resolve_model(a.model, "development", "ollama")
+        provider = build_provider(Settings().model_copy(update={"llm_base_url": a.base_url}), spec)
     gen = GenerationConfig(temperature=0.0, seed=42, top_p=1.0, num_ctx=a.num_ctx, max_output_tokens=a.max_output)
     prompt = RAG_PROMPTS[a.prompt]
     rs = load_retrieval_settings()
@@ -175,6 +189,9 @@ def cmd_run(a: argparse.Namespace) -> None:
                 elif cond == "RERANK":
                     thresholds = AbstentionThresholds(min_rerank=rs.min_rerank.get(reranker.spec.model_key))
                 cfg = RankingConfig(strategy, rs.rrf_k, rs.fused_top, rs.rerank_top, rs.final_top)  # type: ignore[arg-type]
+                old = replay.get((cond, qid))
+                if a.replay:
+                    provider = MockProvider(mock_spec, [raw_output(old)] if old and old["llmCalled"] else [])
                 s = answer_question(
                     q["question"],
                     cs,
@@ -185,6 +202,10 @@ def cmd_run(a: argparse.Namespace) -> None:
                     AnswerConfig(gen, 5, 1, thresholds),
                 )
                 row |= dump_state(s)
+                if old:
+                    row |= {
+                        k: old[k] for k in ("promptTokens", "completionTokens", "llmMs", "totalMs", "schemaRetries")
+                    }
             with a.out.open("a", encoding="utf-8", newline="\n") as f:
                 f.write(json.dumps(row, ensure_ascii=False) + "\n")
             print(cond, qid, row["status"], f"{row['llmMs'] / 1000:.1f}s", flush=True)
@@ -338,6 +359,7 @@ def main() -> None:
     r.add_argument("--num-ctx", type=int, default=4096)
     r.add_argument("--max-output", type=int, default=768)
     r.add_argument("--subset", action="store_true")
+    r.add_argument("--replay", type=Path)
     r.add_argument("--out", type=Path, required=True)
     r.set_defaults(fn=cmd_run)
     s = sub.add_parser("summarize")

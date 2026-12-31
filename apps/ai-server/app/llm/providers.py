@@ -229,6 +229,10 @@ class MockProvider(LlmProvider):
         self.calls.append(messages)
         if self._scripted is not None:
             text = self._scripted.pop(0) if self._scripted else '{"facts": []}'
+        elif "claims" in schema.get("properties", {}):
+            from app.rag.generation.mock_answer import answer_from_rendered
+
+            text = json.dumps(answer_from_rendered(messages[-1]["content"]), ensure_ascii=False)
         else:
             from app.llm.rule_baseline import extract_from_rendered
 

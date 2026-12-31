@@ -81,6 +81,10 @@ _KO_COUNT = re.compile(
 _NEG = re.compile(
     r"않|아니|아닌|아닙|못하|못한|못합|없|금지|불가|불필요|제외|말아|마십시오|마세요|삼가|안\s(?:된|되|됩|한|하|합)|비활성|거부|미지원"
 )
+# 부정이 아닌 '없이' 표현
+_NOT_NEG = re.compile(r"(?:빠짐|틀림|어김|끊임|관계|상관)\s?없이")
+# 문장 끝, 빈 줄, 목록 항목에서 나눈다. PDF 줄바꿈 하나는 문장 중간일 수 있어 나누지 않는다
+_SENTENCE_END = re.compile(r"(?<=[.!?])\s+|\n\s*\n|\n(?=\s*(?:[-*•]|\d+[.)]))")
 _LEFT = re.compile(r"왼|좌측|좌우|좌\b|\bL\b")
 _RIGHT = re.compile(r"오른|우측|좌우|우\b|\bR\b")
 _MARKUP = re.compile(r"<\s*/?\s*[a-zA-Z][^>]*>|javascript:|https?://|on\w+\s*=", re.IGNORECASE)
@@ -128,6 +132,22 @@ def overlap_ratio(claim: str, evidence: str) -> float:
     return round(len(a & _bigrams(evidence)) / len(a), 3) if a else 0.0
 
 
+def _negated(text: str) -> bool:
+    return bool(_NEG.search(_NOT_NEG.sub("", text)))
+
+
+def negation_mismatch(claim: str, evidence: str) -> bool:
+    """주장과 가장 비슷한 근거 문장의 부정 여부를 비교한다.
+
+    인용문에 다른 문장이 함께 들어 있어도 그 문장의 부정 표현 때문에 맞는 주장을 버리지 않는다.
+    비슷한 정도가 거의 같은 문장끼리 부정 여부가 갈리면 확인할 수 없으므로 불일치로 본다.
+    """
+    sentences = [s for s in _SENTENCE_END.split(evidence) if s.strip()] or [evidence]
+    scored = [(overlap_ratio(claim, s), s) for s in sentences]
+    best = max(score for score, _ in scored)
+    return any(_negated(s) != _negated(claim) for score, s in scored if score >= best - 0.1)
+
+
 def validate_claim(text: str, checks: list[CitationCheck], source_headers: str = "") -> ClaimVerdict:
     v = ClaimVerdict(text, checks)
     if _MARKUP.search(text):
@@ -140,7 +160,7 @@ def validate_claim(text: str, checks: list[CitationCheck], source_headers: str =
         first = next((c for c in checks if c.status == "AMBIGUOUS"), checks[0])
         v.reject_reasons.append(first.reason or "NO_VERIFIED_CITATION")
         return v
-    evidence = " ".join(c.quote for c in good)
+    evidence = "\n\n".join(c.quote for c in good)
     ev_nums = numbers_with_units(evidence)
     head_nums = {n for n, _ in numbers_with_units(source_headers)}
     ev_values = {n for n, _ in ev_nums}
@@ -152,7 +172,7 @@ def validate_claim(text: str, checks: list[CitationCheck], source_headers: str =
                 v.reject_reasons.append("NUMBER_NOT_IN_EVIDENCE")
         elif unit and any(n == num and u and u != unit for n, u in ev_nums):
             v.reject_reasons.append("UNIT_CHANGED")
-    if bool(_NEG.search(text)) != bool(_NEG.search(evidence)):
+    if negation_mismatch(text, evidence):
         v.reject_reasons.append("NEGATION_MISMATCH")
     for pat in (_LEFT, _RIGHT):
         if pat.search(text) and not pat.search(evidence):

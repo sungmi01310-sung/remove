@@ -18,7 +18,7 @@ from app.rag.generation.schema import LlmRagAnswer
 from app.rag.model_registry import RagModelSpec, resolve, verify_files
 from app.rag.retrieval.fusion import reciprocal_rank_fusion as rrf
 from app.rag.retrieval.ranking import Candidate, RankingConfig, rank_candidates
-from app.rag.validation.grounding import numbers_with_units, validate_claim
+from app.rag.validation.grounding import negation_mismatch, numbers_with_units, validate_claim
 from app.rag.validation.question import unsupported_reason
 
 PROMPT = RAG_PROMPTS["rag-answer-v1"]
@@ -242,6 +242,32 @@ def test_pipeline_answered_and_partial() -> None:
     assert s.status == "PARTIAL_ANSWER"
     s = run(mock(out("ANSWERED", ("음성은 5년 보관한다.", "S1", A))), [cand(1, A)])
     assert s.status == "INSUFFICIENT_EVIDENCE" and s.reason == "NO_VERIFIED_CLAIM"
+
+
+@pytest.mark.parametrize(
+    ("claim", "evidence", "mismatch"),
+    [
+        (
+            "장비에 표시를 붙이고 담당자에게 알린다.",
+            "장비에 표시를 붙이고 담당자에게 알린다. 직접 분해하지 않는다.",
+            False,
+        ),
+        ("장비를 직접 분해한다.", "장비에 표시를 붙이고 담당자에게 알린다. 직접 분해하지 않는다.", True),
+        ("이름을 적는다.", "다음을 빠짐없이 적는다. 이름을 적는다.", False),
+        ("오른쪽은 기록한다.", "왼쪽은 기록한다. 오른쪽은 기록하지 않는다.", True),
+        ("각도 기록", "각도를 기록한다. 각도를 기록하지 않는다.", True),
+        ("느린 속도는 사용하지 않는다.", "느린 영상은 보행 분석에\n사용하지 않는다.", False),
+    ],
+)
+def test_negation_is_compared_with_the_matching_sentence(claim: str, evidence: str, mismatch: bool) -> None:
+    assert negation_mismatch(claim, evidence) is mismatch
+
+
+def test_mock_provider_answers_only_from_context() -> None:
+    """CI 화면 검증용 Mock. 문서 첫 문장을 그대로 옮기므로 같은 서버 검증을 통과해야 한다."""
+    spec = next(s for s in load_manifest().values() if s.is_mock)
+    s = run(MockProvider(spec), [cand(1, A)])
+    assert s.status == "ANSWERED" and [v.text for v in s.verdicts if v.accepted] == [A]
 
 
 def test_pipeline_detects_conflict_without_choosing() -> None:
