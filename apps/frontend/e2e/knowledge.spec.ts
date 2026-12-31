@@ -82,10 +82,10 @@ test("16a 관리자가 권한 부여 → 문서 등록 → 업로드 → 처리 
   const admin = await login(browser, "admin.demo@example.test");
   await admin.goto("/admin/knowledge");
   const row = admin.getByRole("region", { name: "치료사별 문서 권한" }).getByRole("row").filter({ hasText: "A1" });
-  await row.getByRole("checkbox").nth(0).check();
+  await row.getByRole("checkbox").nth(0).click();
   await expect(row.getByRole("checkbox").nth(0)).toBeChecked({ timeout: 10_000 });
   await expect(row.getByRole("checkbox").nth(1)).toBeEnabled({ timeout: 10_000 });
-  await row.getByRole("checkbox").nth(1).check();
+  await row.getByRole("checkbox").nth(1).click();
   await expect(row.getByRole("checkbox").nth(1)).toBeChecked({ timeout: 10_000 });
 
   documentId = await register(staff, TITLE, path.join(CORPUS, "camera-setup-2.0.pdf"));

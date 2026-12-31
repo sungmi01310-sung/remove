@@ -42,6 +42,14 @@ export function Dialog({ open, onClose, title, description, children, footer, si
     }
   }, [open]);
 
+  // 열린 채로 화면이 바뀌면 이전 화면이 숨겨진 상태로 남아 새 화면의 입력을 막는다. 숨겨지거나 사라질 때 닫는다
+  useEffect(() => {
+    const el = ref.current;
+    return () => {
+      if (el?.open && typeof el.close === "function") el.close();
+    };
+  }, []);
+
   const width = { sm: "max-w-md", md: "max-w-lg", lg: "max-w-3xl" }[size];
 
   return (

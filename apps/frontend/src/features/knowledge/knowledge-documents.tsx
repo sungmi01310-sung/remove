@@ -98,6 +98,7 @@ function CreateDocumentDialog({ open, onClose, canPublishGlobal }: { open: boole
         id = d.id;
         return d.versions[0]!.id;
       });
+      onClose();
       router.push(`/therapist/knowledge/documents/${id}`);
     } catch {
       /* 오류는 파일 입력란에 표시한다 */
