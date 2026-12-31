@@ -59,14 +59,16 @@ def parse_in_subprocess(
     def watch() -> None:
         deadline = time.monotonic() + timeout_s
         ps = psutil.Process(proc.pid)
-        while not done.wait(0.05):
+        while True:  # 기다리기 전에 먼저 확인한다. 간격이 길면 빨리 끝나는 처리가 제한을 피한다
             try:
                 over = ps.memory_info().rss > max_rss_bytes
             except psutil.Error:
                 return
-            if over or time.monotonic() > deadline:
+            if over or time.monotonic() >= deadline:
                 killed.append("PARSER_MEMORY_LIMIT" if over else "PARSER_TIMEOUT")
                 proc.kill()
+                return
+            if done.wait(0.01):
                 return
 
     t = threading.Thread(target=watch, daemon=True)
