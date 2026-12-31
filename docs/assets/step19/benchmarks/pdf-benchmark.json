@@ -1,0 +1,273 @@
+{
+  "at": "2026-12-31T19:59:02.243Z",
+  "samplesPerCase": 10,
+  "platform": "win32",
+  "byDocument": [
+    {
+      "name": "짧은 문서(측정 3회)",
+      "pages": 2,
+      "bytes": 91230,
+      "renderMs": {
+        "n": 10,
+        "p50": 444.8,
+        "p95": 551.8,
+        "min": 427.4,
+        "max": 551.8
+      },
+      "validateMs": {
+        "n": 10,
+        "p50": 23,
+        "p95": 408.5,
+        "min": 17.7,
+        "max": 408.5
+      }
+    },
+    {
+      "name": "보통(측정 30회·5항목)",
+      "pages": 5,
+      "bytes": 235916,
+      "renderMs": {
+        "n": 10,
+        "p50": 513.9,
+        "p95": 566.5,
+        "min": 483.1,
+        "max": 566.5
+      },
+      "validateMs": {
+        "n": 10,
+        "p50": 33.9,
+        "p95": 47,
+        "min": 24.7,
+        "max": 47
+      }
+    },
+    {
+      "name": "긴 문서(측정 200회·5항목)",
+      "pages": 13,
+      "bytes": 1028563,
+      "renderMs": {
+        "n": 10,
+        "p50": 717.2,
+        "p95": 766,
+        "min": 694.5,
+        "max": 766
+      },
+      "validateMs": {
+        "n": 10,
+        "p50": 93.3,
+        "p95": 141.8,
+        "min": 78.3,
+        "max": 141.8
+      }
+    },
+    {
+      "name": "긴 치료 일지 30건",
+      "pages": 7,
+      "bytes": 208347,
+      "renderMs": {
+        "n": 10,
+        "p50": 507.1,
+        "p95": 547.9,
+        "min": 484,
+        "max": 547.9
+      },
+      "validateMs": {
+        "n": 10,
+        "p50": 37.9,
+        "p95": 57.3,
+        "min": 27.8,
+        "max": 57.3
+      }
+    }
+  ],
+  "browser": {
+    "freshMs": {
+      "n": 10,
+      "p50": 1366,
+      "p95": 1448.2,
+      "min": 1306.6,
+      "max": 1448.2
+    },
+    "reuseMs": {
+      "n": 10,
+      "p50": 469.8,
+      "p95": 501.3,
+      "min": 449.5,
+      "max": 501.3
+    }
+  },
+  "concurrency": [
+    {
+      "concurrency": 1,
+      "documents": 24,
+      "totalMs": 13430,
+      "perMinute": 107,
+      "renderMs": {
+        "n": 24,
+        "p50": 516.3,
+        "p95": 559.2,
+        "min": null,
+        "max": 565.6
+      },
+      "nodeRssMb": 376,
+      "nodeCpuMs": 3407,
+      "browser": {
+        "peakMb": 509,
+        "samples": 35
+      }
+    },
+    {
+      "concurrency": 2,
+      "documents": 24,
+      "totalMs": 8581,
+      "perMinute": 168,
+      "renderMs": {
+        "n": 24,
+        "p50": 651.2,
+        "p95": 783.7,
+        "min": null,
+        "max": 799.2
+      },
+      "nodeRssMb": 390,
+      "nodeCpuMs": 2546,
+      "browser": {
+        "peakMb": 598,
+        "samples": 23
+      }
+    },
+    {
+      "concurrency": 1,
+      "documents": 24,
+      "totalMs": 13280,
+      "perMinute": 108,
+      "renderMs": {
+        "n": 24,
+        "p50": 521.9,
+        "p95": 550.1,
+        "min": null,
+        "max": 559.4
+      },
+      "nodeRssMb": 404,
+      "nodeCpuMs": 2375,
+      "browser": {
+        "peakMb": 494,
+        "samples": 35
+      }
+    },
+    {
+      "concurrency": 2,
+      "documents": 24,
+      "totalMs": 8534,
+      "perMinute": 169,
+      "renderMs": {
+        "n": 24,
+        "p50": 650.3,
+        "p95": 740.1,
+        "min": null,
+        "max": 740.8
+      },
+      "nodeRssMb": 362,
+      "nodeCpuMs": 2548,
+      "browser": {
+        "peakMb": 598,
+        "samples": 23
+      }
+    }
+  ],
+  "createMs": {
+    "n": 10,
+    "p50": 136.4,
+    "p95": 263.5,
+    "min": 103,
+    "max": 263.5
+  },
+  "upload220KbMs": {
+    "n": 10,
+    "p50": 21.5,
+    "p95": 39,
+    "min": 19.8,
+    "max": 39
+  },
+  "endToEnd": {
+    "outboxPollMs": 1000,
+    "oneByOne": {
+      "waitMs": {
+        "n": 10,
+        "p50": 951,
+        "p95": 1081,
+        "min": 633,
+        "max": 1081
+      },
+      "workMs": {
+        "n": 10,
+        "p50": 675,
+        "p95": 845,
+        "min": 635,
+        "max": 845
+      },
+      "totalMs": {
+        "n": 10,
+        "p50": 1604,
+        "p95": 1751,
+        "min": 1448,
+        "max": 1751
+      },
+      "renderMs": {
+        "n": 10,
+        "p50": 522,
+        "p95": 650,
+        "min": 505,
+        "max": 650
+      },
+      "uploadMs": {
+        "n": 10,
+        "p50": 30,
+        "p95": 36,
+        "min": 28,
+        "max": 36
+      },
+      "pages": 6,
+      "bytes": 208320
+    },
+    "burst": {
+      "requests": 10,
+      "waitMs": {
+        "n": 10,
+        "p50": 2882,
+        "p95": 6394,
+        "min": 212,
+        "max": 6394
+      },
+      "workMs": {
+        "n": 10,
+        "p50": 662,
+        "p95": 732,
+        "min": 615,
+        "max": 732
+      },
+      "totalMs": {
+        "n": 10,
+        "p50": 3528,
+        "p95": 7077,
+        "min": 827,
+        "max": 7077
+      },
+      "renderMs": {
+        "n": 10,
+        "p50": 544,
+        "p95": 602,
+        "min": 502,
+        "max": 602
+      },
+      "uploadMs": {
+        "n": 10,
+        "p50": 29,
+        "p95": 34,
+        "min": 26,
+        "max": 34
+      },
+      "pages": 6,
+      "bytes": 208237
+    }
+  }
+}

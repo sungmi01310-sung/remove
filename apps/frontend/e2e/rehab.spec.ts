@@ -246,7 +246,7 @@ test.describe("STEP 06 환자 관리 · 재활 (실제 DB)", () => {
 
   test("07 실제 모드: 미구현 AI 화면은 개발 예정 안내만, 시연 데이터·가짜 분석 결과 미표시 / 구현된 기록 화면은 실제 데이터", async ({ browser }) => {
     const p = await asUser(browser, "patient01.demo@example.test");
-    for (const path of ["/patient/assessments/new", "/patient/reports", "/patient/assistant"]) {
+    for (const path of ["/patient/assessments/new", "/patient/assistant"]) {
       await p.page.goto(path);
       await expect(p.page.getByText(/실제 연동 미완료/)).toBeVisible();
       await expect(p.page.locator("main").getByText(/시연용|가상 데이터|시연 기준일/).filter({ visible: true })).toHaveCount(0);
@@ -254,6 +254,11 @@ test.describe("STEP 06 환자 관리 · 재활 (실제 DB)", () => {
     // STEP 12에서 구현된 화면: 개발 예정 안내도 시연 데이터도 없어야 한다
     await p.page.goto("/patient/gait");
     await expect(p.page.getByRole("heading", { name: "AI 보행 분석" })).toBeVisible();
+    await expect(p.page.getByText(/실제 연동 미완료/)).toHaveCount(0);
+    await expect(p.page.locator("main").getByText(/시연용|가상 데이터|시연 기준일/).filter({ visible: true })).toHaveCount(0);
+    // STEP 19에서 구현된 화면: 공개된 리포트만 보인다
+    await p.page.goto("/patient/reports");
+    await expect(p.page.locator("main").getByRole("heading", { level: 1 })).toBeVisible();
     await expect(p.page.getByText(/실제 연동 미완료/)).toHaveCount(0);
     await expect(p.page.locator("main").getByText(/시연용|가상 데이터|시연 기준일/).filter({ visible: true })).toHaveCount(0);
     await p.page.goto("/patient/history");
