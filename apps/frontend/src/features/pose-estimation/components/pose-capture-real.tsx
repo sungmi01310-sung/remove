@@ -211,7 +211,7 @@ function PoseCaptureInner({ patientId, mode }: { patientId?: string; mode: PoseC
           </div>
         )}
       </Panel>
-      {classifyMode && modelBlocked && models.data ? <Alert tone="warning" title="AI 운동 인식 모델을 사용할 수 없습니다.">{modelBlocked}. 기존 운동 동작 분석(운동 직접 선택)은 그대로 사용할 수 있습니다.</Alert> : null}
+      {classifyMode && modelBlocked ? <Alert tone="warning" title="AI 운동 인식 모델을 사용할 수 없습니다.">{modelBlocked}. 기존 운동 동작 분석(운동 직접 선택)은 그대로 사용할 수 있습니다.</Alert> : null}
       {exerciseMode ? <ExerciseResultsPanel patientId={patientId} isTherapist={isTherapist} /> : classifyMode ? <ClassificationResultsPanel patientId={patientId} isTherapist={isTherapist} /> : gaitMode ? <GaitResultsPanel patientId={patientId} isTherapist={isTherapist} /> : <PostureResultsPanel patientId={patientId} isTherapist={isTherapist} />}
     </div>
   );

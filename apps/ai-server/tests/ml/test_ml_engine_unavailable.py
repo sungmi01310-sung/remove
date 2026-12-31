@@ -7,10 +7,12 @@ import sys
 from pathlib import Path
 
 import pytest
+from fastapi.testclient import TestClient
 
 from app.core.config import Settings
 from app.engines.exercise_classification import ExerciseClassificationEngine
 from app.engines.registry import build_registry
+from app.main import create_app
 from tests.ml.test_ml_registry import make_package
 
 
@@ -66,3 +68,13 @@ def test_models_endpoint_lists_registry_without_weights(tmp_path: Path, monkeypa
     assert "weights" not in str(m).lower() or "weightsChecksum" in str(m)  # 가중치 파일 자체·경로는 없음
     assert "path" not in m
     assert c.get("/internal/v1/models/exercise-classification", headers={"Authorization": ""}).status_code == 401
+
+
+def test_configured_model_is_checked_at_startup(monkeypatch: pytest.MonkeyPatch) -> None:
+    """PyTorch 적재(수 초)를 첫 요청이 아니라 서버 시작 때 끝낸다. 모델을 켜지 않은 서버는 건드리지 않는다."""
+    calls: list[str] = []
+    monkeypatch.setattr(ExerciseClassificationEngine, "health_check", lambda self: (calls.append("x"), (True, None))[1])
+    with TestClient(create_app(Settings(AI_EXERCISE_CLASSIFICATION_MODEL_ID="m-test-1"))):
+        assert calls == ["x"]
+    with TestClient(create_app(Settings())):
+        assert calls == ["x"]

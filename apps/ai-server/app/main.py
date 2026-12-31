@@ -9,6 +9,7 @@ AI 모델(MediaPipe, PyTorch, Whisper 등)은 로드하지 않으며 대용량 �
 
 from __future__ import annotations
 
+import asyncio
 import logging
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
@@ -42,6 +43,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         # 향후 모델 로딩은 여기서 수행하고 models_initialized를 실제 결과로 갱신한다.
         # 학습 모델은 아직 로드하지 않는다(models_initialized=False 유지). PIPELINE_CHECK는 모델과 무관하다.
         app.state.models_initialized = False
+        # 분류 모델을 켠 서버는 상태 확인에서 PyTorch를 불러온다(수 초). 첫 요청이 시간 초과되지 않게 미리 끝낸다
+        if settings.exercise_classification_enabled and settings.exercise_classification_model_id:
+            await asyncio.to_thread(app.state.engine_registry.status, "EXERCISE_CLASSIFICATION")
         app.state.initialized = True
         logger.info(
             "ai_server_started",
