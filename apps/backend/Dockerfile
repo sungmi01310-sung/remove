@@ -48,3 +48,16 @@ EXPOSE 4000
 HEALTHCHECK --interval=15s --timeout=3s --start-period=20s --retries=3 \
   CMD node -e "fetch('http://127.0.0.1:'+(process.env.PORT||4000)+'/api/v1/health/live').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
 CMD ["node", "dist/main.js"]
+
+# ── Worker: PDF를 만드는 브라우저를 더한다 (STEP 19) ──
+# 다른 프로세스에는 브라우저가 필요 없으므로 API 이미지에는 넣지 않는다.
+# 글꼴은 HTML에 포함하므로 시스템 한글 글꼴을 설치하지 않는다. 샌드박스 조건은 infrastructure/worker/README.md
+FROM runner AS worker
+USER root
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends chromium \
+ && rm -rf /var/lib/apt/lists/*
+ENV REPORT_BROWSER=/usr/bin/chromium
+USER node
+HEALTHCHECK NONE
+CMD ["node", "dist/worker.main.js"]

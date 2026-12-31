@@ -128,6 +128,8 @@ jobs:
         run: yarn workspace @remove/backend test:analytics
       - name: Copilot Tool Gateway·실행 수명·보안·경쟁 조건 테스트 (STEP 17, 실제 PostgreSQL + pgvector · AI 서버는 테스트 더블)
         run: yarn workspace @remove/backend test:agent
+      - name: 리포트 PDF 수명·보안·복구·쪽 배치 테스트 (STEP 19, 실제 PostgreSQL + 실제 Chrome으로 PDF 생성 · 저장소는 테스트 더블)
+        run: yarn workspace @remove/backend test:reports
       - run: yarn workspace @remove/backend build
 
   # STEP 07: 실제 PostgreSQL + Redis(BullMQ) + FastAPI(uvicorn) + S3 호환 저장소(RustFS) 전 구간 E2E
@@ -495,7 +497,7 @@ jobs:
           nohup node apps/backend/dist/worker.main.js > "$RUNNER_TEMP/worker.log" 2>&1 &
           sleep 3
       - run: yarn workspace @remove/frontend exec playwright install --with-deps chromium
-      - name: Pose E2E (시나리오 01~07 + 미검출) + STEP 13 실시간 분석(live) + STEP 14 상담 녹음·전사(consultation) + STEP 16 지식 검색(knowledge) + STEP 17 Copilot(copilot) + STEP 18 기록 통계(analytics)
+      - name: Pose E2E (시나리오 01~07 + 미검출) + STEP 13 실시간 분석(live) + STEP 14 상담 녹음·전사(consultation) + STEP 16 지식 검색(knowledge) + STEP 17 Copilot(copilot) + STEP 18 기록 통계(analytics) + STEP 19 리포트 PDF(reports)
         env:
           E2E_STORAGE_ENDPOINT: http://127.0.0.1:9000
           E2E_STORAGE_ACCESS_KEY: ${{ env.CI_STORAGE_USER }}
@@ -513,7 +515,7 @@ jobs:
           E2E_AGENT_GATEWAY_TOKEN: ${{ env.CI_AGENT_TOKEN }}
         run: |
           mkdir -p "$RUNNER_TEMP/step-shots"
-          E2E_SCREENSHOT_DIR="$RUNNER_TEMP/step-shots" yarn workspace @remove/frontend exec playwright test --project=pose --project=pose-nopose --project=live --project=consultation --project=knowledge --project=copilot --project=analytics
+          E2E_SCREENSHOT_DIR="$RUNNER_TEMP/step-shots" yarn workspace @remove/frontend exec playwright test --project=pose --project=pose-nopose --project=live --project=consultation --project=knowledge --project=copilot --project=analytics --project=reports
       - uses: actions/upload-artifact@v7
         if: always()
         with:
@@ -601,8 +603,12 @@ jobs:
         env:
           # STEP 17: LangGraph를 넣은 이미지까지 빌드해 본다(기본 이미지는 넣지 않는다)
           AI_AGENT_ENABLED: "true"
-        run: docker compose build frontend backend ai-server
+        run: docker compose build frontend backend worker ai-server
       - name: LangGraph 그래프가 ai-server 이미지에서 만들어지는지 확인
         run: docker run --rm --entrypoint python remove/ai-server:dev -c "from app.agents.graph import build_graph; print(len(build_graph(None).get_graph().nodes))"
-      - name: Worker 진입점이 backend 이미지에 포함되었는지 확인
-        run: docker run --rm --entrypoint node remove/backend:dev -e "require('node:fs').accessSync('dist/worker.main.js')"
+      - name: Worker 진입점이 이미지에 포함되었는지 확인
+        run: docker run --rm --entrypoint node remove/worker:dev -e "require('node:fs').accessSync('dist/worker.main.js')"
+      - name: Worker 이미지에서 Chromium 샌드박스를 켠 채 PDF가 만들어지는지 확인 (STEP 19)
+        run: >-
+          docker run --rm --init --security-opt seccomp=infrastructure/worker/chromium-seccomp.json
+          -v "$PWD/infrastructure/worker/pdf-check.mjs:/repo/apps/backend/pdf-check.mjs:ro" remove/worker:dev node pdf-check.mjs

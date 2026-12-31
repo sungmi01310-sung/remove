@@ -49,7 +49,12 @@ export async function reportWorld() {
   const publishOutbox = async () => {
     const q = { main: recordingQueue(), report: recordingQueue() };
     const other = recordingQueue().queue;
-    await publisherWith(t.prisma).publishBatch(q.main.queue, other, other, other, other, q.report.queue);
+    // 실제 Worker처럼 되풀이해 확인한다. DB 시계가 이 PC보다 조금 늦으면 방금 만든 이벤트는 다음 차례에 나간다
+    for (let i = 0; i < 25; i += 1) {
+      await publisherWith(t.prisma).publishBatch(q.main.queue, other, other, other, other, q.report.queue);
+      if ((await t.prisma.outboxEvent.count({ where: { status: 'PENDING', attempts: 0 } })) === 0) break;
+      await new Promise((r) => setTimeout(r, 200));
+    }
     return q;
   };
   const run = async (id: string, v = 1, p = processor) => {

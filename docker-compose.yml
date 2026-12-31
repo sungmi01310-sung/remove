@@ -134,6 +134,7 @@ services:
     build:
       context: .
       dockerfile: apps/backend/Dockerfile
+      target: runner
     image: remove/backend:dev
     <<: *restart
     environment:
@@ -171,10 +172,23 @@ services:
   # STEP 07: AI Worker — Outbox 발행, BullMQ 소비, FastAPI 호출, 결과 저장. 공개 포트 없음.
   worker:
     container_name: remove-worker
-    image: remove/backend:dev
+    build:
+      context: .
+      dockerfile: apps/backend/Dockerfile
+      # STEP 19: backend 이미지에 PDF용 Chromium을 더한 단계
+      target: worker
+    image: remove/worker:dev
     <<: *restart
-    command: ["node", "dist/worker.main.js"]
+    init: true
+    shm_size: 256mb
+    # Chromium 샌드박스를 끄지 않고 쓰기 위한 설정(infrastructure/worker/README.md)
+    security_opt:
+      - seccomp:./infrastructure/worker/chromium-seccomp.json
     environment:
+      REPORT_MAX_CONCURRENCY: ${REPORT_MAX_CONCURRENCY:-1}
+      REPORT_RENDER_TIMEOUT_SECONDS: ${REPORT_RENDER_TIMEOUT_SECONDS:-60}
+      REPORT_MAX_PAGES: ${REPORT_MAX_PAGES:-80}
+      REPORT_MAX_FILE_BYTES: ${REPORT_MAX_FILE_BYTES:-20971520}
       NODE_ENV: ${NODE_ENV:-development}
       APP_VERSION: ${APP_VERSION:-0.1.0}
       LOG_LEVEL: ${LOG_LEVEL:-info}

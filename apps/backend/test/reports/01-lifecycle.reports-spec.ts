@@ -66,7 +66,7 @@ describe('초안 → 검토 → 실제 PDF → 공개', () => {
     const body = { decision: 'APPROVE', contentHash: v.contentHash, snapshotHash: v.snapshotHash };
     expect((await x.w.c.lead.post(`/reports/${id}/versions/1/review`, { ...body, contentHash: '0'.repeat(64) })).body.error.code).toBe('REPORT_REVIEW_CONFLICT');
     const rs = await Promise.all([1, 2, 3].map(() => x.w.c.lead.post(`/reports/${id}/versions/1/review`, body)));
-    expect(rs.map((r) => r.status).toSorted()).toEqual([200, 409, 409]);
+    expect(rs.map((r) => r.status).toSorted((a, b) => a - b)).toEqual([200, 409, 409]);
     expect((await x.version(id)).status).toBe('QUEUED');
     expect(await x.prisma.aIJob.count({ where: { reportVersion: { reportId: id } } })).toBe(1);
     expect((await x.w.c.lead.get(`/reports/${id}/versions/1/download`)).body.error.code).toBe('REPORT_NOT_READY');
