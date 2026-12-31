@@ -114,6 +114,7 @@ test("16a 관리자가 권한 부여 → 문서 등록 → 업로드 → 처리 
   await admin.reload();
   await expect(admin.getByTestId("knowledge-ops")).toBeVisible();
   await expect(admin.locator("main")).not.toContainText(TITLE); // 관리자에게 문서 제목을 보내지 않는다
+  await expect(admin.getByRole("cell", { name: "설치됨" }).first()).toBeVisible({ timeout: 15_000 }); // 모델 상태까지 불러온 화면
   await shot(admin, "04-admin");
   expect((await call(admin, "GET", `/knowledge/documents/${documentId}`)).status()).toBe(403);
   await admin.context().close();

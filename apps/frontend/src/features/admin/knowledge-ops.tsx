@@ -92,6 +92,7 @@ export function KnowledgeOps() {
       <JobsPanel summary={d.jobs} />
       <Panel title="모델">
         {models.isError ? <Alert tone="warning" title="AI 서버에서 모델 상태를 받지 못했습니다." /> : null}
+        {models.isPending ? <p className="text-sm text-ink-2">모델 상태를 확인하고 있습니다.</p> : null}
         {models.data ? (
           <div className="flex flex-col gap-3">
             <p className="flex flex-wrap items-center gap-2 text-sm">
