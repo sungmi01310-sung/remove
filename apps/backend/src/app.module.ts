@@ -40,6 +40,7 @@ import { LiveAnalysisModule } from './live-analysis/live-analysis.module.js';
 import { LiveBusModule } from './live-analysis/live-bus.js';
 import { ConsultationsModule } from './consultations/consultations.module.js';
 import { TherapyNotesModule } from './therapy-notes/therapy-notes.module.js';
+import { AgentModule } from './agent/agent.module.js';
 import { KnowledgeModule } from './knowledge/knowledge.module.js';
 
 @Module({
@@ -87,6 +88,8 @@ import { KnowledgeModule } from './knowledge/knowledge.module.js';
     TherapyNotesModule,
     // STEP 16 지식 문서 검색·근거 기반 답변
     KnowledgeModule,
+    // STEP 17 LangGraph AI Copilot
+    AgentModule,
   ],
   providers: [
     { provide: APP_FILTER, useClass: AllExceptionsFilter },

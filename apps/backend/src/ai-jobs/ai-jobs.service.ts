@@ -510,6 +510,24 @@ export class AiJobsService {
     });
   }
 
+  /** STEP 17 Copilot 실행·재개. prepare에서 실행 상태 변경을 같은 트랜잭션으로 묶는다. Queue에는 작업 ID만 간다. */
+  async createAgentJob(
+    ctx: AuthContext,
+    input: {
+      jobType: 'AGENT_WORKFLOW_RUN' | 'AGENT_WORKFLOW_RESUME';
+      agentRunId: string;
+      patientId: string | null;
+      inputPayload: Record<string, unknown>;
+      idempotencyKey: string | undefined;
+      requestId: string;
+      prepare: (tx: Prisma.TransactionClient) => Promise<void>;
+    },
+  ): Promise<AnalysisJobAccepted> {
+    const { agentRunId, ...rest } = input;
+    // 중단되면 Checkpoint에서 이어서 하므로 재시도 비용이 작다
+    return this.createJob(ctx, { ...rest, inputFileId: null, target: { agentRunId }, maxAttempts: Math.min(3, this.config.aiJobMaxAttempts) });
+  }
+
   private async createJob(
     ctx: AuthContext,
     input: {
@@ -522,7 +540,7 @@ export class AiJobsService {
       motionSessionId?: string | null;
       configVersion?: string | null;
       consultationId?: string | null;
-      target?: { knowledgeDocumentId?: string; knowledgeQuestionId?: string; knowledgeIndexId?: string };
+      target?: { knowledgeDocumentId?: string; knowledgeQuestionId?: string; knowledgeIndexId?: string; agentRunId?: string };
       maxAttempts?: number;
       prepare?: (tx: Prisma.TransactionClient) => Promise<void>;
     },
@@ -619,8 +637,8 @@ export class AiJobsService {
       // 개발·테스트 진단 작업(합성 연결 검증·허가된 테스트 이미지 Pose): 요청자 본인 또는 같은 기관 ADMIN. 환자 역할에는 노출하지 않는다.
       return ctx.role === 'ADMIN' || (ctx.role === 'THERAPIST' && job.requestedByUserId === ctx.userId);
     }
-    if (job.jobType === 'KNOWLEDGE_INDEXING' || job.jobType === 'KNOWLEDGE_EMBEDDING_REBUILD' || job.jobType === 'KNOWLEDGE_ANSWER_GENERATION') {
-      // STEP 16: 작업 상태·취소는 요청자 본인만(내용은 지식 API가 따로 확인)
+    if (job.jobType === 'KNOWLEDGE_INDEXING' || job.jobType === 'KNOWLEDGE_EMBEDDING_REBUILD' || job.jobType === 'KNOWLEDGE_ANSWER_GENERATION' || job.jobType === 'AGENT_WORKFLOW_RUN' || job.jobType === 'AGENT_WORKFLOW_RESUME') {
+      // STEP 16·17: 작업 상태·취소는 요청자 본인만(내용은 각 기능 API가 따로 확인)
       return job.requestedByUserId === ctx.userId && job.requestedByMembershipId === ctx.membershipId;
     }
     if (!job.patientId) return false;

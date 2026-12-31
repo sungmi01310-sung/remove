@@ -335,8 +335,13 @@ BEGIN
     RAISE EXCEPTION 'agent run scope is immutable' USING ERRCODE = 'integrity_constraint_violation';
   END IF;
   IF NEW.result_draft_id IS NOT NULL AND NEW.result_draft_id IS DISTINCT FROM OLD.result_draft_id
-     AND NOT EXISTS (SELECT 1 FROM agent_drafts d WHERE d.id = NEW.result_draft_id AND d.run_id = NEW.id) THEN
-    RAISE EXCEPTION 'result draft belongs to another run' USING ERRCODE = 'integrity_constraint_violation';
+     AND NOT EXISTS (
+       SELECT 1 FROM agent_drafts d WHERE d.id = NEW.result_draft_id AND d.run_id = NEW.id
+         -- 검토가 필요한 초안은 바로 그 초안을 승인한 기록이 있어야 결과가 된다
+         AND (d.content -> 'reviewRequired' = 'false'::jsonb
+              OR EXISTS (SELECT 1 FROM agent_reviews v WHERE v.draft_id = d.id AND v.decision = 'APPROVE'))
+     ) THEN
+    RAISE EXCEPTION 'result draft is not from this run or not approved' USING ERRCODE = 'integrity_constraint_violation';
   END IF;
   RETURN NEW;
 END $$;
@@ -365,9 +370,12 @@ BEGIN
 END $$;
 CREATE TRIGGER "agent_drafts_guard" BEFORE UPDATE ON "agent_drafts" FOR EACH ROW EXECUTE FUNCTION remove_agent_draft_guard();
 
--- 검토 결정은 수정할 수 없다
+-- 검토 결정은 수정할 수 없다. 보관 만료로 의견 본문을 지우는 것만 허용한다
 CREATE FUNCTION remove_agent_review_guard() RETURNS trigger LANGUAGE plpgsql AS $$
 BEGIN
+  IF NEW.comment IS NULL AND to_jsonb(NEW) - 'comment' = to_jsonb(OLD) - 'comment' THEN
+    RETURN NEW;
+  END IF;
   RAISE EXCEPTION 'agent review is append-only' USING ERRCODE = 'integrity_constraint_violation';
 END $$;
 CREATE TRIGGER "agent_reviews_guard" BEFORE UPDATE ON "agent_reviews" FOR EACH ROW EXECUTE FUNCTION remove_agent_review_guard();

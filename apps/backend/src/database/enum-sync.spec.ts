@@ -72,6 +72,9 @@ const pairs: Array<[string, readonly string[]]> = [
   ['LiveAnalysisSessionStatus', Shared.LIVE_SESSION_STATUSES],
   ['ConsultationRecordingStatus', Shared.RECORDING_STATUSES],
   ['TranscriptReviewStatus', Shared.TRANSCRIPT_REVIEW_STATUSES],
+  ['AgentRunStatus', Shared.AGENT_RUN_STATUSES],
+  ['AgentThreadStatus', Shared.AGENT_THREAD_STATUSES],
+  ['AgentReviewDecision', Shared.AGENT_REVIEW_DECISIONS],
 ];
 
 describe('enum 동기화 (Prisma ↔ shared-types)', () => {

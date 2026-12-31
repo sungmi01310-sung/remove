@@ -131,6 +131,16 @@ export class MetricsService {
     registers: [this.registry],
   });
 
+  // ── STEP 17 AI Copilot(실행·환자·사용자 ID는 라벨에 넣지 않는다) ──
+  readonly agentToolCalls = new Counter({ name: 'agent_tool_calls_total', help: 'Copilot 기록 조회 수', labelNames: ['tool', 'status'] as const, registers: [this.registry] });
+  readonly agentToolDuration = new Histogram({ name: 'agent_tool_duration_seconds', help: 'Copilot 기록 조회 시간(초)', labelNames: ['tool'] as const, buckets: [0.005, 0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1, 2.5, 5, 10, 30, 60], registers: [this.registry] });
+  readonly agentAccessDenied = new Counter({ name: 'agent_access_denied_total', help: 'Gateway가 거부한 호출 수', labelNames: ['code'] as const, registers: [this.registry] });
+  readonly agentRunOutcomes = new Counter({ name: 'agent_run_outcomes_total', help: '실행 상태 확정 수', labelNames: ['status', 'intent'] as const, registers: [this.registry] });
+  readonly agentReviews = new Counter({ name: 'agent_reviews_total', help: '치료사 검토 결정 수', labelNames: ['decision'] as const, registers: [this.registry] });
+  readonly agentReviewWaiting = new Gauge({ name: 'agent_review_waiting', help: '검토를 기다리는 초안 수', registers: [this.registry] });
+  readonly agentResumes = new Counter({ name: 'agent_resume_total', help: '재개·이어서 실행 수', labelNames: ['reason'] as const, registers: [this.registry] });
+  readonly agentRemovedClaims = new Counter({ name: 'agent_validation_failures_total', help: '근거 확인에서 뺀 문장 수', labelNames: ['reason'] as const, registers: [this.registry] });
+
   /** 시도 결과를 종류별 카운터로 기록 */
   recordOutcome(jobType: string, outcome: string): void {
     const labels = { job_type: jobType };

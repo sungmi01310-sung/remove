@@ -325,7 +325,8 @@
       ],
       "requiredArguments": [],
       "consents": [
-        "AI_COPILOT_RECORD_SYNTHESIS"
+        "AI_COPILOT_RECORD_SYNTHESIS",
+        "CONSULTATION_TRANSCRIPT_STORAGE"
       ],
       "roles": [
         "THERAPIST"

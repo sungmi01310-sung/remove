@@ -8,6 +8,8 @@ import { isUniqueViolation } from '../common/errors/domain-errors.js';
 import { ClockService } from '../common/time/clock.service.js';
 import { PrismaService } from '../database/prisma.service.js';
 import { POSE_RECORDING_CONSENTS, PoseSessionsService } from '../pose-sessions/pose-sessions.service.js';
+import { cancelAgentRuns } from '../agent/agent-cancel.js';
+import { AGENT_CONSENT_TYPES } from '../agent/agent.constants.js';
 import { cancelTranscriptionJobs } from '../consultations/transcription-jobs.js';
 
 const AUDIO_CONSENTS = ['AUDIO_RECORDING', 'AUDIO_TRANSCRIPTION_PROCESSING', 'AUDIO_STORAGE', 'CONSULTATION_TRANSCRIPT_STORAGE'] as const;
@@ -78,6 +80,8 @@ export class ConsentsService {
       await this.audit.write(tx, { ...auditActor(ctx, requestId), action: 'CONSENT_CHANGED', resourceType: 'Consent', resourceId: active.id, metadata: { consentType: type, change: 'REVOKED' } });
       // STEP 08: 좌표 기록에 필요한 동의가 철회되면 진행 중 기록을 즉시 중단(이후 배치는 거부)
       if ((POSE_RECORDING_CONSENTS as readonly string[]).includes(type)) await this.poseSessions.cancelActiveForConsentRevocation(tx, ctx.organizationId, patientId);
+      // STEP 17: Copilot이 쓰는 동의가 철회되면 진행 중·검토 대기 실행을 끝낸다(이미 읽은 근거로 이어서 하지 않는다)
+      if (AGENT_CONSENT_TYPES.includes(type)) await cancelAgentRuns(tx, { thread: { organizationId: ctx.organizationId, patientId } }, 'AGENT_CONSENT_REVOKED');
       // STEP 14: 음성 동의 철회 → 진행 중 전사 취소(늦게 온 결과는 저장 직전 재검증·Fencing으로 버림). AUDIO_STORAGE 철회는 원본 음성 삭제 예약
       if ((AUDIO_CONSENTS as readonly string[]).includes(type)) {
         await cancelTranscriptionJobs(tx as unknown as PrismaService, { organizationId: ctx.organizationId, patientId });

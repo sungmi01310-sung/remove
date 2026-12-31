@@ -262,7 +262,7 @@ _DEFS = [
         _C,
         "치료사가 승인한 치료 일지(SOAP)",
         ListArgs,
-        [SYNTHESIS],
+        TRANSCRIPT_CONSENTS,
         "CLINICAL_TEXT",
     ),
     _t(

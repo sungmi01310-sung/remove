@@ -44,6 +44,7 @@
     "test:live": "vitest run --config ./vitest.config.live.ts",
     "test:consultation": "vitest run --config ./vitest.config.consult.ts",
     "test:knowledge": "vitest run --config ./vitest.config.knowledge.ts",
+    "test:agent": "vitest run --config ./vitest.config.agent.ts",
     "test:live-load": "vitest run --config ./vitest.config.live-load.ts",
     "live:replay": "tsx test/live/tools/replay-cli.ts"
   },

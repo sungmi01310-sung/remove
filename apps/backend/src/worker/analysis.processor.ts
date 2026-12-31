@@ -25,6 +25,8 @@ import { MetricsService } from '../metrics/metrics.service.js';
 import type { AnalysisQueuePayload } from '../queue/queue.constants.js';
 import { KnowledgeJobHandler, type SaveFn } from '../knowledge/knowledge-job.handler.js';
 import { isKnowledgeJobType, KNOWLEDGE_ERROR_MESSAGES } from '../knowledge/knowledge.constants.js';
+import { AgentJobHandler } from '../agent/agent-job.handler.js';
+import { AGENT_ERROR_MESSAGES, isAgentJobType } from '../agent/agent.constants.js';
 import { StorageService } from '../storage/storage.service.js';
 import { loadFinalizedNoteInput } from '../therapy-notes/note-input.js';
 
@@ -75,7 +77,7 @@ const ERROR_MESSAGES: Record<string, string> = {
   LLM_OUTPUT_INVALID: 'LLM 출력이 정해진 재시도 후에도 형식 검증을 통과하지 못했습니다.',
   NOTE_INPUT_INVALID: '치료 일지 생성 입력이 올바르지 않습니다(입력 과대·해시 불일치 등).',
 };
-const messageFor = (code: string) => ERROR_MESSAGES[code] ?? KNOWLEDGE_ERROR_MESSAGES[code] ?? '분석 작업이 실패했습니다.';
+const messageFor = (code: string) => ERROR_MESSAGES[code] ?? KNOWLEDGE_ERROR_MESSAGES[code] ?? AGENT_ERROR_MESSAGES[code] ?? '분석 작업이 실패했습니다.';
 
 const REQUIRED_CONSENTS: Partial<Record<string, ConsentType[]>> = {
   POSTURE_ANALYSIS: ['CAMERA', 'AI_PROCESSING'],
@@ -202,7 +204,13 @@ export class AnalysisProcessor {
     // STEP 10 fix: 유니온 타입(StorageService | null)은 데코레이터 메타데이터가 Object로 기록돼 DI가 null을 주입했다 → 토큰을 명시
     @Optional() @Inject(StorageService) private readonly storage: StorageService | null = null,
     @Optional() @Inject(KnowledgeJobHandler) private readonly knowledge: KnowledgeJobHandler | null = null,
+    @Optional() @Inject(AgentJobHandler) private readonly agent: AgentJobHandler | null = null,
   ) {}
+
+  /** 작업 내용을 따로 처리하는 유형(STEP 16 지식, STEP 17 Copilot) */
+  private delegate(jobType: string): KnowledgeJobHandler | AgentJobHandler | null {
+    return isKnowledgeJobType(jobType) ? this.knowledge : isAgentJobType(jobType) ? this.agent : null;
+  }
 
   async process(data: AnalysisQueuePayload): Promise<ProcessOutcome> {
     if (!data || !UUID.test(String(data.aiJobId)) || !UUID.test(String(data.organizationId))) {
@@ -254,7 +262,7 @@ export class AnalysisProcessor {
       throw new UnrecoverableError(precheck);
     }
 
-    if (isKnowledgeJobType(row.jobType)) return this.processKnowledge(row, attempt, latency, outcomeTimer);
+    if (isKnowledgeJobType(row.jobType) || isAgentJobType(row.jobType)) return this.processDelegated(row, attempt, latency, outcomeTimer);
 
     let request: AnalysisExecuteRequest;
     try {
@@ -353,15 +361,16 @@ export class AnalysisProcessor {
     }
   }
 
-  /** STEP 16 지식 작업: 내용은 KnowledgeJobHandler, 저장 확정·fencing·재시도는 다른 작업과 같은 규칙 */
-  private async processKnowledge(row: AIJob, attempt: { id: string; attemptNumber: number }, latency: () => number, outcomeTimer: (outcome: string) => void): Promise<ProcessOutcome> {
+  /** STEP 16 지식·STEP 17 Copilot 작업: 내용은 각 Handler, 저장 확정·fencing·재시도는 다른 작업과 같은 규칙 */
+  private async processDelegated(row: AIJob, attempt: { id: string; attemptNumber: number }, latency: () => number, outcomeTimer: (outcome: string) => void): Promise<ProcessOutcome> {
     const controller = new AbortController();
     const stopWatch = this.watch(row.id, attempt.id, controller);
     try {
-      if (!this.knowledge) throw new Error('knowledge handler missing');
-      const save = await this.knowledge.execute(row, attempt.id, { requestId: row.requestId ?? row.id, signal: controller.signal });
+      const handler = this.delegate(row.jobType);
+      if (!handler) throw new Error('job handler missing');
+      const save = await handler.execute(row, attempt.id, { requestId: row.requestId ?? row.id, signal: controller.signal });
       stopWatch();
-      const saved = await this.commitKnowledge(row, attempt.id, save, latency());
+      const saved = await this.commitDelegated(row, attempt.id, save, latency());
       const outcome = saved === 'succeeded' || saved === 'cancelled' || saved === 'late_discarded' ? saved : 'failed';
       outcomeTimer(outcome);
       this.metrics.recordOutcome(row.jobType, outcome);
@@ -384,7 +393,7 @@ export class AnalysisProcessor {
   }
 
   /** 반환값이 succeeded·cancelled·late_discarded가 아니면 실패 코드 */
-  private async commitKnowledge(row: AIJob, attemptId: string, save: SaveFn, latencyMs: number): Promise<string> {
+  private async commitDelegated(row: AIJob, attemptId: string, save: SaveFn, latencyMs: number): Promise<string> {
     return this.prisma.$transaction(
       async (tx) => {
         const [locked] = await tx.$queryRaw<{ status: string; current_attempt_id: string | null }[]>`
@@ -403,7 +412,7 @@ export class AnalysisProcessor {
         if (code) {
           await tx.aIExecution.update({ where: { id: attemptId }, data: { status: 'FAILED', errorCode: code, retryable: false, finishedAt: now, latencyMs } });
           await tx.aIJob.update({ where: { id: row.id }, data: { status: 'FAILED', finishedAt: now, leaseExpiresAt: null, errorCode: code, errorMessage: messageFor(code) } });
-          await this.knowledge?.onFinalFailure(tx, row, code);
+          await this.delegate(row.jobType)?.onFinalFailure(tx, row, code);
           return code;
         }
         await tx.aIExecution.update({ where: { id: attemptId }, data: { status: 'SUCCEEDED', finishedAt: now, latencyMs } });
@@ -522,6 +531,7 @@ export class AnalysisProcessor {
     });
     if (!m) return 'REQUESTER_NOT_AUTHORIZED';
     if (isKnowledgeJobType(row.jobType)) return this.knowledge ? this.knowledge.precheck(row, m.role) : 'KNOWLEDGE_DISABLED';
+    if (isAgentJobType(row.jobType)) return this.agent ? this.agent.precheck(row, m.role) : 'AGENT_DISABLED';
     if ((row.jobType === 'PIPELINE_CHECK' || row.jobType === 'POSE_ESTIMATION') && m.role !== 'ADMIN' && m.role !== 'THERAPIST') return 'REQUESTER_NOT_AUTHORIZED';
     if (row.patientId) {
       const patient = await this.prisma.patient.findFirst({
@@ -1481,7 +1491,7 @@ export class AnalysisProcessor {
         where: { id: row.id },
         data: { status: 'FAILED', finishedAt: now, leaseExpiresAt: null, errorCode: c.code.slice(0, 64), errorMessage: messageFor(c.code) },
       });
-      if (isKnowledgeJobType(row.jobType)) await this.knowledge?.onFinalFailure(tx, row, c.code);
+      await this.delegate(row.jobType)?.onFinalFailure(tx, row, c.code);
       return 'failed';
     });
   }

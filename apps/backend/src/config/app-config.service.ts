@@ -301,6 +301,32 @@ export class AppConfigService {
     return this.config.get('KNOWLEDGE_DEBUG_ENABLED', { infer: true }) === true && !this.isProduction;
   }
 
+  // ── STEP 17 AI Copilot ──
+  get agentEnabled(): boolean {
+    return this.config.get('AGENT_ENABLED', { infer: true }) ?? false;
+  }
+  get agentGatewayToken(): string | undefined {
+    return this.config.get('AGENT_GATEWAY_TOKEN', { infer: true }) || undefined;
+  }
+  get agentTimeoutMs(): number {
+    return this.config.get('AGENT_TIMEOUT_SECONDS', { infer: true }) * 1000;
+  }
+  get agentWorkerConcurrency(): number {
+    return this.config.get('AGENT_WORKER_CONCURRENCY', { infer: true });
+  }
+  get agentRequestsPerMinute(): number {
+    return this.config.get('AGENT_REQUESTS_PER_MINUTE', { infer: true });
+  }
+  get agentMaxActiveRuns(): number {
+    return this.config.get('AGENT_MAX_ACTIVE_RUNS', { infer: true });
+  }
+  get agentReviewTtlMs(): number {
+    return this.config.get('AGENT_REVIEW_TTL_HOURS', { infer: true }) * 3_600_000;
+  }
+  get agentThreadRetentionMs(): number {
+    return this.config.get('AGENT_THREAD_RETENTION_DAYS', { infer: true }) * 86_400_000;
+  }
+
   get exposeDevInvitationToken(): boolean {
     return this.config.get('EXPOSE_DEV_INVITATION_TOKEN', { infer: true }) === true && !this.isProduction;
   }

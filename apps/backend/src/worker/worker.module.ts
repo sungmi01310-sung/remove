@@ -6,6 +6,7 @@ import { AiIntegrationModule } from '../integrations/ai/ai-integration.module.js
 import { MetricsModule } from '../metrics/metrics.module.js';
 import { OutboxPublisher } from '../outbox/outbox.publisher.js';
 import { KnowledgeCoreModule } from '../knowledge/knowledge.module.js';
+import { AgentCoreModule } from '../agent/agent-core.module.js';
 import { StorageModule } from '../storage/storage.module.js';
 import { TimeModule } from '../common/time/time.module.js';
 import { AnalysisProcessor } from './analysis.processor.js';
@@ -14,7 +15,7 @@ import { WorkerRuntime } from './worker-runtime.js';
 
 /** Worker 프로세스 전용 모듈 — HTTP 컨트롤러를 포함하지 않는다(공개 포트 없음). */
 @Module({
-  imports: [AppConfigModule, PrismaModule, MetricsModule, StorageModule, TimeModule, AiIntegrationModule, KnowledgeCoreModule],
+  imports: [AppConfigModule, PrismaModule, MetricsModule, StorageModule, TimeModule, AiIntegrationModule, KnowledgeCoreModule, AgentCoreModule],
   providers: [ConsentPolicy, OutboxPublisher, AnalysisProcessor, MaintenanceService, WorkerRuntime],
   exports: [WorkerRuntime, OutboxPublisher, AnalysisProcessor, MaintenanceService],
 })

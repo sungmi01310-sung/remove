@@ -2,6 +2,7 @@ import { Inject, Injectable, Logger, Optional } from '@nestjs/common';
 import { AppConfigService } from '../config/app-config.service.js';
 import { PrismaService } from '../database/prisma.service.js';
 import type { Prisma } from '../generated/prisma/client.js';
+import { AgentJobHandler } from '../agent/agent-job.handler.js';
 import { KnowledgeJobHandler } from '../knowledge/knowledge-job.handler.js';
 import { MetricsService } from '../metrics/metrics.service.js';
 import { OUTBOX_EVENT_AI_JOB_REQUEUED, type AnalysisQueuePayload } from '../queue/queue.constants.js';
@@ -28,7 +29,14 @@ export class MaintenanceService {
     private readonly metrics: MetricsService,
     private readonly storage: StorageService,
     @Optional() @Inject(KnowledgeJobHandler) private readonly knowledge: KnowledgeJobHandler | null = null,
+    @Optional() @Inject(AgentJobHandler) private readonly agent: AgentJobHandler | null = null,
   ) {}
+
+  /** STEP 17: 작업 없이 남은 실행 정리, 검토 기한 만료, 보관 기간이 지난 대화·Checkpoint 삭제 */
+  async maintainAgent(): Promise<void> {
+    await this.agent?.reconcile();
+    await this.agent?.purge();
+  }
 
   /** STEP 16: 중단된 문서 처리 정리, 만료된 질문·답변 삭제, 원본 파일이 지워진 버전 마무리 */
   async maintainKnowledge(): Promise<void> {

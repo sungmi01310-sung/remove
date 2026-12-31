@@ -31,6 +31,9 @@ export class WorkerRuntime implements OnApplicationShutdown {
   /** STEP 16: 지식 문서 처리·재색인 전용 Queue·Worker(동시 실행 KNOWLEDGE_WORKER_CONCURRENCY, 기본 1) */
   private knowledgeQueue?: Queue<AnalysisQueuePayload>;
   private knowledgeWorker?: Worker<AnalysisQueuePayload>;
+  /** STEP 17: Copilot 실행 전용 Queue·Worker(동시 실행 AGENT_WORKER_CONCURRENCY, 기본 2) */
+  private agentQueue?: Queue<AnalysisQueuePayload>;
+  private agentWorker?: Worker<AnalysisQueuePayload>;
   private outboxTimer?: NodeJS.Timeout;
   private maintenanceTimer?: NodeJS.Timeout;
   private metricsServer?: Server;
@@ -114,6 +117,18 @@ export class WorkerRuntime implements OnApplicationShutdown {
       { connection: bullConnection(this.config.redisUrl, 'worker'), concurrency: this.config.knowledgeWorkerConcurrency, lockDuration: 30_000, maxStalledCount: 2 },
     );
     this.knowledgeWorker.on('error', (e) => this.logger.warn({ message: 'worker_error', queue: 'knowledge', errorName: e.name }));
+    const agentName = `${name}-agent-workflow`;
+    this.agentQueue = new Queue<AnalysisQueuePayload>(agentName, { connection: bullConnection(this.config.redisUrl, 'producer') });
+    this.agentQueue.on('error', (e) => this.logger.warn({ message: 'queue_error', queue: 'agent-workflow', errorName: e.name }));
+    this.agentWorker = new Worker<AnalysisQueuePayload>(
+      agentName,
+      async (job: Job<AnalysisQueuePayload>) => {
+        if (job.name !== ANALYSIS_JOB_NAME) throw new Error('unknown job name');
+        return this.processor.process(job.data);
+      },
+      { connection: bullConnection(this.config.redisUrl, 'worker'), concurrency: this.config.agentWorkerConcurrency, lockDuration: 30_000, maxStalledCount: 2 },
+    );
+    this.agentWorker.on('error', (e) => this.logger.warn({ message: 'worker_error', queue: 'agent-workflow', errorName: e.name }));
     this.worker.on('failed', (job, err) =>
       this.logger.warn({ message: 'queue_job_failed', aiJobId: job?.data?.aiJobId, attemptsMade: job?.attemptsMade, errorName: err.name, errorCode: err.message.slice(0, 80) }),
     );
@@ -123,7 +138,7 @@ export class WorkerRuntime implements OnApplicationShutdown {
       if (this.stopping || this.polling || !this.queue) return;
       this.polling = true;
       try {
-        await this.publisher.publishBatch(this.queue, this.speechQueue, this.llmQueue, this.knowledgeQueue);
+        await this.publisher.publishBatch(this.queue, this.speechQueue, this.llmQueue, this.knowledgeQueue, this.agentQueue);
       } catch (e) {
         this.logger.warn({ message: 'outbox_poll_failed', errorName: e instanceof Error ? e.name : 'unknown' });
       } finally {
@@ -159,6 +174,7 @@ export class WorkerRuntime implements OnApplicationShutdown {
       await this.maintenance.expirePoseSessions();
       await this.maintenance.purgeConsultationAudio();
       await this.maintenance.maintainKnowledge();
+      await this.maintenance.maintainAgent();
     } catch (e) {
       this.logger.warn({ message: 'maintenance_failed', errorName: e instanceof Error ? e.name : 'unknown' });
     }
@@ -178,6 +194,8 @@ export class WorkerRuntime implements OnApplicationShutdown {
     await this.llmQueue?.close().catch(() => undefined);
     await this.knowledgeWorker?.close().catch(() => undefined);
     await this.knowledgeQueue?.close().catch(() => undefined);
+    await this.agentWorker?.close().catch(() => undefined);
+    await this.agentQueue?.close().catch(() => undefined);
     this.logger.log({ message: 'worker_stopped' });
   }
 }

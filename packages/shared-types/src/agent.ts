@@ -156,7 +156,10 @@ export type AgentErrorCode = (typeof AGENT_ERROR_CODES)[number];
 
 // ── 내부 계약(NestJS ↔ FastAPI) ──
 
-export type AgentReviewDecision = 'APPROVE' | 'REQUEST_CHANGES' | 'REJECT';
+export const AGENT_REVIEW_DECISIONS = ['APPROVE', 'REQUEST_CHANGES', 'REJECT'] as const;
+export type AgentReviewDecision = (typeof AGENT_REVIEW_DECISIONS)[number];
+
+export const AGENT_THREAD_STATUSES = ['ACTIVE', 'CLOSED', 'DELETED'] as const;
 
 export interface AgentResumeDecision {
   reviewId: Uuid;
@@ -398,7 +401,7 @@ export interface AgentThreadView {
   id: Uuid;
   patientId: Uuid | null;
   patientName: string | null;
-  status: 'ACTIVE' | 'CLOSED' | 'DELETED';
+  status: (typeof AGENT_THREAD_STATUSES)[number];
   createdAt: IsoDateTime;
   lastActivityAt: IsoDateTime;
   expiresAt: IsoDateTime;
