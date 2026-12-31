@@ -14,18 +14,37 @@ import { type AgentApp, createAgentApp, daysAgo, setAgentEnv, world, type World 
 const SCALES = (process.env.ANALYTICS_SCALES ?? '1000,10000,100000').split(',').map(Number);
 const RUNS = 20;
 const PATIENTS = 100;
-const OUT = path.resolve(import.meta.dirname, '../../test-results/analytics-perf.json');
+const OUT = path.resolve(import.meta.dirname, '../../test-results', `analytics-perf-${SCALES.join('-')}.json`);
 
 let queries = 0;
 let dbMs = 0;
 const original = Reflect.get(pg.Client.prototype, 'query') as (...a: unknown[]) => unknown;
+let slowest = { ms: 0, text: '', values: [] as unknown[] };
 (pg.Client.prototype as unknown as { query: (...a: unknown[]) => unknown }).query = function (this: pg.Client, ...args: unknown[]) {
   queries += 1;
   const at = performance.now();
+  const config = args[0] as { text?: string; values?: unknown[] };
+  const done = () => {
+    const ms = performance.now() - at;
+    dbMs += ms;
+    if (ms > slowest.ms && config.text) slowest = { ms, text: config.text, values: config.values ?? (Array.isArray(args[1]) ? args[1] : []) };
+  };
+  const last = args.at(-1);
+  if (typeof last === 'function') args[args.length - 1] = (...a: unknown[]) => (done(), (last as (...x: unknown[]) => unknown)(...a));
   const r = original.apply(this, args);
-  if (r instanceof Promise) void r.finally(() => (dbMs += performance.now() - at)).catch(() => undefined);
+  if (r instanceof Promise) void r.then(done, () => undefined);
   return r;
 };
+/** 실행 계획에서 표마다 어떤 방법으로 읽었는지만 모은다 */
+interface Node {
+  'Node Type': string;
+  'Relation Name'?: string;
+  'Index Name'?: string;
+  'Actual Rows': number;
+  'Actual Loops': number;
+  Plans?: Node[];
+}
+const scans = (n: Node): string[] => [...(n['Relation Name'] ? [`${n['Node Type']} ${n['Relation Name']}${n['Index Name'] ? ` (${n['Index Name']})` : ''} ${Math.round(n['Actual Rows'] * n['Actual Loops'])}행`] : []), ...(n.Plans ?? []).flatMap(scans)];
 const q = (xs: number[], p: number) => {
   const s = xs.toSorted((a, b) => a - b);
   return Math.round(s[Math.min(s.length - 1, Math.ceil(p * s.length) - 1)]! * 10) / 10;
@@ -35,12 +54,14 @@ describe('기록 통계 성능', () => {
   let t: AgentApp;
   let w: World;
   const out: Record<string, unknown>[] = [];
+  const plans: Record<string, unknown>[] = [];
+  let sample: string[] = [];
   beforeAll(async () => {
     setAgentEnv();
     t = await createAgentApp();
     w = await world(t);
     const r = w.records.p1;
-    for (const make of [() => r.posture(daysAgo(1)), () => r.motion(daysAgo(1)), () => r.gait(daysAgo(1))]) await make();
+    sample = [(await r.posture(daysAgo(1))).id, (await r.motion(daysAgo(1))).id, (await r.gait(daysAgo(1))).id];
     // 환자 100명, 앞의 20명은 측정하는 치료사가 담당
     await t.prisma.$executeRaw`WITH u AS (INSERT INTO users (id, email, display_name, password_hash, status, updated_at) SELECT gen_random_uuid(), 'perf-' || g || '@example.test', '환자 ' || g, 'x', 'ACTIVE', now() FROM generate_series(1, ${PATIENTS - 1}) g RETURNING id, email),
       m AS (INSERT INTO memberships (id, organization_id, user_id, role, status, updated_at) SELECT gen_random_uuid(), ${w.a.id}::uuid, id, 'PATIENT', 'ACTIVE', now() FROM u RETURNING id)
@@ -49,7 +70,7 @@ describe('기록 통계 성능', () => {
   });
   afterAll(async () => {
     fs.mkdirSync(path.dirname(OUT), { recursive: true });
-    fs.writeFileSync(OUT, JSON.stringify({ at: new Date().toISOString(), cpu: os.cpus()[0]?.model, memoryGb: Math.round(os.totalmem() / 2 ** 30), node: process.version, runs: RUNS, results: out }, null, 2));
+    fs.writeFileSync(OUT, JSON.stringify({ at: new Date().toISOString(), cpu: os.cpus()[0]?.model, memoryGb: Math.round(os.totalmem() / 2 ** 30), node: process.version, runs: RUNS, results: out, plans }, null, 2));
     await t.app.close();
   });
 
@@ -64,7 +85,7 @@ describe('기록 통계 성능', () => {
             SELECT gen_random_uuid() AS session_id, gen_random_uuid() AS job_id, gen_random_uuid() AS execution_id, gen_random_uuid() AS result_id, src.id AS src_id, src.motion_session_id AS src_session, src.ai_job_id AS src_job, src.execution_id AS src_execution, pt.id AS patient_id,
               now() - ((g * 7919) % 31536000) * interval '1 second' - interval '1 day' AS at, g
             FROM generate_series(${from}::int, ${from + n - 1}::int) g
-            JOIN (SELECT *, row_number() OVER (ORDER BY id) - 1 AS k FROM (SELECT * FROM analysis_results WHERE organization_id = ${w.a.id}::uuid ORDER BY id LIMIT 3) s) src ON src.k = g % 3
+            JOIN (SELECT *, row_number() OVER (ORDER BY id) - 1 AS k FROM analysis_results WHERE id = ANY(${sample}::uuid[])) src ON src.k = g % 3
             JOIN (SELECT id, row_number() OVER (ORDER BY (id = ${w.m.p1.patientId}::uuid) DESC, id) - 1 AS k FROM patients WHERE organization_id = ${w.a.id}::uuid AND (patient_code LIKE 'PF-%' OR id = ${w.m.p1.patientId}::uuid)) pt ON pt.k = (g / 3) % ${PATIENTS}`;
           const copy = async (table: string, alias: string, over: string, join: string) => {
             const cols = (await tx.$queryRawUnsafe<{ c: string }[]>(`SELECT column_name AS c FROM information_schema.columns WHERE table_schema = 'public' AND table_name = '${table}' AND is_generated = 'NEVER' ORDER BY ordinal_position`)).map((x) => x.c);
@@ -100,6 +121,7 @@ describe('기록 통계 성능', () => {
     for (const [name, who, url] of cases) {
       const ms: number[] = [];
       const db: number[] = [];
+      slowest = { ms: 0, text: '', values: [] };
       let count = 0;
       let bytes = 0;
       for (let i = 0; i < RUNS + 2; i += 1) {
@@ -116,11 +138,17 @@ describe('기록 통계 성능', () => {
         bytes = Buffer.byteLength(r.text);
       }
       out.push({ scale, name, p50Ms: q(ms, 0.5), p95Ms: q(ms, 0.95), dbP50Ms: q(db, 0.5), sql: count, responseKb: Math.round(bytes / 102.4) / 10 });
+      const heavy = slowest;
+      const client = new pg.Client({ connectionString: process.env.TEST_DATABASE_URL });
+      await client.connect();
+      const e = (await client.query(`EXPLAIN (ANALYZE, BUFFERS, FORMAT JSON) ${heavy.text}`, heavy.values)) as { rows: { 'QUERY PLAN': { Plan: Node & { 'Shared Hit Blocks': number; 'Shared Read Blocks': number }; 'Execution Time': number; 'Planning Time': number }[] }[] };
+      await client.end();
+      const [plan] = e.rows[0]!['QUERY PLAN'];
+      plans.push({ scale, name, planningMs: plan!['Planning Time'], executionMs: plan!['Execution Time'], buffers: plan!.Plan['Shared Hit Blocks'] + plan!.Plan['Shared Read Blocks'], scans: [...new Set(scans(plan!.Plan))] });
     }
     // 원문을 모두 읽어 앱에서 계산할 때 읽어야 하는 양(전체 기간 자세)
     const at = performance.now();
     const rows = await t.prisma.analysisResult.findMany({ where: { organizationId: w.a.id, patientId: w.m.p1.patientId!, analysisType: 'POSTURE_ANALYSIS' }, include: { motionSession: true, reviews: true } });
     out.push({ scale, name: '비교: 자세 원문 전부 읽기(전체)', p50Ms: Math.round((performance.now() - at) * 10) / 10, rows: rows.length, responseKb: Math.round(Buffer.byteLength(JSON.stringify(rows)) / 1024), rssMb: Math.round(process.memoryUsage().rss / 2 ** 20) });
-    console.table(out.filter((o) => o.scale === scale));
   });
 });

@@ -25,6 +25,7 @@ import {
   Server,
   Settings,
   Users,
+  TrendingUp,
   Workflow,
   type LucideIcon,
 } from "lucide-react";
@@ -63,6 +64,7 @@ export const navConfig: Record<AppRole, NavGroup[]> = {
         { href: "/patient/analysis/exercise-recognition", label: "AI 운동 인식", icon: Cpu, matchPrefix: true },
         { href: "/patient/schedule", label: "재활 일정", icon: CalendarDays, matchPrefix: true },
         { href: "/patient/history", label: "수행 기록", icon: History, matchPrefix: true, mobile: true, short: "기록" },
+        { href: "/patient/analytics", label: "내 기록 통계", icon: TrendingUp, matchPrefix: true },
         { href: "/patient/reports", label: "분석 리포트", icon: FileText, matchPrefix: true },
         { href: "/patient/assistant", label: "AI 정보 검색", icon: Search, matchPrefix: true },
       ],
@@ -93,6 +95,7 @@ export const navConfig: Record<AppRole, NavGroup[]> = {
       items: [
         { href: "/therapist/consultations", label: "상담 관리", icon: MessagesSquare, matchPrefix: true },
         { href: "/therapist/notes", label: "AI 치료 일지", icon: NotebookPen, matchPrefix: true },
+        { href: "/therapist/analytics", label: "기록 통계", icon: TrendingUp, matchPrefix: true },
         { href: "/therapist/reports", label: "분석 리포트", icon: BarChart3, matchPrefix: true },
         { href: "/therapist/copilot", label: "AI Copilot", icon: Workflow, matchPrefix: true },
         { href: "/therapist/knowledge", label: "AI 지식 검색", icon: Search },
@@ -123,6 +126,7 @@ export const navConfig: Record<AppRole, NavGroup[]> = {
       label: "AI · 시스템",
       items: [
         { href: "/admin/ai-jobs", label: "AI 작업 모니터링", icon: Cpu, matchPrefix: true },
+        { href: "/admin/analytics", label: "AI 운영 통계", icon: TrendingUp, matchPrefix: true },
         { href: "/admin/knowledge", label: "지식 검색 운영", icon: BookOpenText, matchPrefix: true },
         { href: "/admin/copilot", label: "Copilot 운영", icon: Workflow, matchPrefix: true },
         { href: "/admin/models", label: "모델 버전 관리", icon: PersonStanding, matchPrefix: true },

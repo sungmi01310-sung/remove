@@ -92,7 +92,10 @@ const PATHS: Record<string, Source> = {
 export const metricSource = (m: AnalyticsMetricDefinition): Source =>
   m.sourceType === 'POSTURE' ? { value: `$.metrics[*] ? (@.code == "${m.metricId}").value`, quality: `$.metrics[*] ? (@.code == "${m.metricId}").qualityStatus` } : PATHS[m.metricId]!;
 
-/** 큰 원문(details)을 지표마다 다시 풀지 않도록 필요한 가지만 한 번 떼어 둔다 */
+/**
+ * 큰 원문(details, 보행 약 24KB)은 압축해 저장되어 있어 '->'를 쓸 때마다 다시 푼다.
+ * 아래에서 `|| '{}'`와 OFFSET 0으로 한 번만 풀고 필요한 가지만 떼어 둔다(10만 건 기준 81ms → 21ms, docs/155).
+ */
 const BRANCHES: Record<MeasurementSource, readonly string[]> = {
   POSTURE: ['metrics'],
   MOTION: ['repetitionSummary', 'movementRangeSummary', 'tempoSummary'],
@@ -102,13 +105,14 @@ const BRANCHES: Record<MeasurementSource, readonly string[]> = {
 /** chosen(세션)과 vals(세션 × 지표). 값이 없거나 세션 품질이 부족하면 value는 null이다. */
 export function metricValues(s: AnalyticsScope, source: MeasurementSource, metrics: readonly AnalyticsMetricDefinition[], r: Range, includeUnreviewed: boolean): Prisma.Sql {
   const src = metrics.map(metricSource);
-  const branches = join(BRANCHES[source].map((b) => sql`${b}::text, d.details -> ${b}::text`));
+  const branches = join(BRANCHES[source].map((b) => sql`${b}::text, x.body -> ${b}::text`));
   return sql`
   ${effectiveResults(s, [source], r)},
   chosen AS MATERIALIZED (
     SELECT e.*, concat_ws('|', COALESCE(e.capture_view, ''), COALESCE(e.capture_protocol_version, ''), split_part(e.algorithm_version, '.', 1), COALESCE(e.exercise_type, ''), COALESCE(e.analyzed_body_side, ''), COALESCE(e.walking_mode, '')) AS group_key,
       jsonb_build_object(${branches}) AS doc
     FROM effective e JOIN analysis_results d ON d.id = e.id
+    CROSS JOIN LATERAL (SELECT d.details || '{}'::jsonb AS body OFFSET 0) x
     WHERE e.review = 'REVIEWED' ${includeUnreviewed ? sql`OR e.review = 'NOT_REVIEWED'` : empty}
   ),
   vals AS MATERIALIZED (

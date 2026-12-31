@@ -1,0 +1,482 @@
+{
+  "at": "2026-12-31T19:03:32.546Z",
+  "cpu": "Intel(R) Core(TM) i3-14100F",
+  "memoryGb": 16,
+  "node": "v24.14.1",
+  "runs": 20,
+  "results": [
+    {
+      "scale": 1000,
+      "name": "치료사 개요(30일)",
+      "p50Ms": 17.8,
+      "p95Ms": 20.6,
+      "dbP50Ms": 15.8,
+      "sql": 11,
+      "responseKb": 2.3
+    },
+    {
+      "scale": 1000,
+      "name": "환자 개요(90일)",
+      "p50Ms": 28.7,
+      "p95Ms": 44.9,
+      "dbP50Ms": 25.7,
+      "sql": 19,
+      "responseKb": 2
+    },
+    {
+      "scale": 1000,
+      "name": "자세(90일)",
+      "p50Ms": 19,
+      "p95Ms": 20.9,
+      "dbP50Ms": 16.5,
+      "sql": 14,
+      "responseKb": 12.1
+    },
+    {
+      "scale": 1000,
+      "name": "자세(전체)",
+      "p50Ms": 19,
+      "p95Ms": 21.5,
+      "dbP50Ms": 17.2,
+      "sql": 14,
+      "responseKb": 12
+    },
+    {
+      "scale": 1000,
+      "name": "보행(90일)",
+      "p50Ms": 24.4,
+      "p95Ms": 26.3,
+      "dbP50Ms": 20.9,
+      "sql": 15,
+      "responseKb": 28.8
+    },
+    {
+      "scale": 1000,
+      "name": "데이터 품질(90일)",
+      "p50Ms": 30,
+      "p95Ms": 31.7,
+      "dbP50Ms": 26.6,
+      "sql": 16,
+      "responseKb": 1.1
+    },
+    {
+      "scale": 1000,
+      "name": "타임라인(전체, 20건)",
+      "p50Ms": 15.5,
+      "p95Ms": 19.8,
+      "dbP50Ms": 13.3,
+      "sql": 13,
+      "responseKb": 2.7
+    },
+    {
+      "scale": 1000,
+      "name": "지표 하나(전체, 월별)",
+      "p50Ms": 21.3,
+      "p95Ms": 24.1,
+      "dbP50Ms": 18.7,
+      "sql": 15,
+      "responseKb": 2.6
+    },
+    {
+      "scale": 1000,
+      "name": "관리자 운영(30일)",
+      "p50Ms": 8.3,
+      "p95Ms": 10.4,
+      "dbP50Ms": 9.5,
+      "sql": 10,
+      "responseKb": 2.3
+    },
+    {
+      "scale": 1000,
+      "name": "비교: 자세 원문 전부 읽기(전체)",
+      "p50Ms": 15.9,
+      "rows": 4,
+      "responseKb": 47,
+      "rssMb": 346
+    },
+    {
+      "scale": 10000,
+      "name": "치료사 개요(30일)",
+      "p50Ms": 16.8,
+      "p95Ms": 23.1,
+      "dbP50Ms": 15.6,
+      "sql": 11,
+      "responseKb": 2.3
+    },
+    {
+      "scale": 10000,
+      "name": "환자 개요(90일)",
+      "p50Ms": 27.7,
+      "p95Ms": 30.4,
+      "dbP50Ms": 24.3,
+      "sql": 19,
+      "responseKb": 2
+    },
+    {
+      "scale": 10000,
+      "name": "자세(90일)",
+      "p50Ms": 19.3,
+      "p95Ms": 23.8,
+      "dbP50Ms": 16.6,
+      "sql": 14,
+      "responseKb": 12.1
+    },
+    {
+      "scale": 10000,
+      "name": "자세(전체)",
+      "p50Ms": 18.6,
+      "p95Ms": 20.5,
+      "dbP50Ms": 16.1,
+      "sql": 14,
+      "responseKb": 12
+    },
+    {
+      "scale": 10000,
+      "name": "보행(90일)",
+      "p50Ms": 29.1,
+      "p95Ms": 31.6,
+      "dbP50Ms": 26.2,
+      "sql": 15,
+      "responseKb": 38.6
+    },
+    {
+      "scale": 10000,
+      "name": "데이터 품질(90일)",
+      "p50Ms": 33.8,
+      "p95Ms": 41,
+      "dbP50Ms": 30.9,
+      "sql": 16,
+      "responseKb": 1.1
+    },
+    {
+      "scale": 10000,
+      "name": "타임라인(전체, 20건)",
+      "p50Ms": 15.3,
+      "p95Ms": 17.2,
+      "dbP50Ms": 13.4,
+      "sql": 13,
+      "responseKb": 4.4
+    },
+    {
+      "scale": 10000,
+      "name": "지표 하나(전체, 월별)",
+      "p50Ms": 22,
+      "p95Ms": 23.7,
+      "dbP50Ms": 19.5,
+      "sql": 15,
+      "responseKb": 2.6
+    },
+    {
+      "scale": 10000,
+      "name": "관리자 운영(30일)",
+      "p50Ms": 11.1,
+      "p95Ms": 13.1,
+      "dbP50Ms": 14.2,
+      "sql": 10,
+      "responseKb": 2.3
+    },
+    {
+      "scale": 10000,
+      "name": "비교: 자세 원문 전부 읽기(전체)",
+      "p50Ms": 19.8,
+      "rows": 34,
+      "responseKb": 398,
+      "rssMb": 282
+    }
+  ],
+  "plans": [
+    {
+      "scale": 1000,
+      "name": "치료사 개요(30일)",
+      "planningMs": 9.924,
+      "executionMs": 2.345,
+      "buffers": 537,
+      "scans": [
+        "Seq Scan analysis_results 308행",
+        "Seq Scan patients 101행",
+        "Seq Scan care_assignments 20행",
+        "Index Scan motion_sessions (motion_sessions_pkey) 63행",
+        "Index Scan analysis_result_reviews (analysis_result_reviews_organization_id_analysis_result_id__idx) 63행",
+        "Seq Scan exercise_sessions 0행",
+        "Seq Scan patients 0행",
+        "Seq Scan care_assignments 0행",
+        "Seq Scan consultations 0행",
+        "Seq Scan rehab_plans 0행",
+        "Seq Scan therapy_notes 0행",
+        "Seq Scan agent_threads 0행",
+        "Seq Scan agent_runs 0행",
+        "Seq Scan patients 102행"
+      ]
+    },
+    {
+      "scale": 1000,
+      "name": "환자 개요(90일)",
+      "planningMs": 6.039,
+      "executionMs": 0.685,
+      "buffers": 149,
+      "scans": [
+        "Index Scan analysis_results (analysis_results_organization_id_patient_id_exercise_type_c_idx) 12행",
+        "Seq Scan care_assignments 12행",
+        "Seq Scan patients 12행",
+        "Index Scan motion_sessions (motion_sessions_organization_id_id_key) 12행",
+        "Index Scan analysis_result_reviews (analysis_result_reviews_organization_id_analysis_result_id__idx) 12행",
+        "Seq Scan exercise_sessions 0행",
+        "Seq Scan care_assignments 0행",
+        "Seq Scan patients 0행",
+        "Seq Scan consultations 0행"
+      ]
+    },
+    {
+      "scale": 1000,
+      "name": "자세(90일)",
+      "planningMs": 4.584,
+      "executionMs": 1.532,
+      "buffers": 107,
+      "scans": [
+        "Index Scan analysis_results (analysis_results_organization_id_patient_id_exercise_type_c_idx) 4행",
+        "Seq Scan care_assignments 4행",
+        "Seq Scan patients 4행",
+        "Index Scan motion_sessions (motion_sessions_organization_id_id_key) 4행",
+        "Index Scan analysis_result_reviews (analysis_result_reviews_organization_id_analysis_result_id__idx) 0행",
+        "Index Scan analysis_results (analysis_results_pkey) 1행"
+      ]
+    },
+    {
+      "scale": 1000,
+      "name": "자세(전체)",
+      "planningMs": 5.1,
+      "executionMs": 1.629,
+      "buffers": 107,
+      "scans": [
+        "Index Scan analysis_results (analysis_results_organization_id_patient_id_exercise_type_c_idx) 4행",
+        "Seq Scan care_assignments 4행",
+        "Seq Scan patients 4행",
+        "Index Scan motion_sessions (motion_sessions_organization_id_id_key) 4행",
+        "Index Scan analysis_result_reviews (analysis_result_reviews_organization_id_analysis_result_id__idx) 0행",
+        "Index Scan analysis_results (analysis_results_pkey) 1행"
+      ]
+    },
+    {
+      "scale": 1000,
+      "name": "보행(90일)",
+      "planningMs": 4.453,
+      "executionMs": 3.093,
+      "buffers": 142,
+      "scans": [
+        "Index Scan analysis_results (analysis_results_organization_id_patient_id_exercise_type_c_idx) 4행",
+        "Seq Scan care_assignments 4행",
+        "Seq Scan patients 4행",
+        "Index Scan motion_sessions (motion_sessions_organization_id_id_key) 4행",
+        "Index Scan analysis_result_reviews (analysis_result_reviews_organization_id_analysis_result_id__idx) 4행",
+        "Index Scan analysis_results (analysis_results_pkey) 4행"
+      ]
+    },
+    {
+      "scale": 1000,
+      "name": "데이터 품질(90일)",
+      "planningMs": 5.191,
+      "executionMs": 3.35,
+      "buffers": 142,
+      "scans": [
+        "Index Scan analysis_results (analysis_results_organization_id_patient_id_exercise_type_c_idx) 4행",
+        "Seq Scan care_assignments 4행",
+        "Seq Scan patients 4행",
+        "Index Scan motion_sessions (motion_sessions_organization_id_id_key) 4행",
+        "Index Scan analysis_result_reviews (analysis_result_reviews_organization_id_analysis_result_id__idx) 4행",
+        "Index Scan analysis_results (analysis_results_pkey) 4행"
+      ]
+    },
+    {
+      "scale": 1000,
+      "name": "타임라인(전체, 20건)",
+      "planningMs": 7.517,
+      "executionMs": 0.743,
+      "buffers": 149,
+      "scans": [
+        "Index Scan analysis_results (analysis_results_organization_id_patient_id_exercise_type_c_idx) 12행",
+        "Seq Scan care_assignments 12행",
+        "Seq Scan patients 12행",
+        "Index Scan motion_sessions (motion_sessions_organization_id_id_key) 12행",
+        "Index Scan analysis_result_reviews (analysis_result_reviews_organization_id_analysis_result_id__idx) 12행",
+        "Seq Scan exercise_sessions 0행",
+        "Seq Scan care_assignments 0행",
+        "Seq Scan patients 0행",
+        "Seq Scan consultations 0행",
+        "Seq Scan therapy_notes 0행",
+        "Seq Scan rehab_plans 0행",
+        "Seq Scan agent_threads 0행",
+        "Seq Scan agent_runs 0행",
+        "Seq Scan agent_reviews 0행"
+      ]
+    },
+    {
+      "scale": 1000,
+      "name": "지표 하나(전체, 월별)",
+      "planningMs": 0.636,
+      "executionMs": 0.115,
+      "buffers": 6,
+      "scans": [
+        "Seq Scan users 1행"
+      ]
+    },
+    {
+      "scale": 1000,
+      "name": "관리자 운영(30일)",
+      "planningMs": 3.076,
+      "executionMs": 0.61,
+      "buffers": 51,
+      "scans": [
+        "Seq Scan ai_executions 1000행",
+        "Seq Scan ai_jobs 308행"
+      ]
+    },
+    {
+      "scale": 10000,
+      "name": "치료사 개요(30일)",
+      "planningMs": 9.445,
+      "executionMs": 3.114,
+      "buffers": 1391,
+      "scans": [
+        "Seq Scan patients 101행",
+        "Seq Scan care_assignments 20행",
+        "Index Scan analysis_results (analysis_results_organization_id_patient_id_created_at_idx) 180행",
+        "Index Scan motion_sessions (motion_sessions_organization_id_id_key) 184행",
+        "Index Scan analysis_result_reviews (analysis_result_reviews_organization_id_analysis_result_id__idx) 184행",
+        "Seq Scan exercise_sessions 0행",
+        "Seq Scan patients 0행",
+        "Seq Scan care_assignments 0행",
+        "Seq Scan consultations 0행",
+        "Seq Scan rehab_plans 0행",
+        "Seq Scan therapy_notes 0행",
+        "Seq Scan agent_threads 0행",
+        "Seq Scan agent_runs 0행",
+        "Seq Scan patients 102행"
+      ]
+    },
+    {
+      "scale": 10000,
+      "name": "환자 개요(90일)",
+      "planningMs": 5.607,
+      "executionMs": 3.466,
+      "buffers": 1020,
+      "scans": [
+        "Index Scan analysis_results (analysis_results_organization_id_patient_id_created_at_idx) 102행",
+        "Index Scan motion_sessions (motion_sessions_organization_id_id_key) 102행",
+        "Seq Scan care_assignments 102행",
+        "Seq Scan patients 102행",
+        "Index Scan analysis_result_reviews (analysis_result_reviews_organization_id_analysis_result_id__idx) 102행",
+        "Seq Scan exercise_sessions 0행",
+        "Seq Scan care_assignments 0행",
+        "Seq Scan patients 0행",
+        "Seq Scan consultations 0행"
+      ]
+    },
+    {
+      "scale": 10000,
+      "name": "자세(90일)",
+      "planningMs": 5.219,
+      "executionMs": 1.734,
+      "buffers": 157,
+      "scans": [
+        "Index Scan analysis_results (analysis_results_organization_id_patient_id_created_at_idx) 10행",
+        "Seq Scan care_assignments 10행",
+        "Seq Scan patients 10행",
+        "Index Scan motion_sessions (motion_sessions_organization_id_id_key) 10행",
+        "Index Scan analysis_result_reviews (analysis_result_reviews_organization_id_analysis_result_id__idx) 0행",
+        "Index Scan analysis_results (analysis_results_pkey) 1행"
+      ]
+    },
+    {
+      "scale": 10000,
+      "name": "자세(전체)",
+      "planningMs": 4.387,
+      "executionMs": 2.103,
+      "buffers": 377,
+      "scans": [
+        "Index Scan analysis_results (analysis_results_organization_id_patient_id_created_at_idx) 34행",
+        "Seq Scan care_assignments 34행",
+        "Seq Scan patients 34행",
+        "Index Scan motion_sessions (motion_sessions_organization_id_id_key) 34행",
+        "Index Scan analysis_result_reviews (analysis_result_reviews_organization_id_analysis_result_id__idx) 0행",
+        "Index Scan analysis_results (analysis_results_pkey) 1행"
+      ]
+    },
+    {
+      "scale": 10000,
+      "name": "보행(90일)",
+      "planningMs": 0.668,
+      "executionMs": 0.068,
+      "buffers": 1,
+      "scans": [
+        "Seq Scan organizations 1행"
+      ]
+    },
+    {
+      "scale": 10000,
+      "name": "데이터 품질(90일)",
+      "planningMs": 5.124,
+      "executionMs": 6.115,
+      "buffers": 256,
+      "scans": [
+        "Index Scan analysis_results (analysis_results_organization_id_patient_id_created_at_idx) 10행",
+        "Seq Scan care_assignments 10행",
+        "Seq Scan patients 10행",
+        "Index Scan motion_sessions (motion_sessions_organization_id_id_key) 10행",
+        "Index Scan analysis_result_reviews (analysis_result_reviews_organization_id_analysis_result_id__idx) 10행",
+        "Index Scan analysis_results (analysis_results_pkey) 10행"
+      ]
+    },
+    {
+      "scale": 10000,
+      "name": "타임라인(전체, 20건)",
+      "planningMs": 8.058,
+      "executionMs": 1.92,
+      "buffers": 1020,
+      "scans": [
+        "Index Scan analysis_results (analysis_results_organization_id_patient_id_created_at_idx) 102행",
+        "Index Scan motion_sessions (motion_sessions_organization_id_id_key) 102행",
+        "Seq Scan care_assignments 102행",
+        "Seq Scan patients 102행",
+        "Index Scan analysis_result_reviews (analysis_result_reviews_organization_id_analysis_result_id__idx) 102행",
+        "Seq Scan exercise_sessions 0행",
+        "Seq Scan care_assignments 0행",
+        "Seq Scan patients 0행",
+        "Seq Scan consultations 0행",
+        "Seq Scan therapy_notes 0행",
+        "Seq Scan rehab_plans 0행",
+        "Seq Scan agent_threads 0행",
+        "Seq Scan agent_runs 0행",
+        "Seq Scan agent_reviews 0행"
+      ]
+    },
+    {
+      "scale": 10000,
+      "name": "지표 하나(전체, 월별)",
+      "planningMs": 4.841,
+      "executionMs": 2.248,
+      "buffers": 1020,
+      "scans": [
+        "Index Scan analysis_results (analysis_results_organization_id_patient_id_created_at_idx) 102행",
+        "Index Scan motion_sessions (motion_sessions_organization_id_id_key) 102행",
+        "Seq Scan care_assignments 102행",
+        "Seq Scan patients 102행",
+        "Index Scan analysis_result_reviews (analysis_result_reviews_organization_id_analysis_result_id__idx) 102행",
+        "Seq Scan exercise_sessions 0행",
+        "Seq Scan care_assignments 0행",
+        "Seq Scan patients 0행",
+        "Seq Scan consultations 0행"
+      ]
+    },
+    {
+      "scale": 10000,
+      "name": "관리자 운영(30일)",
+      "planningMs": 4.117,
+      "executionMs": 3.125,
+      "buffers": 425,
+      "scans": [
+        "Seq Scan ai_executions 10000행",
+        "Seq Scan ai_jobs 922행"
+      ]
+    }
+  ]
+}

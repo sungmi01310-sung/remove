@@ -1,11 +1,11 @@
 "use client";
 
 import { CartesianGrid, Line, LineChart as RLineChart, ReferenceArea, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
-import type { ExerciseRepetitionResult, ExerciseTimeSeries } from "@remove/shared-types";
+import { minMaxDownsample, type ExerciseRepetitionResult, type ExerciseTimeSeries } from "@remove/shared-types";
 import { ChartTooltip } from "@/components/charts/chart-tooltip";
 import { AXIS, CONTEXT, GRID, SERIES } from "@/components/charts/palette";
 
-/** 화면 표시용 최대 점 수(그 이상이면 균일 간격으로 줄인다 — 표로 보기·서버 값은 그대로) */
+/** 화면 표시용 최대 점 수(그 이상이면 구간마다 최솟값·최댓값·끊긴 곳만 남긴다. 서버 값은 그대로) */
 export const MAX_CHART_POINTS = 1500;
 
 export interface AngleRow {
@@ -19,15 +19,12 @@ const r2 = (v: number | null | undefined) => (v === null || v === undefined || !
 
 /** 시계열 열 배열 → 차트 행(시간 초). 측정 불가 프레임은 null(선을 끊음 — 화면에서 보간하지 않음) */
 export function toAngleRows(ts: ExerciseTimeSeries, maxPoints = MAX_CHART_POINTS): AngleRow[] {
-  const n = ts.timestampMs.length;
-  const stride = Math.max(1, Math.ceil(n / maxPoints));
   const rows: AngleRow[] = [];
-  for (let i = 0; i < n; i += stride) {
-    const t = ts.timestampMs[i];
-    if (t === null || t === undefined) continue;
+  ts.timestampMs.forEach((t, i) => {
+    if (t === null || t === undefined) return;
     rows.push({ t: Math.round(t) / 1000, raw: r2(ts.rawAngle[i]), smoothed: r2(ts.smoothedAngle[i]), velocity: r2(ts.angularVelocity[i]) });
-  }
-  return rows;
+  });
+  return minMaxDownsample(rows, (r) => r.smoothed ?? r.raw, maxPoints);
 }
 
 const axisX = (label: string) => ({
