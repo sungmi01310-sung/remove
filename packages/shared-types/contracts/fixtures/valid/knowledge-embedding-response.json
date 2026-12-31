@@ -1,0 +1,18 @@
+{
+  "model": "KnowledgeEmbeddingResponse",
+  "payload": {
+    "schemaVersion": "1.0",
+    "modelId": "multilingual-e5-small",
+    "modelKey": "multilingual-e5-small@614241f622f5",
+    "dimension": 3,
+    "normalized": true,
+    "vectors": [
+      [
+        0.6,
+        0.8,
+        0.0
+      ]
+    ],
+    "durationMs": 10.5
+  }
+}

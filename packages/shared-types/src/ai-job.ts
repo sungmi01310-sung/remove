@@ -12,6 +12,8 @@ export interface AIJobView {
     | { type: 'MotionSession'; id: Uuid }
     | { type: 'Consultation'; id: Uuid }
     | { type: 'KnowledgeDocument'; id: Uuid }
+    | { type: 'KnowledgeQuestion'; id: Uuid }
+    | { type: 'KnowledgeEmbeddingIndex'; id: Uuid }
     | { type: 'AIReport'; id: Uuid };
   createdAt: IsoDateTime;
   startedAt: IsoDateTime | null;

@@ -1,0 +1,32 @@
+{
+  "model": "KnowledgeModelsResponse",
+  "payload": {
+    "schemaVersion": "1.0",
+    "enabled": true,
+    "retrievalConfigVersion": "retrieval-v1",
+    "chunking": {
+      "strategy": "SECTION",
+      "size": 256,
+      "overlap": 32
+    },
+    "strategy": "HYBRID_RRF_RERANK",
+    "rerankerEnabled": true,
+    "promptVersion": "rag-answer-v1",
+    "llmAvailable": false,
+    "llmUnavailableReason": "DISABLED_BY_CONFIG",
+    "llmModelId": "qwen3-4b-instruct-q4km",
+    "models": [
+      {
+        "modelId": "multilingual-e5-small",
+        "modelKey": "multilingual-e5-small@614241f622f5",
+        "kind": "EMBEDDING",
+        "license": "MIT",
+        "dimension": 384,
+        "maxSequenceLength": 512,
+        "installed": true,
+        "loaded": false,
+        "active": true
+      }
+    ]
+  }
+}

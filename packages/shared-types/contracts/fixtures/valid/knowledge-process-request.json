@@ -1,0 +1,24 @@
+{
+  "model": "KnowledgeProcessRequest",
+  "payload": {
+    "schemaVersion": "1.0",
+    "requestId": "req-00000001",
+    "organizationId": "00000000-0000-4000-8000-000000000001",
+    "documentVersionId": "00000000-0000-4000-8000-000000000002",
+    "title": "기록 매뉴얼",
+    "sourceFormat": "PDF",
+    "file": {
+      "bucket": "remove-private",
+      "key": "organizations/00000000-0000-4000-8000-000000000001/files/00000000-0000-4000-8000-000000000003",
+      "sizeBytes": 1000,
+      "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "mimeType": "application/pdf"
+    },
+    "chunking": {
+      "strategy": "SECTION",
+      "size": 256,
+      "overlap": 32
+    },
+    "embeddingModelId": "multilingual-e5-small"
+  }
+}

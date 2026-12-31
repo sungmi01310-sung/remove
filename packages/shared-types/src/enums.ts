@@ -36,6 +36,9 @@ export const AI_JOB_TYPES = e([
   'POSE_ESTIMATION',
   /** STEP 11: 학습된 PyTorch 모델로 운동 종류 분류(좌표 세션 단위) */
   'EXERCISE_CLASSIFICATION',
+  /** STEP 16: 새 임베딩 모델로 다시 색인 / 근거 기반 답변 생성(문서 등록 처리는 KNOWLEDGE_INDEXING) */
+  'KNOWLEDGE_EMBEDDING_REBUILD',
+  'KNOWLEDGE_ANSWER_GENERATION',
 ]);
 /** STEP 07: RUNNING = 문서상 PROCESSING, SUCCEEDED = 문서상 COMPLETED */
 export const AI_JOB_STATUSES = e(['QUEUED', 'RUNNING', 'SUCCEEDED', 'FAILED', 'CANCELLED', 'PENDING', 'RETRYING', 'CANCEL_REQUESTED']);
@@ -48,10 +51,39 @@ export const MODEL_TYPES = e(['POSE_ESTIMATION', 'MOTION_CLASSIFICATION', 'SPEEC
 /** VALIDATED = 내부 테스트 통과만 의미(임상 검증·인증 아님) */
 export const MODEL_STATUSES = e(['EXPERIMENTAL', 'VALIDATED', 'RETIRED']);
 export const MODEL_ORIGINS = e(['THIRD_PARTY_PRETRAINED', 'EXTERNAL_API', 'SELF_TRAINED']);
-export const DOCUMENT_STATUSES = e(['DRAFT', 'APPROVED', 'ARCHIVED', 'FAILED']);
-export const KNOWLEDGE_AUDIENCES = e(['THERAPIST', 'PATIENT', 'ALL']);
+// ── STEP 16 Knowledge AI ──
+export const KNOWLEDGE_VERSION_STATUSES = e([
+  'DRAFT',
+  'UPLOADED',
+  'VALIDATING',
+  'PARSING',
+  'CHUNKING',
+  'EMBEDDING',
+  'INDEXING',
+  'READY_FOR_REVIEW',
+  'PUBLISHED',
+  'SUPERSEDED',
+  'FAILED',
+  'REVOKED',
+  'DELETING',
+  'DELETED',
+]);
+export const KNOWLEDGE_VISIBILITIES = e(['ORGANIZATION', 'GLOBAL']);
+export const KNOWLEDGE_CATEGORIES = e(['CAPTURE', 'RECORD', 'ANALYSIS', 'QUALITY', 'PRIVACY', 'OPERATION', 'TRAINING', 'GLOSSARY', 'OTHER']);
+export const KNOWLEDGE_SOURCE_FORMATS = e(['PDF', 'MARKDOWN', 'TXT']);
+export const KNOWLEDGE_PUBLICATION_ACTIONS = e(['PUBLISH', 'SUPERSEDE', 'REVOKE', 'DELETE']);
+export const KNOWLEDGE_INDEX_STATUSES = e(['BUILDING', 'READY', 'ACTIVE', 'FAILED', 'RETIRED']);
+export const KNOWLEDGE_ANSWER_STATUSES = e([
+  'ANSWERED',
+  'PARTIAL_ANSWER',
+  'INSUFFICIENT_EVIDENCE',
+  'CONFLICTING_EVIDENCE',
+  'UNSUPPORTED_QUESTION',
+  'GENERATION_FAILED',
+]);
+export const KNOWLEDGE_CITATION_INTEGRITIES = e(['VERIFIED', 'AMBIGUOUS']);
+export const KNOWLEDGE_RETRIEVAL_KINDS = e(['SEARCH', 'ANSWER']);
 export const KNOWLEDGE_SOURCE_TYPES = e(['UPLOAD', 'URL', 'INTERNAL']);
-export const INDEX_STATUSES = e(['PENDING', 'INDEXED', 'FAILED', 'DELETED']);
 export const REPORT_STATUSES = e(['DRAFT', 'PENDING_REVIEW', 'APPROVED', 'FAILED']);
 export const REPORT_TYPES = e(['ASSESSMENT', 'MOTION_PROGRESS', 'GAIT', 'CONSULTATION', 'COMPREHENSIVE']);
 export const NOTIFICATION_TYPES = e(['EXERCISE_REMINDER', 'THERAPIST_FEEDBACK', 'REPORT_READY', 'NOTE_REVIEW', 'SYSTEM']);
@@ -179,6 +211,17 @@ export const AUDIT_ACTIONS = e([
   'THERAPY_NOTE_EDITED',
   'THERAPY_NOTE_APPROVED',
   'THERAPY_NOTE_REJECTED',
+  // STEP 16 지식 문서
+  'KNOWLEDGE_DOCUMENT_CREATED',
+  'KNOWLEDGE_DOCUMENT_UPDATED',
+  'KNOWLEDGE_VERSION_CREATED',
+  'KNOWLEDGE_VERSION_PUBLISHED',
+  'KNOWLEDGE_VERSION_REVOKED',
+  'KNOWLEDGE_VERSION_DELETED',
+  'KNOWLEDGE_PERMISSION_CHANGED',
+  'KNOWLEDGE_INDEX_REBUILD_REQUESTED',
+  'KNOWLEDGE_INDEX_ACTIVATED',
+  'KNOWLEDGE_QUESTION_ASKED',
 ]);
 export const AUDIT_RESULTS = e(['SUCCESS', 'FAILURE']);
 
@@ -223,10 +266,16 @@ export type OutboxStatus = (typeof OUTBOX_STATUSES)[number];
 export type ModelType = (typeof MODEL_TYPES)[number];
 export type ModelStatus = (typeof MODEL_STATUSES)[number];
 export type ModelOrigin = (typeof MODEL_ORIGINS)[number];
-export type DocumentStatus = (typeof DOCUMENT_STATUSES)[number];
-export type KnowledgeAudience = (typeof KNOWLEDGE_AUDIENCES)[number];
+export type KnowledgeVersionStatus = (typeof KNOWLEDGE_VERSION_STATUSES)[number];
+export type KnowledgeVisibility = (typeof KNOWLEDGE_VISIBILITIES)[number];
+export type KnowledgeCategory = (typeof KNOWLEDGE_CATEGORIES)[number];
+export type KnowledgeSourceFormat = (typeof KNOWLEDGE_SOURCE_FORMATS)[number];
+export type KnowledgePublicationAction = (typeof KNOWLEDGE_PUBLICATION_ACTIONS)[number];
+export type KnowledgeIndexStatus = (typeof KNOWLEDGE_INDEX_STATUSES)[number];
+export type KnowledgeAnswerStatus = (typeof KNOWLEDGE_ANSWER_STATUSES)[number];
+export type KnowledgeCitationIntegrity = (typeof KNOWLEDGE_CITATION_INTEGRITIES)[number];
+export type KnowledgeRetrievalKind = (typeof KNOWLEDGE_RETRIEVAL_KINDS)[number];
 export type KnowledgeSourceType = (typeof KNOWLEDGE_SOURCE_TYPES)[number];
-export type IndexStatus = (typeof INDEX_STATUSES)[number];
 export type ReportStatus = (typeof REPORT_STATUSES)[number];
 export type ReportType = (typeof REPORT_TYPES)[number];
 export type NotificationType = (typeof NOTIFICATION_TYPES)[number];

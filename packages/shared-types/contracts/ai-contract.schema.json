@@ -166,7 +166,9 @@
             "KNOWLEDGE_INDEXING",
             "REPORT_GENERATION",
             "POSE_ESTIMATION",
-            "EXERCISE_CLASSIFICATION"
+            "EXERCISE_CLASSIFICATION",
+            "KNOWLEDGE_EMBEDDING_REBUILD",
+            "KNOWLEDGE_ANSWER_GENERATION"
           ],
           "title": "Analysistype",
           "type": "string"
@@ -335,7 +337,9 @@
             "KNOWLEDGE_INDEXING",
             "REPORT_GENERATION",
             "POSE_ESTIMATION",
-            "EXERCISE_CLASSIFICATION"
+            "EXERCISE_CLASSIFICATION",
+            "KNOWLEDGE_EMBEDDING_REBUILD",
+            "KNOWLEDGE_ANSWER_GENERATION"
           ],
           "title": "Analysistype",
           "type": "string"
@@ -776,7 +780,9 @@
             "KNOWLEDGE_INDEXING",
             "REPORT_GENERATION",
             "POSE_ESTIMATION",
-            "EXERCISE_CLASSIFICATION"
+            "EXERCISE_CLASSIFICATION",
+            "KNOWLEDGE_EMBEDDING_REBUILD",
+            "KNOWLEDGE_ANSWER_GENERATION"
           ],
           "title": "Type",
           "type": "string"
@@ -908,6 +914,39 @@
         "subjectJumpCount"
       ],
       "title": "CaptureProtocolSummary",
+      "type": "object"
+    },
+    "ChunkingOptions": {
+      "additionalProperties": false,
+      "properties": {
+        "overlap": {
+          "maximum": 512,
+          "minimum": 0,
+          "title": "Overlap",
+          "type": "integer"
+        },
+        "size": {
+          "maximum": 2048,
+          "minimum": 32,
+          "title": "Size",
+          "type": "integer"
+        },
+        "strategy": {
+          "enum": [
+            "FIXED_TOKEN",
+            "PARAGRAPH",
+            "SECTION"
+          ],
+          "title": "Strategy",
+          "type": "string"
+        }
+      },
+      "required": [
+        "strategy",
+        "size",
+        "overlap"
+      ],
+      "title": "ChunkingOptions",
       "type": "object"
     },
     "ClassificationModelEntry": {
@@ -4979,6 +5018,1279 @@
       "title": "JointAngleSummary",
       "type": "object"
     },
+    "KnowledgeAnswerRequest": {
+      "additionalProperties": false,
+      "properties": {
+        "candidates": {
+          "items": {
+            "$ref": "#/$defs/KnowledgeCandidateIn"
+          },
+          "maxItems": 60,
+          "title": "Candidates",
+          "type": "array"
+        },
+        "embeddingModelKey": {
+          "anyOf": [
+            {
+              "maxLength": 120,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Embeddingmodelkey"
+        },
+        "finalTop": {
+          "anyOf": [
+            {
+              "maximum": 20,
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Finaltop"
+        },
+        "llmModelId": {
+          "maxLength": 80,
+          "minLength": 1,
+          "title": "Llmmodelid",
+          "type": "string"
+        },
+        "organizationId": {
+          "format": "uuid",
+          "title": "Organizationid",
+          "type": "string"
+        },
+        "promptVersion": {
+          "pattern": "^rag-answer-v\\d+$",
+          "title": "Promptversion",
+          "type": "string"
+        },
+        "question": {
+          "maxLength": 500,
+          "minLength": 2,
+          "title": "Question",
+          "type": "string"
+        },
+        "questionId": {
+          "format": "uuid",
+          "title": "Questionid",
+          "type": "string"
+        },
+        "requestId": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z0-9._:-]{8,128}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Requestid"
+        },
+        "schemaVersion": {
+          "const": "1.0",
+          "title": "Schemaversion",
+          "type": "string"
+        },
+        "strategy": {
+          "anyOf": [
+            {
+              "enum": [
+                "DENSE_ONLY",
+                "LEXICAL_ONLY",
+                "HYBRID_RRF",
+                "HYBRID_RRF_RERANK"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Strategy"
+        }
+      },
+      "required": [
+        "schemaVersion",
+        "question",
+        "candidates",
+        "organizationId",
+        "questionId",
+        "llmModelId",
+        "promptVersion"
+      ],
+      "title": "KnowledgeAnswerRequest",
+      "type": "object"
+    },
+    "KnowledgeAnswerResponse": {
+      "additionalProperties": false,
+      "properties": {
+        "claims": {
+          "items": {
+            "$ref": "#/$defs/KnowledgeClaimOut"
+          },
+          "maxItems": 6,
+          "title": "Claims",
+          "type": "array"
+        },
+        "conflicts": {
+          "items": {
+            "$ref": "#/$defs/KnowledgeConflictOut"
+          },
+          "title": "Conflicts",
+          "type": "array"
+        },
+        "generationConfig": {
+          "additionalProperties": true,
+          "title": "Generationconfig",
+          "type": "object"
+        },
+        "items": {
+          "items": {
+            "$ref": "#/$defs/RankedItem"
+          },
+          "title": "Items",
+          "type": "array"
+        },
+        "limitations": {
+          "items": {
+            "maxLength": 300,
+            "type": "string"
+          },
+          "maxItems": 3,
+          "title": "Limitations",
+          "type": "array"
+        },
+        "pipelineName": {
+          "const": "knowledge-answer-generation",
+          "default": "knowledge-answer-generation",
+          "title": "Pipelinename",
+          "type": "string"
+        },
+        "pipelineVersion": {
+          "title": "Pipelineversion",
+          "type": "string"
+        },
+        "promptHash": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Prompthash",
+          "type": "string"
+        },
+        "promptVersion": {
+          "title": "Promptversion",
+          "type": "string"
+        },
+        "provider": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/LlmProviderInfo"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "questionId": {
+          "format": "uuid",
+          "title": "Questionid",
+          "type": "string"
+        },
+        "rejectedClaims": {
+          "items": {
+            "$ref": "#/$defs/RejectedClaimOut"
+          },
+          "title": "Rejectedclaims",
+          "type": "array"
+        },
+        "retrieval": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/RetrievalMetadata"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "schemaRetryCount": {
+          "minimum": 0,
+          "title": "Schemaretrycount",
+          "type": "integer"
+        },
+        "schemaVersion": {
+          "const": "1.0",
+          "default": "1.0",
+          "title": "Schemaversion",
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "ANSWERED",
+            "PARTIAL_ANSWER",
+            "INSUFFICIENT_EVIDENCE",
+            "CONFLICTING_EVIDENCE",
+            "UNSUPPORTED_QUESTION",
+            "GENERATION_FAILED"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "statusReason": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Z][A-Z0-9_]{1,63}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Statusreason"
+        },
+        "timings": {
+          "additionalProperties": {
+            "type": "number"
+          },
+          "title": "Timings",
+          "type": "object"
+        },
+        "tokenUsage": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/RagTokenUsage"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "questionId",
+        "pipelineVersion",
+        "status",
+        "statusReason",
+        "claims",
+        "conflicts",
+        "limitations",
+        "rejectedClaims",
+        "retrieval",
+        "items",
+        "provider",
+        "promptVersion",
+        "promptHash",
+        "generationConfig",
+        "schemaRetryCount",
+        "tokenUsage",
+        "timings"
+      ],
+      "title": "KnowledgeAnswerResponse",
+      "type": "object"
+    },
+    "KnowledgeCandidateIn": {
+      "additionalProperties": false,
+      "properties": {
+        "chunkId": {
+          "format": "uuid",
+          "title": "Chunkid",
+          "type": "string"
+        },
+        "content": {
+          "maxLength": 20000,
+          "minLength": 1,
+          "title": "Content",
+          "type": "string"
+        },
+        "denseRank": {
+          "anyOf": [
+            {
+              "maximum": 1000,
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Denserank"
+        },
+        "denseScore": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Densescore"
+        },
+        "documentId": {
+          "format": "uuid",
+          "title": "Documentid",
+          "type": "string"
+        },
+        "documentVersionId": {
+          "format": "uuid",
+          "title": "Documentversionid",
+          "type": "string"
+        },
+        "lexicalRank": {
+          "anyOf": [
+            {
+              "maximum": 1000,
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Lexicalrank"
+        },
+        "lexicalScore": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Lexicalscore"
+        },
+        "pageEnd": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Pageend"
+        },
+        "pageStart": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Pagestart"
+        },
+        "sectionPath": {
+          "items": {
+            "maxLength": 300,
+            "type": "string"
+          },
+          "maxItems": 10,
+          "title": "Sectionpath",
+          "type": "array"
+        },
+        "sourceEnd": {
+          "minimum": 0,
+          "title": "Sourceend",
+          "type": "integer"
+        },
+        "sourceStart": {
+          "minimum": 0,
+          "title": "Sourcestart",
+          "type": "integer"
+        },
+        "title": {
+          "maxLength": 200,
+          "minLength": 1,
+          "title": "Title",
+          "type": "string"
+        }
+      },
+      "required": [
+        "chunkId",
+        "documentId",
+        "documentVersionId",
+        "title",
+        "sectionPath",
+        "content",
+        "sourceStart",
+        "sourceEnd"
+      ],
+      "title": "KnowledgeCandidateIn",
+      "type": "object"
+    },
+    "KnowledgeChunkOut": {
+      "additionalProperties": false,
+      "properties": {
+        "content": {
+          "minLength": 1,
+          "title": "Content",
+          "type": "string"
+        },
+        "contentHash": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Contenthash",
+          "type": "string"
+        },
+        "index": {
+          "minimum": 0,
+          "title": "Index",
+          "type": "integer"
+        },
+        "pageEnd": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Pageend"
+        },
+        "pageStart": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Pagestart"
+        },
+        "searchText": {
+          "minLength": 1,
+          "title": "Searchtext",
+          "type": "string"
+        },
+        "sectionPath": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Sectionpath",
+          "type": "array"
+        },
+        "sourceEnd": {
+          "minimum": 0,
+          "title": "Sourceend",
+          "type": "integer"
+        },
+        "sourceStart": {
+          "minimum": 0,
+          "title": "Sourcestart",
+          "type": "integer"
+        },
+        "tokenCount": {
+          "minimum": 1,
+          "title": "Tokencount",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "index",
+        "content",
+        "searchText",
+        "sourceStart",
+        "sourceEnd",
+        "pageStart",
+        "pageEnd",
+        "sectionPath",
+        "tokenCount",
+        "contentHash"
+      ],
+      "title": "KnowledgeChunkOut",
+      "type": "object"
+    },
+    "KnowledgeCitationOut": {
+      "additionalProperties": false,
+      "properties": {
+        "chunkId": {
+          "format": "uuid",
+          "title": "Chunkid",
+          "type": "string"
+        },
+        "documentId": {
+          "format": "uuid",
+          "title": "Documentid",
+          "type": "string"
+        },
+        "documentVersionId": {
+          "format": "uuid",
+          "title": "Documentversionid",
+          "type": "string"
+        },
+        "integrity": {
+          "enum": [
+            "VERIFIED",
+            "AMBIGUOUS"
+          ],
+          "title": "Integrity",
+          "type": "string"
+        },
+        "quote": {
+          "maxLength": 2000,
+          "minLength": 1,
+          "title": "Quote",
+          "type": "string"
+        },
+        "sourceEnd": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Sourceend"
+        },
+        "sourceId": {
+          "pattern": "^S[1-9]\\d?$",
+          "title": "Sourceid",
+          "type": "string"
+        },
+        "sourceStart": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Sourcestart"
+        }
+      },
+      "required": [
+        "sourceId",
+        "chunkId",
+        "documentId",
+        "documentVersionId",
+        "integrity",
+        "quote",
+        "sourceStart",
+        "sourceEnd"
+      ],
+      "title": "KnowledgeCitationOut",
+      "type": "object"
+    },
+    "KnowledgeClaimOut": {
+      "additionalProperties": false,
+      "properties": {
+        "citations": {
+          "items": {
+            "$ref": "#/$defs/KnowledgeCitationOut"
+          },
+          "maxItems": 3,
+          "minItems": 1,
+          "title": "Citations",
+          "type": "array"
+        },
+        "claimId": {
+          "pattern": "^claim-[1-9]\\d?$",
+          "title": "Claimid",
+          "type": "string"
+        },
+        "reviewFlags": {
+          "items": {
+            "pattern": "^[A-Z][A-Z0-9_]{1,63}$",
+            "type": "string"
+          },
+          "title": "Reviewflags",
+          "type": "array"
+        },
+        "text": {
+          "maxLength": 400,
+          "minLength": 1,
+          "title": "Text",
+          "type": "string"
+        },
+        "textOverlap": {
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Textoverlap",
+          "type": "number"
+        }
+      },
+      "required": [
+        "claimId",
+        "text",
+        "citations",
+        "textOverlap",
+        "reviewFlags"
+      ],
+      "title": "KnowledgeClaimOut",
+      "type": "object"
+    },
+    "KnowledgeConflictOut": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "NUMERIC_MISMATCH",
+          "title": "Kind",
+          "type": "string"
+        },
+        "sides": {
+          "items": {
+            "$ref": "#/$defs/KnowledgeCitationOut"
+          },
+          "maxItems": 2,
+          "minItems": 2,
+          "title": "Sides",
+          "type": "array"
+        }
+      },
+      "required": [
+        "kind",
+        "sides"
+      ],
+      "title": "KnowledgeConflictOut",
+      "type": "object"
+    },
+    "KnowledgeEmbeddingRequest": {
+      "additionalProperties": false,
+      "properties": {
+        "expectedModelKey": {
+          "anyOf": [
+            {
+              "maxLength": 120,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Expectedmodelkey"
+        },
+        "modelId": {
+          "pattern": "^[a-z0-9][a-z0-9.-]{1,79}$",
+          "title": "Modelid",
+          "type": "string"
+        },
+        "purpose": {
+          "enum": [
+            "QUERY",
+            "PASSAGE"
+          ],
+          "title": "Purpose",
+          "type": "string"
+        },
+        "requestId": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z0-9._:-]{8,128}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Requestid"
+        },
+        "schemaVersion": {
+          "const": "1.0",
+          "title": "Schemaversion",
+          "type": "string"
+        },
+        "texts": {
+          "items": {
+            "maxLength": 8000,
+            "minLength": 1,
+            "type": "string"
+          },
+          "maxItems": 32,
+          "minItems": 1,
+          "title": "Texts",
+          "type": "array"
+        }
+      },
+      "required": [
+        "schemaVersion",
+        "modelId",
+        "purpose",
+        "texts"
+      ],
+      "title": "KnowledgeEmbeddingRequest",
+      "type": "object"
+    },
+    "KnowledgeEmbeddingResponse": {
+      "additionalProperties": false,
+      "properties": {
+        "dimension": {
+          "minimum": 1,
+          "title": "Dimension",
+          "type": "integer"
+        },
+        "durationMs": {
+          "minimum": 0,
+          "title": "Durationms",
+          "type": "number"
+        },
+        "modelId": {
+          "pattern": "^[a-z0-9][a-z0-9.-]{1,79}$",
+          "title": "Modelid",
+          "type": "string"
+        },
+        "modelKey": {
+          "title": "Modelkey",
+          "type": "string"
+        },
+        "normalized": {
+          "const": true,
+          "title": "Normalized",
+          "type": "boolean"
+        },
+        "schemaVersion": {
+          "const": "1.0",
+          "default": "1.0",
+          "title": "Schemaversion",
+          "type": "string"
+        },
+        "vectors": {
+          "items": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array"
+          },
+          "title": "Vectors",
+          "type": "array"
+        }
+      },
+      "required": [
+        "modelId",
+        "modelKey",
+        "dimension",
+        "normalized",
+        "vectors",
+        "durationMs"
+      ],
+      "title": "KnowledgeEmbeddingResponse",
+      "type": "object"
+    },
+    "KnowledgeFileRef": {
+      "additionalProperties": false,
+      "properties": {
+        "bucket": {
+          "pattern": "^[a-z0-9][a-z0-9.-]{1,61}[a-z0-9]$",
+          "title": "Bucket",
+          "type": "string"
+        },
+        "key": {
+          "maxLength": 200,
+          "pattern": "^organizations/[0-9a-f-]{36}/files/[0-9a-f-]{36}$",
+          "title": "Key",
+          "type": "string"
+        },
+        "mimeType": {
+          "maxLength": 127,
+          "minLength": 3,
+          "title": "Mimetype",
+          "type": "string"
+        },
+        "sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Sha256",
+          "type": "string"
+        },
+        "sizeBytes": {
+          "minimum": 1,
+          "title": "Sizebytes",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "bucket",
+        "key",
+        "sizeBytes",
+        "sha256",
+        "mimeType"
+      ],
+      "title": "KnowledgeFileRef",
+      "type": "object"
+    },
+    "KnowledgeModelState": {
+      "additionalProperties": false,
+      "properties": {
+        "active": {
+          "title": "Active",
+          "type": "boolean"
+        },
+        "dimension": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Dimension"
+        },
+        "installed": {
+          "title": "Installed",
+          "type": "boolean"
+        },
+        "kind": {
+          "enum": [
+            "EMBEDDING",
+            "RERANKER"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "license": {
+          "title": "License",
+          "type": "string"
+        },
+        "loaded": {
+          "title": "Loaded",
+          "type": "boolean"
+        },
+        "maxSequenceLength": {
+          "title": "Maxsequencelength",
+          "type": "integer"
+        },
+        "modelId": {
+          "pattern": "^[a-z0-9][a-z0-9.-]{1,79}$",
+          "title": "Modelid",
+          "type": "string"
+        },
+        "modelKey": {
+          "title": "Modelkey",
+          "type": "string"
+        }
+      },
+      "required": [
+        "modelId",
+        "modelKey",
+        "kind",
+        "license",
+        "dimension",
+        "maxSequenceLength",
+        "installed",
+        "loaded",
+        "active"
+      ],
+      "title": "KnowledgeModelState",
+      "type": "object"
+    },
+    "KnowledgeModelsResponse": {
+      "additionalProperties": false,
+      "properties": {
+        "chunking": {
+          "$ref": "#/$defs/ChunkingOptions"
+        },
+        "enabled": {
+          "title": "Enabled",
+          "type": "boolean"
+        },
+        "llmAvailable": {
+          "title": "Llmavailable",
+          "type": "boolean"
+        },
+        "llmModelId": {
+          "title": "Llmmodelid",
+          "type": "string"
+        },
+        "llmUnavailableReason": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Llmunavailablereason"
+        },
+        "models": {
+          "items": {
+            "$ref": "#/$defs/KnowledgeModelState"
+          },
+          "title": "Models",
+          "type": "array"
+        },
+        "promptVersion": {
+          "title": "Promptversion",
+          "type": "string"
+        },
+        "rerankerEnabled": {
+          "title": "Rerankerenabled",
+          "type": "boolean"
+        },
+        "retrievalConfigVersion": {
+          "title": "Retrievalconfigversion",
+          "type": "string"
+        },
+        "schemaVersion": {
+          "const": "1.0",
+          "default": "1.0",
+          "title": "Schemaversion",
+          "type": "string"
+        },
+        "strategy": {
+          "enum": [
+            "DENSE_ONLY",
+            "LEXICAL_ONLY",
+            "HYBRID_RRF",
+            "HYBRID_RRF_RERANK"
+          ],
+          "title": "Strategy",
+          "type": "string"
+        }
+      },
+      "required": [
+        "enabled",
+        "retrievalConfigVersion",
+        "chunking",
+        "strategy",
+        "rerankerEnabled",
+        "promptVersion",
+        "llmAvailable",
+        "llmUnavailableReason",
+        "llmModelId",
+        "models"
+      ],
+      "title": "KnowledgeModelsResponse",
+      "type": "object"
+    },
+    "KnowledgeProcessRequest": {
+      "additionalProperties": false,
+      "properties": {
+        "chunking": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ChunkingOptions"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "documentVersionId": {
+          "format": "uuid",
+          "title": "Documentversionid",
+          "type": "string"
+        },
+        "embeddingModelId": {
+          "pattern": "^[a-z0-9][a-z0-9.-]{1,79}$",
+          "title": "Embeddingmodelid",
+          "type": "string"
+        },
+        "file": {
+          "$ref": "#/$defs/KnowledgeFileRef"
+        },
+        "organizationId": {
+          "format": "uuid",
+          "title": "Organizationid",
+          "type": "string"
+        },
+        "requestId": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z0-9._:-]{8,128}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Requestid"
+        },
+        "schemaVersion": {
+          "const": "1.0",
+          "title": "Schemaversion",
+          "type": "string"
+        },
+        "sourceFormat": {
+          "enum": [
+            "PDF",
+            "MARKDOWN",
+            "TXT"
+          ],
+          "title": "Sourceformat",
+          "type": "string"
+        },
+        "title": {
+          "maxLength": 200,
+          "minLength": 1,
+          "title": "Title",
+          "type": "string"
+        }
+      },
+      "required": [
+        "schemaVersion",
+        "organizationId",
+        "documentVersionId",
+        "title",
+        "sourceFormat",
+        "file",
+        "embeddingModelId"
+      ],
+      "title": "KnowledgeProcessRequest",
+      "type": "object"
+    },
+    "KnowledgeProcessResponse": {
+      "additionalProperties": false,
+      "properties": {
+        "characterCount": {
+          "minimum": 1,
+          "title": "Charactercount",
+          "type": "integer"
+        },
+        "chunkerVersion": {
+          "title": "Chunkerversion",
+          "type": "string"
+        },
+        "chunking": {
+          "$ref": "#/$defs/ChunkingOptions"
+        },
+        "chunkingConfigHash": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Chunkingconfighash",
+          "type": "string"
+        },
+        "chunks": {
+          "items": {
+            "$ref": "#/$defs/KnowledgeChunkOut"
+          },
+          "minItems": 1,
+          "title": "Chunks",
+          "type": "array"
+        },
+        "documentVersionId": {
+          "format": "uuid",
+          "title": "Documentversionid",
+          "type": "string"
+        },
+        "normalizerVersion": {
+          "title": "Normalizerversion",
+          "type": "string"
+        },
+        "pageCount": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Pagecount"
+        },
+        "pages": {
+          "items": {
+            "$ref": "#/$defs/PageSpan"
+          },
+          "title": "Pages",
+          "type": "array"
+        },
+        "parserName": {
+          "title": "Parsername",
+          "type": "string"
+        },
+        "parserVersion": {
+          "title": "Parserversion",
+          "type": "string"
+        },
+        "schemaVersion": {
+          "const": "1.0",
+          "default": "1.0",
+          "title": "Schemaversion",
+          "type": "string"
+        },
+        "sectionCount": {
+          "minimum": 0,
+          "title": "Sectioncount",
+          "type": "integer"
+        },
+        "sourceTextSha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Sourcetextsha256",
+          "type": "string"
+        },
+        "timings": {
+          "additionalProperties": {
+            "type": "number"
+          },
+          "title": "Timings",
+          "type": "object"
+        },
+        "warnings": {
+          "items": {
+            "pattern": "^[A-Z][A-Z0-9_]{1,63}$",
+            "type": "string"
+          },
+          "title": "Warnings",
+          "type": "array"
+        }
+      },
+      "required": [
+        "documentVersionId",
+        "parserName",
+        "parserVersion",
+        "normalizerVersion",
+        "chunkerVersion",
+        "chunking",
+        "chunkingConfigHash",
+        "sourceTextSha256",
+        "characterCount",
+        "pageCount",
+        "pages",
+        "sectionCount",
+        "chunks",
+        "warnings",
+        "timings"
+      ],
+      "title": "KnowledgeProcessResponse",
+      "type": "object"
+    },
+    "KnowledgeRankRequest": {
+      "additionalProperties": false,
+      "properties": {
+        "candidates": {
+          "items": {
+            "$ref": "#/$defs/KnowledgeCandidateIn"
+          },
+          "maxItems": 60,
+          "title": "Candidates",
+          "type": "array"
+        },
+        "embeddingModelKey": {
+          "anyOf": [
+            {
+              "maxLength": 120,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Embeddingmodelkey"
+        },
+        "finalTop": {
+          "anyOf": [
+            {
+              "maximum": 20,
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Finaltop"
+        },
+        "question": {
+          "maxLength": 500,
+          "minLength": 2,
+          "title": "Question",
+          "type": "string"
+        },
+        "requestId": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z0-9._:-]{8,128}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Requestid"
+        },
+        "schemaVersion": {
+          "const": "1.0",
+          "title": "Schemaversion",
+          "type": "string"
+        },
+        "strategy": {
+          "anyOf": [
+            {
+              "enum": [
+                "DENSE_ONLY",
+                "LEXICAL_ONLY",
+                "HYBRID_RRF",
+                "HYBRID_RRF_RERANK"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Strategy"
+        }
+      },
+      "required": [
+        "schemaVersion",
+        "question",
+        "candidates"
+      ],
+      "title": "KnowledgeRankRequest",
+      "type": "object"
+    },
+    "KnowledgeRankResponse": {
+      "additionalProperties": false,
+      "properties": {
+        "items": {
+          "items": {
+            "$ref": "#/$defs/RankedItem"
+          },
+          "title": "Items",
+          "type": "array"
+        },
+        "retrieval": {
+          "$ref": "#/$defs/RetrievalMetadata"
+        },
+        "schemaVersion": {
+          "const": "1.0",
+          "default": "1.0",
+          "title": "Schemaversion",
+          "type": "string"
+        }
+      },
+      "required": [
+        "items",
+        "retrieval"
+      ],
+      "title": "KnowledgeRankResponse",
+      "type": "object"
+    },
     "Landmark": {
       "additionalProperties": false,
       "description": "단일 키포인트. 좌표 단위는 PoseFrame.coordinateSystem 으로 결정된다.",
@@ -5769,6 +7081,33 @@
         "segmentBreaks"
       ],
       "title": "ObservationSummary",
+      "type": "object"
+    },
+    "PageSpan": {
+      "additionalProperties": false,
+      "properties": {
+        "end": {
+          "minimum": 0,
+          "title": "End",
+          "type": "integer"
+        },
+        "pageNumber": {
+          "minimum": 1,
+          "title": "Pagenumber",
+          "type": "integer"
+        },
+        "start": {
+          "minimum": 0,
+          "title": "Start",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "pageNumber",
+        "start",
+        "end"
+      ],
+      "title": "PageSpan",
       "type": "object"
     },
     "PipelineCheckInput": {
@@ -7096,6 +8435,178 @@
       "title": "PostureRepresentativeFrame",
       "type": "object"
     },
+    "RagTokenUsage": {
+      "additionalProperties": false,
+      "properties": {
+        "completionTokens": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Completiontokens"
+        },
+        "promptTokens": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Prompttokens"
+        }
+      },
+      "required": [
+        "promptTokens",
+        "completionTokens"
+      ],
+      "title": "RagTokenUsage",
+      "type": "object"
+    },
+    "RankedItem": {
+      "additionalProperties": false,
+      "properties": {
+        "chunkId": {
+          "format": "uuid",
+          "title": "Chunkid",
+          "type": "string"
+        },
+        "denseRank": {
+          "anyOf": [
+            {
+              "maximum": 1000,
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Denserank"
+        },
+        "denseScore": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Densescore"
+        },
+        "excludedReason": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Z][A-Z0-9_]{1,63}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Excludedreason"
+        },
+        "fusedRank": {
+          "anyOf": [
+            {
+              "maximum": 1000,
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Fusedrank"
+        },
+        "lexicalRank": {
+          "anyOf": [
+            {
+              "maximum": 1000,
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Lexicalrank"
+        },
+        "lexicalScore": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Lexicalscore"
+        },
+        "rank": {
+          "maximum": 1000,
+          "minimum": 1,
+          "title": "Rank",
+          "type": "integer"
+        },
+        "rerankerScore": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Rerankerscore"
+        },
+        "rrfScore": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Rrfscore"
+        },
+        "sourceId": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Sourceid"
+        }
+      },
+      "required": [
+        "chunkId",
+        "rank",
+        "denseRank",
+        "denseScore",
+        "lexicalRank",
+        "lexicalScore",
+        "rrfScore",
+        "fusedRank",
+        "rerankerScore"
+      ],
+      "title": "RankedItem",
+      "type": "object"
+    },
     "ReferenceComparison": {
       "additionalProperties": false,
       "properties": {
@@ -7454,6 +8965,25 @@
       "title": "ReferenceMotionSnapshot",
       "type": "object"
     },
+    "RejectedClaimOut": {
+      "additionalProperties": false,
+      "properties": {
+        "reasons": {
+          "items": {
+            "pattern": "^[A-Z][A-Z0-9_]{1,63}$",
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Reasons",
+          "type": "array"
+        }
+      },
+      "required": [
+        "reasons"
+      ],
+      "title": "RejectedClaimOut",
+      "type": "object"
+    },
     "RejectedFact": {
       "additionalProperties": false,
       "description": "검증을 통과하지 못해 SOAP에 넣지 않은 LLM 추출 후보(치료사 확인용).",
@@ -7782,6 +9312,122 @@
         "notDeterminableReason"
       ],
       "title": "RepetitionSummary",
+      "type": "object"
+    },
+    "RetrievalMetadata": {
+      "additionalProperties": false,
+      "properties": {
+        "contextTokenEstimate": {
+          "minimum": 0,
+          "title": "Contexttokenestimate",
+          "type": "integer"
+        },
+        "denseCandidateCount": {
+          "minimum": 0,
+          "title": "Densecandidatecount",
+          "type": "integer"
+        },
+        "embeddingModelKey": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Embeddingmodelkey"
+        },
+        "evidenceWeak": {
+          "title": "Evidenceweak",
+          "type": "boolean"
+        },
+        "finalContextCount": {
+          "minimum": 0,
+          "title": "Finalcontextcount",
+          "type": "integer"
+        },
+        "fusedCandidateCount": {
+          "minimum": 0,
+          "title": "Fusedcandidatecount",
+          "type": "integer"
+        },
+        "fusionMs": {
+          "minimum": 0,
+          "title": "Fusionms",
+          "type": "number"
+        },
+        "lexicalCandidateCount": {
+          "minimum": 0,
+          "title": "Lexicalcandidatecount",
+          "type": "integer"
+        },
+        "requestedStrategy": {
+          "enum": [
+            "DENSE_ONLY",
+            "LEXICAL_ONLY",
+            "HYBRID_RRF",
+            "HYBRID_RRF_RERANK"
+          ],
+          "title": "Requestedstrategy",
+          "type": "string"
+        },
+        "rerankerModelKey": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Rerankermodelkey"
+        },
+        "rerankingMs": {
+          "minimum": 0,
+          "title": "Rerankingms",
+          "type": "number"
+        },
+        "retrievalConfigVersion": {
+          "title": "Retrievalconfigversion",
+          "type": "string"
+        },
+        "retrievalStrategy": {
+          "enum": [
+            "DENSE_ONLY",
+            "LEXICAL_ONLY",
+            "HYBRID_RRF",
+            "HYBRID_RRF_RERANK"
+          ],
+          "title": "Retrievalstrategy",
+          "type": "string"
+        },
+        "warnings": {
+          "items": {
+            "pattern": "^[A-Z][A-Z0-9_]{1,63}$",
+            "type": "string"
+          },
+          "title": "Warnings",
+          "type": "array"
+        }
+      },
+      "required": [
+        "requestedStrategy",
+        "retrievalStrategy",
+        "retrievalConfigVersion",
+        "embeddingModelKey",
+        "rerankerModelKey",
+        "denseCandidateCount",
+        "lexicalCandidateCount",
+        "fusedCandidateCount",
+        "finalContextCount",
+        "contextTokenEstimate",
+        "fusionMs",
+        "rerankingMs",
+        "evidenceWeak",
+        "warnings"
+      ],
+      "title": "RetrievalMetadata",
       "type": "object"
     },
     "SeriesReference": {
@@ -9243,6 +10889,15 @@
     "GaitAnalysisInput",
     "GaitAnalysisOutput",
     "GaitAnalysisResult",
+    "KnowledgeAnswerRequest",
+    "KnowledgeAnswerResponse",
+    "KnowledgeEmbeddingRequest",
+    "KnowledgeEmbeddingResponse",
+    "KnowledgeModelsResponse",
+    "KnowledgeProcessRequest",
+    "KnowledgeProcessResponse",
+    "KnowledgeRankRequest",
+    "KnowledgeRankResponse",
     "MotionAnalysisRequest",
     "MotionAnalysisResult",
     "NoteGenerationInput",
