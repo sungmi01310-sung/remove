@@ -65,17 +65,19 @@ export class AiIntegrationService {
     }
 
     if (!response.ok) {
-      // FastAPI 공통 오류 본문에서 code·retryable만 읽는다(메시지·상세는 사용하지 않음).
+      // FastAPI 공통 오류 본문에서 code·retryable만 읽는다. message는 고정 사유 코드 형식일 때만 detail로 쓴다(문장은 버림).
       let code: string | undefined;
       let retryable: boolean | undefined;
+      let detail: string | undefined;
       try {
-        const body = (await response.json()) as { error?: { code?: unknown; retryable?: unknown } };
+        const body = (await response.json()) as { error?: { code?: unknown; retryable?: unknown; message?: unknown } };
         if (typeof body?.error?.code === 'string' && /^[A-Z][A-Z0-9_]{1,63}$/.test(body.error.code)) code = body.error.code;
         if (typeof body?.error?.retryable === 'boolean') retryable = body.error.retryable;
+        if (typeof body?.error?.message === 'string' && /^[A-Z][A-Z0-9_]{2,63}$/.test(body.error.message)) detail = body.error.message;
       } catch {
         // 본문이 JSON이 아니면 상태 코드만 사용한다
       }
-      throw new AiServerError('UNEXPECTED_RESPONSE', response.status, code, retryable);
+      throw new AiServerError('UNEXPECTED_RESPONSE', response.status, code, retryable, detail);
     }
 
     try {

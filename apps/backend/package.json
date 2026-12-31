@@ -30,6 +30,7 @@
     "db:migrate:status": "prisma migrate status",
     "db:drift": "prisma migrate diff --from-config-datasource --to-schema prisma/schema.prisma --exit-code",
     "db:seed": "prisma db seed",
+    "ops:global-knowledge": "tsx prisma/ops-global-knowledge.ts",
     "db:studio": "prisma studio --port 5555",
     "test:database": "vitest run --config ./vitest.config.db.ts",
     "test:auth": "vitest run --config ./vitest.config.auth.ts",
@@ -40,6 +41,7 @@
     "test:pose": "vitest run --config ./vitest.config.pose.ts",
     "test:live": "vitest run --config ./vitest.config.live.ts",
     "test:consultation": "vitest run --config ./vitest.config.consult.ts",
+    "test:knowledge": "vitest run --config ./vitest.config.knowledge.ts",
     "test:live-load": "vitest run --config ./vitest.config.live-load.ts",
     "live:replay": "tsx test/live/tools/replay-cli.ts"
   },

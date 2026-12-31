@@ -44,6 +44,12 @@ export class RateLimitService implements OnModuleDestroy {
     if (state.count > this.config.rateLimitMax) throw AuthErrors.rateLimited();
   }
 
+  /** 로그인한 사용자(Membership) 단위 제한. 한도 안이면 true */
+  async consumeMember(bucket: string, membershipId: string, max: number, windowMs: number): Promise<boolean> {
+    const state = await this.guarded(() => this.store.increment(`member:${bucket}:${membershipId}`, windowMs), { count: 0, ttlMs: 0 } satisfies CounterState);
+    return state.count <= max;
+  }
+
   private loginKey(normalizedEmail: string, ip: string) {
     return `login:${createHash('sha256').update(normalizedEmail).digest('hex').slice(0, 32)}:${ip}`;
   }

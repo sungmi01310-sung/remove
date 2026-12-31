@@ -23,6 +23,8 @@ import { AiIntegrationService } from '../integrations/ai/ai-integration.service.
 import { AiServerError } from '../integrations/ai/ai-integration.types.js';
 import { MetricsService } from '../metrics/metrics.service.js';
 import type { AnalysisQueuePayload } from '../queue/queue.constants.js';
+import { KnowledgeJobHandler, type SaveFn } from '../knowledge/knowledge-job.handler.js';
+import { isKnowledgeJobType, KNOWLEDGE_ERROR_MESSAGES } from '../knowledge/knowledge.constants.js';
 import { StorageService } from '../storage/storage.service.js';
 import { loadFinalizedNoteInput } from '../therapy-notes/note-input.js';
 
@@ -73,7 +75,7 @@ const ERROR_MESSAGES: Record<string, string> = {
   LLM_OUTPUT_INVALID: 'LLM 출력이 정해진 재시도 후에도 형식 검증을 통과하지 못했습니다.',
   NOTE_INPUT_INVALID: '치료 일지 생성 입력이 올바르지 않습니다(입력 과대·해시 불일치 등).',
 };
-const messageFor = (code: string) => ERROR_MESSAGES[code] ?? '분석 작업이 실패했습니다.';
+const messageFor = (code: string) => ERROR_MESSAGES[code] ?? KNOWLEDGE_ERROR_MESSAGES[code] ?? '분석 작업이 실패했습니다.';
 
 const REQUIRED_CONSENTS: Partial<Record<string, ConsentType[]>> = {
   POSTURE_ANALYSIS: ['CAMERA', 'AI_PROCESSING'],
@@ -199,6 +201,7 @@ export class AnalysisProcessor {
     private readonly metrics: MetricsService,
     // STEP 10 fix: 유니온 타입(StorageService | null)은 데코레이터 메타데이터가 Object로 기록돼 DI가 null을 주입했다 → 토큰을 명시
     @Optional() @Inject(StorageService) private readonly storage: StorageService | null = null,
+    @Optional() @Inject(KnowledgeJobHandler) private readonly knowledge: KnowledgeJobHandler | null = null,
   ) {}
 
   async process(data: AnalysisQueuePayload): Promise<ProcessOutcome> {
@@ -250,6 +253,8 @@ export class AnalysisProcessor {
       outcomeTimer('failed');
       throw new UnrecoverableError(precheck);
     }
+
+    if (isKnowledgeJobType(row.jobType)) return this.processKnowledge(row, attempt, latency, outcomeTimer);
 
     let request: AnalysisExecuteRequest;
     try {
@@ -344,36 +349,102 @@ export class AnalysisProcessor {
       return saved;
     } catch (error) {
       stopWatch();
-      if (error instanceof AiServerError && error.reason === 'CANCELLED') {
-        await this.finalizeCancel(row.id, attempt.id, latency());
-        outcomeTimer('cancelled');
-        this.metrics.recordOutcome(row.jobType, 'cancelled');
-        logAnalysisEvent(this.logger, 'log', 'ANALYSIS_CANCELLED', { requestId: row.requestId, jobId: row.id, attemptId: attempt.id, analysisType: row.jobType, status: 'CANCELLED', durationMs: latency() });
-        return 'cancelled';
-      }
-      if (error instanceof UnrecoverableError || error instanceof RetryableJobError) throw error;
-      const classified = classifyAiError(error);
-      const result = await this.finishAttempt(row, attempt.id, classified, latency());
-      outcomeTimer(result);
-      this.metrics.recordOutcome(row.jobType, result);
-      if (classified.code === 'AI_SERVER_UNREACHABLE' || classified.code === 'AI_SERVER_TIMEOUT') {
-        logAnalysisEvent(this.logger, 'warn', 'AI_SERVER_UNAVAILABLE', { requestId: row.requestId, jobId: row.id, attemptId: attempt.id, errorCode: classified.code });
-      }
-      logAnalysisEvent(this.logger, result === 'retry' ? 'warn' : 'error', result === 'retry' ? 'ANALYSIS_RETRY_SCHEDULED' : result === 'cancelled' ? 'ANALYSIS_CANCELLED' : 'ANALYSIS_FAILED', {
+      return this.handleExecutionError(error, row, attempt, latency, outcomeTimer);
+    }
+  }
+
+  /** STEP 16 지식 작업: 내용은 KnowledgeJobHandler, 저장 확정·fencing·재시도는 다른 작업과 같은 규칙 */
+  private async processKnowledge(row: AIJob, attempt: { id: string; attemptNumber: number }, latency: () => number, outcomeTimer: (outcome: string) => void): Promise<ProcessOutcome> {
+    const controller = new AbortController();
+    const stopWatch = this.watch(row.id, attempt.id, controller);
+    try {
+      if (!this.knowledge) throw new Error('knowledge handler missing');
+      const save = await this.knowledge.execute(row, attempt.id, { requestId: row.requestId ?? row.id, signal: controller.signal });
+      stopWatch();
+      const saved = await this.commitKnowledge(row, attempt.id, save, latency());
+      const outcome = saved === 'succeeded' || saved === 'cancelled' || saved === 'late_discarded' ? saved : 'failed';
+      outcomeTimer(outcome);
+      this.metrics.recordOutcome(row.jobType, outcome);
+      logAnalysisEvent(this.logger, outcome === 'succeeded' ? 'log' : 'warn', outcome === 'succeeded' ? 'ANALYSIS_COMPLETED' : outcome === 'cancelled' ? 'ANALYSIS_CANCELLED' : outcome === 'failed' ? 'ANALYSIS_FAILED' : 'ANALYSIS_LATE_RESULT_DISCARDED', {
         requestId: row.requestId,
         jobId: row.id,
         attemptId: attempt.id,
         attempt: attempt.attemptNumber,
         analysisType: row.jobType,
-        status: result.toUpperCase(),
-        errorCode: classified.code,
+        status: outcome.toUpperCase(),
+        ...(outcome === 'failed' ? { errorCode: saved } : {}),
         durationMs: latency(),
       });
-      if (result === 'retry') throw new RetryableJobError(classified.code);
-      if (result === 'cancelled') return 'cancelled';
-      if (result === 'late_discarded') return 'late_discarded';
-      throw new UnrecoverableError(classified.code);
+      if (outcome === 'failed') throw new UnrecoverableError(saved);
+      return outcome;
+    } catch (error) {
+      stopWatch();
+      return this.handleExecutionError(error, row, attempt, latency, outcomeTimer);
     }
+  }
+
+  /** 반환값이 succeeded·cancelled·late_discarded가 아니면 실패 코드 */
+  private async commitKnowledge(row: AIJob, attemptId: string, save: SaveFn, latencyMs: number): Promise<string> {
+    return this.prisma.$transaction(
+      async (tx) => {
+        const [locked] = await tx.$queryRaw<{ status: string; current_attempt_id: string | null }[]>`
+          SELECT status::text AS status, current_attempt_id FROM ai_jobs WHERE id = ${row.id}::uuid FOR UPDATE`;
+        const now = new Date();
+        if (!locked || locked.current_attempt_id !== attemptId || (locked.status !== 'RUNNING' && locked.status !== 'CANCEL_REQUESTED')) {
+          await tx.aIExecution.update({ where: { id: attemptId }, data: { status: 'FAILED', errorCode: 'STALE_ATTEMPT', retryable: false, finishedAt: now, latencyMs } });
+          return 'late_discarded';
+        }
+        if (locked.status === 'CANCEL_REQUESTED') {
+          await tx.aIExecution.update({ where: { id: attemptId }, data: { status: 'CANCELLED', finishedAt: now, latencyMs } });
+          await tx.aIJob.update({ where: { id: row.id }, data: { status: 'CANCELLED', cancelledAt: now, finishedAt: now, leaseExpiresAt: null } });
+          return 'cancelled';
+        }
+        const code = await save(tx);
+        if (code) {
+          await tx.aIExecution.update({ where: { id: attemptId }, data: { status: 'FAILED', errorCode: code, retryable: false, finishedAt: now, latencyMs } });
+          await tx.aIJob.update({ where: { id: row.id }, data: { status: 'FAILED', finishedAt: now, leaseExpiresAt: null, errorCode: code, errorMessage: messageFor(code) } });
+          await this.knowledge?.onFinalFailure(tx, row, code);
+          return code;
+        }
+        await tx.aIExecution.update({ where: { id: attemptId }, data: { status: 'SUCCEEDED', finishedAt: now, latencyMs } });
+        await tx.aIJob.update({ where: { id: row.id }, data: { status: 'SUCCEEDED', progress: 100, finishedAt: now, leaseExpiresAt: null, errorCode: null, errorMessage: null } });
+        return 'succeeded';
+      },
+      { timeout: 60_000, maxWait: 10_000 },
+    );
+  }
+
+  /** 실행 중 오류 → 취소·재시도·최종 실패 */
+  private async handleExecutionError(error: unknown, row: AIJob, attempt: { id: string; attemptNumber: number }, latency: () => number, outcomeTimer: (outcome: string) => void): Promise<ProcessOutcome> {
+    if (error instanceof AiServerError && error.reason === 'CANCELLED') {
+      await this.finalizeCancel(row.id, attempt.id, latency());
+      outcomeTimer('cancelled');
+      this.metrics.recordOutcome(row.jobType, 'cancelled');
+      logAnalysisEvent(this.logger, 'log', 'ANALYSIS_CANCELLED', { requestId: row.requestId, jobId: row.id, attemptId: attempt.id, analysisType: row.jobType, status: 'CANCELLED', durationMs: latency() });
+      return 'cancelled';
+    }
+    if (error instanceof UnrecoverableError || error instanceof RetryableJobError) throw error;
+    const classified = classifyAiError(error);
+    const result = await this.finishAttempt(row, attempt.id, classified, latency());
+    outcomeTimer(result);
+    this.metrics.recordOutcome(row.jobType, result);
+    if (classified.code === 'AI_SERVER_UNREACHABLE' || classified.code === 'AI_SERVER_TIMEOUT') {
+      logAnalysisEvent(this.logger, 'warn', 'AI_SERVER_UNAVAILABLE', { requestId: row.requestId, jobId: row.id, attemptId: attempt.id, errorCode: classified.code });
+    }
+    logAnalysisEvent(this.logger, result === 'retry' ? 'warn' : 'error', result === 'retry' ? 'ANALYSIS_RETRY_SCHEDULED' : result === 'cancelled' ? 'ANALYSIS_CANCELLED' : 'ANALYSIS_FAILED', {
+      requestId: row.requestId,
+      jobId: row.id,
+      attemptId: attempt.id,
+      attempt: attempt.attemptNumber,
+      analysisType: row.jobType,
+      status: result.toUpperCase(),
+      errorCode: classified.code,
+      durationMs: latency(),
+    });
+    if (result === 'retry') throw new RetryableJobError(classified.code);
+    if (result === 'cancelled') return 'cancelled';
+    if (result === 'late_discarded') return 'late_discarded';
+    throw new UnrecoverableError(classified.code);
   }
 
   /** 발행 트랜잭션이 커밋되기 전에 작업이 전달될 수 있으므로 PENDING이면 잠시 기다린다 */
@@ -450,6 +521,7 @@ export class AnalysisProcessor {
       select: { role: true, therapist: { select: { id: true } } },
     });
     if (!m) return 'REQUESTER_NOT_AUTHORIZED';
+    if (isKnowledgeJobType(row.jobType)) return this.knowledge ? this.knowledge.precheck(row, m.role) : 'KNOWLEDGE_DISABLED';
     if ((row.jobType === 'PIPELINE_CHECK' || row.jobType === 'POSE_ESTIMATION') && m.role !== 'ADMIN' && m.role !== 'THERAPIST') return 'REQUESTER_NOT_AUTHORIZED';
     if (row.patientId) {
       const patient = await this.prisma.patient.findFirst({
@@ -1409,6 +1481,7 @@ export class AnalysisProcessor {
         where: { id: row.id },
         data: { status: 'FAILED', finishedAt: now, leaseExpiresAt: null, errorCode: c.code.slice(0, 64), errorMessage: messageFor(c.code) },
       });
+      if (isKnowledgeJobType(row.jobType)) await this.knowledge?.onFinalFailure(tx, row, c.code);
       return 'failed';
     });
   }

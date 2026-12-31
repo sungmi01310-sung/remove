@@ -11,6 +11,7 @@ import { DomainErrors } from '../common/errors/domain-errors.js';
 import { ClockService } from '../common/time/clock.service.js';
 import { AppConfigService } from '../config/app-config.service.js';
 import { ConsentPolicy } from '../consents/consent.policy.js';
+import { KnowledgeAccessPolicy } from '../knowledge/knowledge-access.policy.js';
 import { PrismaService } from '../database/prisma.service.js';
 import type { MediaAsset } from '../generated/prisma/client.js';
 import { AiJobErrors } from '../ai-jobs/ai-job-errors.js';
@@ -20,7 +21,7 @@ import { PURPOSE_POLICIES, matchesDeclaredType, sanitizeFileName } from './file-
 
 const ANALYSIS_INPUT_CONSENTS: ConsentType[] = ['CAMERA', 'OPTIONAL_MEDIA_STORAGE'];
 const HEAD_BYTES = 64;
-const TEXT_TYPES = new Set(['text/plain', 'application/json']);
+const TEXT_TYPES = new Set(['text/plain', 'text/markdown', 'application/json']);
 
 /**
  * 파일 업로드·검증·다운로드.
@@ -42,6 +43,7 @@ export class FilesService {
     private readonly consents: ConsentPolicy,
     private readonly config: AppConfigService,
     private readonly clock: ClockService,
+    private readonly knowledge: KnowledgeAccessPolicy,
   ) {}
 
   private requireStorage(): void {
@@ -65,6 +67,7 @@ export class FilesService {
     if (policy.devOnly && !this.config.devPipelineCheckEnabled && !this.config.aiPoseEngineEnabled) throw AiJobErrors.featureDisabled();
     if (policy.devOnly && ctx.role === 'PATIENT') throw AuthErrors.notFound();
     if (policy.roles && !policy.roles.includes(ctx.role as 'THERAPIST' | 'PATIENT' | 'ADMIN')) throw AuthErrors.roleForbidden();
+    if (policy.knowledgeManage) await this.knowledge.requireManage(ctx);
     const mediaType = policy.mimeTypes[dto.mimeType];
     if (!mediaType) throw AiJobErrors.fileTypeNotAllowed();
     const max = policy.maxBytes({ analysisInputMax: this.config.fileMaxAnalysisInputBytes, audioMax: this.config.consultationAudioMaxBytes });
@@ -129,6 +132,7 @@ export class FilesService {
       await this.policy.deny(ctx, fileId, 'COMPLETE_UPLOAD', requestId, 'MediaAsset');
       throw AuthErrors.notFound();
     }
+    if (PURPOSE_POLICIES[file.purpose]?.knowledgeManage) await this.knowledge.requireManage(ctx);
     if (file.status === 'READY') return this.toView(file); // 멱등
     if (file.status === 'VERIFYING') throw AiJobErrors.fileUploadInvalid('VERIFICATION_IN_PROGRESS');
     if (file.status !== 'PENDING_UPLOAD' || !file.stagingKey) throw AiJobErrors.fileUploadInvalid('NOT_PENDING');

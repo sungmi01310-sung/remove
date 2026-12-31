@@ -118,6 +118,19 @@ export class MetricsService {
   readonly liveRevocations = new Counter({ name: 'remove_live_revocations_total', help: '권한 회수로 끊은 Socket 수', labelNames: ['reason'] as const, registers: [this.registry] });
   readonly liveWriterTakeovers = new Counter({ name: 'remove_live_writer_takeovers_total', help: 'Writer 교체(세대 증가) 수', registers: [this.registry] });
 
+  // ── STEP 16 Knowledge AI. Label에 질문·문서·기관·사용자를 넣지 않는다 ──
+  readonly ragSearches = new Counter({ name: 'rag_search_requests_total', help: '지식 검색 요청 수', labelNames: ['strategy', 'outcome'] as const, registers: [this.registry] });
+  readonly ragAnswers = new Counter({ name: 'rag_answer_results_total', help: '근거 기반 답변 상태별 수', labelNames: ['status'] as const, registers: [this.registry] });
+  readonly ragDocumentsProcessed = new Counter({ name: 'rag_documents_processed_total', help: '본문 추출·조각 저장까지 끝난 문서 버전 수', labelNames: ['source_format'] as const, registers: [this.registry] });
+  readonly ragEmbeddingsStored = new Counter({ name: 'rag_embeddings_stored_total', help: '저장한 문서 임베딩 수', labelNames: ['model'] as const, registers: [this.registry] });
+  readonly ragStageDuration = new Histogram({
+    name: 'rag_stage_duration_seconds',
+    help: '지식 검색·답변 단계별 시간(초)',
+    labelNames: ['stage'] as const,
+    buckets: [0.005, 0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1, 2.5, 5, 10, 30, 60, 120, 300],
+    registers: [this.registry],
+  });
+
   /** 시도 결과를 종류별 카운터로 기록 */
   recordOutcome(jobType: string, outcome: string): void {
     const labels = { job_type: jobType };

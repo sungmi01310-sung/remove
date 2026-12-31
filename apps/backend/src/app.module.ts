@@ -40,6 +40,7 @@ import { LiveAnalysisModule } from './live-analysis/live-analysis.module.js';
 import { LiveBusModule } from './live-analysis/live-bus.js';
 import { ConsultationsModule } from './consultations/consultations.module.js';
 import { TherapyNotesModule } from './therapy-notes/therapy-notes.module.js';
+import { KnowledgeModule } from './knowledge/knowledge.module.js';
 
 @Module({
   imports: [
@@ -84,6 +85,8 @@ import { TherapyNotesModule } from './therapy-notes/therapy-notes.module.js';
     LiveAnalysisModule,
     ConsultationsModule,
     TherapyNotesModule,
+    // STEP 16 지식 문서 검색·근거 기반 답변
+    KnowledgeModule,
   ],
   providers: [
     { provide: APP_FILTER, useClass: AllExceptionsFilter },

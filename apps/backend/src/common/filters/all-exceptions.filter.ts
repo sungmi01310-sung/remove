@@ -105,6 +105,12 @@ const DEFAULT_MESSAGES: Record<ErrorCode, string> = {
   NOTE_MOCK_NOT_APPROVABLE: 'Mock(테스트) 출력은 확정할 수 없습니다.',
   NOTE_ALREADY_FINALIZED: '이미 확정되었거나 반려된 일지는 변경할 수 없습니다.',
   NOTE_INVALID_SECTIONS: '일지 섹션 형식이 올바르지 않습니다.',
+  KNOWLEDGE_PERMISSION_REQUIRED: '지식 문서를 관리할 권한이 없습니다.',
+  KNOWLEDGE_VERSION_NOT_READY: '아직 공개할 수 없는 문서 버전입니다.',
+  KNOWLEDGE_QUESTION_REJECTED: '질문에 개인을 식별할 수 있는 정보가 있습니다.',
+  KNOWLEDGE_RATE_LIMITED: '요청이 너무 많습니다. 잠시 후 다시 시도해 주세요.',
+  KNOWLEDGE_BUSY: '기관에서 진행 중인 작업이 많습니다.',
+  KNOWLEDGE_SEARCH_UNAVAILABLE: '지식 검색을 일시적으로 사용할 수 없습니다.',
 };
 
 /**

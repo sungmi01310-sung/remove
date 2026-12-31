@@ -466,6 +466,73 @@ export class EnvironmentVariables {
   @Max(4)
   AI_LLM_WORKER_CONCURRENCY = 1;
 
+  // ── Knowledge AI (STEP 16) ─────────────
+  /** 지식 검색·근거 기반 답변 사용 여부(기본 false). AI 서버 AI_RAG_ENABLED와 함께 켠다. 외부 임베딩·LLM API는 쓰지 않는다 */
+  @IsOptional()
+  @Transform(toBool)
+  @IsBoolean()
+  KNOWLEDGE_ENABLED?: boolean;
+
+  /** 검색 색인을 처음 만드는 기관의 기본 임베딩 모델. 이미 색인이 있는 기관은 재색인·전환 절차로만 바뀐다 */
+  @IsIn(['multilingual-e5-small', 'multilingual-e5-base', 'bge-m3'])
+  KNOWLEDGE_EMBEDDING_MODEL_ID: 'multilingual-e5-small' | 'multilingual-e5-base' | 'bge-m3' = 'multilingual-e5-small';
+
+  /** 답변 생성 LLM 모델 ID. AI 서버 허용 목록과 같아야 한다 */
+  @Matches(/^[a-z0-9][a-z0-9.-]{1,62}[a-z0-9]$/)
+  KNOWLEDGE_LLM_MODEL_ID = 'qwen3-4b-instruct-q4km';
+
+  /** 벡터 검색 방식. exact는 허용된 문서를 모두 비교하고, hnsw는 근사 색인을 쓴다 */
+  @IsIn(['exact', 'hnsw'])
+  KNOWLEDGE_VECTOR_SEARCH: 'exact' | 'hnsw' = 'exact';
+
+  /** 사용자(Membership)별 분당 검색·질문 요청 수 */
+  @Transform(intOr(20))
+  @IsInt()
+  @Min(1)
+  @Max(1000)
+  KNOWLEDGE_REQUESTS_PER_MINUTE = 20;
+
+  /** 기관별 진행 중 문서 처리·답변 생성 작업 수 상한(각각 적용) */
+  @Transform(intOr(4))
+  @IsInt()
+  @Min(1)
+  @Max(100)
+  KNOWLEDGE_ORG_MAX_ACTIVE_JOBS = 4;
+
+  /** 질문·답변 본문 보관 시간. 지나면 정리 배치가 본문과 인용을 지운다 */
+  @Transform(intOr(24))
+  @IsInt()
+  @Min(1)
+  @Max(720)
+  KNOWLEDGE_QUESTION_RETENTION_HOURS = 24;
+
+  /** 검색 요청에서 AI 서버 호출 한 번의 최대 대기(ms). 모델을 처음 올릴 때 오래 걸린다 */
+  @Transform(intOr(60000))
+  @IsInt()
+  @Min(1000)
+  @Max(300000)
+  KNOWLEDGE_SEARCH_TIMEOUT_MS = 60000;
+
+  /** 문서 처리·임베딩 배치 호출 한 번의 최대 대기(ms) */
+  @Transform(intOr(240000))
+  @IsInt()
+  @Min(10000)
+  @Max(1800000)
+  KNOWLEDGE_PROCESS_TIMEOUT_MS = 240000;
+
+  /** 문서 처리 Queue(knowledge) Worker 동시 실행 수(메모리 보호, 기본 1) */
+  @Transform(intOr(1))
+  @IsInt()
+  @Min(1)
+  @Max(4)
+  KNOWLEDGE_WORKER_CONCURRENCY = 1;
+
+  /** 검색 분석 정보(순위·점수·시간) 응답 포함. 개발·평가 환경 전용, production에서 true 금지 */
+  @IsOptional()
+  @Transform(toBool)
+  @IsBoolean()
+  KNOWLEDGE_DEBUG_ENABLED?: boolean;
+
   /** 인스턴스 식별자(로그·지표용, 비밀 아님). 미설정 시 hostname+pid */
   @IsOptional()
   @IsString()
@@ -555,6 +622,7 @@ export function validateEnv(raw: Record<string, unknown>): EnvironmentVariables 
   config.LIVE_STORE ??= prod ? 'redis' : 'memory';
   if (prod && config.LIVE_STORE !== 'redis') throw new Error('production에서는 LIVE_STORE=redis만 허용됩니다(다중 인스턴스 세션 상태·Ticket 공유).');
   config.AI_POSE_ENGINE_ENABLED ??= false;
+  if (prod && config.KNOWLEDGE_DEBUG_ENABLED) throw new Error('production에서는 KNOWLEDGE_DEBUG_ENABLED=true를 사용할 수 없습니다(검색 점수·순위 노출).');
   if (prod && config.AI_POSE_ENGINE_ENABLED) throw new Error('production에서는 AI_POSE_ENGINE_ENABLED=true를 사용할 수 없습니다(개발·테스트 전용 진단 추론).');
   const storageKeys = [config.OBJECT_STORAGE_ENDPOINT, config.OBJECT_STORAGE_ACCESS_KEY, config.OBJECT_STORAGE_SECRET_KEY];
   if (storageKeys.some(Boolean) && !storageKeys.every(Boolean)) {
