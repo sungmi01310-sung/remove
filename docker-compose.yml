@@ -4,6 +4,7 @@
 #                     (frontend, backend, worker, ai-server, postgres, redis, object-storage)
 #   선택 AI 인프라   : docker compose --profile ai-infra up -d qdrant
 #   로컬 LLM(STEP 15): docker compose --profile llm up -d ollama
+#   AI Copilot(STEP 17): docker compose --profile agent-setup run --rm agent-checkpoint-setup (처음 한 번, docs/151)
 #   지표 수집(선택)  : docker compose --profile observability up -d prometheus
 #   DB/Redis만 실행  : docker compose up -d postgres redis   (= yarn infra:up)
 #
@@ -35,6 +36,9 @@ x-pipeline-env: &pipeline-env
   KNOWLEDGE_LLM_MODEL_ID: ${KNOWLEDGE_LLM_MODEL_ID:-qwen3-4b-instruct-q4km}
   KNOWLEDGE_VECTOR_SEARCH: ${KNOWLEDGE_VECTOR_SEARCH:-exact}
   KNOWLEDGE_DEBUG_ENABLED: ${KNOWLEDGE_DEBUG_ENABLED:-false}
+  # STEP 17: ai-server와 같은 Token을 쓴다. 비우면 Copilot을 켤 수 없다
+  AGENT_ENABLED: ${AI_AGENT_ENABLED:-false}
+  AGENT_GATEWAY_TOKEN: ${AGENT_GATEWAY_TOKEN:-}
   OBJECT_STORAGE_ENDPOINT: http://object-storage:9000
   OBJECT_STORAGE_PUBLIC_ENDPOINT: ${OBJECT_STORAGE_PUBLIC_ENDPOINT:-http://localhost:9000}
   OBJECT_STORAGE_BUCKET: ${OBJECT_STORAGE_BUCKET:-remove-private}
@@ -92,6 +96,8 @@ services:
       args:
         # STEP 16: true일 때만 RAG 패키지(CPU PyTorch 포함)를 이미지에 넣는다
         INSTALL_RAG: ${AI_RAG_ENABLED:-false}
+        # STEP 17: true일 때만 LangGraph 패키지를 이미지에 넣는다
+        INSTALL_AGENT: ${AI_AGENT_ENABLED:-false}
     image: remove/ai-server:dev
     <<: *restart
     environment:
@@ -110,6 +116,11 @@ services:
       # STEP 16: 모델은 이미지에 넣지 않고 읽기 전용으로 연결한다(yarn setup:rag-models로 먼저 설치)
       AI_RAG_ENABLED: ${AI_RAG_ENABLED:-false}
       AI_RAG_RERANKER_ENABLED: ${AI_RAG_RERANKER_ENABLED:-true}
+      # STEP 17: 임상 기록은 backend의 Tool Gateway로만 읽는다. DB는 agent_checkpoint 스키마만 접근하는 전용 Role을 쓴다
+      AI_AGENT_ENABLED: ${AI_AGENT_ENABLED:-false}
+      AI_AGENT_GATEWAY_URL: http://backend:4000
+      AI_AGENT_GATEWAY_TOKEN: ${AGENT_GATEWAY_TOKEN:-}
+      AI_AGENT_CHECKPOINT_URL: postgresql://remove_agent:${AGENT_CHECKPOINT_PASSWORD:-}@postgres:5432/${POSTGRES_DB:-remove_db}
       OBJECT_STORAGE_ENDPOINT: http://object-storage:9000
       OBJECT_STORAGE_BUCKET: ${OBJECT_STORAGE_BUCKET:-remove-private}
       OBJECT_STORAGE_ACCESS_KEY: ${OBJECT_STORAGE_ROOT_USER:?OBJECT_STORAGE_ROOT_USER를 루트 .env에 설정하세요}
@@ -258,6 +269,23 @@ services:
       interval: 15s
       timeout: 10s
       retries: 10
+    networks: [remove-net]
+
+  # STEP 17: Checkpoint 스키마와 최소 권한 Role 준비(한 번 실행하고 끝난다, 다시 실행해도 안전). 임상 테이블은 건드리지 않는다
+  agent-checkpoint-setup:
+    container_name: remove-agent-checkpoint-setup
+    image: remove/ai-server:dev
+    profiles: ["agent-setup"]
+    restart: "no"
+    command: ["python", "/setup/setup_agent_checkpoint.py"]
+    environment:
+      AGENT_CHECKPOINT_ADMIN_URL: postgresql://${POSTGRES_USER:-remove_dev}:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD를 루트 .env에 설정하세요}@postgres:5432/${POSTGRES_DB:-remove_db}
+      AI_AGENT_CHECKPOINT_URL: postgresql://remove_agent:${AGENT_CHECKPOINT_PASSWORD:-}@postgres:5432/${POSTGRES_DB:-remove_db}
+    volumes:
+      - ./apps/ai-server/scripts/setup_agent_checkpoint.py:/setup/setup_agent_checkpoint.py:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
     networks: [remove-net]
 
   # MinIO 커뮤니티 배포 중단(저장소 archived, Docker Hub 이미지 제거)으로
