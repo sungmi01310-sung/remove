@@ -1,6 +1,6 @@
 """AI 서버를 새로 띄운 직후의 운동 분류 모델 조회 시간을 잰다(백엔드 제한 AI_SERVER_TIMEOUT_MS=3000과 비교).
 
-  python scripts/cold_start_probe.py --runs 3 --out ../../docs/assets/step16/benchmarks/cold-start.json
+python scripts/cold_start_probe.py --runs 3 --out ../../docs/assets/step16/benchmarks/cold-start.json
 """
 
 from __future__ import annotations

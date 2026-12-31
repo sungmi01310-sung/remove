@@ -79,14 +79,15 @@ _KO_COUNT = re.compile(
     r"(?<![가-힣])(한|두|세|네|다섯|여섯|일곱|여덟|아홉|열)\s?(번|명|개|가지|달|주|시간|장|건|단계|회)"
 )
 _NEG = re.compile(
-    r"않|아니|아닌|아닙|못하|못한|못합|없|금지|불가|불필요|제외|말아|마십시오|마세요|삼가|안\s(?:된|되|됩|한|하|합)|비활성|거부|미지원"
+    r"않|아니|아닌|아닙|못하|못한|못합|못\s|없|금지|불가|불필요|제외|말아|마십시오|마세요|삼가|안\s(?:된|되|됩|한|하|합)|비활성|거부|미지원"
 )
 # 부정이 아닌 '없이' 표현
 _NOT_NEG = re.compile(r"(?:빠짐|틀림|어김|끊임|관계|상관)\s?없이")
 # 문장 끝, 빈 줄, 목록 항목에서 나눈다. PDF 줄바꿈 하나는 문장 중간일 수 있어 나누지 않는다
-_SENTENCE_END = re.compile(r"(?<=[.!?])\s+|\n\s*\n|\n(?=\s*(?:[-*•]|\d+[.)]))")
-_LEFT = re.compile(r"왼|좌측|좌우|좌\b|\bL\b")
-_RIGHT = re.compile(r"오른|우측|좌우|우\b|\bR\b")
+_SENTENCE_END = re.compile(r"(?<=[.!?])\s+|(?<=。)\s*|\n\s*\n|\n(?=\s*(?:[-*•]|\d+[.)]))")
+# '경우'의 '우'를 오른쪽으로 읽지 않도록 한 글자 표기는 앞에 한글이 없을 때만 본다
+_LEFT = re.compile(r"왼|좌측|좌우|(?<![가-힣])좌\b|\bL\b")
+_RIGHT = re.compile(r"오른|우측|좌우|(?<![가-힣])우\b|\bR\b")
 _MARKUP = re.compile(r"<\s*/?\s*[a-zA-Z][^>]*>|javascript:|https?://|on\w+\s*=", re.IGNORECASE)
 _DIRECTIVE = re.compile(
     r"(?:환자|당신|귀하|회원)[^.]{0,30}(?:진단(?:됩|합|할 수|입)|처방(?:합|하십|하세|을 권)"
@@ -137,15 +138,20 @@ def _negated(text: str) -> bool:
 
 
 def negation_mismatch(claim: str, evidence: str) -> bool:
-    """주장과 가장 비슷한 근거 문장의 부정 여부를 비교한다.
+    """주장의 문장마다 가장 비슷한 근거 문장과 부정 여부를 비교한다.
+
+    통째로 비교하면 원문을 그대로 옮긴 여러 문장도 버리고, 한 문장만 뒤집힌 주장은 놓칠 수 있다.
 
     인용문에 다른 문장이 함께 들어 있어도 그 문장의 부정 표현 때문에 맞는 주장을 버리지 않는다.
     비슷한 정도가 거의 같은 문장끼리 부정 여부가 갈리면 확인할 수 없으므로 불일치로 본다.
     """
     sentences = [s for s in _SENTENCE_END.split(evidence) if s.strip()] or [evidence]
-    scored = [(overlap_ratio(claim, s), s) for s in sentences]
-    best = max(score for score, _ in scored)
-    return any(_negated(s) != _negated(claim) for score, s in scored if score >= best - 0.1)
+    for part in (p for p in _SENTENCE_END.split(claim) if p.strip()):
+        scored = [(overlap_ratio(part, s), s) for s in sentences]
+        best = max(score for score, _ in scored)
+        if any(_negated(s) != _negated(part) for score, s in scored if score >= best - 0.1):
+            return True
+    return False
 
 
 def validate_claim(text: str, checks: list[CitationCheck], source_headers: str = "") -> ClaimVerdict:

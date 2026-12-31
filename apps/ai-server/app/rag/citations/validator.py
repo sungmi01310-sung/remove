@@ -15,7 +15,7 @@ from app.rag.contexts.builder import ContextSource
 MIN_QUOTE_CHARS = 6  # 공백 제외
 CitationStatus = Literal["VERIFIED", "AMBIGUOUS", "REJECTED"]
 
-_EQUIV = {"‹": "<", "›": ">", "“": '"', "”": '"', "‘": "'", "’": "'", "–": "-", "—": "-"}
+_EQUIV = {"‹": "<", "›": ">", "“": '"', "”": '"', "‘": "'", "’": "'", "–": "-", "—": "-", "。": ".", "，": ","}
 _INVISIBLE = {"\u200b", "\u200c", "\u200d", "\u2060", "\ufeff", "\u00ad"}
 
 
