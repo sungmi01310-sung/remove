@@ -150,7 +150,7 @@ STEP 16은 CI 8/8을 통과한 `90dd589`에서 부분 검증 완료 상태다. �
 | 번호 | 범위 | 결과 |
 |---|---|---|
 | 54 | 브라우저 E2E(Mock LLM, 실제 임베딩) | 9 통과, 2 건너뜀(실제 LLM 전용) |
-| 55 | AI 서버 | 910 통과, 6 건너뜀(Checkpoint 9건 제외) |
+| 55 | AI 서버 | 911 통과, 6 건너뜀(Checkpoint 9건 제외) |
 | 55 | Backend 단위 | 320 통과, 10 건너뜀 |
 | 55 | Frontend 단위 | 192 통과 |
 | 55 | 공용 타입 | 342 통과 |
@@ -159,7 +159,7 @@ STEP 16은 CI 8/8을 통과한 `90dd589`에서 부분 검증 완료 상태다. �
 
 ## 56. GitHub Actions
 
-기존 작업 8개에 Copilot 통합 테스트, Checkpoint 복구 테스트, 평가 데이터 검사, Mock LLM 브라우저 E2E, 이미지 빌드를 더했다. 실행 결과는 [GitHub Actions](https://github.com/sungmi01310-sung/remove/actions?query=branch%3Astep17)에서 확인한다.
+기존 작업 8개에 Copilot 통합 테스트, Checkpoint 복구 테스트, 평가 데이터 검사, Mock LLM 브라우저 E2E, 이미지 빌드를 더했다. 첫 실행(`d31132c`)은 8개 중 2개가 실패했고 원인은 57에 있다. 이후 결과는 [GitHub Actions](https://github.com/sungmi01310-sung/remove/actions?query=branch%3Astep17)에서 확인한다.
 
 ## 57. 발견한 오류와 해결
 
@@ -171,6 +171,8 @@ STEP 16은 CI 8/8을 통과한 `90dd589`에서 부분 검증 완료 상태다. �
 | 화면에 "1.8 percent" 표시 | 단위 표에 빠짐 | 단위 추가 |
 | 비교표와 같은 내용이 문장으로 반복 | 결과를 두 번 표시 | 겹치는 문장 제거 |
 | 문서 검색 측정이 "근거 부족"으로 끝남 | 측정용 DB에 문서가 없음 | 그 값을 버리고 문서를 등록한 뒤 다시 측정 |
+| Copilot을 꺼도 LangGraph가 없으면 AI 서버가 켜지지 않음 | 서버 시작 때 Agent 패키지를 무조건 불러옴. 첫 CI에서 발견 | Checkpoint가 설정됐을 때만 불러오게 수정, 패키지 없이 켜는 시험 추가 |
+| Backend lint 실패 | 시험 코드의 정렬에 비교 함수가 없음. 첫 CI에서 발견 | 비교 함수 추가 |
 
 ## 58. 생성·수정 파일
 

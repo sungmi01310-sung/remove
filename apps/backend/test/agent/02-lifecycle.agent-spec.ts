@@ -59,7 +59,7 @@ describe('요청 → 완료', () => {
     const [a, b] = await Promise.all([w.c.lead.post('/agent/runs', body, { headers }), w.c.lead.post('/agent/runs', body, { headers })]);
     expect([a.status, b.status]).toEqual([202, 202]);
     expect(a.body.data.runId).toBe(b.body.data.runId);
-    expect([a.body.data.replayed, b.body.data.replayed].toSorted()).toEqual([false, true]);
+    expect([a.body.data.replayed, b.body.data.replayed].toSorted((x, y) => Number(x) - Number(y))).toEqual([false, true]);
     const other = await w.c.lead.post('/agent/runs', body, { headers: { 'Idempotency-Key': randomUUID() } });
     expect([other.status, other.body.error.code]).toEqual([409, 'AGENT_RUN_IN_PROGRESS']);
     expect(await t.prisma.agentRun.count({ where: { threadId } })).toBe(1);

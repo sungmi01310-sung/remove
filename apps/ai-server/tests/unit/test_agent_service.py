@@ -4,6 +4,9 @@ from __future__ import annotations
 
 import asyncio
 import json
+import os
+import subprocess
+import sys
 import threading
 import uuid
 from collections.abc import Iterator
@@ -343,3 +346,25 @@ def test_api_runs_graph(env: pytest.MonkeyPatch) -> None:
         assert c.post(
             "/internal/v1/agent/threads/delete", json={"threadIds": [str(uuid.uuid4())] * 201}
         ).status_code in (400, 422)
+
+
+def test_server_starts_without_agent_packages_when_copilot_is_off() -> None:
+    """LangGraph·psycopg를 설치하지 않은 서버(requirements-agent.txt 제외)도 Copilot이 꺼져 있으면 켜져야 한다."""
+    code = """
+import sys
+class Missing:
+    def find_spec(self, name, path=None, target=None):
+        if name.split(".")[0] in {"langgraph", "psycopg", "psycopg_pool", "langchain_core"}:
+            raise ModuleNotFoundError(name)
+sys.meta_path.insert(0, Missing())
+from fastapi.testclient import TestClient
+from app.core.config import Settings
+from app.main import create_app
+with TestClient(create_app(Settings(_env_file=None, environment="test"))) as client:
+    assert client.get("/health/ready").status_code == 200
+"""
+    env = {k: v for k, v in os.environ.items() if not k.startswith(("AI_", "OBJECT_"))}
+    env |= {"APP_ENV": "test", "AI_INTERNAL_SERVICE_TOKEN": TEST_INTERNAL_TOKEN, "PYTHONUTF8": "1"}
+    env |= {"AI_AGENT_ENABLED": "false", "AI_AGENT_CHECKPOINT_URL": ""}  # 로컬 .env 값을 덮어쓴다
+    out = subprocess.run([sys.executable, "-c", code], env=env, capture_output=True, text=True, timeout=120)  # noqa: S603
+    assert out.returncode == 0, out.stderr[-2000:]

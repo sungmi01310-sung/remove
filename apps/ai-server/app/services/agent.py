@@ -1,6 +1,7 @@
 """AI Copilot 실행 서비스(STEP 17). Graph(동기)를 별도 스레드에서 돌리고 오류·지표·LLM 슬롯을 맡는다.
 
 - LLM은 STEP 15 일지·STEP 16 답변과 같은 슬롯을 쓴다. 슬롯은 LLM 호출 동안만 잡는다(기록 조회·검토 대기 중에는 비움).
+- LangGraph·psycopg(requirements-agent.txt)는 Checkpoint가 설정됐을 때만 불러온다. Copilot을 끈 서버는 없어도 켜진다.
 - 재시도할 수 있는 오류는 503으로 올려 BullMQ가 다시 부르게 하고, 그때 Checkpoint에서 이어서 실행한다.
 """
 
@@ -14,16 +15,13 @@ from collections.abc import Callable, Iterator
 from concurrent.futures import CancelledError, ThreadPoolExecutor
 from concurrent.futures import TimeoutError as FutureTimeout
 from contextlib import contextmanager
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from app.agents import GRAPH_VERSION
 from app.agents.budget import DEFAULT_BUDGET
 from app.agents.errors import AgentCancelled, AgentError
 from app.agents.gateway import Gateway, HttpGateway
-from app.agents.graph import ExecContext, build_graph
 from app.agents.llm import AgentLlm
-from app.agents.persistence import DB_ERRORS, CheckpointManager
-from app.agents.runner import run_graph
 from app.core.config import Settings
 from app.core.exceptions import AppError
 from app.core.metrics import AiMetrics
@@ -37,6 +35,9 @@ from app.schemas.agent import (
     AgentStatusResponse,
     AgentThreadsDeleteResponse,
 )
+
+if TYPE_CHECKING:
+    from app.agents.persistence import CheckpointManager
 
 logger = logging.getLogger("app.agent")
 HEALTH_TTL_SECONDS = 15.0
@@ -77,10 +78,18 @@ class AgentService:
         self._provider = provider
         self._gateway_factory = gateway_factory or self._http_gateway
         url = settings.agent_checkpoint_url
-        self._checkpoints = checkpoints or (
-            CheckpointManager(url.get_secret_value(), settings.agent_max_concurrency * 3) if url else None
-        )
-        self._graph = build_graph(self._checkpoints.saver) if self._checkpoints else None
+        self._checkpoints = checkpoints
+        self._graph = None
+        self._db_errors: tuple[type[Exception], ...] = ()
+        if checkpoints or url:
+            from app.agents.graph import build_graph
+            from app.agents.persistence import DB_ERRORS, CheckpointManager
+
+            if self._checkpoints is None and url:
+                self._checkpoints = CheckpointManager(url.get_secret_value(), settings.agent_max_concurrency * 3)
+            assert self._checkpoints is not None  # noqa: S101 - 위 조건에서 정해짐
+            self._db_errors = DB_ERRORS
+            self._graph = build_graph(self._checkpoints.saver)
         self._threads = ThreadPoolExecutor(settings.agent_max_concurrency, thread_name_prefix="agent-graph")
         self._slots = asyncio.Semaphore(settings.agent_max_concurrency)
         self._lock = threading.Lock()
@@ -120,7 +129,7 @@ class AgentService:
         if ok and self._checkpoints:
             try:
                 count = await asyncio.to_thread(self._checkpoints.count)
-            except DB_ERRORS:
+            except self._db_errors:
                 ok, reason = False, "CHECKPOINT_UNAVAILABLE"
         try:
             llm_ok, llm_reason = await asyncio.to_thread(lambda: self.llm().health())
@@ -194,6 +203,9 @@ class AgentService:
         return await asyncio.shield(future)
 
     def _execute(self, req: AgentExecuteRequest, loop: asyncio.AbstractEventLoop) -> AgentExecuteResponse:
+        from app.agents.graph import ExecContext
+        from app.agents.runner import run_graph
+
         assert self._checkpoints is not None  # noqa: S101 - execute()에서 확인함
         t0 = time.monotonic()
         deadline = t0 + self._s.agent_timeout_seconds
@@ -228,7 +240,7 @@ class AgentService:
                 status_code=503 if exc.retryable else 409,
                 retryable=exc.retryable,
             ) from exc
-        except DB_ERRORS as exc:
+        except self._db_errors as exc:
             code = "AGENT_CHECKPOINT_FAILED"
             self._metrics.agent_checkpoint_errors_total.inc()
             raise AppError("AGENT_CHECKPOINT_FAILED", status_code=503, retryable=True) from exc
@@ -256,7 +268,7 @@ class AgentService:
             n = await asyncio.to_thread(self._checkpoints.delete, thread_ids)
         except AgentError as exc:
             raise AppError("AGENT_THREAD_BUSY", status_code=503, retryable=True) from exc
-        except DB_ERRORS as exc:
+        except self._db_errors as exc:
             self._metrics.agent_checkpoint_errors_total.inc()
             raise AppError("AGENT_CHECKPOINT_FAILED", status_code=503, retryable=True) from exc
         return AgentThreadsDeleteResponse(deleted=n)
