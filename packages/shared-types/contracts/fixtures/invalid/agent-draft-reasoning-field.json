@@ -1,5 +1,6 @@
 {
   "model": "AgentDraftContent",
+  "schemaDetectable": true,
   "payload": {
     "schemaVersion": "1.0",
     "outputType": "MEASUREMENT_COMPARISON",

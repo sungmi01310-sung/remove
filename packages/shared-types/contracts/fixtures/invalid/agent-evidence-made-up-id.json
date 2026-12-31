@@ -1,5 +1,6 @@
 {
   "model": "AgentToolResult",
+  "schemaDetectable": true,
   "payload": {
     "toolCallId": "tc_000000000000000000000000",
     "toolName": "compare_posture_results",

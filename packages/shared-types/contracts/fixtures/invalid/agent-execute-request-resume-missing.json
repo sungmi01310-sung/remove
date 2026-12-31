@@ -1,5 +1,6 @@
 {
   "model": "AgentExecuteRequest",
+  "schemaDetectable": false,
   "payload": {
     "schemaVersion": "1.0",
     "requestId": "req-12345678",
