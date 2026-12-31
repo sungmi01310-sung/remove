@@ -13,7 +13,7 @@
 
 ## 2. 기존 STEP 16과 Git 상태
 
-STEP 16은 CI 8/8을 통과한 `90dd589`에서 부분 검증 완료 상태다. 아직 `main`에 합치지 않았다. `step17`은 STEP 16과 자세 결과 화면(`posture-xray`, `3ca29b0`)을 포함한 브랜치에서 갈라졌다. `main` Push, Merge, Force Push는 하지 않았다.
+STEP 16은 CI 8/8을 통과한 `90dd589`에서 부분 검증 완료 상태다. `step17`은 STEP 16과 자세 결과 화면(`posture-xray`, `3ca29b0`)을 포함한 브랜치에서 갈라졌다. 사용자 승인을 받고 CI 8/8을 통과한 `52535d2`를 2027-01-01에 `main`에 병합했다(`6d550a4`). Force Push는 하지 않았다.
 
 ## 3. 구현한 기능
 
@@ -152,14 +152,14 @@ STEP 16은 CI 8/8을 통과한 `90dd589`에서 부분 검증 완료 상태다. �
 | 54 | 브라우저 E2E(Mock LLM, 실제 임베딩) | 9 통과, 2 건너뜀(실제 LLM 전용) |
 | 55 | AI 서버 | 911 통과, 6 건너뜀(Checkpoint 9건 제외) |
 | 55 | Backend 단위 | 320 통과, 10 건너뜀 |
-| 55 | Frontend 단위 | 192 통과 |
+| 55 | Frontend 단위 | 192 통과(3D 인체 화면을 더한 뒤 194) |
 | 55 | 공용 타입 | 342 통과 |
 
 이 PC의 `apps/backend/.env`는 화면 포트가 13000이라 Backend 단위 테스트 2건이 실패한다. CI와 같은 `FRONTEND_URL=http://localhost:3000`으로 실행하면 통과한다. 이전부터 있던 테스트와 로컬 설정의 차이다.
 
 ## 56. GitHub Actions
 
-기존 작업 8개에 Copilot 통합 테스트, Checkpoint 복구 테스트, 평가 데이터 검사, Mock LLM 브라우저 E2E, 이미지 빌드를 더했다. 첫 실행(`d31132c`)은 8개 중 2개가 실패했고 원인은 57에 있다. 이후 결과는 [GitHub Actions](https://github.com/sungmi01310-sung/remove/actions?query=branch%3Astep17)에서 확인한다.
+기존 작업 8개에 Copilot 통합 테스트, Checkpoint 복구 테스트, 평가 데이터 검사, Mock LLM 브라우저 E2E, 이미지 빌드를 더했다. 첫 실행(`d31132c`)은 8개 중 2개가 실패했고 원인은 57에 있다. 고친 `52535d2`는 8개 모두 통과했다. 이후 결과는 [GitHub Actions](https://github.com/sungmi01310-sung/remove/actions?query=branch%3Astep17)에서 확인한다.
 
 ## 57. 발견한 오류와 해결
 
