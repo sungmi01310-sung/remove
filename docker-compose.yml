@@ -247,6 +247,9 @@ services:
       OLLAMA_NUM_PARALLEL: "1"
       OLLAMA_MAX_LOADED_MODELS: "1"
       OLLAMA_KEEP_ALIVE: ${OLLAMA_KEEP_ALIVE:-10m}
+      # 이전 프롬프트 캐시(기본 8 GiB)를 끈다. 켜 두면 서로 다른 요청 약 28개 뒤 mem_limit를 넘겨 강제 종료된다(docs/136).
+      # 상담·질문 원문이 담긴 프롬프트 상태도 메모리에 쌓이지 않는다.
+      LLAMA_ARG_CACHE_RAM: "0"
     volumes:
       - ollama-data:/root/.ollama
     mem_limit: ${OLLAMA_MEM_LIMIT:-6g}
