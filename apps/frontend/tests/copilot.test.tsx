@@ -206,3 +206,14 @@ it("관리자 화면: 운영 수치만 보여 준다", async () => {
   expect(await screen.findByText("보행 측정값")).toBeInTheDocument();
   expect(await screen.findAllByText("사용 불가")).toHaveLength(2);
 });
+
+describe("표시 문구", () => {
+  it("반올림한 -0은 0으로, 소수는 둘째 자리까지 적는다", () => {
+    expect(valueText(-0.0004, "ratio")).toBe("0");
+    expect(valueText(1.23456, "deg")).toBe("1.23°");
+    expect(valueText(null, "deg")).toBe("–");
+  });
+  it("코드를 그대로 보여 주지 않는다", () => {
+    for (const code of ["CAMERA_POSITION_UNVERIFIED", "UNCALIBRATED_DISTANCE", "DIFFERENT_POSE_MODEL", "SOME_NEW_CODE", "CONSENT_NOT_GRANTED_X"]) expect(limitationText(code)).not.toContain(code);
+  });
+});

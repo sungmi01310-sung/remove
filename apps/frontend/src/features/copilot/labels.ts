@@ -12,6 +12,8 @@ import type {
   AgentVerification,
 } from "@remove/shared-types";
 import type { BadgeTone } from "@/components/ui/badge";
+import { GAIT_FLAG_LABEL } from "@/features/gait-analysis/labels";
+import { flagText } from "@/features/pose-estimation/constants/exercise-labels";
 
 type Meta = { label: string; tone: BadgeTone };
 
@@ -131,6 +133,8 @@ export const EXCLUDED_LABEL: Record<string, string> = {
   CONTEXT_LIMIT: "한 번에 읽을 양을 넘은 기록",
   DUPLICATE: "중복 기록",
   OUT_OF_PERIOD: "기간 밖 기록",
+  METRIC_UNAVAILABLE: "값이 없는 측정 항목",
+  METRIC_NOT_COMPARABLE: "비교할 수 없는 측정 항목",
 };
 
 const LIMITATION: Record<string, string> = {
@@ -141,8 +145,20 @@ const LIMITATION: Record<string, string> = {
   PROJECTED_2D_ANGLE: "각도는 영상 평면에서 잰 값이며 실제 관절 각도와 다를 수 있습니다.",
   EXPERIMENTAL_MODEL: "실험용 모델의 결과가 들어 있습니다.",
   LIMITED: "측정 품질이 제한적인 기록이 들어 있습니다.",
+  DIFFERENT_CAPTURE_PROTOCOL: "촬영 프로토콜 버전이 다른 기록을 비교했습니다.",
+  DIFFERENT_COORDINATE_SCHEMA: "좌표 형식이 다른 기록을 비교했습니다.",
+  DIFFERENT_FACING_DIRECTION: "바라보는 방향이 다른 기록을 비교했습니다.",
+  INSUFFICIENT_SESSION_QUALITY: "데이터가 충분하지 않은 기록이 들어 있습니다.",
 };
-export const limitationText = (code: string) => LIMITATION[code] ?? (code.startsWith("CONSENT_NOT_GRANTED_") ? "필요한 동의가 없어 일부 기록을 조회하지 않았습니다." : `측정·조회 제한: ${code}`);
+/** 측정 화면에서 쓰는 문구를 함께 쓴다. 모르는 코드는 원문 대신 일반 안내로 바꾼다. */
+export const limitationText = (code: string) => {
+  if (LIMITATION[code]) return LIMITATION[code];
+  if (code.startsWith("CONSENT_NOT_GRANTED_")) return "필요한 동의가 없어 일부 기록을 조회하지 않았습니다.";
+  const known = GAIT_FLAG_LABEL[code] ?? flagText(code);
+  return known === code ? "측정 조건에 확인이 필요한 부분이 있습니다. 측정 결과 화면에서 확인해 주세요." : `측정 조건: ${known}`;
+};
+/** 같은 안내가 두 번 나오지 않게 한다 */
+export const limitationTexts = (codes: string[]) => [...new Set(codes.map(limitationText))];
 
 export const NODE_LABEL: Record<string, string> = {
   authorize_request: "권한 확인",
@@ -203,7 +219,9 @@ export const toolLabel = (name: string) => TOOL_LABEL[name as AgentToolName] ?? 
 export const DECISION_LABEL: Record<AgentReviewDecision, string> = { APPROVE: "승인", REQUEST_CHANGES: "수정 요청", REJECT: "반려" };
 
 const UNIT: Record<string, string> = { deg: "°", ratio: "", normalized_coordinate: "", count: "회", ms: " ms", steps_per_min: "걸음/분", records: "건", seconds: "초" };
-export const valueText = (v: number | null, unit: string | null) => (v === null ? "–" : `${v.toLocaleString("ko-KR", { maximumFractionDigits: 3 })}${unit ? (UNIT[unit] ?? ` ${unit}`) : ""}`);
+/** 서버가 만드는 문장과 같은 소수 둘째 자리까지 표시한다. 반올림한 -0은 0으로 적는다. */
+export const roundValue = (v: number) => Math.round(v * 100) / 100 || 0;
+export const valueText = (v: number | null, unit: string | null) => (v === null ? "–" : `${roundValue(v).toLocaleString("ko-KR", { maximumFractionDigits: 2 })}${unit ? (UNIT[unit] ?? ` ${unit}`) : ""}`);
 export const durationText = (ms: number | null) => (ms === null ? "–" : ms >= 1000 ? `${(ms / 1000).toFixed(1)}초` : `${Math.round(ms)} ms`);
 
 export const SUGGESTIONS = [

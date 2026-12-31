@@ -8,7 +8,7 @@ import { Dialog } from "@/components/ui/dialog";
 import { Panel } from "@/components/ui/panel";
 import { Table, TableContainer, TBody, TD, TH, THead, TR } from "@/components/ui/table";
 import { formatDate, formatDateTime } from "@/utils/format";
-import { ATTRIBUTION, EVIDENCE_TYPE, EXCLUDED_LABEL, FLAG_LABEL, limitationText, missingText, SECTION_LABEL, toolLabel, valueText, VERIFICATION } from "./labels";
+import { ATTRIBUTION, EVIDENCE_TYPE, EXCLUDED_LABEL, FLAG_LABEL, limitationTexts, missingText, roundValue, SECTION_LABEL, toolLabel, valueText, VERIFICATION } from "./labels";
 
 /** 검증을 마친 초안·결과. 문장마다 근거를 열어 볼 수 있다. */
 export function DraftContent({ draft }: { draft: AgentDraftView }) {
@@ -18,6 +18,10 @@ export function DraftContent({ draft }: { draft: AgentDraftView }) {
   const changed = draft.evidence.filter((e) => e.state !== "CURRENT").length;
   const compared = draft.evidence.filter((e) => e.calculation && e.state !== "REVOKED");
   // 확인할 항목 구역이 있으면 없는 기록은 거기에 이미 적혀 있다
+  // 위 비교표에 이미 있는 값만 다시 적은 문장은 되풀이하지 않는다(경고가 붙은 문장은 그대로 보인다)
+  const inTable = new Set(compared.map((e) => e.evidenceId));
+  const repeated = (x: AgentClaim) => x.origin === "RULE" && x.verification === "SUPPORTED_BY_REFERENCE" && !x.flags.some((f) => f !== "COMPARISON_LIMITED" && FLAG_LABEL[f]) && x.evidenceIds.length > 0 && x.evidenceIds.every((id) => inTable.has(id));
+  const sections = c.sections.map((s) => (s.type === "MEASUREMENT_COMPARISON" ? { ...s, claims: s.claims.filter((x) => !repeated(x)) } : s)).filter((s) => s.claims.length);
   const missing = c.sections.some((s) => s.type === "CHECKLIST") ? [] : c.missingRecords;
   const excluded = Object.entries(c.excluded).filter(([, n]) => n > 0);
   return (
@@ -58,7 +62,7 @@ export function DraftContent({ draft }: { draft: AgentDraftView }) {
                       <TD className="font-semibold text-navy">{e.label}</TD>
                       <TD numeric>{valueText(k.previousValue, e.unit)}<span className="block text-[12px] text-ink-2">{formatDate(k.previousRecordedAt)}</span></TD>
                       <TD numeric>{valueText(k.latestValue, e.unit)}<span className="block text-[12px] text-ink-2">{e.recordedAt ? formatDate(e.recordedAt) : ""}</span></TD>
-                      <TD numeric>{k.delta > 0 ? "+" : ""}{valueText(k.delta, e.unit)}</TD>
+                      <TD numeric>{roundValue(k.delta) > 0 ? "+" : ""}{valueText(k.delta, e.unit)}</TD>
                       <TD>{k.comparability === "COMPARABLE" ? "같음" : <Badge tone="warning">조건이 다름</Badge>}</TD>
                       <TD><EvidenceRefs ids={[e.evidenceId]} by={by} onOpen={setOpen} /></TD>
                     </TR>
@@ -70,7 +74,7 @@ export function DraftContent({ draft }: { draft: AgentDraftView }) {
         </Panel>
       ) : null}
 
-      {c.sections.map((s) => (
+      {sections.map((s) => (
         <section key={s.type} aria-labelledby={`sec-${s.type}`} data-testid={`section-${s.type}`}>
           <h3 id={`sec-${s.type}`} className="mb-2 text-[15px] font-bold text-navy">{SECTION_LABEL[s.type]}</h3>
           <ul className="flex flex-col gap-2.5">
@@ -87,7 +91,7 @@ export function DraftContent({ draft }: { draft: AgentDraftView }) {
           <ul className="flex list-disc flex-col gap-1 pl-5 text-sm text-ink">
             {missing.map((m, i) => <li key={`m${i}`}>{missingText(m)}</li>)}
             {excluded.map(([k, n]) => <li key={k}>{EXCLUDED_LABEL[k] ?? "기타 기록"} {n}건을 뺐습니다.</li>)}
-            {c.measurementLimitations.map((l) => <li key={l}>{limitationText(l)}</li>)}
+            {limitationTexts(c.measurementLimitations).map((l) => <li key={l}>{l}</li>)}
             {c.removedClaims.length ? <li>근거에서 확인되지 않은 문장 {c.removedClaims.length}개를 뺐습니다.</li> : null}
           </ul>
         </section>
@@ -181,7 +185,7 @@ function EvidenceDialog({ evidence: e, onClose }: { evidence: AgentEvidenceView 
                 ))}
               </dl>
               {e.quote ? <blockquote className="whitespace-pre-wrap break-words rounded-md border border-line bg-canvas px-4 py-3 text-[15px] leading-relaxed">{e.quote}</blockquote> : null}
-              {e.limitations.length ? <ul className="list-disc pl-5 text-sm text-ink-2">{e.limitations.map((l) => <li key={l}>{limitationText(l)}</li>)}</ul> : null}
+              {e.limitations.length ? <ul className="list-disc pl-5 text-sm text-ink-2">{limitationTexts(e.limitations).map((l) => <li key={l}>{l}</li>)}</ul> : null}
             </>
           )}
         </div>
