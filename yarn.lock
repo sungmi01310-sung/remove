@@ -1729,6 +1729,127 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@napi-rs/canvas-android-arm64@npm:1.2.1":
+  version: 1.2.1
+  resolution: "@napi-rs/canvas-android-arm64@npm:1.2.1"
+  conditions: os=android & cpu=arm64
+  languageName: node
+  linkType: hard
+
+"@napi-rs/canvas-darwin-arm64@npm:1.2.1":
+  version: 1.2.1
+  resolution: "@napi-rs/canvas-darwin-arm64@npm:1.2.1"
+  conditions: os=darwin & cpu=arm64
+  languageName: node
+  linkType: hard
+
+"@napi-rs/canvas-darwin-x64@npm:1.2.1":
+  version: 1.2.1
+  resolution: "@napi-rs/canvas-darwin-x64@npm:1.2.1"
+  conditions: os=darwin & cpu=x64
+  languageName: node
+  linkType: hard
+
+"@napi-rs/canvas-linux-arm-gnueabihf@npm:1.2.1":
+  version: 1.2.1
+  resolution: "@napi-rs/canvas-linux-arm-gnueabihf@npm:1.2.1"
+  conditions: os=linux & cpu=arm
+  languageName: node
+  linkType: hard
+
+"@napi-rs/canvas-linux-arm64-gnu@npm:1.2.1":
+  version: 1.2.1
+  resolution: "@napi-rs/canvas-linux-arm64-gnu@npm:1.2.1"
+  conditions: os=linux & cpu=arm64 & libc=glibc
+  languageName: node
+  linkType: hard
+
+"@napi-rs/canvas-linux-arm64-musl@npm:1.2.1":
+  version: 1.2.1
+  resolution: "@napi-rs/canvas-linux-arm64-musl@npm:1.2.1"
+  conditions: os=linux & cpu=arm64 & libc=musl
+  languageName: node
+  linkType: hard
+
+"@napi-rs/canvas-linux-riscv64-gnu@npm:1.2.1":
+  version: 1.2.1
+  resolution: "@napi-rs/canvas-linux-riscv64-gnu@npm:1.2.1"
+  conditions: os=linux & cpu=riscv64 & libc=glibc
+  languageName: node
+  linkType: hard
+
+"@napi-rs/canvas-linux-x64-gnu@npm:1.2.1":
+  version: 1.2.1
+  resolution: "@napi-rs/canvas-linux-x64-gnu@npm:1.2.1"
+  conditions: os=linux & cpu=x64 & libc=glibc
+  languageName: node
+  linkType: hard
+
+"@napi-rs/canvas-linux-x64-musl@npm:1.2.1":
+  version: 1.2.1
+  resolution: "@napi-rs/canvas-linux-x64-musl@npm:1.2.1"
+  conditions: os=linux & cpu=x64 & libc=musl
+  languageName: node
+  linkType: hard
+
+"@napi-rs/canvas-win32-arm64-msvc@npm:1.2.1":
+  version: 1.2.1
+  resolution: "@napi-rs/canvas-win32-arm64-msvc@npm:1.2.1"
+  conditions: os=win32 & cpu=arm64
+  languageName: node
+  linkType: hard
+
+"@napi-rs/canvas-win32-x64-msvc@npm:1.2.1":
+  version: 1.2.1
+  resolution: "@napi-rs/canvas-win32-x64-msvc@npm:1.2.1"
+  conditions: os=win32 & cpu=x64
+  languageName: node
+  linkType: hard
+
+"@napi-rs/canvas@npm:^1.0.13":
+  version: 1.2.1
+  resolution: "@napi-rs/canvas@npm:1.2.1"
+  dependencies:
+    "@napi-rs/canvas-android-arm64": "npm:1.2.1"
+    "@napi-rs/canvas-darwin-arm64": "npm:1.2.1"
+    "@napi-rs/canvas-darwin-x64": "npm:1.2.1"
+    "@napi-rs/canvas-linux-arm-gnueabihf": "npm:1.2.1"
+    "@napi-rs/canvas-linux-arm64-gnu": "npm:1.2.1"
+    "@napi-rs/canvas-linux-arm64-musl": "npm:1.2.1"
+    "@napi-rs/canvas-linux-riscv64-gnu": "npm:1.2.1"
+    "@napi-rs/canvas-linux-x64-gnu": "npm:1.2.1"
+    "@napi-rs/canvas-linux-x64-musl": "npm:1.2.1"
+    "@napi-rs/canvas-win32-arm64-msvc": "npm:1.2.1"
+    "@napi-rs/canvas-win32-x64-msvc": "npm:1.2.1"
+  dependenciesMeta:
+    "@napi-rs/canvas-android-arm64":
+      optional: true
+    "@napi-rs/canvas-darwin-arm64":
+      optional: true
+    "@napi-rs/canvas-darwin-x64":
+      optional: true
+    "@napi-rs/canvas-linux-arm-gnueabihf":
+      optional: true
+    "@napi-rs/canvas-linux-arm64-gnu":
+      optional: true
+    "@napi-rs/canvas-linux-arm64-musl":
+      optional: true
+    "@napi-rs/canvas-linux-riscv64-gnu":
+      optional: true
+    "@napi-rs/canvas-linux-x64-gnu":
+      optional: true
+    "@napi-rs/canvas-linux-x64-musl":
+      optional: true
+    "@napi-rs/canvas-win32-arm64-msvc":
+      optional: true
+    "@napi-rs/canvas-win32-x64-msvc":
+      optional: true
+    canvas:
+      built: true
+  checksum: 10c0/5c8c02febc6ddb9e3cd213c9acf025a30083d4a296adee40f307904c9476e1d7e47092bd9054e3f66eb02702e8a617381a8df39b404ab77565553a1af7aa2aa0
+  languageName: node
+  linkType: hard
+
 "@napi-rs/wasm-runtime@npm:^1.1.4":
   version: 1.3.1
   resolution: "@napi-rs/wasm-runtime@npm:1.3.1"
@@ -2858,7 +2979,10 @@ __metadata:
     oxlint-tsgolint: "npm:^7.0.2001"
     passport: "npm:0.7.0"
     passport-jwt: "npm:4.0.1"
+    pdfjs-dist: "npm:6.5.438"
     pg: "npm:8.23.1"
+    playwright-core: "npm:1.66.1"
+    pretendard: "npm:1.3.9"
     prettier: "npm:^3.4.2"
     prisma: "npm:7.10.1"
     prom-client: "npm:15.1.3"
@@ -9220,6 +9344,18 @@ __metadata:
   version: 0.0.1
   resolution: "pause@npm:0.0.1"
   checksum: 10c0/f362655dfa7f44b946302c5a033148852ed5d05f744bd848b1c7eae6a543f743e79c7751ee896ba519fd802affdf239a358bb2ea5ca1b1c1e4e916279f83ab75
+  languageName: node
+  linkType: hard
+
+"pdfjs-dist@npm:6.5.438":
+  version: 6.5.438
+  resolution: "pdfjs-dist@npm:6.5.438"
+  dependencies:
+    "@napi-rs/canvas": "npm:^1.0.13"
+  dependenciesMeta:
+    "@napi-rs/canvas":
+      optional: true
+  checksum: 10c0/5b8ed4ddaddb678297b11a9b8559d474d04aa5ef27847d3c9771af8cfef1d45a2f5f01154a683629b352d3f3a9f32059b2c29d30e7c91cdd1eca1e602fedb071
   languageName: node
   linkType: hard
 

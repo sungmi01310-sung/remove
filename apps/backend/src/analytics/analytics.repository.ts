@@ -221,6 +221,17 @@ export class AnalyticsRepository {
     };
   }
 
+  /** STEP 19: 승인된 정리 전부(화면용 최근 10건과 달리 빠짐없이). 승인한 초안의 본문이 남아 있는 것만 */
+  async approvedDrafts(db: Db, s: AnalyticsScope, r: Range) {
+    const rows = await db.$queryRaw<Row[]>`
+      WITH ${this.agentRuns(s, r)}
+      SELECT runs.id, runs.created_at, d.version, d.content, v.created_at AS approved_at FROM runs
+      JOIN agent_runs a ON a.id = runs.id JOIN agent_drafts d ON d.id = a.result_draft_id AND d.content IS NOT NULL
+      JOIN agent_reviews v ON v.draft_id = d.id AND v.decision = 'APPROVE'
+      WHERE runs.status IN ('COMPLETED', 'PARTIAL') ORDER BY v.created_at, runs.id`;
+    return rows.map((x) => ({ runId: x.id as string, version: num(x.version), content: x.content, approvedAt: iso(x.approved_at)! }));
+  }
+
   // ── 치료사 개요·기록 현황·타임라인 ───────────────────
 
   async therapistOverview(db: Db, s: AnalyticsScope, r: Range) {

@@ -657,6 +657,16 @@ enum AuditAction {
   AGENT_RESULT_VIEWED
   AGENT_DRAFT_REVIEWED
   AGENT_THREAD_DELETED
+  // ── STEP 19 리포트(본문·환자 이름은 metadata에 넣지 않는다) ──
+  REPORT_CREATED
+  REPORT_UPDATED
+  REPORT_SUBMITTED
+  REPORT_REVIEWED
+  REPORT_GENERATED
+  REPORT_DOWNLOADED
+  REPORT_PUBLISHED
+  REPORT_UNPUBLISHED
+  REPORT_DELETED
 
   @@map("audit_action")
 }
@@ -941,6 +951,9 @@ model Organization {
   rehabGoals                  RehabGoal[]
   rehabPlanTemplates          RehabPlanTemplate[]
   rehabPlanTemplateItems      RehabPlanTemplateItem[]
+  reports                     Report[]
+  reportVersions              ReportVersion[]
+  reportArtifacts             ReportArtifact[]
 
   @@map("organizations")
 }
@@ -972,6 +985,8 @@ model Membership {
   knowledgePermission         KnowledgePermission?
   agentThreads                AgentThread[]
   agentReviews                AgentReview[]
+  reportReviews               ReportReview[]
+  reportPublications          ReportPublicationHistory[]
 
   @@unique([organizationId, userId])
   /// AuthSession이 (membership, user)를 함께 참조해 다른 사용자의 Membership으로 세션을 만들 수 없게 한다.
@@ -1025,6 +1040,7 @@ model Patient {
   rehabSchedules         RehabSchedule[]
   analysisResults        AnalysisResult[]
   agentThreads           AgentThread[]
+  reports                Report[]
 
   @@unique([organizationId, id])
   @@unique([organizationId, patientCode])
@@ -1065,6 +1081,7 @@ model Therapist {
   acknowledgedCheckIns      PatientCheckIn[]     @relation("CheckInAcknowledger")
   reviewedMotionSessions    MotionSession[]      @relation("MotionSessionReviewer")
   reviewedAssessments       Assessment[]         @relation("AssessmentReviewer")
+  reports                   Report[]
 
   @@unique([organizationId, id])
   @@unique([organizationId, therapistCode])
@@ -1173,6 +1190,7 @@ model MediaAsset {
   aiReports                 AIReport[]
   analysisInputJobs         AIJob[]                    @relation("AIJobInputFile")
   analysisResultArtifacts   AnalysisResult[]           @relation("AnalysisResultArtifact")
+  reportArtifact            ReportArtifact?
 
   @@unique([organizationId, id])
   @@unique([bucket, storageKey])
@@ -2277,6 +2295,7 @@ model AIJob {
   knowledgeQuestionId     String?     @map("knowledge_question_id") @db.Uuid
   knowledgeIndexId        String?     @map("knowledge_index_id") @db.Uuid
   agentRunId              String?     @map("agent_run_id") @db.Uuid
+  reportVersionId         String?     @map("report_version_id") @db.Uuid
   idempotencyKey          String      @map("idempotency_key") @db.VarChar(100)
   /// BullMQ job id
   externalJobId           String?     @map("external_job_id") @db.VarChar(100)
@@ -2319,6 +2338,7 @@ model AIJob {
   knowledgeQuestion   KnowledgeQuestion?       @relation(fields: [organizationId, knowledgeQuestionId], references: [organizationId, id], onDelete: Restrict)
   knowledgeIndex      KnowledgeEmbeddingIndex? @relation(fields: [organizationId, knowledgeIndexId], references: [organizationId, id], onDelete: Restrict)
   agentRun            AgentRun?                @relation(fields: [organizationId, agentRunId], references: [organizationId, id], onDelete: Restrict)
+  reportVersion       ReportVersion?           @relation(fields: [organizationId, reportVersionId], references: [organizationId, id], onDelete: Restrict)
   inputFile           MediaAsset?              @relation("AIJobInputFile", fields: [organizationId, inputFileId], references: [organizationId, id], onDelete: Restrict)
   executions          AIExecution[]
   result              AnalysisResult?
@@ -2342,6 +2362,8 @@ model AIJob {
   @@unique([jobType, knowledgeIndexId], where: raw("status = ANY (ARRAY['QUEUED'::ai_job_status, 'RUNNING'::ai_job_status, 'PENDING'::ai_job_status, 'RETRYING'::ai_job_status, 'CANCEL_REQUESTED'::ai_job_status])"), map: "ai_jobs_one_active_per_knowledge_index_key")
   /// 한 실행(Run)에는 새 실행·재개를 통틀어 진행 중 작업이 하나만 있다
   @@unique([agentRunId], where: raw("status = ANY (ARRAY['QUEUED'::ai_job_status, 'RUNNING'::ai_job_status, 'PENDING'::ai_job_status, 'RETRYING'::ai_job_status, 'CANCEL_REQUESTED'::ai_job_status])"), map: "ai_jobs_one_active_per_agent_run_key")
+  /// 한 리포트 버전의 PDF 생성은 한 번에 하나만
+  @@unique([reportVersionId], where: raw("status = ANY (ARRAY['QUEUED'::ai_job_status, 'RUNNING'::ai_job_status, 'PENDING'::ai_job_status, 'RETRYING'::ai_job_status, 'CANCEL_REQUESTED'::ai_job_status])"), map: "ai_jobs_one_active_per_report_version_key")
   @@index([organizationId, status, createdAt])
   @@index([organizationId, jobType, status])
   @@index([status, leaseExpiresAt])
@@ -3653,4 +3675,215 @@ model AgentReview {
 
   @@index([runId, createdAt])
   @@map("agent_reviews")
+}
+
+// ═════════════════════════════════════════════════════════════════════════════
+// STEP 19 임상 리포트 · PDF
+// 기존 ai_reports는 쓰이지 않던 예약 표라 그대로 두고, 버전·검토·파일을 나눈 새 표를 쓴다.
+// ═════════════════════════════════════════════════════════════════════════════
+
+enum ReportKind {
+  COMPREHENSIVE_REPORT
+  POSTURE_REPORT
+  MOTION_REPORT
+  GAIT_REPORT
+  EXERCISE_ACTIVITY_REPORT
+  CONSULTATION_REPORT
+  CONSULTATION_BRIEF
+  PERIODIC_SUMMARY
+
+  @@map("report_kind")
+}
+
+/// 문서 상태. 환자 공개 여부는 ReportPublicationStatus로 따로 둔다.
+enum ReportVersionStatus {
+  DRAFT
+  WAITING_FOR_REVIEW
+  APPROVED
+  QUEUED
+  GENERATING
+  VALIDATING
+  READY
+  FAILED
+  REVOKED
+  DELETING
+  DELETED
+
+  @@map("report_version_status")
+}
+
+enum ReportPublicationStatus {
+  NOT_PUBLISHED
+  PUBLISHED
+  REVOKED
+
+  @@map("report_publication_status")
+}
+
+enum ReportReviewDecision {
+  APPROVE
+  REQUEST_CHANGES
+  REJECT
+
+  @@map("report_review_decision")
+}
+
+model Report {
+  id                    String                  @id @default(uuid(7)) @db.Uuid
+  organizationId        String                  @map("organization_id") @db.Uuid
+  patientId             String                  @map("patient_id") @db.Uuid
+  therapistId           String                  @map("therapist_id") @db.Uuid
+  /// 문서에 찍는 번호. 내부 ID나 환자 정보를 담지 않는다.
+  reportNumber          String                  @unique @map("report_number") @db.VarChar(20)
+  kind                  ReportKind
+  title                 String                  @db.VarChar(120)
+  latestVersion         Int                     @default(1) @map("latest_version")
+  publicationStatus     ReportPublicationStatus @default(NOT_PUBLISHED) @map("publication_status")
+  publishedVersionId    String?                 @map("published_version_id") @db.Uuid
+  createdByMembershipId String                  @map("created_by_membership_id") @db.Uuid
+  /// 같은 요청을 두 번 보내도 리포트가 하나만 생기게 한다
+  clientRequestId       String                  @map("client_request_id") @db.Uuid
+  deletedAt             DateTime?               @map("deleted_at") @db.Timestamptz(3)
+  createdAt             DateTime                @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt             DateTime                @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  organization     Organization               @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  patient          Patient                    @relation(fields: [organizationId, patientId], references: [organizationId, id], onDelete: Restrict)
+  therapist        Therapist                  @relation(fields: [organizationId, therapistId], references: [organizationId, id], onDelete: Restrict)
+  versions         ReportVersion[]            @relation("ReportVersions")
+  publishedVersion ReportVersion?             @relation("ReportPublishedVersion", fields: [publishedVersionId, id], references: [id, reportId], onDelete: Restrict, onUpdate: Restrict)
+  publications     ReportPublicationHistory[]
+
+  @@unique([organizationId, id])
+  @@unique([createdByMembershipId, clientRequestId])
+  @@index([organizationId, patientId, createdAt(sort: Desc)])
+  @@index([organizationId, createdAt(sort: Desc)])
+  @@map("reports")
+}
+
+/// 리포트의 한 버전. 승인하면 스냅샷·본문·해시를 바꿀 수 없다(트리거). 고치려면 새 버전을 만든다.
+model ReportVersion {
+  id               String              @id @default(uuid(7)) @db.Uuid
+  organizationId   String              @map("organization_id") @db.Uuid
+  reportId         String              @map("report_id") @db.Uuid
+  version          Int
+  status           ReportVersionStatus @default(DRAFT)
+  periodFrom       DateTime?           @map("period_from") @db.Date
+  periodTo         DateTime            @map("period_to") @db.Date
+  /// {period, from, to, sections, includeAiOverview}
+  request          Json
+  /// 만든 시점의 값과 출처. 이후 원본이 바뀌어도 그대로다. 삭제하면 지운다.
+  snapshot         Json?
+  snapshotHash     String              @map("snapshot_hash") @db.Char(64)
+  /// 정해진 요소(문단·표·그래프)만 담는다. HTML은 저장하지 않는다.
+  content          Json?
+  contentHash      String              @map("content_hash") @db.Char(64)
+  comment          String?             @db.VarChar(2000)
+  templateVersion  String              @map("template_version") @db.VarChar(20)
+  metricVersion    String              @map("metric_version") @db.VarChar(20)
+  requiredConsents String[]            @map("required_consents")
+  submittedAt      DateTime?           @map("submitted_at") @db.Timestamptz(3)
+  approvedAt       DateTime?           @map("approved_at") @db.Timestamptz(3)
+  readyAt          DateTime?           @map("ready_at") @db.Timestamptz(3)
+  errorCode        String?             @map("error_code") @db.VarChar(64)
+  createdAt        DateTime            @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt        DateTime            @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  organization Organization               @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  report       Report                     @relation("ReportVersions", fields: [organizationId, reportId], references: [organizationId, id], onDelete: Restrict)
+  publishedFor Report[]                   @relation("ReportPublishedVersion")
+  evidence     ReportEvidenceReference[]
+  artifact     ReportArtifact?
+  reviews      ReportReview[]
+  publications ReportPublicationHistory[]
+  aiJobs       AIJob[]
+
+  @@unique([organizationId, id])
+  @@unique([reportId, version])
+  @@unique([id, reportId])
+  @@index([organizationId, status, createdAt])
+  @@map("report_versions")
+}
+
+/// 문서에 [1], [2]로 찍히는 출처. 내부 ID는 여기에만 있고 문서에는 나가지 않는다.
+model ReportEvidenceReference {
+  id              String   @id @default(uuid(7)) @db.Uuid
+  reportVersionId String   @map("report_version_id") @db.Uuid
+  refNo           Int      @map("ref_no")
+  /// ANALYSIS | SOAP | COPILOT_DRAFT
+  kind            String   @db.VarChar(16)
+  sourceId        String   @map("source_id") @db.Uuid
+  sourceVersion   String   @map("source_version") @db.VarChar(80)
+  occurredAt      DateTime @map("occurred_at") @db.Timestamptz(3)
+
+  reportVersion ReportVersion @relation(fields: [reportVersionId], references: [id], onDelete: Cascade)
+
+  @@unique([reportVersionId, refNo])
+  @@unique([reportVersionId, kind, sourceId])
+  @@index([sourceId])
+  @@map("report_evidence_references")
+}
+
+/// 만든 PDF 파일 하나. 버전마다 하나이며 덮어쓰지 않는다.
+model ReportArtifact {
+  id              String   @id @default(uuid(7)) @db.Uuid
+  organizationId  String   @map("organization_id") @db.Uuid
+  reportVersionId String   @map("report_version_id") @db.Uuid
+  mediaAssetId    String   @map("media_asset_id") @db.Uuid
+  /// 버전·스냅샷·본문·서식·렌더러·설정의 SHA-256. 같은 문서를 두 번 만들지 않는다.
+  idempotencyKey  String   @unique @map("idempotency_key") @db.Char(64)
+  sha256          String   @db.Char(64)
+  sizeBytes       Int      @map("size_bytes")
+  pageCount       Int      @map("page_count")
+  templateVersion String   @map("template_version") @db.VarChar(20)
+  rendererVersion String   @map("renderer_version") @db.VarChar(60)
+  fontVersion     String   @map("font_version") @db.VarChar(40)
+  renderMs        Int      @map("render_ms")
+  validationMs    Int      @map("validation_ms")
+  uploadMs        Int      @map("upload_ms")
+  createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  organization  Organization  @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  reportVersion ReportVersion @relation(fields: [organizationId, reportVersionId], references: [organizationId, id], onDelete: Restrict)
+  mediaAsset    MediaAsset    @relation(fields: [organizationId, mediaAssetId], references: [organizationId, id], onDelete: Restrict)
+
+  @@unique([organizationId, reportVersionId])
+  @@unique([organizationId, mediaAssetId])
+  @@index([organizationId, createdAt])
+  @@map("report_artifacts")
+}
+
+/// 치료사 검토(추가만 가능). 검토한 바로 그 내용의 해시를 함께 남긴다.
+model ReportReview {
+  id                   String               @id @default(uuid(7)) @db.Uuid
+  reportVersionId      String               @map("report_version_id") @db.Uuid
+  reviewerMembershipId String               @map("reviewer_membership_id") @db.Uuid
+  decision             ReportReviewDecision
+  comment              String?              @db.VarChar(1000)
+  snapshotHash         String               @map("snapshot_hash") @db.Char(64)
+  contentHash          String               @map("content_hash") @db.Char(64)
+  createdAt            DateTime             @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  reportVersion ReportVersion @relation(fields: [reportVersionId], references: [id], onDelete: Restrict)
+  reviewer      Membership    @relation(fields: [reviewerMembershipId], references: [id], onDelete: Restrict)
+
+  @@index([reportVersionId, createdAt])
+  @@map("report_reviews")
+}
+
+/// 환자 공개·철회 이력(추가만 가능)
+model ReportPublicationHistory {
+  id                String                  @id @default(uuid(7)) @db.Uuid
+  reportId          String                  @map("report_id") @db.Uuid
+  reportVersionId   String                  @map("report_version_id") @db.Uuid
+  status            ReportPublicationStatus
+  actorMembershipId String                  @map("actor_membership_id") @db.Uuid
+  createdAt         DateTime                @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  report        Report        @relation(fields: [reportId], references: [id], onDelete: Restrict)
+  reportVersion ReportVersion @relation(fields: [reportVersionId, reportId], references: [id, reportId], onDelete: Restrict)
+  actor         Membership    @relation(fields: [actorMembershipId], references: [id], onDelete: Restrict)
+
+  @@index([reportId, createdAt])
+  @@map("report_publication_history")
 }

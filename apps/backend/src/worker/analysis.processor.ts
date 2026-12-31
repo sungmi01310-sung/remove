@@ -27,7 +27,10 @@ import { KnowledgeJobHandler, type SaveFn } from '../knowledge/knowledge-job.han
 import { isKnowledgeJobType, KNOWLEDGE_ERROR_MESSAGES } from '../knowledge/knowledge.constants.js';
 import { AgentJobHandler } from '../agent/agent-job.handler.js';
 import { AGENT_ERROR_MESSAGES, isAgentJobType } from '../agent/agent.constants.js';
+import { ReportJobHandler } from '../reports/report-job.handler.js';
+import { REPORT_ERROR_MESSAGES } from '../reports/reports.constants.js';
 import { StorageService } from '../storage/storage.service.js';
+import { JobError } from './job-error.js';
 import { loadFinalizedNoteInput } from '../therapy-notes/note-input.js';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
@@ -77,7 +80,7 @@ const ERROR_MESSAGES: Record<string, string> = {
   LLM_OUTPUT_INVALID: 'LLM 출력이 정해진 재시도 후에도 형식 검증을 통과하지 못했습니다.',
   NOTE_INPUT_INVALID: '치료 일지 생성 입력이 올바르지 않습니다(입력 과대·해시 불일치 등).',
 };
-const messageFor = (code: string) => ERROR_MESSAGES[code] ?? KNOWLEDGE_ERROR_MESSAGES[code] ?? AGENT_ERROR_MESSAGES[code] ?? '분석 작업이 실패했습니다.';
+const messageFor = (code: string) => ERROR_MESSAGES[code] ?? KNOWLEDGE_ERROR_MESSAGES[code] ?? AGENT_ERROR_MESSAGES[code] ?? REPORT_ERROR_MESSAGES[code] ?? '분석 작업이 실패했습니다.';
 
 const REQUIRED_CONSENTS: Partial<Record<string, ConsentType[]>> = {
   POSTURE_ANALYSIS: ['CAMERA', 'AI_PROCESSING'],
@@ -175,6 +178,7 @@ export function classifyAiError(error: unknown): Classified {
     const retryable = error.retryable ?? (error.httpStatus !== undefined && (error.httpStatus >= 500 || error.httpStatus === 429));
     return { code, retryable };
   }
+  if (error instanceof JobError) return { code: error.code, retryable: error.retryable };
   if (error instanceof RetryableAsAiError) return { code: error.code, retryable: true };
   return { code: 'WORKER_ERROR', retryable: true };
 }
@@ -205,11 +209,12 @@ export class AnalysisProcessor {
     @Optional() @Inject(StorageService) private readonly storage: StorageService | null = null,
     @Optional() @Inject(KnowledgeJobHandler) private readonly knowledge: KnowledgeJobHandler | null = null,
     @Optional() @Inject(AgentJobHandler) private readonly agent: AgentJobHandler | null = null,
+    @Optional() @Inject(ReportJobHandler) private readonly reports: ReportJobHandler | null = null,
   ) {}
 
-  /** 작업 내용을 따로 처리하는 유형(STEP 16 지식, STEP 17 Copilot) */
-  private delegate(jobType: string): KnowledgeJobHandler | AgentJobHandler | null {
-    return isKnowledgeJobType(jobType) ? this.knowledge : isAgentJobType(jobType) ? this.agent : null;
+  /** 작업 내용을 따로 처리하는 유형(STEP 16 지식, STEP 17 Copilot, STEP 19 리포트) */
+  private delegate(jobType: string): KnowledgeJobHandler | AgentJobHandler | ReportJobHandler | null {
+    return isKnowledgeJobType(jobType) ? this.knowledge : isAgentJobType(jobType) ? this.agent : jobType === 'REPORT_GENERATION' ? this.reports : null;
   }
 
   async process(data: AnalysisQueuePayload): Promise<ProcessOutcome> {
@@ -262,7 +267,7 @@ export class AnalysisProcessor {
       throw new UnrecoverableError(precheck);
     }
 
-    if (isKnowledgeJobType(row.jobType) || isAgentJobType(row.jobType)) return this.processDelegated(row, attempt, latency, outcomeTimer);
+    if (isKnowledgeJobType(row.jobType) || isAgentJobType(row.jobType) || row.jobType === 'REPORT_GENERATION') return this.processDelegated(row, attempt, latency, outcomeTimer);
 
     let request: AnalysisExecuteRequest;
     try {
@@ -532,6 +537,7 @@ export class AnalysisProcessor {
     if (!m) return 'REQUESTER_NOT_AUTHORIZED';
     if (isKnowledgeJobType(row.jobType)) return this.knowledge ? this.knowledge.precheck(row, m.role) : 'KNOWLEDGE_DISABLED';
     if (isAgentJobType(row.jobType)) return this.agent ? this.agent.precheck(row, m.role) : 'AGENT_DISABLED';
+    if (row.jobType === 'REPORT_GENERATION') return this.reports && row.reportVersionId ? this.reports.precheck(row, m.role) : 'REPORT_NOT_AVAILABLE';
     if ((row.jobType === 'PIPELINE_CHECK' || row.jobType === 'POSE_ESTIMATION') && m.role !== 'ADMIN' && m.role !== 'THERAPIST') return 'REQUESTER_NOT_AUTHORIZED';
     if (row.patientId) {
       const patient = await this.prisma.patient.findFirst({

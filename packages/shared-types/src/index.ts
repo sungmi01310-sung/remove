@@ -29,3 +29,5 @@ export * from './agent.js';
 export * from './record-labels.js';
 export * from './analytics-period.js';
 export * from './analytics.js';
+export * from './report-chart.js';
+export * from './report.js';

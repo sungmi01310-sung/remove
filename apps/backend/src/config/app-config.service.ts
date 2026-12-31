@@ -301,6 +301,24 @@ export class AppConfigService {
     return this.config.get('KNOWLEDGE_DEBUG_ENABLED', { infer: true }) === true && !this.isProduction;
   }
 
+  // ── STEP 19 리포트 PDF ──
+  /** msedge·chrome 같은 설치된 브라우저 이름 또는 실행 파일 경로 */
+  get reportBrowser(): string {
+    return this.config.get('REPORT_BROWSER', { infer: true }) ?? (process.platform === 'win32' ? 'msedge' : 'chrome');
+  }
+  get reportMaxConcurrency(): number {
+    return this.config.get('REPORT_MAX_CONCURRENCY', { infer: true });
+  }
+  get reportRenderTimeoutMs(): number {
+    return this.config.get('REPORT_RENDER_TIMEOUT_SECONDS', { infer: true }) * 1000;
+  }
+  get reportMaxPages(): number {
+    return this.config.get('REPORT_MAX_PAGES', { infer: true });
+  }
+  get reportMaxFileBytes(): number {
+    return this.config.get('REPORT_MAX_FILE_BYTES', { infer: true });
+  }
+
   // ── STEP 17 AI Copilot ──
   get agentEnabled(): boolean {
     return this.config.get('AGENT_ENABLED', { infer: true }) ?? false;

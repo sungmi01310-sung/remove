@@ -43,6 +43,7 @@ import { TherapyNotesModule } from './therapy-notes/therapy-notes.module.js';
 import { AgentModule } from './agent/agent.module.js';
 import { KnowledgeModule } from './knowledge/knowledge.module.js';
 import { AnalyticsModule } from './analytics/analytics.module.js';
+import { ReportsModule } from './reports/reports.module.js';
 
 @Module({
   imports: [
@@ -93,6 +94,7 @@ import { AnalyticsModule } from './analytics/analytics.module.js';
     AgentModule,
     // STEP 18 기록 통계
     AnalyticsModule,
+    ReportsModule,
   ],
   providers: [
     { provide: APP_FILTER, useClass: AllExceptionsFilter },

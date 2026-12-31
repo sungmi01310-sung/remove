@@ -94,7 +94,7 @@ export class Client {
     }
   }
 
-  async send(method: 'get' | 'post' | 'put' | 'patch' | 'delete', path: string, body?: unknown, opts: { csrf?: string | null; headers?: Record<string, string> } = {}) {
+  async send(method: 'get' | 'post' | 'put' | 'patch' | 'delete', path: string, body?: unknown, opts: { csrf?: string | null; headers?: Record<string, string>; binary?: boolean } = {}) {
     let r = request(this.app.getHttpServer())[method](`/api/v1${path}`);
     if (this.origin) r = r.set('Origin', this.origin);
     if (this.jar.size) r = r.set('Cookie', [...this.jar].map(([k, v]) => `${k}=${encodeURIComponent(v)}`).join('; '));
@@ -102,6 +102,12 @@ export class Client {
     if (method !== 'get' && csrf) r = r.set('X-CSRF-Token', csrf);
     for (const [k, v] of Object.entries(opts.headers ?? {})) r = r.set(k, v);
     if (body !== undefined) r = r.send(body as object);
+    if (opts.binary)
+      r = r.buffer(true).parse((s, done) => {
+        const parts: Buffer[] = [];
+        s.on('data', (c: Buffer) => parts.push(c));
+        s.on('end', () => done(null, Buffer.concat(parts)));
+      });
     const res = await r;
     this.capture(res.headers['set-cookie']);
     return res;

@@ -528,6 +528,12 @@ export class AiJobsService {
     return this.createJob(ctx, { ...rest, inputFileId: null, target: { agentRunId }, maxAttempts: Math.min(3, this.config.aiJobMaxAttempts) });
   }
 
+  /** STEP 19 리포트 PDF. prepare에서 승인(상태 변경)을 같은 트랜잭션으로 묶는다. */
+  async createReportJob(ctx: AuthContext, input: { reportVersionId: string; patientId: string; requestId: string; prepare: (tx: Prisma.TransactionClient) => Promise<void> }): Promise<AnalysisJobAccepted> {
+    const { reportVersionId, ...rest } = input;
+    return this.createJob(ctx, { ...rest, jobType: 'REPORT_GENERATION', idempotencyKey: undefined, inputFileId: null, inputPayload: {}, target: { reportVersionId } });
+  }
+
   private async createJob(
     ctx: AuthContext,
     input: {
@@ -540,7 +546,7 @@ export class AiJobsService {
       motionSessionId?: string | null;
       configVersion?: string | null;
       consultationId?: string | null;
-      target?: { knowledgeDocumentId?: string; knowledgeQuestionId?: string; knowledgeIndexId?: string; agentRunId?: string };
+      target?: { knowledgeDocumentId?: string; knowledgeQuestionId?: string; knowledgeIndexId?: string; agentRunId?: string; reportVersionId?: string };
       maxAttempts?: number;
       prepare?: (tx: Prisma.TransactionClient) => Promise<void>;
     },

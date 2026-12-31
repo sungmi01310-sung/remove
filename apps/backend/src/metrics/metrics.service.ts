@@ -139,6 +139,13 @@ export class MetricsService {
   readonly agentReviews = new Counter({ name: 'agent_reviews_total', help: '치료사 검토 결정 수', labelNames: ['decision'] as const, registers: [this.registry] });
   readonly agentReviewWaiting = new Gauge({ name: 'agent_review_waiting', help: '검토를 기다리는 초안 수', registers: [this.registry] });
   readonly agentResumes = new Counter({ name: 'agent_resume_total', help: '재개·이어서 실행 수', labelNames: ['reason'] as const, registers: [this.registry] });
+  // STEP 19: 환자·리포트·치료사 식별자는 라벨에 넣지 않는다
+  readonly reportVersionsCreated = new Counter({ name: 'report_versions_created_total', help: '만든 리포트 버전 수', labelNames: ['kind'] as const, registers: [this.registry] });
+  readonly reportReviews = new Counter({ name: 'report_reviews_total', help: '리포트 검토 결정 수', labelNames: ['decision'] as const, registers: [this.registry] });
+  readonly reportRender = new Histogram({ name: 'report_render_duration_seconds', help: 'PDF 렌더링 시간(초)', buckets: [0.25, 0.5, 1, 2, 4, 8, 15, 30, 60], registers: [this.registry] });
+  readonly reportPdfBytes = new Histogram({ name: 'report_pdf_size_bytes', help: 'PDF 크기(바이트)', buckets: [25_000, 50_000, 100_000, 250_000, 500_000, 1_000_000, 5_000_000, 20_000_000], registers: [this.registry] });
+  readonly reportPdfPages = new Histogram({ name: 'report_pdf_pages', help: 'PDF 쪽수', buckets: [1, 2, 4, 8, 15, 30, 60, 80], registers: [this.registry] });
+  readonly reportDownloads = new Counter({ name: 'report_downloads_total', help: 'PDF 내려받기 요청 수', labelNames: ['role', 'outcome'] as const, registers: [this.registry] });
   readonly agentRemovedClaims = new Counter({ name: 'agent_validation_failures_total', help: '근거 확인에서 뺀 문장 수', labelNames: ['reason'] as const, registers: [this.registry] });
 
   /** 시도 결과를 종류별 카운터로 기록 */

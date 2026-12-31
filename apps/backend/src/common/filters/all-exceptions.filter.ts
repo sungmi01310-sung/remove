@@ -126,6 +126,13 @@ const DEFAULT_MESSAGES: Record<ErrorCode, string> = {
   AGENT_TOOL_NOT_FOUND: '등록되지 않은 조회입니다.',
   AGENT_TOOL_ARGUMENT_INVALID: '조회 조건이 올바르지 않습니다.',
   AGENT_TOOL_FAILED: '조회에 실패했습니다.',
+  REPORT_NO_DATA: '리포트에 넣을 확정된 기록이 없습니다.',
+  REPORT_INVALID_STATE: '지금 상태에서는 처리할 수 없습니다.',
+  REPORT_REVIEW_CONFLICT: '리포트 내용이 바뀌었습니다. 최신 내용을 확인해 주세요.',
+  REPORT_SOURCE_CHANGED: '리포트의 근거 기록이 바뀌었습니다.',
+  REPORT_SOURCE_WITHDRAWN: '근거 기록이나 동의가 바뀌어 볼 수 없는 리포트입니다.',
+  REPORT_NOT_READY: '아직 PDF가 준비되지 않았습니다.',
+  REPORT_FILE_UNAVAILABLE: '리포트 파일을 불러올 수 없습니다.',
 };
 
 /**

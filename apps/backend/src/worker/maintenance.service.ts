@@ -5,6 +5,7 @@ import type { Prisma } from '../generated/prisma/client.js';
 import { AgentJobHandler } from '../agent/agent-job.handler.js';
 import { KnowledgeJobHandler } from '../knowledge/knowledge-job.handler.js';
 import { MetricsService } from '../metrics/metrics.service.js';
+import { ReportJobHandler } from '../reports/report-job.handler.js';
 import { OUTBOX_EVENT_AI_JOB_REQUEUED, type AnalysisQueuePayload } from '../queue/queue.constants.js';
 import { StorageService } from '../storage/storage.service.js';
 
@@ -30,7 +31,13 @@ export class MaintenanceService {
     private readonly storage: StorageService,
     @Optional() @Inject(KnowledgeJobHandler) private readonly knowledge: KnowledgeJobHandler | null = null,
     @Optional() @Inject(AgentJobHandler) private readonly agent: AgentJobHandler | null = null,
+    @Optional() @Inject(ReportJobHandler) private readonly reports: ReportJobHandler | null = null,
   ) {}
+
+  /** STEP 19: 멈춘 PDF 만들기와 파일까지 지워진 리포트 삭제를 마무리한다 */
+  async maintainReports(): Promise<void> {
+    await this.reports?.reconcile();
+  }
 
   /** STEP 17: 작업 없이 남은 실행 정리, 검토 기한 만료, 보관 기간이 지난 대화·Checkpoint 삭제 */
   async maintainAgent(): Promise<void> {

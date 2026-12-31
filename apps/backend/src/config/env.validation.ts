@@ -533,6 +533,39 @@ export class EnvironmentVariables {
   @IsBoolean()
   KNOWLEDGE_DEBUG_ENABLED?: boolean;
 
+  // ── 리포트 PDF (STEP 19) ─────────────
+  /** PDF를 만들 브라우저. 이름(msedge, chrome, chromium) 또는 실행 파일 경로. 기본: Windows는 msedge, 그 밖에는 chrome */
+  @Transform(emptyToUndefined)
+  @IsOptional()
+  @IsString()
+  REPORT_BROWSER?: string;
+
+  /** PDF 전용 Queue 동시 실행 수(최대 2) */
+  @Transform(intOr(1))
+  @IsInt()
+  @Min(1)
+  @Max(2)
+  REPORT_MAX_CONCURRENCY = 1;
+
+  /** 문서 하나를 PDF로 만드는 최대 시간(초) */
+  @Transform(intOr(60))
+  @IsInt()
+  @Min(5)
+  @Max(600)
+  REPORT_RENDER_TIMEOUT_SECONDS = 60;
+
+  @Transform(intOr(80))
+  @IsInt()
+  @Min(1)
+  @Max(500)
+  REPORT_MAX_PAGES = 80;
+
+  @Transform(intOr(20_971_520))
+  @IsInt()
+  @Min(100_000)
+  @Max(104_857_600)
+  REPORT_MAX_FILE_BYTES = 20_971_520;
+
   // ── AI Copilot (STEP 17) ─────────────
   /** LangGraph Copilot 사용 여부(기본 false). AI 서버 AI_AGENT_ENABLED와 함께 켠다 */
   @IsOptional()

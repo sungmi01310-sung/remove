@@ -264,7 +264,7 @@ export class AnalyticsService {
     const counts = await this.repo.counts(tx, scope, period);
     const consultation = has('CONSULTATION') ? await this.consultationsIn(tx, scope, base) : null;
     const quality = await this.qualityIn(tx, scope, base);
-    const agent = has('COPILOT') ? await this.repo.agentResults(tx, scope, period) : null;
+    const drafts = has('COPILOT') ? await this.repo.approvedDrafts(tx, scope, period) : [];
     const ids = new Map(series.flatMap(({ s }) => s.points.map((p) => [p.sourceId, p] as const)));
     const notes = has('CONSULTATION')
       ? await tx.therapyNote.findMany({
@@ -276,7 +276,7 @@ export class AnalyticsService {
     const refs: AnalyticsReportInput['evidenceReferences'] = [
       ...[...ids.values()].map((p) => ({ kind: 'ANALYSIS' as const, sourceId: p.sourceId, version: p.algorithmVersion, occurredAt: p.measuredAt })),
       ...notes.map((n) => ({ kind: 'SOAP' as const, sourceId: n.id, version: String(n.currentRevision), occurredAt: n.approvedAt!.toISOString() })),
-      ...(agent?.recent ?? []).filter((r) => r.approved).map((r) => ({ kind: 'COPILOT_DRAFT' as const, sourceId: r.runId, version: '1', occurredAt: r.at })),
+      ...drafts.map((d) => ({ kind: 'COPILOT_DRAFT' as const, sourceId: d.runId, version: String(d.version), occurredAt: d.approvedAt })),
     ];
     const flat = <T>(f: (s: MeasurementAnalytics['series'][number]) => T) => series.map(({ source, s }) => ({ source, metricId: s.metricId, groupKey: s.group.key, ...f(s) }));
     const versions = new Map(series.flatMap(({ source, s }) => s.points.map((p) => [`${source}|${p.algorithmVersion}|${s.group.protocolVersion ?? ''}`, { source, algorithmVersion: p.algorithmVersion, protocolVersion: s.group.protocolVersion }] as const)));
@@ -293,7 +293,7 @@ export class AnalyticsService {
       exercise: has('EXERCISE') ? await this.exerciseIn(tx, scope, base) : null,
       consultation,
       dataQuality: quality.filter((x) => (sources as string[]).includes(x.source)),
-      reviewedRecords: { measurementSessions: sources.reduce((a, x) => a + counts[x].confirmed, 0), confirmedNotes: notes.length, approvedCopilotDrafts: agent?.approved ?? 0 },
+      reviewedRecords: { measurementSessions: sources.reduce((a, x) => a + counts[x].confirmed, 0), confirmedNotes: notes.length, approvedCopilotDrafts: drafts.length },
       evidenceReferences: refs,
       limitations: [
         ...(sources.length ? ['VIDEO_ESTIMATE_2D', 'CAMERA_ROLL_UNVERIFIED', 'NOT_A_DIAGNOSIS'] : []),

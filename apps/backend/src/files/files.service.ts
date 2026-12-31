@@ -233,8 +233,8 @@ export class FilesService {
     const file = await this.prisma.mediaAsset.findFirst({ where: { id: fileId, organizationId: ctx.organizationId, status: { not: 'DELETED' } } });
     let allowed = false;
     if (file) {
-      if (PURPOSE_POLICIES[file.purpose]?.noGenericDownload) {
-        // STEP 14 상담 음성: 범용 파일 API로는 조회·다운로드하지 않는다(상담 녹음 API가 동의·담당 관계를 확인)
+      if (PURPOSE_POLICIES[file.purpose]?.noGenericDownload || file.purpose === 'REPORT') {
+        // STEP 14 상담 음성, STEP 19 리포트 PDF: 범용 파일 API로는 조회·다운로드하지 않는다(전용 API가 동의·담당 관계·환자 공개를 확인)
         allowed = false;
       } else if (file.patientId) {
         allowed = await this.policy.can(ctx, file.patientId, ctx.role === 'PATIENT' ? 'VIEW_OWN_RECORDS' : 'VIEW_CLINICAL');

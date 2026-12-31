@@ -26,3 +26,23 @@ export const GAIT_LABELS: Record<string, string> = {
 };
 export const EXERCISE_LABELS: Record<string, string> = { ELBOW_FLEXION_EXTENSION: '팔꿈치 굽힘·폄', KNEE_FLEXION_EXTENSION: '무릎 굽힘·폄', LATERAL_ARM_RAISE: '팔 옆으로 들기' };
 export const SIDE_LABELS: Record<string, string> = { LEFT: '왼쪽', RIGHT: '오른쪽' };
+
+// ── 값 표기(통계 화면과 리포트가 같은 함수를 써서 같은 글자로 보인다) ──
+export const UNIT_LABELS = { deg: '°', ratio: '(기준 길이 대비 비율)', count: '회', ms: 'ms', steps_per_min: '걸음/분', percent: '%' } as const;
+type Unit = keyof typeof UNIT_LABELS;
+/** 값이 없으면 0이 아니라 "측정값 없음". 반올림해서 0이면 부호를 붙이지 않는다 */
+export function valueText(v: number | null, unit: Unit, digits: number): string {
+  if (v === null) return '측정값 없음';
+  const n = (Number(v.toFixed(digits)) || 0).toLocaleString('ko-KR', { minimumFractionDigits: digits, maximumFractionDigits: digits });
+  if (unit === 'ratio') return n;
+  return unit === 'deg' || unit === 'percent' || unit === 'count' ? `${n}${UNIT_LABELS[unit]}` : `${n} ${UNIT_LABELS[unit]}`;
+}
+export const deltaText = (v: number | null, unit: Unit, digits: number): string => (v === null ? '–' : `${Number(v.toFixed(digits)) > 0 ? '+' : ''}${valueText(v, unit, digits)}`);
+export const COMPARISON_REASON_LABELS = {
+  INSUFFICIENT_DATA: '비교할 값이 없습니다',
+  UNIT_MISMATCH: '단위가 다릅니다',
+  PROTOCOL_MISMATCH: '촬영 조건이 다릅니다',
+  ALGORITHM_VERSION_MISMATCH: '분석 버전·설정이 다릅니다',
+  LOW_QUALITY: '품질이 제한적인 측정이 들어 있습니다',
+  NO_BASELINE: '비교할 앞 기록이 없습니다',
+} as const;
