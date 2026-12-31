@@ -152,7 +152,9 @@ test.describe("STEP 14 상담 녹음·전사 (가짜 마이크 · 생성 음성)
     expect(input.reviewStatus).toBe("FINALIZED");
     expect(input.transcriptSegments[0]).toMatchObject({ text: "오늘은 왼쪽 어깨 상태를 확인했습니다.", speakerLabel: "THERAPIST" });
     // 화면에 진단·처방 표현이 없다(고지 문구 제외)
-    const main = (await tp.locator("main").innerText()).replace(/진단·환자 상태 판단·운동 처방·치료 계획 변경을 하지 않으며/g, "");
+    const main = (await tp.locator("main").innerText())
+      .replace(/진단·환자 상태 판단·운동 처방·치료 계획 변경을 하지 않으며/g, "")
+      .replace(/진단·처방·치료 계획을 만들지 않으며/g, ""); // STEP 15 일지 패널 고지
     expect(main).not.toMatch(/진단|처방/);
     await tc.close();
   });
