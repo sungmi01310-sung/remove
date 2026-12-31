@@ -1,5 +1,5 @@
 import { ModeSwitch } from "@/components/layout/shell-mode";
-import { PendingFeature } from "@/features/rehab/pending-feature";
+import { ConsultationPatientPicker } from "@/features/consultations/routes";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PageHeader } from "@/components/layout/page-header";
@@ -31,7 +31,7 @@ async function DemoNotesPage() {
   );
 }
 
-/** 시연 모드: STEP 04 가상 화면 · 실제 인증 모드: 개발 예정 안내(가상 결과 미표시) */
+/** 시연 모드: STEP 04 가상 화면 · 실제 인증 모드: 담당 환자를 골라 상담 기록에서 작성(가상 결과 미표시) */
 export default function NotesPage() {
-  return <ModeSwitch demo={<DemoNotesPage />} auth={<><PageHeader title="AI 치료 일지" /><PendingFeature title="AI 치료 일지" step="STEP 15" description="LLM 기반 치료 기록 초안 생성은 아직 연결되지 않았습니다." /></>} />;
+  return <ModeSwitch demo={<DemoNotesPage />} auth={<><PageHeader title="AI 치료 일지" description="치료 일지는 상담마다 만듭니다. 환자의 상담 기록에서 전사본을 확정한 뒤 AI 초안을 만들고 검토하세요." /><ConsultationPatientPicker /></>} />;
 }
