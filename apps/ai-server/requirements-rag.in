@@ -3,6 +3,7 @@
 # torch는 requirements-ml-inference.txt(CPU 빌드)를 먼저 설치한다.
 -c requirements.txt
 -c requirements-stt.txt
+-c requirements-dev.txt
 sentence-transformers==6.3.0
 transformers==5.27.1
 langchain-core==1.9.8
