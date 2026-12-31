@@ -62,7 +62,7 @@ export const STRATEGY_LABEL: Record<KnowledgeRetrievalStrategy, string> = {
 };
 
 export const REVIEW_FLAG_LABEL: Record<string, string> = {
-  LOW_TEXT_SUPPORT: "인용문과 표현 차이가 큽니다. 원문을 확인해 주세요.",
+  WEAK_TEXT_SUPPORT: "인용문과 표현 차이가 큽니다. 원문을 확인해 주세요.",
   QUOTE_LOCATION_AMBIGUOUS: "같은 문구가 여러 곳에 있어 위치를 특정하지 못했습니다.",
   LATERALITY_NOT_IN_EVIDENCE: "왼쪽·오른쪽 표기를 원문에서 확인해 주세요.",
 };
@@ -70,6 +70,7 @@ export const REVIEW_FLAG_LABEL: Record<string, string> = {
 export const WARNING_LABEL: Record<string, string> = {
   BLANK_PAGES: "글자가 없는 쪽이 있습니다.",
   IMAGE_ONLY_PAGES_SKIPPED: "이미지만 있는 쪽은 검색되지 않습니다(문자 인식 미지원).",
+  REPEATED_HEADER_FOOTER_REMOVED: "쪽마다 반복되는 머리말·꼬리말은 검색에서 뺐습니다.",
   UNCLOSED_CODE_BLOCK: "닫히지 않은 코드 블록이 있습니다.",
   RERANKER_DISABLED: "재정렬 모델을 쓸 수 없어 기본 순서로 표시합니다.",
 };

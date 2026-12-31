@@ -286,6 +286,7 @@ jobs:
             apps/ai-server/requirements-dev.txt
             apps/ai-server/requirements-train.txt
             apps/ai-server/requirements-stt.txt
+            apps/ai-server/requirements-rag.txt
       - uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
@@ -297,11 +298,19 @@ jobs:
       - name: STT 모델 내려받기 (whisper-tiny, 체크섬 검증)
         working-directory: .
         run: node scripts/setup-stt-models.mjs --models whisper-tiny
+      # STEP 16: 고정 Revision 임베딩·재정렬 모델. 캐시가 있어도 파일마다 SHA-256을 다시 확인한다
+      - uses: actions/cache@v5
+        with:
+          path: apps/ai-server/models/rag
+          key: rag-models-${{ hashFiles('apps/ai-server/app/rag/model_manifest.json') }}
+      - name: RAG 모델 내려받기 (multilingual-e5-small · mMARCO MiniLM, 체크섬 검증)
+        working-directory: .
+        run: node scripts/setup-rag-models.mjs
       # mediapipe(Linux)는 그래픽 런타임 라이브러리(libEGL·GLES)를 로드한다(CPU delegate여도 필요)
       - name: MediaPipe 런타임 시스템 라이브러리
         run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libegl1 libgles2 libgl1
       # STEP 11: 학습·추론 테스트용 CPU PyTorch + scikit-learn(운영 기본 이미지에는 포함하지 않음)
-      - run: python -m pip install -r requirements.txt -r requirements-dev.txt -r requirements-train.txt -r requirements-stt.txt
+      - run: python -m pip install -r requirements.txt -r requirements-dev.txt -r requirements-train.txt -r requirements-stt.txt -r requirements-rag.txt
       - run: python -m ruff check .
       - run: python -m ruff format --check .
       - run: python scripts/export_contract_schema.py --check
@@ -318,6 +327,8 @@ jobs:
           # STEP 14: 실제 Whisper 추론 테스트 — 모델이 없으면 skip이 아니라 실패
           STT_REAL_MODEL_REQUIRED: "1"
           STT_TEST_MODEL: whisper-tiny
+          # STEP 16: 실제 임베딩·재정렬 테스트(실제 LLM 시나리오는 로컬에서만 실행 — docs/137)
+          RAG_REAL_MODEL_REQUIRED: "1"
       # STEP 11: 실제 PyTorch 학습 Smoke(작은 Synthetic 데이터셋 — 성능 검증 아님, CLI가 끝까지 동작하는지 확인)
       - name: ML 학습 Smoke (CLI · CPU)
         run: |
@@ -388,6 +399,14 @@ jobs:
       - name: STT 모델 내려받기 (whisper-tiny, 체크섬 검증)
         working-directory: .
         run: node scripts/setup-stt-models.mjs --models whisper-tiny
+      # STEP 16: 고정 Revision 임베딩·재정렬 모델. 캐시가 있어도 파일마다 SHA-256을 다시 확인한다
+      - uses: actions/cache@v5
+        with:
+          path: apps/ai-server/models/rag
+          key: rag-models-${{ hashFiles('apps/ai-server/app/rag/model_manifest.json') }}
+      - name: RAG 모델 내려받기 (multilingual-e5-small · mMARCO MiniLM, 체크섬 검증)
+        working-directory: .
+        run: node scripts/setup-rag-models.mjs
       - name: MediaPipe 런타임 라이브러리 + FastAPI 시작(STEP 09 자세 분석 엔진 · STEP 11 분류 모델 · STEP 14 Whisper tiny)
         working-directory: apps/ai-server
         env:
@@ -396,6 +415,11 @@ jobs:
           AI_EXERCISE_CLASSIFICATION_MODEL_ID: exercise-classifier-syn-v0.1.0
           AI_EXERCISE_CLASSIFICATION_ALLOW_EXPERIMENTAL: "true"
           AI_STT_MODEL_ID: whisper-tiny
+          # STEP 16: 임베딩·재정렬은 실제 모델, 답변은 Mock(CI에는 LLM 모델이 없다)
+          AI_RAG_ENABLED: "true"
+          AI_LLM_ENABLED: "true"
+          AI_LLM_PROVIDER: mock
+          AI_LLM_MODEL_ID: mock-rule-extractor
           AI_INTERNAL_SERVICE_TOKEN: ${{ env.CI_INTERNAL_TOKEN }}
           OBJECT_STORAGE_ENDPOINT: http://127.0.0.1:9000
           OBJECT_STORAGE_BUCKET: remove-test
@@ -403,7 +427,7 @@ jobs:
           OBJECT_STORAGE_SECRET_KEY: ${{ env.CI_STORAGE_PASSWORD }}
         run: |
           sudo apt-get update && sudo apt-get install -y --no-install-recommends libegl1 libgles2 libgl1
-          python -m pip install -r requirements.txt -r requirements-ml-inference.txt -r requirements-stt.txt
+          python -m pip install -r requirements.txt -r requirements-ml-inference.txt -r requirements-stt.txt -r requirements-rag.txt
           nohup python -m uvicorn app.main:app --host 127.0.0.1 --port 8000 > "$RUNNER_TEMP/ai-server.log" 2>&1 &
           for i in $(seq 1 30); do curl -fsS http://127.0.0.1:8000/health/ready >/dev/null 2>&1 && break; sleep 1; done
           curl -fsS http://127.0.0.1:8000/health/ready
@@ -423,13 +447,16 @@ jobs:
           OBJECT_STORAGE_SECRET_KEY: ${{ env.CI_STORAGE_PASSWORD }}
           OUTBOX_POLL_INTERVAL_MS: "200"
           STT_MODEL_ID: whisper-tiny
+          KNOWLEDGE_ENABLED: "true"
+          KNOWLEDGE_DEBUG_ENABLED: "true"
+          KNOWLEDGE_LLM_MODEL_ID: mock-rule-extractor
           LOG_LEVEL: warn
         run: |
           yarn db:migrate:deploy
           nohup node apps/backend/dist/worker.main.js > "$RUNNER_TEMP/worker.log" 2>&1 &
           sleep 3
       - run: yarn workspace @remove/frontend exec playwright install --with-deps chromium
-      - name: Pose E2E (시나리오 01~07 + 미검출) + STEP 13 실시간 분석(live) + STEP 14 상담 녹음·전사(consultation)
+      - name: Pose E2E (시나리오 01~07 + 미검출) + STEP 13 실시간 분석(live) + STEP 14 상담 녹음·전사(consultation) + STEP 16 지식 검색(knowledge)
         env:
           E2E_STORAGE_ENDPOINT: http://127.0.0.1:9000
           E2E_STORAGE_ACCESS_KEY: ${{ env.CI_STORAGE_USER }}
@@ -440,9 +467,11 @@ jobs:
           E2E_AI_SERVER_URL: http://127.0.0.1:8000
           E2E_REDIS_URL: redis://127.0.0.1:6379
           E2E_AI_INTERNAL_TOKEN: ${{ env.CI_INTERNAL_TOKEN }}
+          E2E_KNOWLEDGE: "1"
+          E2E_KNOWLEDGE_LLM_MODEL_ID: mock-rule-extractor
         run: |
           mkdir -p "$RUNNER_TEMP/step-shots"
-          E2E_SCREENSHOT_DIR="$RUNNER_TEMP/step-shots" yarn workspace @remove/frontend exec playwright test --project=pose --project=pose-nopose --project=live --project=consultation
+          E2E_SCREENSHOT_DIR="$RUNNER_TEMP/step-shots" yarn workspace @remove/frontend exec playwright test --project=pose --project=pose-nopose --project=live --project=consultation --project=knowledge
       - uses: actions/upload-artifact@v7
         if: always()
         with:
