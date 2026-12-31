@@ -21,6 +21,11 @@ RUN apt-get update \
 COPY requirements.txt ./
 RUN pip install -r requirements.txt
 
+# STEP 16: 지식 검색(RAG)을 켤 때만 설치한다(--build-arg INSTALL_RAG=true). 모델 파일은 넣지 않고 /app/models/rag에 연결한다.
+ARG INSTALL_RAG=false
+COPY requirements-rag.txt ./
+RUN if [ "$INSTALL_RAG" = "true" ]; then pip install -r requirements-rag.txt; fi
+
 COPY app ./app
 
 USER appuser

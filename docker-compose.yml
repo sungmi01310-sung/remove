@@ -28,6 +28,13 @@ x-pipeline-env: &pipeline-env
   AI_JOB_MAX_ATTEMPTS: ${AI_JOB_MAX_ATTEMPTS:-3}
   AI_JOB_BACKOFF_MS: ${AI_JOB_BACKOFF_MS:-2000}
   ENABLE_DEV_PIPELINE_CHECK: ${ENABLE_DEV_PIPELINE_CHECK:-false}
+  # STEP 15·16: API와 Worker가 같은 값을 써야 한다(작업에 고정한 모델과 비교)
+  NOTE_GENERATION_ENABLED: ${NOTE_GENERATION_ENABLED:-false}
+  NOTE_LLM_MODEL_ID: ${NOTE_LLM_MODEL_ID:-qwen3-4b-instruct-q4km}
+  KNOWLEDGE_ENABLED: ${KNOWLEDGE_ENABLED:-false}
+  KNOWLEDGE_LLM_MODEL_ID: ${KNOWLEDGE_LLM_MODEL_ID:-qwen3-4b-instruct-q4km}
+  KNOWLEDGE_VECTOR_SEARCH: ${KNOWLEDGE_VECTOR_SEARCH:-exact}
+  KNOWLEDGE_DEBUG_ENABLED: ${KNOWLEDGE_DEBUG_ENABLED:-false}
   OBJECT_STORAGE_ENDPOINT: http://object-storage:9000
   OBJECT_STORAGE_PUBLIC_ENDPOINT: ${OBJECT_STORAGE_PUBLIC_ENDPOINT:-http://localhost:9000}
   OBJECT_STORAGE_BUCKET: ${OBJECT_STORAGE_BUCKET:-remove-private}
@@ -40,7 +47,10 @@ services:
   # ── Data ───────────────────────────────────────────────
   postgres:
     container_name: remove-postgres
-    image: postgres:17-alpine
+    # STEP 16: 기존과 같은 Alpine 이미지에 pgvector 1.0.0만 추가(데이터 볼륨 그대로 사용, docs/130)
+    image: remove-postgres:17-pgvector1.0.0
+    build:
+      context: ./infrastructure/postgres
     <<: *restart
     environment:
       POSTGRES_DB: ${POSTGRES_DB:-remove_db}
@@ -77,6 +87,9 @@ services:
     build:
       context: ./apps/ai-server
       dockerfile: Dockerfile
+      args:
+        # STEP 16: true일 때만 RAG 패키지(CPU PyTorch 포함)를 이미지에 넣는다
+        INSTALL_RAG: ${AI_RAG_ENABLED:-false}
     image: remove/ai-server:dev
     <<: *restart
     environment:
@@ -92,10 +105,15 @@ services:
       AI_LLM_PROVIDER: ${AI_LLM_PROVIDER:-ollama}
       AI_LLM_BASE_URL: http://ollama:11434
       AI_LLM_MODEL_ID: ${AI_LLM_MODEL_ID:-qwen3-4b-instruct-q4km}
+      # STEP 16: 모델은 이미지에 넣지 않고 읽기 전용으로 연결한다(yarn setup:rag-models로 먼저 설치)
+      AI_RAG_ENABLED: ${AI_RAG_ENABLED:-false}
+      AI_RAG_RERANKER_ENABLED: ${AI_RAG_RERANKER_ENABLED:-true}
       OBJECT_STORAGE_ENDPOINT: http://object-storage:9000
       OBJECT_STORAGE_BUCKET: ${OBJECT_STORAGE_BUCKET:-remove-private}
       OBJECT_STORAGE_ACCESS_KEY: ${OBJECT_STORAGE_ROOT_USER:?OBJECT_STORAGE_ROOT_USER를 루트 .env에 설정하세요}
       OBJECT_STORAGE_SECRET_KEY: ${OBJECT_STORAGE_ROOT_PASSWORD:?OBJECT_STORAGE_ROOT_PASSWORD를 루트 .env에 설정하세요}
+    volumes:
+      - ./apps/ai-server/models/rag:/app/models/rag:ro
     networks: [remove-net]
 
   backend:

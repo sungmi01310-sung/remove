@@ -7,7 +7,7 @@ on:
   pull_request:
   push:
     # step11: 작업 브랜치에서 PR 없이 전체 CI 실행(로컬 Windows에서 PyTorch 실행 불가 — 스마트 앱 컨트롤)
-    branches: [main, develop, step11, step12, step13, step14, step15]
+    branches: [main, develop, step11, step12, step13, step14, step15, step16]
   workflow_dispatch:
 
 permissions:
@@ -62,7 +62,7 @@ jobs:
     services:
       # 작업 종료 시 함께 폐기되는 일회용 테스트 DB (실제 의료 정보·외부 키 불필요)
       postgres:
-        image: postgres:17-alpine
+        image: pgvector/pgvector:1.0.0-pg17
         env:
           POSTGRES_USER: remove_ci
           POSTGRES_PASSWORD: remove_ci_only
@@ -122,6 +122,8 @@ jobs:
         run: yarn workspace @remove/backend test:live
       - name: 상담 녹음·전사 API 통합 테스트 (STEP 14, 실제 PostgreSQL · 저장소/AI는 테스트 더블 · 실제 모델 출력 Fixture)
         run: yarn workspace @remove/backend test:consultation
+      - name: 지식 문서·검색·답변 통합 테스트 (STEP 16, 실제 PostgreSQL + pgvector · 저장소/AI 서버는 테스트 더블)
+        run: yarn workspace @remove/backend test:knowledge
       - run: yarn workspace @remove/backend build
 
   # STEP 07: 실제 PostgreSQL + Redis(BullMQ) + FastAPI(uvicorn) + S3 호환 저장소(RustFS) 전 구간 E2E
@@ -131,7 +133,7 @@ jobs:
     timeout-minutes: 25
     services:
       postgres:
-        image: postgres:17-alpine
+        image: pgvector/pgvector:1.0.0-pg17
         env:
           POSTGRES_USER: remove_ci
           POSTGRES_PASSWORD: remove_ci_only
@@ -332,7 +334,7 @@ jobs:
     timeout-minutes: 30
     services:
       postgres:
-        image: postgres:17-alpine
+        image: pgvector/pgvector:1.0.0-pg17
         env:
           POSTGRES_USER: remove_ci
           POSTGRES_PASSWORD: remove_ci_only
@@ -466,7 +468,7 @@ jobs:
     timeout-minutes: 25
     services:
       postgres:
-        image: postgres:17-alpine
+        image: pgvector/pgvector:1.0.0-pg17
         env:
           POSTGRES_USER: remove_ci
           POSTGRES_PASSWORD: remove_ci_only
