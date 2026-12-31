@@ -12,7 +12,7 @@
 
 | 항목 | 상태 |
 |---|---|
-| 진행 단계 | **STEP 17 — 근거를 확인하는 업무용 AI Copilot(LangGraph)** (STEP 01~16: 기획·개발 환경·DB·UI·인증·환자 CRM·비동기 AI 파이프라인·실시간 Pose 추정·자세 측정·운동 동작 분석·운동 분류 모델·보행 분석·실시간 운동 분석·상담 음성 전사·AI 치료 일지 초안·재활 지식 검색) |
+| 진행 단계 | **STEP 19 — 치료사가 승인한 기록으로 만드는 PDF 리포트** (STEP 01~18: 기획·개발 환경·DB·UI·인증·환자 CRM·비동기 AI 파이프라인·실시간 Pose 추정·자세 측정·운동 동작 분석·운동 분류 모델·보행 분석·실시간 운동 분석·상담 음성 전사·AI 치료 일지 초안·재활 지식 검색·업무용 AI Copilot·기록 통계) |
 | 구현 코드 | 개발 환경 + DB(Prisma 46 모델·마이그레이션 4개·Seed) + 프론트엔드 UI + 실제 인증(STEP 05) + **실제 환자 관리·재활: 환자 CRM·등록 초대·담당 배정, 치료사 평가·목표, 재활 프로그램(상태 전환·버전·낙관적 잠금)·템플릿, 운동 라이브러리(콘텐츠 버전), 날짜 단위 일정, 수동 운동 기록(멱등)·자기보고·피드백, 운동 이행률·대시보드, 동의 관리, AI 연동 계약.** + **STEP 07 비동기 AI 파이프라인: FastAPI 내부 API(내부 서비스 인증·엔진 레지스트리·동시 실행 제한·지표), Transactional Outbox → Redis/BullMQ → 독립 Worker → FastAPI → PostgreSQL, Idempotency·재시도·timeout·취소·fencing·장애 복구, S3 호환 파일 업로드 검증·서버 경유 다운로드, 작업 상태 폴링 화면.** 실행 엔진은 개발용 PIPELINE_CHECK(NumPy 수치 연산)뿐이며 실제 AI 모델 추론·상담 기록은 미구현(시연 데이터) |
 | 배포 | 없음 |
 | AI 성능 수치 | **아직 측정하지 않음** — 모든 수치는 실제 실험 후 [docs/09-ai-evaluation.md](docs/09-ai-evaluation.md)에 기록 |
@@ -131,7 +131,7 @@ flowchart TB
 | SERVICE 00 | 회원 인증·권한 관리 | MVP | ✅ (STEP 05, 실제 DB·API 연동 + 테스트) |
 | SERVICE 01 | 환자 관리 | MVP | ✅ (STEP 06, 실제 DB·API·화면 + 통합·E2E 테스트) |
 | SERVICE 02 | 재활 계획 관리 | MVP | ✅ (STEP 06, 버전·일정·수동 수행 기록·이행률) |
-| SERVICE 03 | 치료사 통합 대시보드 | 2차 (MVP는 기본 목록) | 🟨 (STEP 06 기본 대시보드 실제 집계, AI 지표는 이후) |
+| SERVICE 03 | 치료사 통합 대시보드 | 2차 (MVP는 기본 목록) | 🟨 (STEP 06 기본 대시보드, STEP 18 기록 통계·기간 비교·타임라인, STEP 19 검토를 거친 PDF 리포트 — 합성 기록으로만 시험) |
 | SERVICE 04 | 보고서 및 알림 | 2차 | 🖥 |
 | PLATFORM | 비동기 AI 파이프라인(Queue·Worker·Outbox·Object Storage) | MVP 기반 | ✅ (STEP 07, PIPELINE_CHECK로 전 구간 검증) |
 | CORE AI | 실시간 자세 추정·관절 좌표 추출(MediaPipe Pose Landmarker) | MVP | ✅ (STEP 08, 브라우저 실제 모델 추론·좌표 기록) |
@@ -505,6 +505,35 @@ apps/ai-server/.venv/Scripts/python.exe apps/ai-server/scripts/setup_agent_check
 
 - 문서: [140 요구사항](docs/140-step17-requirements.md) · [141 구조](docs/141-step17-agent-architecture.md) · [142 실행 흐름](docs/142-step17-langgraph-workflow.md) · [143 조회 도구](docs/143-step17-agent-tools.md) · [144 근거 확인](docs/144-step17-evidence-validation.md) · [145 Checkpoint](docs/145-step17-memory-checkpointing.md) · [146 치료사 검토](docs/146-step17-human-in-the-loop.md) · [147 보안](docs/147-step17-security-privacy.md) · [148 API](docs/148-step17-api-contract.md) · [149 평가](docs/149-step17-agent-evaluation.md) · [150 성능](docs/150-step17-performance.md) · [151 결과](docs/151-step17-development-result.md)
 
+### 기록 통계 (STEP 18)
+
+- 치료사, 환자, 관리자 화면이 저장된 확정 기록을 기간별로 집계한다. 화면을 열어도 AI 추론은 실행하지 않는다.
+- 촬영 조건이나 알고리즘이 다르면 섞지 않고, 값이 없으면 0이 아니라 빈 곳으로 둔다. 종합 점수나 좋아짐·나빠짐 표시는 없다.
+- 결과 10만 건에서 가장 느린 화면의 p95는 109ms다(개발 PC, 한 명). 새 색인이나 캐시 없이 기존 SQL의 병목을 고쳤다.
+- 문서: [152 구조](docs/152-step18-analytics-architecture.md) · [153 화면·API](docs/153-step18-dashboards-api.md) · [154 계산](docs/154-step18-statistics.md) · [155 성능](docs/155-step18-performance.md) · [156 결과](docs/156-step18-development-result.md)
+
+![기록 통계](docs/assets/step18/screenshots/step18-03-posture.png)
+
+### PDF 리포트 (STEP 19)
+
+```bash
+corepack yarn db:migrate:deploy
+corepack yarn dev:all        # 웹, API, AI
+corepack yarn dev:worker     # PDF를 만드는 Worker. Edge나 Chrome이 필요하다
+```
+
+- 흐름: 확정 기록을 스냅샷으로 고정 → 초안 → **치료사 승인** → Worker가 PDF 생성 → 다시 열어 확인 → 비공개 저장 → 치료사가 공개하면 환자가 받음.
+- 승인한 내용은 고칠 수 없다(DB 트리거). 받을 때마다 권한, 동의, 파일 해시를 다시 확인한다.
+- PDF 표를 입력값에서 따로 계산한 정답과 대조해 숫자 63/63, 단위 63/63, 건수 30/30이 맞았다(합성 문서 9개).
+- 5쪽 문서를 만드는 데 0.5초, 승인부터 완료까지 1.6초 걸린다(개발 PC, 중앙값).
+- 진단서나 공식 의무기록이 아니다. 전자서명과 법적 효력이 없다.
+- 샘플(가상 기록): [종합](docs/assets/step19/sample-reports/remove-demo-comprehensive-report.pdf) · [자세](docs/assets/step19/sample-reports/remove-demo-posture-report.pdf) · [운동 동작](docs/assets/step19/sample-reports/remove-demo-motion-report.pdf) · [보행](docs/assets/step19/sample-reports/remove-demo-gait-report.pdf) · [상담 기록](docs/assets/step19/sample-reports/remove-demo-consultation-report.pdf)
+- 문서: [157 구조](docs/157-step19-report-architecture.md) · [158 PDF](docs/158-step19-pdf-rendering.md) · [159 보안·API](docs/159-step19-security-api.md) · [160 정확성·성능](docs/160-step19-evaluation-benchmark.md) · [161 결과](docs/161-step19-development-result.md)
+
+| 검토 화면 | 완성된 리포트 |
+|---|---|
+| ![검토](docs/assets/step19/screenshots/step19-03-review-top.png) | ![완성](docs/assets/step19/screenshots/step19-04-ready-top.png) |
+
 ### 프론트엔드 (STEP 04)
 
 - 구조·상태 관리·Demo Repository: [docs/17](docs/17-frontend-architecture.md) · 화면 목록·구현 상태: [docs/18](docs/18-ui-screen-specification.md) · 이미지 자산: [docs/19](docs/19-image-assets.md) · 검증 결과·스크린샷: [docs/20](docs/20-frontend-verification.md)
@@ -584,6 +613,8 @@ apps/ai-server/.venv/Scripts/python.exe apps/ai-server/scripts/setup_agent_check
 | 138 | [신체 부위 검증 실험](docs/138-step15-body-part-experiment.md) | STEP 15 후속 실험(서비스 코드와 분리) |
 | 140~150 | [요구사항](docs/140-step17-requirements.md) · [구조](docs/141-step17-agent-architecture.md) · [실행 흐름](docs/142-step17-langgraph-workflow.md) · [평가](docs/149-step17-agent-evaluation.md) · [성능](docs/150-step17-performance.md) | STEP 17 업무용 AI Copilot |
 | 151 | [STEP 17 결과](docs/151-step17-development-result.md) | 최종 보고(62개 항목) |
+| 152~156 | [구조](docs/152-step18-analytics-architecture.md) · [계산](docs/154-step18-statistics.md) · [성능](docs/155-step18-performance.md) · [결과](docs/156-step18-development-result.md) | STEP 18 기록 통계 |
+| 157~161 | [구조](docs/157-step19-report-architecture.md) · [PDF](docs/158-step19-pdf-rendering.md) · [보안·API](docs/159-step19-security-api.md) · [평가](docs/160-step19-evaluation-benchmark.md) · [결과](docs/161-step19-development-result.md) | STEP 19 PDF 리포트 |
 
 ---
 
