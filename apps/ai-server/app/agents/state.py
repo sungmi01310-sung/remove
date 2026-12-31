@@ -64,6 +64,7 @@ class AgentState(TypedDict, total=False):
     validation: dict[str, Any] | None
     draft_ref: dict[str, Any] | None
     drop_sections: list[str]
+    tools_dropped: bool
     review: dict[str, Any] | None
     outcome: str | None
     # 사용자에게 보여 줄 안내 문구의 코드
@@ -109,6 +110,7 @@ def fresh_run(run_id: str, thread_id: str, graph_version: str) -> AgentState:
         "scope_ref": "",
         "plan_version": 1,
         "drop_sections": [],
+        "tools_dropped": False,
         "failure": RESET,
         "round_base": {},
         "task_results": {RESET: {}},

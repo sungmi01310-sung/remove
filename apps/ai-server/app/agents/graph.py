@@ -541,7 +541,10 @@ def persist_draft(state: AgentState, ctx: ExecContext) -> dict[str, Any]:
         outcome = "ANSWERED"
     review = policy.review and outcome != "INSUFFICIENT_EVIDENCE" and bool(sections)
     changes_ignored = (
-        state["plan_version"] > 1 and not state.get("drop_sections") and not any(x["origin"] == "LLM" for x in claims)
+        state["plan_version"] > 1
+        and not state.get("drop_sections")
+        and not state.get("tools_dropped")
+        and not any(x["origin"] == "LLM" for x in claims)
     )
     notice = (
         "NO_EVIDENCE"
@@ -597,12 +600,14 @@ def human_review(state: AgentState, ctx: ExecContext) -> dict[str, Any]:
 _DROP = [
     (re.compile(r"상담|전사|발언"), "CONSULTATION_RECORD"),
     (re.compile(r"일지|SOAP", re.IGNORECASE), "SOAP_RECORD"),
-    (re.compile(r"비교|자세|보행"), "MEASUREMENT_COMPARISON"),
+    (re.compile(r"비교"), "MEASUREMENT_COMPARISON"),
     (re.compile(r"운동"), "EXERCISE_HISTORY"),
     (re.compile(r"체크|확인\s?항목"), "CHECKLIST"),
     (re.compile(r"문서|매뉴얼"), "KNOWLEDGE"),
     (re.compile(r"건수|현황"), "RECORD_OVERVIEW"),
 ]
+# 측정 종류를 빼 달라고 하면 그 기록은 조회하지 않는다(다른 측정은 그대로)
+_DROP_TOOLS = [(re.compile(r"자세"), "posture"), (re.compile(r"보행|걸음"), "gait")]
 _REMOVE = re.compile(r"(?:빼|제외|삭제|지워|없애)")
 
 
@@ -615,6 +620,12 @@ def dropped_sections(comment: str) -> list[str]:
     return sorted(set(out))
 
 
+def without_dropped_tools(calls: list[dict[str, Any]], comment: str) -> list[dict[str, Any]]:
+    parts = [p for p in re.split(r"[.,\n]|(?<=고)\s", comment) if _REMOVE.search(p)]
+    words = [w for rx, w in _DROP_TOOLS if any(rx.search(p) for p in parts)]
+    return [t for t in calls if not any(w in t["toolName"] for w in words)] or calls
+
+
 def revise_plan(state: AgentState, ctx: ExecContext) -> dict[str, Any]:
     """수정 요청: 같은 계획을 현재 권한·최신 기록으로 다시 실행해 새 초안 버전을 만든다(기존 초안은 그대로)."""
     version = state["plan_version"] + 1
@@ -622,16 +633,19 @@ def revise_plan(state: AgentState, ctx: ExecContext) -> dict[str, Any]:
         raise AgentError("AGENT_BUDGET_EXCEEDED")
     c = ctx.gateway.context()
     plan = state["plan"] or {}
+    kept = without_dropped_tools(plan["toolCalls"], c.change_request or "")
     calls = [
         {
             **t,
             "toolCallId": planning.tool_call_id(state["run_id"], version, t["toolName"], t["arguments"]),
         }
-        for t in plan["toolCalls"]
+        for t in kept
     ]
+    left = {t["skill"] for t in calls}
     return {
-        "plan": {**plan, "toolCalls": calls},
+        "plan": {**plan, "toolCalls": calls, "skills": [s for s in plan["skills"] if s in left]},
         "plan_version": version,
+        "tools_dropped": len(kept) < len(plan["toolCalls"]),
         "drop_sections": sorted({*(state.get("drop_sections") or []), *dropped_sections(c.change_request or "")}),
         "task_results": {RESET: {}},
         "evidence_refs": {RESET: {}},

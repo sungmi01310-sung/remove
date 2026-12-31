@@ -169,9 +169,9 @@ def checklist(agg: Aggregate, missing: list[dict[str, Any]], failures: list[dict
     for m in missing:
         if m["reason"] != "TOOL_FAILED":
             items.append((missing_text(m["kind"], m["reason"]) + " — 기록 여부 확인", []))
-    for f in failures:
-        items.append((f"조회하지 못한 기록을 원본 화면에서 직접 확인 ({f['toolName']})", []))
-    reported = [e.evidence_id for e in agg.kept if e.attribution == "PATIENT_REPORTED"]
+    if failures:
+        items.append(("조회하지 못한 기록을 원본 화면에서 직접 확인", []))
+    reported = [e.evidence_id for e in agg.kept if e.attribution == "PATIENT_REPORTED" and e.type in TEXT_TYPES]
     if reported:
         items.append(("상담에서 환자가 말한 내용의 현재 상태를 치료사가 다시 확인", reported[:12]))
     pending = [e.evidence_id for e in agg.kept if (e.metric_id or "").startswith("PENDING_") and (e.value or 0) > 0]

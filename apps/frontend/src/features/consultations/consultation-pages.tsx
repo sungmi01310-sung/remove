@@ -31,6 +31,12 @@ export const AUDIO_CONSENT_ITEMS: Array<{ key: string; type: ConsentType; title:
     title: "AI 치료 일지 초안 작성",
     description: "치료사가 확정한 전사 검토본을 기관 서버의 로컬 언어 모델이 일지(SOAP) 초안으로 정리합니다. 외부 AI 서비스로 보내지 않으며, 초안은 치료사가 검토·확정해야 기록이 됩니다.",
   },
+  {
+    key: "F",
+    type: "AI_COPILOT_RECORD_SYNTHESIS",
+    title: "AI 기록 종합 정리",
+    description: "담당 치료사가 측정·운동·상담 기록을 기관 서버의 AI로 모아 정리합니다. 외부 AI 서비스로 보내지 않으며, 정리한 내용은 치료사만 봅니다. 철회하면 진행 중인 정리를 멈춥니다.",
+  },
 ];
 
 function useConsentMap(patientId: string | null) {
@@ -55,7 +61,7 @@ export function AudioConsentPanel({ patientId, editable }: { patientId: string |
     onError: () => toast.error("동의 상태를 변경하지 못했습니다."),
   });
   return (
-    <Panel title="상담 음성 동의" description={editable ? "항목별로 동의하거나 철회할 수 있습니다. 실제 의료기관의 법적 요건 충족을 의미하지 않는 프로토타입 문구입니다." : "환자 본인이 동의한 항목입니다. 치료사는 대신 동의할 수 없습니다."}>
+    <Panel title="상담·AI 기록 동의" description={editable ? "항목별로 동의하거나 철회할 수 있습니다. 실제 의료기관의 법적 요건 충족을 의미하지 않는 프로토타입 문구입니다." : "환자 본인이 동의한 항목입니다. 치료사는 대신 동의할 수 없습니다."}>
       {q.isError ? <Alert tone="danger" title="동의 상태를 불러오지 못했습니다." /> : null}
       <ul className="flex flex-col divide-y divide-line" data-testid="audio-consents">
         {AUDIO_CONSENT_ITEMS.map((i) => {

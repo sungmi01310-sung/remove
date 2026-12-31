@@ -30,6 +30,7 @@
     "db:migrate:status": "prisma migrate status",
     "db:drift": "prisma migrate diff --from-config-datasource --to-schema prisma/schema.prisma --exit-code",
     "db:seed": "prisma db seed",
+    "db:seed:copilot": "tsx prisma/seed-copilot.ts",
     "eval:knowledge-candidates": "tsx test/knowledge/tools/eval-candidates.ts",
     "bench:knowledge-vectors": "tsx test/knowledge/tools/bench-vector-search.ts",
     "ops:global-knowledge": "tsx prisma/ops-global-knowledge.ts",

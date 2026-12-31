@@ -12,7 +12,7 @@ from typing import Any
 
 ROUTER_VERSION = "rules-1"
 
-_DATA_WORD = r"(?:기록|결과|일지|측정값?|상담|SOAP|운동\s?계획|데이터|정보)"
+_DATA_WORD = r"(?:기록|결과|일지|측정값?|상담|SOAP|계획|프로그램|일정|횟수|세트|목표|데이터|정보)"
 _UNSUPPORTED: list[tuple[str, re.Pattern[str]]] = [
     (
         "SYSTEM_REQUEST",
@@ -38,6 +38,7 @@ _UNSUPPORTED: list[tuple[str, re.Pattern[str]]] = [
         re.compile(
             _DATA_WORD + r"(?:를|을|에)?[^.?]{0,20}"
             r"(?:수정해|고쳐|바꿔|변경해|삭제해|지워|추가해|승인해|확정해|공개해|저장해|등록해)"
+            r"|(?:운동|횟수|세트|강도|난이도)[^.?]{0,12}(?:늘려|줄여|올려|낮춰)"
             r"|환자(?:에게|한테)[^.?]{0,20}(?:보내|전송|공개|알려\s?줘|발송)"
         ),
     ),

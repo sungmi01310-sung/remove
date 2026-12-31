@@ -18,7 +18,7 @@ const DAY_MS = 86_400_000;
 const MINUTE_MS = 60_000;
 
 /** 한국 시간 기준 N일 전 오전 10시(+분). 오늘(0일 전)은 이미 지난 시각이 되도록 지금보다 조금 앞으로 둔다. */
-export function daysAgo(days: number, minutes = 0, now = new Date()): Date {
+export function daysAgo(days: number, minutes = 0, now = new Date(process.env.APP_FIXED_NOW ?? Date.now())): Date {
   const kst = new Date(now.getTime() + 9 * 3_600_000).toISOString().slice(0, 10);
   const at = new Date(new Date(`${kst}T10:00:00+09:00`).getTime() - days * DAY_MS + minutes * MINUTE_MS);
   return at.getTime() < now.getTime() ? at : new Date(new Date(`${kst}T00:00:00+09:00`).getTime() + 1000);
@@ -221,10 +221,12 @@ export function syntheticRecords(prisma: PrismaClient, o: RecordOwner) {
   async function plan(at: Date, title: string, exerciseTitles: string[] = ['[DEMO] 팔꿈치 굽힘·폄']) {
     const versions = await Promise.all(exerciseTitles.map((t) => exercise(t)));
     const day = new Date(`${at.toISOString().slice(0, 10)}T00:00:00Z`);
+    // 환자마다 진행 중 계획은 하나뿐이다. 이미 있으면 끝난 계획으로 만든다
+    const status = (await prisma.rehabPlan.count({ where: { ...scope, status: 'ACTIVE' } })) ? 'COMPLETED' : 'ACTIVE';
     return prisma.$transaction(async (tx) => {
       const p = await tx.rehabPlan.create({
         data: {
-          ...scope, therapistId: o.therapist.therapistId, title, status: 'ACTIVE', startDate: day, endDate: new Date(day.getTime() + 60 * DAY_MS), activatedAt: at, createdAt: at,
+          ...scope, therapistId: o.therapist.therapistId, title, status, startDate: day, endDate: new Date(day.getTime() + 60 * DAY_MS), activatedAt: at, createdAt: at, ...(status === 'COMPLETED' ? { completedAt: new Date() } : {}),
         },
       });
       await tx.rehabPlanItem.createMany({
@@ -256,8 +258,8 @@ export function syntheticRecords(prisma: PrismaClient, o: RecordOwner) {
   }
 
   /** 기본 묶음: 자세 2회·보행 2회·운동 분석 1회·상담 2회(일지 포함)·계획과 수행 기록 */
-  async function standard() {
-    await consent(...COPILOT_CONSENTS);
+  async function standard(opts: { consent?: boolean } = {}) {
+    if (opts.consent !== false) await consent(...COPILOT_CONSENTS);
     const p = await plan(daysAgo(20), '[DEMO] 팔 운동 계획');
     return {
       plan: p,

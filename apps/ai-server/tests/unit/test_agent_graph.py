@@ -174,6 +174,23 @@ def test_request_changes_creates_new_version_and_waits_again() -> None:
     assert h.run("RESUME", h.gw.decision()).status == "COMPLETED"
 
 
+def test_request_changes_can_leave_out_one_measurement() -> None:
+    h = _waiting()
+    assert {"compare_gait_results", "compare_posture_results"} <= set(h.gw.calls)
+    h.gw.calls.clear()
+    h.gw.change_request = "보행 기록은 빼 주세요. 자세는 그대로 두세요."
+    h.run("RESUME", h.gw.decision("REQUEST_CHANGES"))
+    assert "compare_posture_results" in h.gw.calls and "compare_gait_results" not in h.gw.calls
+    body = h.gw.drafts[1][1]
+    assert "걸음" not in json.dumps(body["sections"], ensure_ascii=False) and body["notice"] is None
+
+
+def test_checklist_cites_only_what_the_patient_said_in_consultations() -> None:
+    h = _waiting()
+    row = next(c for c in _claims(h.gw.drafts[0][1]) if "환자가 말한 내용" in c["text"])
+    assert {h.gw.store[i]["type"] for i in row["evidenceIds"]} <= {"REVIEWED_TRANSCRIPT", "CONFIRMED_SOAP"}
+
+
 def test_decision_for_another_draft_is_rejected() -> None:
     h = _waiting()
     out = h.run("RESUME", h.gw.decision(draftContentHash="0" * 64))
