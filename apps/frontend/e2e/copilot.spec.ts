@@ -214,6 +214,70 @@ test("진단·처방·기록 변경 요청은 조회 없이 거절한다", async
   await shot(staff, "10-unsupported");
 });
 
+test("기관 문서 검색: 문서 등록·공개 → 실제 임베딩·pgvector 검색 → 인용", async ({ browser }) => {
+  test.skip(process.env.E2E_KNOWLEDGE !== "1", "RAG 모델이 있는 AI 서버가 필요합니다(E2E_KNOWLEDGE=1)");
+  const admin = await login(browser, "admin.demo@example.test");
+  await admin.goto("/admin/knowledge");
+  const row = admin.getByRole("region", { name: "치료사별 문서 권한" }).getByRole("row").filter({ hasText: "A1" });
+  for (const n of [0, 1]) {
+    const box = row.getByRole("checkbox").nth(n);
+    await expect(box).toBeEnabled({ timeout: 10_000 });
+    if (!(await box.isChecked())) await box.click();
+    await expect(box).toBeChecked({ timeout: 10_000 });
+  }
+  await admin.context().close();
+
+  await staff.goto("/therapist/knowledge/documents");
+  await staff.getByRole("button", { name: "문서 등록" }).click();
+  const dialog = staff.getByRole("dialog");
+  await dialog.locator("#kd-file").setInputFiles(path.resolve(__dirname, "..", "..", "ai-server", "evaluation", "knowledge", "corpus", "posture-guide-1.2.pdf"));
+  await dialog.locator("#kd-title").fill("자세 촬영 안내(Copilot 확인용)");
+  await dialog.locator("#kd-cat").selectOption("CAPTURE");
+  await dialog.locator("#kd-ver").fill("1.2");
+  await dialog.locator("#kd-rights").check();
+  await dialog.locator("#kd-nopatient").check();
+  await dialog.getByRole("button", { name: "등록" }).click();
+  await staff.waitForURL(/\/documents\/[0-9a-f-]{36}$/, { timeout: 60_000 });
+  const status = staff.getByTestId("version-status-1");
+  await expect(status).toHaveAttribute("data-status", "READY_FOR_REVIEW", { timeout: 120_000 });
+  await staff.getByRole("button", { name: "공개", exact: true }).click();
+  await staff.getByRole("dialog").locator("#kp-ok").check();
+  await staff.getByRole("dialog").getByRole("button", { name: "공개" }).click();
+  await expect(status).toHaveAttribute("data-status", "PUBLISHED", { timeout: 15_000 });
+
+  // 환자를 고르지 않은 대화: 문서만 조회한다
+  await staff.goto("/therapist/copilot");
+  const id = await ask(staff, "정면 자세 촬영 방법을 문서에서 찾아 줘.", /COMPLETED/, 90_000);
+  const t = await json<AgentTraceView>(staff, `/agent/runs/${id}/trace`);
+  expect(t.nodes.flatMap((n) => n.tools.map((x) => [x.toolName, x.status]))).toEqual([["search_knowledge", "SUCCEEDED"]]);
+  const section = staff.getByTestId("section-KNOWLEDGE");
+  await expect(section).toContainText("자세 촬영 안내(Copilot 확인용)");
+  await section.locator('[data-testid^="evidence-E"]').first().click();
+  await expect(staff.getByTestId("evidence-detail")).toContainText("지식 문서");
+  await shot(staff, "12-knowledge");
+});
+
+test("문장을 쓰는 중에 취소하면 늦게 온 결과가 저장되지 않는다", async () => {
+  test.skip(!REAL_LLM, "Mock은 너무 빨리 끝나 실행 중 취소를 확인할 수 없습니다(E2E_REAL_LLM=1, 같은 경쟁 조건은 backend test:agent가 확인)");
+  test.setTimeout(LLM_WAIT);
+  await openPatient(staff);
+  await staff.locator("#cp-text").fill(PREPARE);
+  await staff.getByRole("button", { name: "요청", exact: true }).click();
+  await staff.waitForURL(/\/copilot\/runs\//);
+  const id = new URL(staff.url()).pathname.split("/").pop()!;
+  await settled(staff, id, /GENERATING/, 60_000);
+  const tools = async () => (await json<AgentTraceView>(staff, `/agent/runs/${id}/trace`)).nodes.flatMap((n) => n.tools).length;
+  const before = await tools();
+  await staff.getByTestId("copilot-cancel").click();
+  await settled(staff, id, /CANCELLED/, 30_000);
+  await staff.waitForTimeout(75_000); // 이미 시작한 모델 호출이 끝날 시간
+  expect((await settled(staff, id, /CANCELLED/)).currentDraftVersion).toBe(0);
+  expect(await tools()).toBe(before);
+  expect((await call(staff, "GET", `/agent/runs/${id}/result`)).status()).not.toBe(200);
+  await expect(staff.getByTestId("copilot-draft")).toHaveCount(0);
+  await shot(staff, "13-cancelled");
+});
+
 test("17h 실제 Ollama 전체 실행 기록", async () => {
   test.skip(!REAL_LLM, "실제 LLM이 필요합니다(E2E_REAL_LLM=1)");
   test.setTimeout(LLM_WAIT + 60_000);
