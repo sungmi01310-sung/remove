@@ -39,7 +39,7 @@ export default defineConfig({
   globalSetup: "./e2e/global-setup.ts",
   use: { baseURL: WEB, trace: "retain-on-failure", locale: "ko-KR", timezoneId: "Asia/Seoul" },
   projects: [
-    { name: "desktop", use: { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 }, channel }, testIgnore: /(mobile|auth|rehab|ai-pipeline|pose|pose-nopose|live|consultation)\.spec\.ts/ },
+    { name: "desktop", use: { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 }, channel }, testIgnore: /(mobile|auth|rehab|ai-pipeline|pose|pose-nopose|live|consultation|therapy-note)\.spec\.ts/ },
     { name: "mobile", use: { ...devices["Desktop Chrome"], viewport: { width: 390, height: 844 }, hasTouch: true, channel }, testMatch: /mobile\.spec\.ts/ },
     { name: "auth", use: { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 }, channel }, testMatch: /(auth|rehab|ai-pipeline)\.spec\.ts/ },
     // STEP 08: 실제 MediaPipe 모델 + 가짜 카메라(공식 테스트 이미지 / 사람 없는 화면)
@@ -48,6 +48,8 @@ export default defineConfig({
     { name: "live", use: { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 }, channel, launchOptions: { args: fakeCamera(POSE_CAMERA_FILE) } }, testMatch: /(^|[\\/])live\.spec\.ts$/, timeout: 300_000 },
     // STEP 14: 상담 녹음(가짜 마이크에 생성 음성 WAV 공급) → 업로드 → Whisper 전사 → 검토
     { name: "consultation", use: { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 }, channel, permissions: ["microphone"], launchOptions: { args: ["--use-fake-ui-for-media-stream", "--use-fake-device-for-media-stream", `--use-file-for-fake-audio-capture=${path.resolve(__dirname, "e2e", "assets", "consultation-ko-tts.wav")}`, "--autoplay-policy=no-user-gesture-required"] } }, testMatch: /consultation\.spec\.ts$/, timeout: 300_000 },
+    // STEP 15: 실제 로컬 LLM(Ollama) 일지 초안 — E2E_REAL_LLM=1 일 때만 실행(CI에는 LLM 모델이 없음)
+    { name: "therapy-note", use: { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 }, channel, permissions: ["microphone"], launchOptions: { args: ["--use-fake-ui-for-media-stream", "--use-fake-device-for-media-stream", `--use-file-for-fake-audio-capture=${path.resolve(__dirname, "e2e", "assets", "consultation-ko-tts.wav")}`, "--autoplay-policy=no-user-gesture-required"] } }, testMatch: /therapy-note\.spec\.ts$/, timeout: 900_000 },
     { name: "pose-nopose", use: { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 }, channel, launchOptions: { args: fakeCamera(BLANK_CAMERA_FILE) } }, testMatch: /pose-nopose\.spec\.ts/, timeout: 180_000 },
   ],
   webServer: [

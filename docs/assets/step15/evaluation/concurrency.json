@@ -1,0 +1,27 @@
+{
+ "measuredAt": "2026-12-31T12:26:02+0900",
+ "modelId": "qwen3-4b-instruct-q4km",
+ "numCtx": 8192,
+ "note": "각 시나리오 1회 실행. 합성 좌표 300프레임·합성 상담 D04. 실제 환자 데이터 아님",
+ "gaitAlone": {
+  "calls": 294,
+  "p50Ms": 64.2,
+  "p95Ms": 92.7
+ },
+ "llmAlone": {
+  "seconds": 60.1,
+  "completionTokens": 496
+ },
+ "concurrent": {
+  "gaitDuringLlm": {
+   "calls": 799,
+   "p50Ms": 66.5,
+   "p95Ms": 95.2
+  },
+  "llm": {
+   "seconds": 56.5,
+   "completionTokens": 496
+  },
+  "gaitCoveredWholeLlmRun": true
+ }
+}

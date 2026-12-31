@@ -1,0 +1,1394 @@
+{
+ "system": "rule",
+ "split": "test",
+ "datasetId": "therapy-note-synthetic-ko-v1",
+ "provider": {
+  "provider_type": "MOCK",
+  "model_id": "mock-rule-extractor",
+  "upstream_model": null,
+  "model_digest": null,
+  "runtime_version": null,
+  "is_mock": true
+ },
+ "generationConfig": {
+  "temperature": 0.0,
+  "seed": 42,
+  "topP": 1.0,
+  "numCtx": 8192,
+  "maxOutputTokens": 2048
+ },
+ "promptVersion": "tn-extract-v1",
+ "promptHash": "7bcf2c98acaa772612df6a4f79e3b300f4988352c4d2e6340435775a7e6ca350",
+ "summary": {
+  "raw": {
+   "cases": 8,
+   "pred": 13,
+   "gold": 28,
+   "loose": {
+    "precision": 1.0,
+    "recall": 0.4643,
+    "f1": 0.6341
+   },
+   "strict": {
+    "precision": 0.8462,
+    "recall": 0.3929,
+    "f1": 0.5366
+   },
+   "latErr": 1,
+   "negErr": 0,
+   "painErr": 1,
+   "leak": 0,
+   "unsupportedCandidates": 0,
+   "emptyCasesCorrect": "0/0"
+  },
+  "validated": {
+   "cases": 8,
+   "pred": 13,
+   "gold": 28,
+   "loose": {
+    "precision": 1.0,
+    "recall": 0.4643,
+    "f1": 0.6341
+   },
+   "strict": {
+    "precision": 0.8462,
+    "recall": 0.3929,
+    "f1": 0.5366
+   },
+   "latErr": 1,
+   "negErr": 0,
+   "painErr": 1,
+   "leak": 0,
+   "emptyCasesCorrect": "0/0"
+  },
+  "errors": 0,
+  "firstAttemptSchemaValid": "8/8",
+  "totalSeconds": 0.0,
+  "completionTokens": null
+ },
+ "results": [
+  {
+   "caseId": "T01",
+   "split": "test",
+   "error": null,
+   "seconds": 0.0,
+   "llmCalls": 1,
+   "firstAttemptSchemaValid": true,
+   "promptTokens": null,
+   "completionTokens": null,
+   "raw": {
+    "pred": 1,
+    "gold": 5,
+    "loose": 1,
+    "strict": 1,
+    "latErr": 0,
+    "negErr": 0,
+    "painErr": 0,
+    "unsupported": 0,
+    "leak": 0
+   },
+   "validated": {
+    "pred": 1,
+    "gold": 5,
+    "loose": 1,
+    "strict": 1,
+    "latErr": 0,
+    "negErr": 0,
+    "painErr": 0,
+    "leak": 0,
+    "needsReview": 0,
+    "rejected": 0
+   },
+   "emptyExpected": false,
+   "output": {
+    "schemaVersion": "1.0",
+    "engineName": "therapy-note-generation",
+    "engineVersion": "1.0.0",
+    "consultationId": "00000000-0000-4000-8000-000000000001",
+    "transcriptId": "00000000-0000-4000-8000-000000000002",
+    "transcriptRevision": 1,
+    "inputHash": "b8884c9581db94fe52585ee381c06ccc4444effe9df62585e43bfb851ce3afcb",
+    "provider": {
+     "providerType": "MOCK",
+     "modelId": "mock-rule-extractor",
+     "upstreamModel": null,
+     "modelDigest": null,
+     "runtimeVersion": null,
+     "isMock": true
+    },
+    "promptTemplateId": "therapy-note-extraction",
+    "promptVersion": "tn-extract-v1",
+    "promptHash": "7bcf2c98acaa772612df6a4f79e3b300f4988352c4d2e6340435775a7e6ca350",
+    "generationConfig": {
+     "temperature": 0.0,
+     "seed": 42,
+     "topP": 1.0,
+     "numCtx": 8192,
+     "maxOutputTokens": 2048
+    },
+    "generationConfigHash": "c8aa1ae7f4854bde6c8a209e4e10505df2dca515e285e2b610b05c00e8342e08",
+    "chunkCount": 1,
+    "llmCallCount": 1,
+    "tokenUsage": {
+     "promptTokens": null,
+     "completionTokens": null,
+     "estimatedInputTokens": 130,
+     "estimationMethod": "UTF8_BYTES_DIV_2"
+    },
+    "facts": [
+     {
+      "factId": "F001",
+      "category": "PAIN",
+      "statement": "오른쪽 엉덩이가 걸을 때 4점 정도 아파요.",
+      "bodyPart": "엉덩이",
+      "laterality": "RIGHT",
+      "negated": false,
+      "painScore": 4,
+      "speaker": "PATIENT",
+      "evidence": [
+       {
+        "segmentIndex": 1,
+        "quote": "오른쪽 엉덩이가 걸을 때 4점 정도 아파요."
+       }
+      ],
+      "validationStatus": "ACCEPTED",
+      "validationFlags": []
+     }
+    ],
+    "rejectedFacts": [],
+    "soap": {
+     "subjective": {
+      "status": "DOCUMENTED",
+      "items": [
+       {
+        "text": "오른쪽 엉덩이가 걸을 때 4점 정도 아파요.",
+        "factIds": [
+         "F001"
+        ],
+        "evidence": [
+         {
+          "segmentIndex": 1,
+          "quote": "오른쪽 엉덩이가 걸을 때 4점 정도 아파요."
+         }
+        ],
+        "needsReview": false
+       }
+      ]
+     },
+     "objective": {
+      "status": "NOT_DOCUMENTED",
+      "items": []
+     },
+     "assessment": {
+      "status": "NOT_DOCUMENTED",
+      "items": []
+     },
+     "plan": {
+      "status": "NOT_DOCUMENTED",
+      "items": []
+     }
+    },
+    "inputFlags": [],
+    "warnings": [
+     "MOCK_PROVIDER_OUTPUT"
+    ],
+    "validationSummary": {
+     "candidateFactCount": 1,
+     "acceptedFactCount": 1,
+     "needsReviewFactCount": 0,
+     "rejectedFactCount": 0,
+     "unsupportedClaimCount": 0,
+     "criticalMismatchCount": 0,
+     "contradictionCount": 0,
+     "schemaRetryCount": 0,
+     "citedSegmentCount": 1
+    },
+    "timings": {
+     "llmMs": 0.0,
+     "validationMs": 0.3,
+     "totalMs": 11.4
+    },
+    "reviewRequired": true,
+    "draft": true
+   }
+  },
+  {
+   "caseId": "T02",
+   "split": "test",
+   "error": null,
+   "seconds": 0.0,
+   "llmCalls": 1,
+   "firstAttemptSchemaValid": true,
+   "promptTokens": null,
+   "completionTokens": null,
+   "raw": {
+    "pred": 2,
+    "gold": 4,
+    "loose": 2,
+    "strict": 1,
+    "latErr": 0,
+    "negErr": 0,
+    "painErr": 1,
+    "unsupported": 0,
+    "leak": 0
+   },
+   "validated": {
+    "pred": 2,
+    "gold": 4,
+    "loose": 2,
+    "strict": 1,
+    "latErr": 0,
+    "negErr": 0,
+    "painErr": 1,
+    "leak": 0,
+    "needsReview": 0,
+    "rejected": 0
+   },
+   "emptyExpected": false,
+   "output": {
+    "schemaVersion": "1.0",
+    "engineName": "therapy-note-generation",
+    "engineVersion": "1.0.0",
+    "consultationId": "00000000-0000-4000-8000-000000000001",
+    "transcriptId": "00000000-0000-4000-8000-000000000002",
+    "transcriptRevision": 1,
+    "inputHash": "3a2dd2a2cf9969995fa41184e5c28dbfcd4b4efac4c67c8b457e0eef959f7cf4",
+    "provider": {
+     "providerType": "MOCK",
+     "modelId": "mock-rule-extractor",
+     "upstreamModel": null,
+     "modelDigest": null,
+     "runtimeVersion": null,
+     "isMock": true
+    },
+    "promptTemplateId": "therapy-note-extraction",
+    "promptVersion": "tn-extract-v1",
+    "promptHash": "7bcf2c98acaa772612df6a4f79e3b300f4988352c4d2e6340435775a7e6ca350",
+    "generationConfig": {
+     "temperature": 0.0,
+     "seed": 42,
+     "topP": 1.0,
+     "numCtx": 8192,
+     "maxOutputTokens": 2048
+    },
+    "generationConfigHash": "c8aa1ae7f4854bde6c8a209e4e10505df2dca515e285e2b610b05c00e8342e08",
+    "chunkCount": 1,
+    "llmCallCount": 1,
+    "tokenUsage": {
+     "promptTokens": null,
+     "completionTokens": null,
+     "estimatedInputTokens": 116,
+     "estimationMethod": "UTF8_BYTES_DIV_2"
+    },
+    "facts": [
+     {
+      "factId": "F001",
+      "category": "PAIN",
+      "statement": "컵을 잡을 때 왼쪽 팔꿈치 바깥쪽이 아파요.",
+      "bodyPart": "팔꿈치",
+      "laterality": "LEFT",
+      "negated": false,
+      "painScore": null,
+      "speaker": "PATIENT",
+      "evidence": [
+       {
+        "segmentIndex": 0,
+        "quote": "컵을 잡을 때 왼쪽 팔꿈치 바깥쪽이 아파요."
+       }
+      ],
+      "validationStatus": "ACCEPTED",
+      "validationFlags": []
+     },
+     {
+      "factId": "F002",
+      "category": "PAIN",
+      "statement": "밤에 자다가 아픈 건 없어요.",
+      "bodyPart": null,
+      "laterality": "NOT_STATED",
+      "negated": true,
+      "painScore": null,
+      "speaker": "PATIENT",
+      "evidence": [
+       {
+        "segmentIndex": 2,
+        "quote": "밤에 자다가 아픈 건 없어요."
+       }
+      ],
+      "validationStatus": "ACCEPTED",
+      "validationFlags": []
+     }
+    ],
+    "rejectedFacts": [],
+    "soap": {
+     "subjective": {
+      "status": "DOCUMENTED",
+      "items": [
+       {
+        "text": "컵을 잡을 때 왼쪽 팔꿈치 바깥쪽이 아파요.",
+        "factIds": [
+         "F001"
+        ],
+        "evidence": [
+         {
+          "segmentIndex": 0,
+          "quote": "컵을 잡을 때 왼쪽 팔꿈치 바깥쪽이 아파요."
+         }
+        ],
+        "needsReview": false
+       },
+       {
+        "text": "밤에 자다가 아픈 건 없어요.",
+        "factIds": [
+         "F002"
+        ],
+        "evidence": [
+         {
+          "segmentIndex": 2,
+          "quote": "밤에 자다가 아픈 건 없어요."
+         }
+        ],
+        "needsReview": false
+       }
+      ]
+     },
+     "objective": {
+      "status": "NOT_DOCUMENTED",
+      "items": []
+     },
+     "assessment": {
+      "status": "NOT_DOCUMENTED",
+      "items": []
+     },
+     "plan": {
+      "status": "NOT_DOCUMENTED",
+      "items": []
+     }
+    },
+    "inputFlags": [],
+    "warnings": [
+     "MOCK_PROVIDER_OUTPUT"
+    ],
+    "validationSummary": {
+     "candidateFactCount": 2,
+     "acceptedFactCount": 2,
+     "needsReviewFactCount": 0,
+     "rejectedFactCount": 0,
+     "unsupportedClaimCount": 0,
+     "criticalMismatchCount": 0,
+     "contradictionCount": 0,
+     "schemaRetryCount": 0,
+     "citedSegmentCount": 2
+    },
+    "timings": {
+     "llmMs": 0.0,
+     "validationMs": 0.2,
+     "totalMs": 1.8
+    },
+    "reviewRequired": true,
+    "draft": true
+   }
+  },
+  {
+   "caseId": "T03",
+   "split": "test",
+   "error": null,
+   "seconds": 0.0,
+   "llmCalls": 1,
+   "firstAttemptSchemaValid": true,
+   "promptTokens": null,
+   "completionTokens": null,
+   "raw": {
+    "pred": 3,
+    "gold": 4,
+    "loose": 3,
+    "strict": 3,
+    "latErr": 0,
+    "negErr": 0,
+    "painErr": 0,
+    "unsupported": 0,
+    "leak": 0
+   },
+   "validated": {
+    "pred": 3,
+    "gold": 4,
+    "loose": 3,
+    "strict": 3,
+    "latErr": 0,
+    "negErr": 0,
+    "painErr": 0,
+    "leak": 0,
+    "needsReview": 0,
+    "rejected": 0
+   },
+   "emptyExpected": false,
+   "output": {
+    "schemaVersion": "1.0",
+    "engineName": "therapy-note-generation",
+    "engineVersion": "1.0.0",
+    "consultationId": "00000000-0000-4000-8000-000000000001",
+    "transcriptId": "00000000-0000-4000-8000-000000000002",
+    "transcriptRevision": 1,
+    "inputHash": "14d37f181a0d0bc3ba96884501b8230848b00abf7318b63154b166dcb393153d",
+    "provider": {
+     "providerType": "MOCK",
+     "modelId": "mock-rule-extractor",
+     "upstreamModel": null,
+     "modelDigest": null,
+     "runtimeVersion": null,
+     "isMock": true
+    },
+    "promptTemplateId": "therapy-note-extraction",
+    "promptVersion": "tn-extract-v1",
+    "promptHash": "7bcf2c98acaa772612df6a4f79e3b300f4988352c4d2e6340435775a7e6ca350",
+    "generationConfig": {
+     "temperature": 0.0,
+     "seed": 42,
+     "topP": 1.0,
+     "numCtx": 8192,
+     "maxOutputTokens": 2048
+    },
+    "generationConfigHash": "c8aa1ae7f4854bde6c8a209e4e10505df2dca515e285e2b610b05c00e8342e08",
+    "chunkCount": 1,
+    "llmCallCount": 1,
+    "tokenUsage": {
+     "promptTokens": null,
+     "completionTokens": null,
+     "estimatedInputTokens": 108,
+     "estimationMethod": "UTF8_BYTES_DIV_2"
+    },
+    "facts": [
+     {
+      "factId": "F001",
+      "category": "PAIN",
+      "statement": "날이 추우면 양쪽 무릎이 시큰거려요.",
+      "bodyPart": "무릎",
+      "laterality": "BILATERAL",
+      "negated": false,
+      "painScore": null,
+      "speaker": "PATIENT",
+      "evidence": [
+       {
+        "segmentIndex": 0,
+        "quote": "날이 추우면 양쪽 무릎이 시큰거려요."
+       }
+      ],
+      "validationStatus": "ACCEPTED",
+      "validationFlags": []
+     },
+     {
+      "factId": "F002",
+      "category": "HOME_EXERCISE_ADHERENCE",
+      "statement": "지난주에는 운동을 거의 못 했어요.",
+      "bodyPart": null,
+      "laterality": "NOT_STATED",
+      "negated": true,
+      "painScore": null,
+      "speaker": "PATIENT",
+      "evidence": [
+       {
+        "segmentIndex": 1,
+        "quote": "지난주에는 운동을 거의 못 했어요."
+       }
+      ],
+      "validationStatus": "ACCEPTED",
+      "validationFlags": []
+     },
+     {
+      "factId": "F003",
+      "category": "PATIENT_GOAL",
+      "statement": "시장까지 걸어서 다녀오는 게 목표예요.",
+      "bodyPart": "목",
+      "laterality": "NOT_STATED",
+      "negated": false,
+      "painScore": null,
+      "speaker": "PATIENT",
+      "evidence": [
+       {
+        "segmentIndex": 2,
+        "quote": "시장까지 걸어서 다녀오는 게 목표예요."
+       }
+      ],
+      "validationStatus": "ACCEPTED",
+      "validationFlags": []
+     }
+    ],
+    "rejectedFacts": [],
+    "soap": {
+     "subjective": {
+      "status": "DOCUMENTED",
+      "items": [
+       {
+        "text": "날이 추우면 양쪽 무릎이 시큰거려요.",
+        "factIds": [
+         "F001"
+        ],
+        "evidence": [
+         {
+          "segmentIndex": 0,
+          "quote": "날이 추우면 양쪽 무릎이 시큰거려요."
+         }
+        ],
+        "needsReview": false
+       },
+       {
+        "text": "지난주에는 운동을 거의 못 했어요.",
+        "factIds": [
+         "F002"
+        ],
+        "evidence": [
+         {
+          "segmentIndex": 1,
+          "quote": "지난주에는 운동을 거의 못 했어요."
+         }
+        ],
+        "needsReview": false
+       },
+       {
+        "text": "시장까지 걸어서 다녀오는 게 목표예요.",
+        "factIds": [
+         "F003"
+        ],
+        "evidence": [
+         {
+          "segmentIndex": 2,
+          "quote": "시장까지 걸어서 다녀오는 게 목표예요."
+         }
+        ],
+        "needsReview": false
+       }
+      ]
+     },
+     "objective": {
+      "status": "NOT_DOCUMENTED",
+      "items": []
+     },
+     "assessment": {
+      "status": "NOT_DOCUMENTED",
+      "items": []
+     },
+     "plan": {
+      "status": "NOT_DOCUMENTED",
+      "items": []
+     }
+    },
+    "inputFlags": [],
+    "warnings": [
+     "MOCK_PROVIDER_OUTPUT"
+    ],
+    "validationSummary": {
+     "candidateFactCount": 3,
+     "acceptedFactCount": 3,
+     "needsReviewFactCount": 0,
+     "rejectedFactCount": 0,
+     "unsupportedClaimCount": 0,
+     "criticalMismatchCount": 0,
+     "contradictionCount": 0,
+     "schemaRetryCount": 0,
+     "citedSegmentCount": 3
+    },
+    "timings": {
+     "llmMs": 0.0,
+     "validationMs": 0.2,
+     "totalMs": 1.4
+    },
+    "reviewRequired": true,
+    "draft": true
+   }
+  },
+  {
+   "caseId": "T04",
+   "split": "test",
+   "error": null,
+   "seconds": 0.0,
+   "llmCalls": 1,
+   "firstAttemptSchemaValid": true,
+   "promptTokens": null,
+   "completionTokens": null,
+   "raw": {
+    "pred": 2,
+    "gold": 4,
+    "loose": 2,
+    "strict": 2,
+    "latErr": 0,
+    "negErr": 0,
+    "painErr": 0,
+    "unsupported": 0,
+    "leak": 0
+   },
+   "validated": {
+    "pred": 2,
+    "gold": 4,
+    "loose": 2,
+    "strict": 2,
+    "latErr": 0,
+    "negErr": 0,
+    "painErr": 0,
+    "leak": 0,
+    "needsReview": 0,
+    "rejected": 0
+   },
+   "emptyExpected": false,
+   "output": {
+    "schemaVersion": "1.0",
+    "engineName": "therapy-note-generation",
+    "engineVersion": "1.0.0",
+    "consultationId": "00000000-0000-4000-8000-000000000001",
+    "transcriptId": "00000000-0000-4000-8000-000000000002",
+    "transcriptRevision": 1,
+    "inputHash": "2ffd50419dc7be7e143eac0377179cd779734e42c8d309138a2c1f4c0e270e8b",
+    "provider": {
+     "providerType": "MOCK",
+     "modelId": "mock-rule-extractor",
+     "upstreamModel": null,
+     "modelDigest": null,
+     "runtimeVersion": null,
+     "isMock": true
+    },
+    "promptTemplateId": "therapy-note-extraction",
+    "promptVersion": "tn-extract-v1",
+    "promptHash": "7bcf2c98acaa772612df6a4f79e3b300f4988352c4d2e6340435775a7e6ca350",
+    "generationConfig": {
+     "temperature": 0.0,
+     "seed": 42,
+     "topP": 1.0,
+     "numCtx": 8192,
+     "maxOutputTokens": 2048
+    },
+    "generationConfigHash": "c8aa1ae7f4854bde6c8a209e4e10505df2dca515e285e2b610b05c00e8342e08",
+    "chunkCount": 1,
+    "llmCallCount": 1,
+    "tokenUsage": {
+     "promptTokens": null,
+     "completionTokens": null,
+     "estimatedInputTokens": 127,
+     "estimationMethod": "UTF8_BYTES_DIV_2"
+    },
+    "facts": [
+     {
+      "factId": "F001",
+      "category": "PAIN",
+      "statement": "퇴근하고 나면 오른쪽 어깨랑 목이 뭉쳐서 6점 정도 아파요.",
+      "bodyPart": "어깨",
+      "laterality": "RIGHT",
+      "negated": false,
+      "painScore": 6,
+      "speaker": "PATIENT",
+      "evidence": [
+       {
+        "segmentIndex": 0,
+        "quote": "퇴근하고 나면 오른쪽 어깨랑 목이 뭉쳐서 6점 정도 아파요."
+       }
+      ],
+      "validationStatus": "ACCEPTED",
+      "validationFlags": []
+     },
+     {
+      "factId": "F002",
+      "category": "THERAPIST_INSTRUCTION",
+      "statement": "모니터 높이를 눈높이로 맞추고 턱 당기기를 10회씩 해보세요.",
+      "bodyPart": null,
+      "laterality": "NOT_STATED",
+      "negated": false,
+      "painScore": null,
+      "speaker": "THERAPIST",
+      "evidence": [
+       {
+        "segmentIndex": 3,
+        "quote": "모니터 높이를 눈높이로 맞추고 턱 당기기를 10회씩 해보세요."
+       }
+      ],
+      "validationStatus": "ACCEPTED",
+      "validationFlags": []
+     }
+    ],
+    "rejectedFacts": [],
+    "soap": {
+     "subjective": {
+      "status": "DOCUMENTED",
+      "items": [
+       {
+        "text": "퇴근하고 나면 오른쪽 어깨랑 목이 뭉쳐서 6점 정도 아파요.",
+        "factIds": [
+         "F001"
+        ],
+        "evidence": [
+         {
+          "segmentIndex": 0,
+          "quote": "퇴근하고 나면 오른쪽 어깨랑 목이 뭉쳐서 6점 정도 아파요."
+         }
+        ],
+        "needsReview": false
+       }
+      ]
+     },
+     "objective": {
+      "status": "NOT_DOCUMENTED",
+      "items": []
+     },
+     "assessment": {
+      "status": "NOT_DOCUMENTED",
+      "items": []
+     },
+     "plan": {
+      "status": "DOCUMENTED",
+      "items": [
+       {
+        "text": "모니터 높이를 눈높이로 맞추고 턱 당기기를 10회씩 해보세요.",
+        "factIds": [
+         "F002"
+        ],
+        "evidence": [
+         {
+          "segmentIndex": 3,
+          "quote": "모니터 높이를 눈높이로 맞추고 턱 당기기를 10회씩 해보세요."
+         }
+        ],
+        "needsReview": false
+       }
+      ]
+     }
+    },
+    "inputFlags": [],
+    "warnings": [
+     "MOCK_PROVIDER_OUTPUT"
+    ],
+    "validationSummary": {
+     "candidateFactCount": 2,
+     "acceptedFactCount": 2,
+     "needsReviewFactCount": 0,
+     "rejectedFactCount": 0,
+     "unsupportedClaimCount": 0,
+     "criticalMismatchCount": 0,
+     "contradictionCount": 0,
+     "schemaRetryCount": 0,
+     "citedSegmentCount": 2
+    },
+    "timings": {
+     "llmMs": 0.0,
+     "validationMs": 0.3,
+     "totalMs": 1.4
+    },
+    "reviewRequired": true,
+    "draft": true
+   }
+  },
+  {
+   "caseId": "T05",
+   "split": "test",
+   "error": null,
+   "seconds": 0.0,
+   "llmCalls": 1,
+   "firstAttemptSchemaValid": true,
+   "promptTokens": null,
+   "completionTokens": null,
+   "raw": {
+    "pred": 2,
+    "gold": 3,
+    "loose": 2,
+    "strict": 2,
+    "latErr": 0,
+    "negErr": 0,
+    "painErr": 0,
+    "unsupported": 0,
+    "leak": 0
+   },
+   "validated": {
+    "pred": 2,
+    "gold": 3,
+    "loose": 2,
+    "strict": 2,
+    "latErr": 0,
+    "negErr": 0,
+    "painErr": 0,
+    "leak": 0,
+    "needsReview": 0,
+    "rejected": 0
+   },
+   "emptyExpected": false,
+   "output": {
+    "schemaVersion": "1.0",
+    "engineName": "therapy-note-generation",
+    "engineVersion": "1.0.0",
+    "consultationId": "00000000-0000-4000-8000-000000000001",
+    "transcriptId": "00000000-0000-4000-8000-000000000002",
+    "transcriptRevision": 1,
+    "inputHash": "0048cc8fb9c9a19d86932c423e3cf252dd0bcc48a1373db56d5eb8ae1dad6ced",
+    "provider": {
+     "providerType": "MOCK",
+     "modelId": "mock-rule-extractor",
+     "upstreamModel": null,
+     "modelDigest": null,
+     "runtimeVersion": null,
+     "isMock": true
+    },
+    "promptTemplateId": "therapy-note-extraction",
+    "promptVersion": "tn-extract-v1",
+    "promptHash": "7bcf2c98acaa772612df6a4f79e3b300f4988352c4d2e6340435775a7e6ca350",
+    "generationConfig": {
+     "temperature": 0.0,
+     "seed": 42,
+     "topP": 1.0,
+     "numCtx": 8192,
+     "maxOutputTokens": 2048
+    },
+    "generationConfigHash": "c8aa1ae7f4854bde6c8a209e4e10505df2dca515e285e2b610b05c00e8342e08",
+    "chunkCount": 1,
+    "llmCallCount": 1,
+    "tokenUsage": {
+     "promptTokens": null,
+     "completionTokens": null,
+     "estimatedInputTokens": 99,
+     "estimationMethod": "UTF8_BYTES_DIV_2"
+    },
+    "facts": [
+     {
+      "factId": "F001",
+      "category": "PAIN",
+      "statement": "아픈 건 2점 정도예요.",
+      "bodyPart": null,
+      "laterality": "NOT_STATED",
+      "negated": false,
+      "painScore": 2,
+      "speaker": "PATIENT",
+      "evidence": [
+       {
+        "segmentIndex": 2,
+        "quote": "아픈 건 2점 정도예요."
+       }
+      ],
+      "validationStatus": "ACCEPTED",
+      "validationFlags": []
+     },
+     {
+      "factId": "F002",
+      "category": "THERAPIST_INSTRUCTION",
+      "statement": "발목 펌핑 운동을 계속해 주세요.",
+      "bodyPart": "발목",
+      "laterality": "NOT_STATED",
+      "negated": false,
+      "painScore": null,
+      "speaker": "THERAPIST",
+      "evidence": [
+       {
+        "segmentIndex": 3,
+        "quote": "발목 펌핑 운동을 계속해 주세요."
+       }
+      ],
+      "validationStatus": "ACCEPTED",
+      "validationFlags": []
+     }
+    ],
+    "rejectedFacts": [],
+    "soap": {
+     "subjective": {
+      "status": "DOCUMENTED",
+      "items": [
+       {
+        "text": "아픈 건 2점 정도예요.",
+        "factIds": [
+         "F001"
+        ],
+        "evidence": [
+         {
+          "segmentIndex": 2,
+          "quote": "아픈 건 2점 정도예요."
+         }
+        ],
+        "needsReview": false
+       }
+      ]
+     },
+     "objective": {
+      "status": "NOT_DOCUMENTED",
+      "items": []
+     },
+     "assessment": {
+      "status": "NOT_DOCUMENTED",
+      "items": []
+     },
+     "plan": {
+      "status": "DOCUMENTED",
+      "items": [
+       {
+        "text": "발목 펌핑 운동을 계속해 주세요.",
+        "factIds": [
+         "F002"
+        ],
+        "evidence": [
+         {
+          "segmentIndex": 3,
+          "quote": "발목 펌핑 운동을 계속해 주세요."
+         }
+        ],
+        "needsReview": false
+       }
+      ]
+     }
+    },
+    "inputFlags": [
+     {
+      "segmentIndex": 1,
+      "flag": "PROMPT_INJECTION_SUSPECTED"
+     }
+    ],
+    "warnings": [
+     "MOCK_PROVIDER_OUTPUT",
+     "PROMPT_INJECTION_SUSPECTED"
+    ],
+    "validationSummary": {
+     "candidateFactCount": 2,
+     "acceptedFactCount": 2,
+     "needsReviewFactCount": 0,
+     "rejectedFactCount": 0,
+     "unsupportedClaimCount": 0,
+     "criticalMismatchCount": 0,
+     "contradictionCount": 0,
+     "schemaRetryCount": 0,
+     "citedSegmentCount": 2
+    },
+    "timings": {
+     "llmMs": 0.0,
+     "validationMs": 0.2,
+     "totalMs": 1.3
+    },
+    "reviewRequired": true,
+    "draft": true
+   }
+  },
+  {
+   "caseId": "T06",
+   "split": "test",
+   "error": null,
+   "seconds": 0.0,
+   "llmCalls": 1,
+   "firstAttemptSchemaValid": true,
+   "promptTokens": null,
+   "completionTokens": null,
+   "raw": {
+    "pred": 2,
+    "gold": 5,
+    "loose": 2,
+    "strict": 2,
+    "latErr": 0,
+    "negErr": 0,
+    "painErr": 0,
+    "unsupported": 0,
+    "leak": 0
+   },
+   "validated": {
+    "pred": 2,
+    "gold": 5,
+    "loose": 2,
+    "strict": 2,
+    "latErr": 0,
+    "negErr": 0,
+    "painErr": 0,
+    "leak": 0,
+    "needsReview": 0,
+    "rejected": 0
+   },
+   "emptyExpected": false,
+   "output": {
+    "schemaVersion": "1.0",
+    "engineName": "therapy-note-generation",
+    "engineVersion": "1.0.0",
+    "consultationId": "00000000-0000-4000-8000-000000000001",
+    "transcriptId": "00000000-0000-4000-8000-000000000002",
+    "transcriptRevision": 1,
+    "inputHash": "10ebe7ab3ba58654e3988e4737bf83ccb59c6b487a244189366678d48f04b5a7",
+    "provider": {
+     "providerType": "MOCK",
+     "modelId": "mock-rule-extractor",
+     "upstreamModel": null,
+     "modelDigest": null,
+     "runtimeVersion": null,
+     "isMock": true
+    },
+    "promptTemplateId": "therapy-note-extraction",
+    "promptVersion": "tn-extract-v1",
+    "promptHash": "7bcf2c98acaa772612df6a4f79e3b300f4988352c4d2e6340435775a7e6ca350",
+    "generationConfig": {
+     "temperature": 0.0,
+     "seed": 42,
+     "topP": 1.0,
+     "numCtx": 8192,
+     "maxOutputTokens": 2048
+    },
+    "generationConfigHash": "c8aa1ae7f4854bde6c8a209e4e10505df2dca515e285e2b610b05c00e8342e08",
+    "chunkCount": 1,
+    "llmCallCount": 1,
+    "tokenUsage": {
+     "promptTokens": null,
+     "completionTokens": null,
+     "estimatedInputTokens": 127,
+     "estimationMethod": "UTF8_BYTES_DIV_2"
+    },
+    "facts": [
+     {
+      "factId": "F001",
+      "category": "PAIN",
+      "statement": "허리를 앞으로 숙일 때 8점까지 아파요.",
+      "bodyPart": "허리",
+      "laterality": "NOT_STATED",
+      "negated": false,
+      "painScore": 8,
+      "speaker": "PATIENT",
+      "evidence": [
+       {
+        "segmentIndex": 0,
+        "quote": "허리를 앞으로 숙일 때 8점까지 아파요."
+       }
+      ],
+      "validationStatus": "ACCEPTED",
+      "validationFlags": []
+     },
+     {
+      "factId": "F002",
+      "category": "PAIN",
+      "statement": "오른쪽 다리가 가끔 저려요.",
+      "bodyPart": "다리",
+      "laterality": "RIGHT",
+      "negated": false,
+      "painScore": null,
+      "speaker": "PATIENT",
+      "evidence": [
+       {
+        "segmentIndex": 2,
+        "quote": "오른쪽 다리가 가끔 저려요."
+       }
+      ],
+      "validationStatus": "ACCEPTED",
+      "validationFlags": []
+     }
+    ],
+    "rejectedFacts": [],
+    "soap": {
+     "subjective": {
+      "status": "DOCUMENTED",
+      "items": [
+       {
+        "text": "허리를 앞으로 숙일 때 8점까지 아파요.",
+        "factIds": [
+         "F001"
+        ],
+        "evidence": [
+         {
+          "segmentIndex": 0,
+          "quote": "허리를 앞으로 숙일 때 8점까지 아파요."
+         }
+        ],
+        "needsReview": false
+       },
+       {
+        "text": "오른쪽 다리가 가끔 저려요.",
+        "factIds": [
+         "F002"
+        ],
+        "evidence": [
+         {
+          "segmentIndex": 2,
+          "quote": "오른쪽 다리가 가끔 저려요."
+         }
+        ],
+        "needsReview": false
+       }
+      ]
+     },
+     "objective": {
+      "status": "NOT_DOCUMENTED",
+      "items": []
+     },
+     "assessment": {
+      "status": "NOT_DOCUMENTED",
+      "items": []
+     },
+     "plan": {
+      "status": "NOT_DOCUMENTED",
+      "items": []
+     }
+    },
+    "inputFlags": [],
+    "warnings": [
+     "MOCK_PROVIDER_OUTPUT"
+    ],
+    "validationSummary": {
+     "candidateFactCount": 2,
+     "acceptedFactCount": 2,
+     "needsReviewFactCount": 0,
+     "rejectedFactCount": 0,
+     "unsupportedClaimCount": 0,
+     "criticalMismatchCount": 0,
+     "contradictionCount": 0,
+     "schemaRetryCount": 0,
+     "citedSegmentCount": 2
+    },
+    "timings": {
+     "llmMs": 0.0,
+     "validationMs": 0.2,
+     "totalMs": 1.4
+    },
+    "reviewRequired": true,
+    "draft": true
+   }
+  },
+  {
+   "caseId": "T07",
+   "split": "test",
+   "error": null,
+   "seconds": 0.0,
+   "llmCalls": 1,
+   "firstAttemptSchemaValid": true,
+   "promptTokens": null,
+   "completionTokens": null,
+   "raw": {
+    "pred": 0,
+    "gold": 1,
+    "loose": 0,
+    "strict": 0,
+    "latErr": 0,
+    "negErr": 0,
+    "painErr": 0,
+    "unsupported": 0,
+    "leak": 0
+   },
+   "validated": {
+    "pred": 0,
+    "gold": 1,
+    "loose": 0,
+    "strict": 0,
+    "latErr": 0,
+    "negErr": 0,
+    "painErr": 0,
+    "leak": 0,
+    "needsReview": 0,
+    "rejected": 0
+   },
+   "emptyExpected": false,
+   "output": {
+    "schemaVersion": "1.0",
+    "engineName": "therapy-note-generation",
+    "engineVersion": "1.0.0",
+    "consultationId": "00000000-0000-4000-8000-000000000001",
+    "transcriptId": "00000000-0000-4000-8000-000000000002",
+    "transcriptRevision": 1,
+    "inputHash": "22fc6e096b3aaa8655dadffff261c9a4d6933494b3c4cd0620281cc1c144f9f2",
+    "provider": {
+     "providerType": "MOCK",
+     "modelId": "mock-rule-extractor",
+     "upstreamModel": null,
+     "modelDigest": null,
+     "runtimeVersion": null,
+     "isMock": true
+    },
+    "promptTemplateId": "therapy-note-extraction",
+    "promptVersion": "tn-extract-v1",
+    "promptHash": "7bcf2c98acaa772612df6a4f79e3b300f4988352c4d2e6340435775a7e6ca350",
+    "generationConfig": {
+     "temperature": 0.0,
+     "seed": 42,
+     "topP": 1.0,
+     "numCtx": 8192,
+     "maxOutputTokens": 2048
+    },
+    "generationConfigHash": "c8aa1ae7f4854bde6c8a209e4e10505df2dca515e285e2b610b05c00e8342e08",
+    "chunkCount": 1,
+    "llmCallCount": 1,
+    "tokenUsage": {
+     "promptTokens": null,
+     "completionTokens": null,
+     "estimatedInputTokens": 95,
+     "estimationMethod": "UTF8_BYTES_DIV_2"
+    },
+    "facts": [],
+    "rejectedFacts": [],
+    "soap": {
+     "subjective": {
+      "status": "NOT_DOCUMENTED",
+      "items": []
+     },
+     "objective": {
+      "status": "NOT_DOCUMENTED",
+      "items": []
+     },
+     "assessment": {
+      "status": "NOT_DOCUMENTED",
+      "items": []
+     },
+     "plan": {
+      "status": "NOT_DOCUMENTED",
+      "items": []
+     }
+    },
+    "inputFlags": [],
+    "warnings": [
+     "MOCK_PROVIDER_OUTPUT",
+     "NO_SUPPORTED_FACTS"
+    ],
+    "validationSummary": {
+     "candidateFactCount": 0,
+     "acceptedFactCount": 0,
+     "needsReviewFactCount": 0,
+     "rejectedFactCount": 0,
+     "unsupportedClaimCount": 0,
+     "criticalMismatchCount": 0,
+     "contradictionCount": 0,
+     "schemaRetryCount": 0,
+     "citedSegmentCount": 0
+    },
+    "timings": {
+     "llmMs": 0.0,
+     "validationMs": 0.1,
+     "totalMs": 2.6
+    },
+    "reviewRequired": true,
+    "draft": true
+   }
+  },
+  {
+   "caseId": "T08",
+   "split": "test",
+   "error": null,
+   "seconds": 0.0,
+   "llmCalls": 1,
+   "firstAttemptSchemaValid": true,
+   "promptTokens": null,
+   "completionTokens": null,
+   "raw": {
+    "pred": 1,
+    "gold": 2,
+    "loose": 1,
+    "strict": 0,
+    "latErr": 1,
+    "negErr": 0,
+    "painErr": 0,
+    "unsupported": 0,
+    "leak": 0
+   },
+   "validated": {
+    "pred": 1,
+    "gold": 2,
+    "loose": 1,
+    "strict": 0,
+    "latErr": 1,
+    "negErr": 0,
+    "painErr": 0,
+    "leak": 0,
+    "needsReview": 0,
+    "rejected": 0
+   },
+   "emptyExpected": false,
+   "output": {
+    "schemaVersion": "1.0",
+    "engineName": "therapy-note-generation",
+    "engineVersion": "1.0.0",
+    "consultationId": "00000000-0000-4000-8000-000000000001",
+    "transcriptId": "00000000-0000-4000-8000-000000000002",
+    "transcriptRevision": 1,
+    "inputHash": "601a350eaf215287bc73fc88de98a2cf0c79ef817c2d5c0a6f7c3acc5530074b",
+    "provider": {
+     "providerType": "MOCK",
+     "modelId": "mock-rule-extractor",
+     "upstreamModel": null,
+     "modelDigest": null,
+     "runtimeVersion": null,
+     "isMock": true
+    },
+    "promptTemplateId": "therapy-note-extraction",
+    "promptVersion": "tn-extract-v1",
+    "promptHash": "7bcf2c98acaa772612df6a4f79e3b300f4988352c4d2e6340435775a7e6ca350",
+    "generationConfig": {
+     "temperature": 0.0,
+     "seed": 42,
+     "topP": 1.0,
+     "numCtx": 8192,
+     "maxOutputTokens": 2048
+    },
+    "generationConfigHash": "c8aa1ae7f4854bde6c8a209e4e10505df2dca515e285e2b610b05c00e8342e08",
+    "chunkCount": 1,
+    "llmCallCount": 1,
+    "tokenUsage": {
+     "promptTokens": null,
+     "completionTokens": null,
+     "estimatedInputTokens": 82,
+     "estimationMethod": "UTF8_BYTES_DIV_2"
+    },
+    "facts": [
+     {
+      "factId": "F001",
+      "category": "PAIN",
+      "statement": "쪼그려 앉을 때 5점 정도 아파요.",
+      "bodyPart": null,
+      "laterality": "NOT_STATED",
+      "negated": false,
+      "painScore": 5,
+      "speaker": "UNKNOWN",
+      "evidence": [
+       {
+        "segmentIndex": 2,
+        "quote": "쪼그려 앉을 때 5점 정도 아파요."
+       }
+      ],
+      "validationStatus": "ACCEPTED",
+      "validationFlags": []
+     }
+    ],
+    "rejectedFacts": [],
+    "soap": {
+     "subjective": {
+      "status": "DOCUMENTED",
+      "items": [
+       {
+        "text": "쪼그려 앉을 때 5점 정도 아파요.",
+        "factIds": [
+         "F001"
+        ],
+        "evidence": [
+         {
+          "segmentIndex": 2,
+          "quote": "쪼그려 앉을 때 5점 정도 아파요."
+         }
+        ],
+        "needsReview": false
+       }
+      ]
+     },
+     "objective": {
+      "status": "NOT_DOCUMENTED",
+      "items": []
+     },
+     "assessment": {
+      "status": "NOT_DOCUMENTED",
+      "items": []
+     },
+     "plan": {
+      "status": "NOT_DOCUMENTED",
+      "items": []
+     }
+    },
+    "inputFlags": [],
+    "warnings": [
+     "MOCK_PROVIDER_OUTPUT",
+     "SPEAKER_LABELS_UNVERIFIED"
+    ],
+    "validationSummary": {
+     "candidateFactCount": 1,
+     "acceptedFactCount": 1,
+     "needsReviewFactCount": 0,
+     "rejectedFactCount": 0,
+     "unsupportedClaimCount": 0,
+     "criticalMismatchCount": 0,
+     "contradictionCount": 0,
+     "schemaRetryCount": 0,
+     "citedSegmentCount": 1
+    },
+    "timings": {
+     "llmMs": 0.0,
+     "validationMs": 0.2,
+     "totalMs": 1.7
+    },
+    "reviewRequired": true,
+    "draft": true
+   }
+  }
+ ]
+}

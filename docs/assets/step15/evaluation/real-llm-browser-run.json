@@ -1,0 +1,140 @@
+{
+  "visibleAfterMs": 65964,
+  "inputSegments": 2,
+  "id": "01a2ca25-0182-7019-951e-a6fce03b30dd",
+  "consultationId": "01a2ca23-cc5a-7409-a78b-3e9053e23904",
+  "transcriptId": "01a2ca24-0424-769f-9faa-9c37e7eaa579",
+  "transcriptRevision": 2,
+  "version": 1,
+  "status": "PENDING_REVIEW",
+  "isMock": false,
+  "needsReviewCount": 0,
+  "createdAt": "2026-12-31T03:29:12.578Z",
+  "approvedAt": null,
+  "patientId": "0de30000-0000-7000-8004-00000000000e",
+  "currentRevision": 0,
+  "sections": {
+    "subjective": {
+      "items": [
+        {
+          "text": "왼쪽 무릎이 계단 내려갈 때 아프다 (통증 점수 6/10, 원문 기준)",
+          "origin": "AI",
+          "factIds": [
+            "F001"
+          ],
+          "needsReview": false
+        }
+      ],
+      "status": "DOCUMENTED"
+    },
+    "objective": {
+      "items": [],
+      "status": "NOT_DOCUMENTED"
+    },
+    "assessment": {
+      "items": [],
+      "status": "NOT_DOCUMENTED"
+    },
+    "plan": {
+      "items": [],
+      "status": "NOT_DOCUMENTED"
+    }
+  },
+  "facts": [
+    {
+      "factId": "F001",
+      "negated": false,
+      "speaker": "PATIENT",
+      "bodyPart": "왼쪽 무릎",
+      "category": "SYMPTOM",
+      "evidence": [
+        {
+          "quote": "왼쪽 무릎이 계단 내려갈 때 아파요",
+          "segmentIndex": 0
+        }
+      ],
+      "painScore": 6,
+      "statement": "왼쪽 무릎이 계단 내려갈 때 아프다",
+      "laterality": "LEFT",
+      "validationFlags": [],
+      "validationStatus": "ACCEPTED"
+    }
+  ],
+  "rejectedFacts": [
+    {
+      "reasons": [
+        "BODY_PART_NOT_IN_EVIDENCE"
+      ],
+      "category": "EXERCISE_PERFORMED",
+      "evidence": [
+        {
+          "quote": "스쿼트를 열 번씩 세 세트 했고",
+          "segmentIndex": 1
+        }
+      ],
+      "statement": "스쿼트를 열 번씩 세 세트 수행"
+    },
+    {
+      "reasons": [
+        "BODY_PART_NOT_IN_EVIDENCE"
+      ],
+      "category": "FOLLOW_UP",
+      "evidence": [
+        {
+          "quote": "다음 주에 다시 확인하겠습니다",
+          "segmentIndex": 1
+        }
+      ],
+      "statement": "다음 주에 무릎 상태를 확인할 예정"
+    }
+  ],
+  "inputFlags": [],
+  "generation": {
+    "modelId": "qwen3-4b-instruct-q4km",
+    "timings": {
+      "llmMs": 62605.9,
+      "totalMs": 62615.4,
+      "validationMs": 2.5
+    },
+    "warnings": [
+      "CANDIDATES_REJECTED"
+    ],
+    "chunkCount": 1,
+    "promptHash": "7bcf2c98acaa772612df6a4f79e3b300f4988352c4d2e6340435775a7e6ca350",
+    "tokenUsage": {
+      "promptTokens": 865,
+      "completionTokens": 348,
+      "estimationMethod": "UTF8_BYTES_DIV_2",
+      "estimatedInputTokens": 88
+    },
+    "modelDigest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+    "llmCallCount": 1,
+    "providerType": "OLLAMA",
+    "engineVersion": "1.0.0",
+    "promptVersion": "tn-extract-v1",
+    "upstreamModel": "qwen3:4b-instruct",
+    "runtimeVersion": "0.40.26",
+    "generationConfig": {
+      "seed": 42,
+      "topP": 1,
+      "numCtx": 8192,
+      "temperature": 0,
+      "maxOutputTokens": 2048
+    },
+    "validationSummary": {
+      "schemaRetryCount": 0,
+      "acceptedFactCount": 1,
+      "citedSegmentCount": 1,
+      "rejectedFactCount": 2,
+      "candidateFactCount": 3,
+      "contradictionCount": 0,
+      "needsReviewFactCount": 0,
+      "criticalMismatchCount": 0,
+      "unsupportedClaimCount": 0
+    },
+    "generationConfigHash": "c8aa1ae7f4854bde6c8a209e4e10505df2dca515e285e2b610b05c00e8342e08"
+  },
+  "approvedByName": null,
+  "rejectedAt": null,
+  "updatedAt": "2026-12-31T03:29:12.578Z"
+}

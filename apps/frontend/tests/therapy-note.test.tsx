@@ -26,7 +26,7 @@ const detail: TherapyNoteDetail = {
   patientId: "p1",
   currentRevision: 0,
   sections: Object.fromEntries(
-    Object.entries(NOTE.soap).map(([k, s]) => [k, { status: s.status, items: s.items.map((i) => ({ text: i.text, factIds: i.factIds, origin: "AI" as const, needsReview: i.needsReview })) }]),
+    (Object.entries(NOTE.soap) as [string, TherapyNoteGenerationOutput["soap"]["subjective"]][]).map(([k, s]) => [k, { status: s.status, items: s.items.map((i) => ({ text: i.text, factIds: i.factIds, origin: "AI" as const, needsReview: i.needsReview })) }]),
   ) as TherapyNoteDetail["sections"],
   facts: NOTE.facts,
   rejectedFacts: [{ category: "PAIN", statement: "오른쪽 무릎 통증 8점", evidence: [], reasons: ["PAIN_SCORE_NOT_IN_EVIDENCE"] }],
