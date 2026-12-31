@@ -30,6 +30,7 @@
 | 통증 점수 | 근거에 없는 점수(`PAIN_SCORE_NOT_IN_EVIDENCE`). "10점 만점에"의 10은 점수로 보지 않음(`SCALE_RE`) | PAIN인데 인용에 점수가 있는데 `null`(`PAIN_SCORE_OMITTED`) |
 | 신체 부위 | 근거에 없는 부위(`BODY_PART_NOT_IN_EVIDENCE`) | — |
 | 의료 판단 | 진단명·원인·예후·처방·권장 표현이 근거 원문에 없음(`MEDICAL_CLAIM_NOT_IN_SOURCE`) | — |
+| 지시·수행 | 지시문만 근거로 수행했다고 기록(`INSTRUCTION_AS_PERFORMED`) | 지시·수행이 섞임, 지시를 수행처럼 서술, 지시문을 다른 범주로 분류(문서 125) |
 | 화자 | — | 라벨 미지정(`SPEAKER_UNVERIFIED`), 라벨과 다름(`SPEAKER_MISMATCH`), 치료사 범주인데 치료사 발화 아님(`CATEGORY_SPEAKER_MISMATCH`) |
 
 빠진 정보는 채우지 않는다. 통증 점수가 없으면 `null`이고 섹션이 비면 `NOT_DOCUMENTED`다. 개발 중 실제 버그로 "10점 만점에 6점"이 점수 10으로 처리되는 문제가 있었고, `SCALE_RE`로 고쳤다(문서 124 §43).
