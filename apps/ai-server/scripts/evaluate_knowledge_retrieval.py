@@ -34,7 +34,9 @@ NS = uuid.UUID("16000000-0000-4000-8000-000000000016")
 
 
 def questions(split: str) -> list[dict]:
-    qs = json.loads((DATA / "questions_v1.json").read_text(encoding="utf-8"))["questions"]
+    # v2는 답변 검증 규칙을 고친 뒤 확인하려고 따로 고정한 test2다(검색 설정 선택에는 쓰지 않는다)
+    files = ("questions_v1.json", "questions_v2_test.json")
+    qs = [q for f in files for q in json.loads((DATA / f).read_text(encoding="utf-8"))["questions"]]
     return [q for q in qs if split in ("all", q["split"])]
 
 
@@ -234,7 +236,7 @@ def main() -> None:
     b = sub.add_parser("build")
     b.add_argument("--model", default="multilingual-e5-small")
     b.add_argument("--chunkings", required=True, help="SECTION:256:32,...")
-    b.add_argument("--split", choices=["dev", "test"], required=True)
+    b.add_argument("--split", choices=["dev", "test", "test2"], required=True)
     b.add_argument("--out", type=Path, required=True)
     b.set_defaults(fn=cmd_build)
     s = sub.add_parser("score")
