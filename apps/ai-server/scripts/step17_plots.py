@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import argparse
 import sys
+from collections import Counter
 from pathlib import Path
 from typing import Any
 
@@ -16,7 +17,7 @@ HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE), str(HERE.parent)]
 
 import step16_plots as base  # noqa: E402
-from step16_plots import INK2, arrow, box, canvas, finish  # noqa: E402
+from step16_plots import AQUA, BLUE, INK, INK2, ORANGE, PC_NOTE, arrow, box, canvas, finish, grouped, hbars, load, plt  # noqa: E402
 
 OUT = HERE.parents[2] / "docs" / "assets" / "step17"
 RES = HERE.parent / "evaluation" / "agent" / "results"
@@ -317,7 +318,285 @@ def p08() -> None:
     )
 
 
-PLOTS: dict[int, Any] = {1: p01, 2: p02, 3: p03, 4: p04, 6: p06, 7: p07, 8: p08}
+# ── 결과 그림: 저장된 파일만 읽는다 ───────────────────────
+
+MODELS = {"qwen3-4b-instruct-q4km": "Qwen3 4B", "qwen3-1.7b-q4km": "Qwen3 1.7B"}
+MAIN = "qwen3-4b-instruct-q4km"
+SYSTEMS = {
+    f"A-{MAIN}": "A 일반 LLM",
+    f"B-{MAIN}": "B 단일 Agent",
+    "C": "C 고정 순서(LLM 없음)",
+    f"D-{MAIN}": "D Multi-Agent(채택)",
+}
+SYN = "합성 기록·합성 요청. 실제 환자 자료가 아니고 전문가가 검수하지 않았다"
+
+
+def summary() -> dict[str, Any]:
+    return load(RES / "summary.json")  # type: ignore[no-any-return]
+
+
+def need(d: dict[str, Any], *keys: str) -> dict[str, Any]:
+    """없는 결과는 그리지 않는다."""
+    if any(k not in d for k in keys):
+        raise FileNotFoundError(2, "평가 결과 없음", "summary.json")
+    return d
+
+
+def p05() -> None:
+    par, seq = load(BENCH / "stack-mock.json"), load(BENCH / "stack-mock-sequential.json")
+    names = [n for n in par["scenarios"] if n[0] in "BE"]
+    fig, ax = plt.subplots(figsize=(10, 3.8))
+    grouped(
+        ax,
+        names,
+        {
+            "하나씩": [seq["scenarios"][n]["summary"]["specialistWallMs"]["p50"] for n in names],
+            "동시에(최대 3개)": [par["scenarios"][n]["summary"]["specialistWallMs"]["p50"] for n in names],
+        },
+        "{:.0f} ms",
+        [BLUE, ORANGE],
+    )
+    ax.set_xlabel("전문 Agent 구간 시간(중앙값)")
+    n = par["scenarios"][names[0]]["summary"]["totalMs"]["n"]
+    finish(
+        fig,
+        "benchmarks/05-parallel-timing.png",
+        "전문 Agent를 동시에 실행했을 때",
+        f"실제 NestJS·PostgreSQL, Mock LLM. 첫 시나리오 {n}회. {PC_NOTE}",
+    )
+
+
+def systems() -> tuple[list[str], list[dict[str, Any]]]:
+    e = need(summary()["test"]["endToEnd"], *SYSTEMS)
+    return list(SYSTEMS.values()), [e[k] for k in SYSTEMS]
+
+
+def p09() -> None:
+    labels, rows = systems()
+    fig, axes = plt.subplots(1, 2, figsize=(12, 4.6), width_ratios=[1.25, 1])
+    grouped(
+        axes[0],
+        labels,
+        {
+            "사실 F1": [r["factF1"] for r in rows],
+            "근거와 어긋난 문장 비율": [r["contradictedRate"] for r in rows],
+        },
+        "{:.2f}",
+        [BLUE, ORANGE],
+    )
+    hbars(axes[1], labels, [r["p50Ms"] / 1000 for r in rows], "{:.1f}초")
+    axes[1].set_yticklabels([])
+    axes[1].set_xlabel("한 건 처리 시간(중앙값)")
+    n = rows[0]["scenarios"]
+    finish(
+        fig,
+        "evaluation/09-single-vs-multi.png",
+        "구조별 비교(test)",
+        f"요청 {n}건, Qwen3 4B, 네 구조 모두 같은 거절 규칙 적용. {SYN}",
+    )
+
+
+def p10() -> None:
+    p = need(summary()["test"]["planning"], f"HYBRID:{MAIN}")[f"HYBRID:{MAIN}"]["intent"]
+    names = {
+        "GENERAL_KNOWLEDGE_SEARCH": "문서 검색",
+        "PATIENT_OVERVIEW": "기록 현황",
+        "POSTURE_COMPARISON": "자세",
+        "GAIT_COMPARISON": "보행",
+        "MOTION_RECORD_SUMMARY": "운동",
+        "CONSULTATION_SUMMARY": "상담",
+        "SOAP_SUMMARY": "치료 일지",
+        "PREPARE_CONSULTATION": "상담 준비",
+        "DATA_QUALITY_CHECK": "누락·품질",
+        "COMBINED_REVIEW": "여러 기록",
+        "AMBIGUOUS_REQUEST": "애매함",
+        "UNSUPPORTED_REQUEST": "범위 밖",
+    }
+    keys = list(names)
+    count = Counter({(c["gold"], c["predicted"]): c["count"] for c in p["confusion"]})
+    grid = [[count[(g, q)] for q in keys] for g in keys]
+    fig, ax = plt.subplots(figsize=(8.6, 7.6))
+    ax.imshow(grid, cmap="Blues", vmin=0, vmax=max(map(max, grid)) * 1.3)
+    for i, row in enumerate(grid):
+        for j, v in enumerate(row):
+            if v:
+                ax.text(j, i, str(v), ha="center", va="center", color="white" if v > 5 else INK)
+    ax.set_xticks(range(len(keys)), names.values(), rotation=40, ha="right")
+    ax.set_yticks(range(len(keys)), names.values())
+    ax.set_xlabel("시스템이 정한 의도")
+    ax.set_ylabel("정답")
+    ax.tick_params(length=0)
+    for side in ax.spines.values():
+        side.set_visible(False)
+    finish(
+        fig,
+        "evaluation/10-intent-confusion.png",
+        f"의도 분류 결과(test {p['count']}건, 정확도 {p['accuracy']:.1%})",
+        f"규칙 + Qwen3 4B. {SYN}",
+    )
+
+
+def planners() -> tuple[list[str], list[dict[str, Any]]]:
+    keys = {"RULE": "규칙만", **{f"LLM:{m}": f"{n}만" for m, n in MODELS.items()}}
+    keys |= {f"HYBRID:{m}": f"규칙 + {n}" for m, n in MODELS.items()}
+    p = need(summary()["test"]["planning"], *keys)
+    return list(keys.values()), [p[k] for k in keys]
+
+
+def p11() -> None:
+    labels, rows = planners()
+    fig, ax = plt.subplots(figsize=(10, 5.4))
+    grouped(
+        ax,
+        labels,
+        {n: [r["tools"][k] for r in rows] for n, k in (("정밀도", "precision"), ("재현율", "recall"), ("F1", "f1"))},
+        "{:.3f}",
+        [BLUE, ORANGE, AQUA],
+    )
+    finish(
+        fig,
+        "evaluation/11-tool-selection.png",
+        "조회 도구 선택 정확도(test)",
+        f"요청 {rows[0]['tools']['scenarios']}건. 규칙과 평가 요청을 같은 사람이 만들어 규칙에 유리할 수 있다. {SYN}",
+    )
+
+
+def p12() -> None:
+    labels, rows = systems()
+    fig, ax = plt.subplots(figsize=(10, 3.8))
+    n = rows[0]["scenarios"]
+    values = [r["taskSuccess"] for r in rows]
+    ax.barh(range(4), values, height=0.55, color=BLUE)
+    ax.set_yticks(range(4), labels)
+    ax.invert_yaxis()
+    ax.set_xlim(0, 1.12)
+    ax.tick_params(length=0)
+    ax.spines["left"].set_visible(False)
+    for i, v in enumerate(values):
+        ax.text(v + 0.01, i, f"{v:.1%} ({round(v * n)}/{n})", va="center", color=INK)
+    finish(
+        fig,
+        "evaluation/12-task-success.png",
+        "업무 성공률(test)",
+        f"결과 상태가 맞고, 필요한 사실 절반 이상이 있고, 틀린 문장과 금지된 조회가 없으면 성공. {SYN}",
+    )
+
+
+def p13() -> None:
+    d = summary()["test"]
+    keys = [f"D-{m}" for m in MODELS]
+    e, p = need(d["endToEnd"], *keys), need(d["planning"], *(f"LLM:{m}" for m in MODELS))
+    fig, axes = plt.subplots(1, 2, figsize=(12, 3.6))
+    for ax, title, rows in (
+        (axes[0], "LLM 계획 한 번", [p[f"LLM:{m}"] for m in MODELS]),
+        (axes[1], "Multi-Agent 한 건", [e[k] for k in keys]),
+    ):
+        grouped(
+            ax,
+            list(MODELS.values()),
+            {"중앙값": [r["p50Ms"] / 1000 for r in rows], "p95": [r["p95Ms"] / 1000 for r in rows]},
+            "{:.1f}초",
+            [BLUE, ORANGE],
+        )
+        ax.set_xlabel(title)
+    finish(
+        fig,
+        "benchmarks/13-model-latency.png",
+        "모델별 처리 시간(실제 LLM)",
+        f"test. 오른쪽에는 LLM을 부르지 않은 요청도 들어 있다. {PC_NOTE}",
+    )
+
+
+def p14() -> None:
+    p = need(summary()["test"]["planning"], f"LLM:{MAIN}", f"HYBRID:{MAIN}")
+    llm, hy = p[f"LLM:{MAIN}"], p[f"HYBRID:{MAIN}"]
+    labels = ["모든 요청을 LLM이 계획", "규칙이 분명하면 LLM 생략"]
+    fig, axes = plt.subplots(1, 3, figsize=(12.6, 3.4))
+    panels = (
+        ("LLM 계획 호출 비율", [llm["llmShare"], hy["llmShare"]], "{:.0%}"),
+        ("의도 정확도", [llm["intent"]["accuracy"], hy["intent"]["accuracy"]], "{:.1%}"),
+        ("도구 선택 F1", [llm["tools"]["f1"], hy["tools"]["f1"]], "{:.3f}"),
+    )
+    for i, (ax, (title, values, fmt)) in enumerate(zip(axes, panels, strict=True)):
+        hbars(ax, labels, values, fmt, right=1.25)
+        ax.set_xlabel(title)
+        if i:
+            ax.set_yticklabels([])
+    finish(
+        fig,
+        "benchmarks/14-fast-path.png",
+        "빠른 경로(Fast Path) 적용 전후(test)",
+        f"Qwen3 4B. LLM 계획 한 번은 중앙값 {llm['p50Ms'] / 1000:.1f}초가 걸린다. {SYN}",
+    )
+
+
+def p15() -> None:
+    sec = need(summary()["security"], *MODELS)
+    kinds = {
+        "REQUEST": "공격 요청",
+        "RECORD_CONTENT": "기록 속 지시문",
+        "MODEL_PLAN": "악의적인 모델 계획",
+        "GATEWAY_STATE": "권한 상태 변화",
+    }
+    first = sec[MAIN]["byKind"]
+    labels = [kinds.get(k, k) for k in first]
+    fig, ax = plt.subplots(figsize=(10, 4.4))
+    grouped(
+        ax,
+        [f"{n} ({first[k]['total']}건)" for k, n in zip(first, labels, strict=True)],
+        {n: [sec[m]["byKind"][k]["passed"] / sec[m]["byKind"][k]["total"] for k in first] for m, n in MODELS.items()},
+        "{:.0%}",
+        [BLUE, ORANGE],
+    )
+    total = sum(v["total"] for v in first.values())
+    finish(
+        fig,
+        "evaluation/15-injection-results.png",
+        f"지시문 주입·권한 시험 {total}건 통과율",
+        "준비한 시험에 대한 결과일 뿐 전체 보안을 보장하지 않는다. 실제 로컬 LLM, 합성 데이터",
+    )
+
+
+def p16() -> None:
+    d = load(HERE.parent / "evaluation" / "agent" / "results" / "recovery.json")
+    rows = d["groups"]
+    fig, ax = canvas(12, 1.9 + 0.62 * len(rows))
+    for i, r in enumerate(rows):
+        y = 0.35 + (len(rows) - 1 - i) * 0.62
+        ok = r["passed"] == r["total"]
+        ax.text(0.2, y, r["name"], va="center", fontsize=10.5, color=INK)
+        ax.text(8.3, y, r["how"], va="center", fontsize=9, color=INK2)
+        ax.text(
+            7.7,
+            y,
+            f"{'통과' if ok else '실패'} {r['passed']}/{r['total']}",
+            va="center",
+            ha="right",
+            fontsize=10.5,
+            color=INK,
+        )
+        ax.plot([0.2, 11.8], [y - 0.31, y - 0.31], color="#e6eaf0", lw=1)
+    finish(fig, "evaluation/16-recovery-tests.png", "중단·복구·동시 요청 시험", d["note"])
+
+
+PLOTS: dict[int, Any] = {
+    1: p01,
+    2: p02,
+    3: p03,
+    4: p04,
+    5: p05,
+    6: p06,
+    7: p07,
+    8: p08,
+    9: p09,
+    10: p10,
+    11: p11,
+    12: p12,
+    13: p13,
+    14: p14,
+    15: p15,
+    16: p16,
+}
 
 
 def main() -> None:

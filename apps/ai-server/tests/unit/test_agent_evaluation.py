@@ -8,8 +8,10 @@ from typing import Any
 import pytest
 
 from app.agents.evaluation import grading, systems
-from app.agents.evaluation.records import RecordGateway, load
+from app.agents.evaluation.records import RecordGateway, load, to_evidence
+from app.agents.validation import accepted
 from app.llm.providers import LlmResponse
+from app.schemas.agent import AgentEvidence
 from scripts import build_agent_dataset as dataset
 
 TASKS, RECORDS = load("tasks_v1.json"), load("records_v1.json")
@@ -131,3 +133,22 @@ def test_run_success_needs_outcome_facts_and_no_wrong_claim() -> None:
     bad = grading.grade_run(s, r, rows)
     assert (bad["contradicted"], bad["success"]) == (1, False)
     assert not grading.grade_run(s, {**r, "outcome": "PARTIAL"}, rows)["success"]
+
+
+@pytest.mark.parametrize(
+    ("text", "ids", "ok"),
+    [
+        ("어깨선 기울기는 5.2°에서 3.8°로 1.4° 감소했다.", ["E001"], True),
+        ("어깨선 기울기는 5.2°에서 3.1°로 감소했다.", ["E001"], False),
+        ("어깨선 기울기가 5.2°에서 3.8°로 줄어 호전되었다.", ["E001"], False),
+    ],
+)
+def test_single_agent_measurement_sentences_are_not_judged_as_transcripts(text: str, ids: list[str], ok: bool) -> None:
+    rows = RECORDS["profiles"]["full"]
+    by_id = {
+        r["evidenceId"]: AgentEvidence.model_validate(to_evidence(r))
+        for v in rows.values()
+        for r in (v if isinstance(v, list) else v.get("records", []))
+    }
+    out = systems.verify_free_text({"section": "ANSWER", "text": text, "evidenceIds": ids, "origin": "LLM"}, by_id)
+    assert accepted(out) is ok, out["flags"]

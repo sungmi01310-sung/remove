@@ -73,6 +73,10 @@ class Client:
         r.raise_for_status()
         return r.json()["data"]
 
+    def delete(self, path: str) -> None:
+        token = httpx.QueryParams("v=" + (self.http.cookies.get("remove_csrf") or ""))["v"]
+        self.http.delete(path, headers={"x-csrf-token": token}).raise_for_status()
+
     def wait(self, run_id: str, states: set[str]) -> dict[str, Any]:
         while True:
             run = self.get(f"/agent/runs/{run_id}")
@@ -167,6 +171,7 @@ def one(c: Client, text: str, patient: str | None, approve: bool) -> dict[str, A
         c.post(f"/agent/runs/{run_id}/review/approve", body)
         final = c.wait(run_id, END - {"WAITING_FOR_REVIEW"})
         row |= {"resumeMs": round(time.time() * 1000 - t1, 1), "finalStatus": final["status"]}
+    c.delete(f"/agent/threads/{thread}")  # 열린 대화 수 제한(50개)에 걸리지 않게 한다
     return row
 
 

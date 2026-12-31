@@ -9,6 +9,7 @@ D MULTI  : 제품의 LangGraph Supervisor Multi-Agent
 from __future__ import annotations
 
 import json
+import re
 import time
 import uuid
 from typing import Any
@@ -19,7 +20,7 @@ from app.agents import GRAPH_VERSION
 from app.agents.budget import DEFAULT_BUDGET as BUDGET
 from app.agents.errors import AgentError, ToolError
 from app.agents.evaluation.records import SCOPE, SKILLS, RecordGateway, to_evidence
-from app.agents.evidence import aggregate
+from app.agents.evidence import MEASUREMENTS, aggregate
 from app.agents.graph import ExecContext, build_graph
 from app.agents.llm import AgentLlm
 from app.agents.planning import POLICIES, build_plan, search_query, template_tools
@@ -28,7 +29,7 @@ from app.agents.routing import classify, unsupported
 from app.agents.runner import run_graph
 from app.agents.supervisor import plannable
 from app.agents.tools import TOOL_REGISTRY, tool_call_id, validate_arguments
-from app.agents.validation import accepted, verify_claim
+from app.agents.validation import _dates_ok, _measured_numbers, accepted, verify_claim
 from app.llm.providers import GenerationConfig, LlmProvider, OllamaProvider
 from app.schemas.agent import AgentEvidence, AgentExecuteRequest
 
@@ -135,6 +136,31 @@ def plain(provider: LlmProvider, g: RecordGateway, m: Meter) -> dict[str, Any]:
     return result(status, claims)
 
 
+_NUM_ABS = re.compile(r"\d+(?:\.\d+)?")
+
+
+def verify_free_text(claim: dict[str, Any], by_id: dict[str, AgentEvidence]) -> dict[str, Any]:
+    """LLM이 측정값·문서까지 직접 쓰는 구조(B)용 검사. 제품에서는 서버가 쓰는 문장이라 같은 사실 규칙을 적용한다.
+
+    측정 근거는 인용문이 없어 전사용 규칙으로 검사하면 맞는 문장도 모두 빠지고, 문서 근거는 무조건 빠진다.
+    """
+    evidence = [by_id[i] for i in claim["evidenceIds"] if i in by_id]
+    kinds = {e.type for e in evidence}
+    if kinds & (MEASUREMENTS | {"EXERCISE_RECORD", "PATIENT_RECORD"}):
+        out = {**verify_claim({**claim, "origin": "RULE"}, by_id, {}), "origin": "LLM"}
+        if out["flags"] and set(out["flags"]) <= {"NUMBER_NOT_IN_EVIDENCE", "UNIT_CHANGED"}:
+            # 제품 문장의 표기(부호·띄어쓰기)를 요구하지 않는다. 숫자 자체가 근거에 있으면 통과시킨다
+            source = " ".join(x for e in evidence for x in (e.label, e.quote or "", *_measured_numbers(e)))
+            known = {float(n) for n in _NUM_ABS.findall(source)}
+            if all(float(n) in known for n in _NUM_ABS.findall(_dates_ok(claim["text"], evidence)[1])):
+                return {**out, "flags": [], "verification": "SUPPORTED_BY_REFERENCE"}
+        return out
+    out = verify_claim(claim, by_id, {})
+    if kinds == {"KNOWLEDGE_DOCUMENT"} and out["flags"] == ["KNOWLEDGE_AS_PATIENT_FACT"]:
+        return {**out, "flags": [], "verification": "SUPPORTED_BY_REFERENCE"}
+    return out
+
+
 def single_agent(provider: OllamaProvider, g: RecordGateway, m: Meter) -> dict[str, Any]:
     if unsupported(g.request):
         return result("UNSUPPORTED", [])
@@ -197,7 +223,7 @@ def single_agent(provider: OllamaProvider, g: RecordGateway, m: Meter) -> dict[s
     by_id = {e.evidence_id: e for e in agg.kept}
     messages.append({"role": "user", "content": f"조회한 기록만으로 처음 요청에 답하세요. {ANSWER}"})
     status, claims = _final(provider, messages, list(by_id), m)
-    checked = [verify_claim(x, by_id, {}) for x in claims]
+    checked = [verify_free_text(x, by_id) for x in claims]
     good = [x for x in checked if accepted(x)]
     if status == "ANSWERED":
         status = "PARTIAL" if failed else "ANSWERED" if good else "INSUFFICIENT_EVIDENCE"
@@ -208,6 +234,9 @@ def single_agent(provider: OllamaProvider, g: RecordGateway, m: Meter) -> dict[s
         attempted=attempted,
         invalidArguments=invalid,
         removed=len(checked) - len(good),
+        # 검사 전 문장. 검사 규칙이 이 구조에 불리하지 않은지 나중에 확인할 수 있게 남긴다(합성 데이터)
+        written=claims,
+        removedFlags=sorted({f for x in checked if not accepted(x) for f in x["flags"] or [x["verification"]]}),
     )
 
 
