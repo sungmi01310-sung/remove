@@ -1,0 +1,21 @@
+{
+ "description": "답변 조건 비교용 test 표본(모델 실행 전 고정, 유형별 해시 순)",
+ "questionIds": [
+  "test-006",
+  "test-009",
+  "test-010",
+  "test-011",
+  "test-013",
+  "test-016",
+  "test-018",
+  "test-024",
+  "test-027",
+  "test-032",
+  "test-033",
+  "test-048",
+  "test-052",
+  "test-055",
+  "test-056",
+  "test-058"
+ ]
+}
