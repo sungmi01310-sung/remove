@@ -53,7 +53,7 @@ Checkpoint에 남는 값은 참조뿐이다([state.py](../apps/ai-server/app/age
 
 ## 4. 의도와 빠른 경로(Fast Path)
 
-의도는 12가지다. 규칙([routing.py](../apps/ai-server/app/agents/routing.py), `rules-2`)이 하나로 정하면 LLM 없이 계획하고, 정하지 못하면 `supervisor-v1` 프롬프트로 LLM에 묻는다. LLM도 정해진 의도, 기간, 도구 이름 안에서만 고를 수 있고 서버가 다시 검사한다. 화면에는 어느 쪽으로 계획했는지 표시한다.
+의도는 12가지다. 규칙([routing.py](../apps/ai-server/app/agents/routing.py), `rules-3`)이 하나로 정하면 LLM 없이 계획하고, 정하지 못하면 `supervisor-v1` 프롬프트로 LLM에 묻는다. LLM도 정해진 의도, 기간, 도구 이름 안에서만 고를 수 있고 서버가 다시 검사한다. 화면에는 어느 쪽으로 계획했는지 표시한다.
 
 ## 5. 실행 한도
 

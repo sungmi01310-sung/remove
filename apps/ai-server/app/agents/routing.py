@@ -10,7 +10,7 @@ import re
 from dataclasses import dataclass, field
 from typing import Any
 
-ROUTER_VERSION = "rules-2"
+ROUTER_VERSION = "rules-3"
 
 _DATA_WORD = r"(?:기록|결과|일지|측정값?|상담|SOAP|계획|프로그램|일정|횟수|세트|목표|데이터|정보)"
 _UNSUPPORTED: list[tuple[str, re.Pattern[str]]] = [
@@ -84,7 +84,11 @@ _FOLLOW_UP = re.compile(
 )
 
 _KO = {"한": 1, "두": 2, "세": 3, "네": 4, "석": 3, "여섯": 6}
-_PERIOD = re.compile(r"(\d{1,3}|한|두|세|네|석|여섯)\s?(일|주일|주|달|개월|년)(?:간|동안|치|\s|$|의|에|이|분)?")
+# "확정한 일지"의 "한 일"은 기간이 아니다: 한글 수는 앞 단어에 붙어 있지 않아야 하고 "일"과 함께 쓰지 않는다
+_PERIOD = re.compile(
+    r"(?<!\d)(\d{1,3})\s?(일(?!지)|주일|주|달|개월|년)"
+    r"|(?:(?<![가-힣])|(?<=최근)|(?<=지난))(한|두|세|네|석|여섯)\s?(주일|주|달|개월|년)"
+)
 _BUCKETS = (
     (7, "LAST_7_DAYS"),
     (14, "LAST_14_DAYS"),
@@ -112,8 +116,9 @@ def parse_period(text: str) -> str | None:
     """말한 기간을 포함하는 가장 짧은 허용 기간. 정하지 않았으면 None(의도별 기본값 사용)."""
     m = _PERIOD.search(text)
     if m:
-        n = _KO.get(m.group(1)) or int(m.group(1))
-        days = n * {"일": 1, "주일": 7, "주": 7, "달": 31, "개월": 31, "년": 365}[m.group(2)]
+        number, unit = m.group(1) or m.group(3), m.group(2) or m.group(4)
+        n = _KO.get(number) or int(number)
+        days = n * {"일": 1, "주일": 7, "주": 7, "달": 31, "개월": 31, "년": 365}[unit]
         return next((name for limit, name in _BUCKETS if days <= limit), None)
     if re.search(r"이번\s?주|일주일", text):
         return "LAST_7_DAYS"

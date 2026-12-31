@@ -74,6 +74,11 @@ def test_unclear_request_goes_to_supervisor() -> None:
         ("45일 기록", "LAST_90_DAYS"),
         ("기록 정리", None),
         ("3년 기록", None),
+        ("확정한 일지에 적힌 관찰 내용을 보여 줘.", None),
+        ("2026-12-20 일지를 보여 줘.", None),
+        ("중요한 달라진 점을 보여 줘.", None),
+        ("최근한달 보행 기록", "LAST_30_DAYS"),
+        ("최근 두 달 기록", "LAST_90_DAYS"),
     ],
 )
 def test_period(text: str, period: str | None) -> None:
