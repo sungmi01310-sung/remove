@@ -1,0 +1,60 @@
+{
+ "timeoutMs": 3000,
+ "note": "busyProcesses: 함께 돌린 CPU 부하 프로세스 수",
+ "runs": [
+  {
+   "busyProcesses": 0,
+   "bootSeconds": 3.0,
+   "firstMs": 471,
+   "nextMs": [
+    279,
+    249
+   ]
+  },
+  {
+   "busyProcesses": 0,
+   "bootSeconds": 3.0,
+   "firstMs": 281,
+   "nextMs": [
+    280,
+    268
+   ]
+  },
+  {
+   "busyProcesses": 0,
+   "bootSeconds": 2.9,
+   "firstMs": 281,
+   "nextMs": [
+    272,
+    251
+   ]
+  },
+  {
+   "busyProcesses": 8,
+   "bootSeconds": 5.2,
+   "firstMs": 545,
+   "nextMs": [
+    476,
+    479
+   ]
+  },
+  {
+   "busyProcesses": 8,
+   "bootSeconds": 5.3,
+   "firstMs": 545,
+   "nextMs": [
+    519,
+    498
+   ]
+  },
+  {
+   "busyProcesses": 8,
+   "bootSeconds": 5.3,
+   "firstMs": 496,
+   "nextMs": [
+    475,
+    529
+   ]
+  }
+ ]
+}

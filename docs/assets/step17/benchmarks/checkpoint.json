@@ -1,0 +1,37 @@
+{
+ "measuredAt": "2027-01-01T01:57:45+0900",
+ "note": "Mock LLM·합성 기록(메모리 Gateway). Graph와 Checkpoint 저장 비용만 비교하며 실제 모델·DB 조회 시간이 아님",
+ "runs": {
+  "memory": {
+   "n": 30,
+   "p50": 19.0,
+   "p95": 46.4,
+   "max": 61.6
+  },
+  "postgres": {
+   "n": 30,
+   "p50": 119.1,
+   "p95": 128.7,
+   "max": 130.0
+  },
+  "resume": {
+   "n": 30,
+   "p50": 20.2,
+   "p95": 24.5,
+   "max": 24.7
+  }
+ },
+ "checkpointsPerRun": {
+  "n": 30,
+  "p50": 11,
+  "p95": 11,
+  "max": 11
+ },
+ "bytesPerThread": {
+  "n": 30,
+  "p50": 60479.0,
+  "p95": 60824.0,
+  "max": 61355.0
+ },
+ "toolCallsRepeatedAfterResume": 0
+}

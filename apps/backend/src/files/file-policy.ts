@@ -4,6 +4,8 @@ export interface PurposePolicy {
   /** 허용 MIME → 저장 media_type */
   mimeTypes: Record<string, MediaType>;
   maxBytes: (cfg: { analysisInputMax: number; audioMax: number }) => number;
+  /** STEP 16: 지식 문서 관리 권한 필요 */
+  knowledgeManage?: boolean;
   /** 업로드 허용 역할(없으면 PATIENT·THERAPIST 정책 기본) */
   roles?: readonly ('THERAPIST' | 'PATIENT' | 'ADMIN')[];
   /** 환자 연결 용도의 필수 동의(없으면 분석 입력 기본 동의) */
@@ -49,6 +51,16 @@ export const PURPOSE_POLICIES: Partial<Record<MediaPurpose, PurposePolicy>> = {
     consents: ['AUDIO_RECORDING', 'AUDIO_STORAGE'],
     noGenericDownload: true,
   },
+  /** STEP 16 지식 문서(문서 관리 권한이 있는 치료사만). 내용은 처리 단계에서 다시 검사하며, 범용 다운로드를 막는다. */
+  RAG_DOCUMENT: {
+    mimeTypes: { 'application/pdf': 'DOCUMENT', 'text/markdown': 'DOCUMENT', 'text/plain': 'DOCUMENT' },
+    maxBytes: () => 20 * 1024 * 1024,
+    requiresPatient: false,
+    devOnly: false,
+    roles: ['THERAPIST'],
+    knowledgeManage: true,
+    noGenericDownload: true,
+  },
 };
 
 /** 표시용 파일명 정리: 경로 성분·제어 문자 제거, 길이 제한. 저장 키에는 사용하지 않는다. */
@@ -86,6 +98,9 @@ export function matchesDeclaredType(mimeType: string, head: Buffer, whole?: Buff
     case 'audio/mpeg':
       // ID3 태그 또는 MPEG 프레임 동기(11비트 1)
       return head.subarray(0, 3).toString('latin1') === 'ID3' || (head[0] === 0xff && ((head[1] ?? 0) & 0xe0) === 0xe0);
+    case 'application/pdf':
+      return head.subarray(0, 5).toString('latin1') === '%PDF-';
+    case 'text/markdown':
     case 'text/plain':
     case 'application/json': {
       if (!whole) return false;

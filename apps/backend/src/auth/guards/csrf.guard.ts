@@ -4,6 +4,7 @@ import type { Request } from 'express';
 import { AUTH_COOKIE, CSRF_HEADER } from '@remove/shared-types';
 import { AuthErrors } from '../../common/errors/auth-errors.js';
 import { AppConfigService } from '../../config/app-config.service.js';
+import { IS_INTERNAL_SERVICE_KEY } from '../decorators/internal-service.decorator.js';
 import { CSRF_REFRESH_BINDING } from '../decorators/csrf-binding.decorator.js';
 import { ANONYMOUS_BINDING, CsrfService } from '../services/csrf.service.js';
 import { SessionService } from '../services/session.service.js';
@@ -43,6 +44,9 @@ export class CsrfGuard implements CanActivate {
     if (context.getType() !== 'http') return true;
     const req = context.switchToHttp().getRequest<Request>();
     if (SAFE_METHODS.has(req.method.toUpperCase())) return true;
+
+    // 서버 간 호출(Cookie를 쓰지 않고 전용 Token Guard가 인증하는 경로)만 제외한다
+    if (this.reflector.getAllAndOverride<boolean>(IS_INTERNAL_SERVICE_KEY, [context.getHandler(), context.getClass()])) return true;
 
     const origin = originOf(req);
     if (!origin || !this.config.corsOrigins.includes(origin)) throw AuthErrors.csrfInvalid();

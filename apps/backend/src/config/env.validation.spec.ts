@@ -99,6 +99,15 @@ describe('validateEnv', () => {
       expect(() => validateEnv({ ...base, ...over })).toThrow(pattern);
     });
 
+    it.each([
+      ['Copilot을 켰는데 Token 없음', { AGENT_ENABLED: 'true' }, /AGENT_GATEWAY_TOKEN이 필요/],
+      ['Gateway Token이 내부 Token과 같음', { AI_INTERNAL_SERVICE_TOKEN: TEST_INTERNAL_TOKEN, AGENT_GATEWAY_TOKEN: TEST_INTERNAL_TOKEN }, /다른 값/],
+      ['Gateway Token 예시 값', { AGENT_GATEWAY_TOKEN: 'replace-with-random-agent-token-0000000000' }, /예시 값/],
+      ['Gateway Token 32자 미만', { AGENT_GATEWAY_TOKEN: 'short' }, /AGENT_GATEWAY_TOKEN/],
+    ])('%s → 시작 실패 (STEP 17)', (_n, over, pattern) => {
+      expect(() => validateEnv({ ...base, ...over })).toThrow(pattern);
+    });
+
     it('STEP 07 기본값: PIPELINE_CHECK 비활성, 재시도 3회, Worker 동시성 2', () => {
       const c = validateEnv({ ...base });
       expect(c.ENABLE_DEV_PIPELINE_CHECK).toBe(false);

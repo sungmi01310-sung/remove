@@ -25,6 +25,7 @@ import {
   Server,
   Settings,
   Users,
+  Workflow,
   type LucideIcon,
 } from "lucide-react";
 
@@ -93,7 +94,9 @@ export const navConfig: Record<AppRole, NavGroup[]> = {
         { href: "/therapist/consultations", label: "상담 관리", icon: MessagesSquare, matchPrefix: true },
         { href: "/therapist/notes", label: "AI 치료 일지", icon: NotebookPen, matchPrefix: true },
         { href: "/therapist/reports", label: "분석 리포트", icon: BarChart3, matchPrefix: true },
-        { href: "/therapist/knowledge", label: "지식 자료", icon: BookOpenText, matchPrefix: true },
+        { href: "/therapist/copilot", label: "AI Copilot", icon: Workflow, matchPrefix: true },
+        { href: "/therapist/knowledge", label: "AI 지식 검색", icon: Search },
+        { href: "/therapist/knowledge/documents", label: "지식 문서 관리", icon: BookOpenText, matchPrefix: true },
         { href: "/therapist/ai-jobs", label: "AI 작업 상태", icon: Cpu, matchPrefix: true },
       ],
     },
@@ -120,6 +123,8 @@ export const navConfig: Record<AppRole, NavGroup[]> = {
       label: "AI · 시스템",
       items: [
         { href: "/admin/ai-jobs", label: "AI 작업 모니터링", icon: Cpu, matchPrefix: true },
+        { href: "/admin/knowledge", label: "지식 검색 운영", icon: BookOpenText, matchPrefix: true },
+        { href: "/admin/copilot", label: "Copilot 운영", icon: Workflow, matchPrefix: true },
         { href: "/admin/models", label: "모델 버전 관리", icon: PersonStanding, matchPrefix: true },
         { href: "/admin/system", label: "시스템 상태", icon: Server, matchPrefix: true },
         { href: "/admin/audit-logs", label: "감사 로그", icon: ScrollText, matchPrefix: true },

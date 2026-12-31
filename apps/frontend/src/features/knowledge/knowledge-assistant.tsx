@@ -29,7 +29,7 @@ const suggestionsByAudience = {
 
 /**
  * 승인 자료 기반 지식 검색 UI. 데모 응답은 미리 작성된 예시이며 LLM·RAG를 호출하지 않는다.
- * 실제 연결(STEP 16~17) 시 KnowledgeRepository.ask만 교체하면 되도록 데이터 타입을 분리했다.
+ * 실제 로그인 모드의 검색은 knowledge-search.tsx가 담당한다.
  */
 export function KnowledgeAssistant({ audience, threads: initialThreads, documents }: { audience: "PATIENT" | "THERAPIST"; threads: KnowledgeThread[]; documents: KnowledgeDocumentView[] }) {
   const [threads, setThreads] = useState(initialThreads);

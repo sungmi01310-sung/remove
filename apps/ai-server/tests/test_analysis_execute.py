@@ -204,8 +204,18 @@ def test_capabilities_report_implemented_engines_by_default(internal_client: Tes
     assert stt["engineName"] == "consultation-transcription" and stt["engineKind"] == "AI_MODEL"
     assert stt["requiresStorage"] is True
     assert stt["available"] is True or stt["unavailableReason"] in ("MODEL_NOT_INSTALLED", "STT_RUNTIME_UNAVAILABLE")
-    others = [e for t, e in by_type.items() if t not in implemented]
-    assert len(others) == 2 and all(e["available"] is False for e in others)
+    # STEP 16 Knowledge AI: 엔진 등록, 기본 비활성(AI_RAG_ENABLED=false)
+    knowledge = ("KNOWLEDGE_INDEXING", "KNOWLEDGE_EMBEDDING_REBUILD", "KNOWLEDGE_ANSWER_GENERATION")
+    for t in knowledge:
+        assert by_type[t]["available"] is False and by_type[t]["unavailableReason"] == "DISABLED_BY_CONFIG"
+        assert str(by_type[t]["engineName"]).startswith("knowledge-")
+    # STEP 17 AI Copilot: 엔진 등록, 기본 비활성(AI_AGENT_ENABLED=false)
+    agent = ("AGENT_WORKFLOW_RUN", "AGENT_WORKFLOW_RESUME")
+    for t in agent:
+        assert by_type[t]["available"] is False and by_type[t]["unavailableReason"] == "DISABLED_BY_CONFIG"
+        assert by_type[t]["engineName"] == "rehabilitation-copilot"
+    others = [e for t, e in by_type.items() if t not in (*implemented, *knowledge, *agent)]
+    assert [e["type"] for e in others] == ["REPORT_GENERATION"] and all(e["available"] is False for e in others)
     # 미구현 유형은 엔진 클래스 자체가 없다(엔진 이름·버전 null)
     assert all(e["unavailableReason"] == "NOT_IMPLEMENTED" and e["engineName"] is None for e in others)
 

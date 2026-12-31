@@ -108,6 +108,38 @@ class Settings(BaseSettings):
     llm_temperature: float = Field(default=0.0, ge=0.0, le=1.0, alias="AI_LLM_TEMPERATURE")
     llm_seed: int = Field(default=42, ge=0, alias="AI_LLM_SEED")
     llm_keep_alive: str = Field(default="10m", pattern=r"^\d+[smh]$", alias="AI_LLM_KEEP_ALIVE")
+    # ── STEP 16 Knowledge AI(RAG, 로컬 임베딩·리랭커) ─ 기본 비활성, 외부 임베딩 API 없음
+    rag_enabled: bool = Field(default=False, alias="AI_RAG_ENABLED")
+    rag_models_dir: str = Field(default="models/rag", alias="AI_RAG_MODELS_DIR")
+    rag_embedding_model_id: str = Field(default="multilingual-e5-small", alias="AI_RAG_EMBEDDING_MODEL_ID")
+    rag_reranker_enabled: bool = Field(default=True, alias="AI_RAG_RERANKER_ENABLED")
+    rag_reranker_model_id: str = Field(default="mmarco-mminilmv2-l12", alias="AI_RAG_RERANKER_MODEL_ID")
+    rag_threads: int = Field(default=2, ge=1, le=16, alias="AI_RAG_THREADS")
+    rag_embedding_batch_size: int = Field(default=8, ge=1, le=32, alias="AI_RAG_EMBEDDING_BATCH_SIZE")
+    rag_model_timeout_seconds: float = Field(default=120.0, gt=0, le=600, alias="AI_RAG_MODEL_TIMEOUT_SECONDS")
+    rag_query_wait_seconds: float = Field(default=10.0, ge=0, le=60, alias="AI_RAG_QUERY_WAIT_SECONDS")
+    rag_process_timeout_seconds: float = Field(default=120.0, gt=0, le=600, alias="AI_RAG_PROCESS_TIMEOUT_SECONDS")
+    rag_parser_timeout_seconds: float = Field(default=60.0, gt=0, le=600, alias="AI_RAG_PARSER_TIMEOUT_SECONDS")
+    rag_parser_max_memory_bytes: int = Field(
+        default=768 * 1024 * 1024, ge=64 * 1024 * 1024, alias="AI_RAG_PARSER_MAX_MEMORY_BYTES"
+    )
+    rag_max_document_bytes: int = Field(default=20 * 1024 * 1024, ge=1024, alias="AI_RAG_MAX_DOCUMENT_BYTES")
+    rag_max_pages: int = Field(default=200, ge=1, le=2000, alias="AI_RAG_MAX_PAGES")
+    rag_max_characters: int = Field(default=1_000_000, ge=1000, alias="AI_RAG_MAX_CHARACTERS")
+    rag_max_sources: int = Field(default=5, ge=1, le=10, alias="AI_RAG_MAX_SOURCES")
+    rag_num_ctx: int = Field(default=4096, ge=2048, le=32768, alias="AI_RAG_NUM_CTX")
+    rag_max_output_tokens: int = Field(default=768, ge=128, le=4096, alias="AI_RAG_MAX_OUTPUT_TOKENS")
+    rag_max_schema_retries: int = Field(default=1, ge=0, le=2, alias="AI_RAG_MAX_SCHEMA_RETRIES")
+    # ── STEP 17 AI Copilot(LangGraph) ─ 기본 비활성. LLM은 위 AI_LLM_* 설정을 그대로 쓴다
+    agent_enabled: bool = Field(default=False, alias="AI_AGENT_ENABLED")
+    # NestJS API 주소와, 그 내부 API 전용 Token(AI_INTERNAL_SERVICE_TOKEN과 다른 값)
+    agent_gateway_url: str = Field(default="http://127.0.0.1:14000", alias="AI_AGENT_GATEWAY_URL")
+    agent_gateway_token: SecretStr | None = Field(default=None, alias="AI_AGENT_GATEWAY_TOKEN")
+    # Checkpoint 전용 최소 권한 Role의 접속 문자열(agent_checkpoint schema만 접근)
+    agent_checkpoint_url: SecretStr | None = Field(default=None, alias="AI_AGENT_CHECKPOINT_URL")
+    agent_max_concurrency: int = Field(default=2, ge=1, le=8, alias="AI_AGENT_MAX_CONCURRENCY")
+    # 실행 한 번(다음 검토 대기까지)의 전체 제한 시간. 검토를 기다리는 시간은 들어가지 않는다
+    agent_timeout_seconds: float = Field(default=900.0, gt=0, le=7200, alias="AI_AGENT_TIMEOUT_SECONDS")
     max_pose_image_pixels: int = Field(default=4096 * 4096, ge=64 * 64, alias="AI_POSE_MAX_IMAGE_PIXELS")
 
     # ── Object Storage (S3 호환: MinIO/RustFS) ─
@@ -128,6 +160,17 @@ class Settings(BaseSettings):
             raise ValueError("AI_INTERNAL_SERVICE_TOKEN is required in production")
         if self.environment == "production" and self.llm_provider == "mock":
             raise ValueError("AI_LLM_PROVIDER=mock is not allowed in production")
+        if self.agent_enabled:
+            gateway = self.agent_gateway_token.get_secret_value() if self.agent_gateway_token else ""
+            if len(gateway) < MIN_INTERNAL_TOKEN_LENGTH:
+                raise ValueError(f"AI_AGENT_GATEWAY_TOKEN must be at least {MIN_INTERNAL_TOKEN_LENGTH} characters")
+            if gateway == token:
+                raise ValueError("AI_AGENT_GATEWAY_TOKEN must differ from AI_INTERNAL_SERVICE_TOKEN")
+            if not self.agent_checkpoint_url:
+                raise ValueError("AI_AGENT_CHECKPOINT_URL is required when AI_AGENT_ENABLED=true")
+            url = urlparse(self.agent_gateway_url)
+            if url.scheme not in ("http", "https") or not url.hostname or url.username or url.password:
+                raise ValueError("AI_AGENT_GATEWAY_URL must be an http(s) URL without credentials")
         parsed = urlparse(self.llm_base_url)
         if parsed.scheme not in ("http", "https") or not parsed.hostname or parsed.username or parsed.password:
             raise ValueError("AI_LLM_BASE_URL must be an http(s) URL without credentials")

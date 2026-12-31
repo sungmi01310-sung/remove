@@ -26,7 +26,7 @@ export const demoModels: ModelVersionRecord[] = [
   { id: demoId(22, 2), name: "운동 동작 분류 모델", modelType: "MOTION_CLASSIFICATION", version: "학습 전", provider: "RE:MOVE (자체 학습 예정)", origin: "SELF_TRAINED", status: "EXPERIMENTAL", evaluationCount: 0, runtime: "FastAPI · PyTorch (예정)", registeredAt: "2026-12-28", plannedStep: "STEP 11" },
   { id: demoId(22, 3), name: "Whisper 음성 인식", modelType: "SPEECH_RECOGNITION", version: "등록 예정", provider: "OpenAI (MIT)", origin: "THIRD_PARTY_PRETRAINED", status: "EXPERIMENTAL", evaluationCount: 0, runtime: "FastAPI (예정)", registeredAt: "2026-12-28", plannedStep: "STEP 14" },
   { id: demoId(22, 4), name: "SOAP 초안 생성 LLM", modelType: "LLM", version: "미선정", provider: "외부 API (미정)", origin: "EXTERNAL_API", status: "EXPERIMENTAL", evaluationCount: 0, runtime: "외부 API (예정)", registeredAt: "2026-12-28", plannedStep: "STEP 15" },
-  { id: demoId(22, 5), name: "문서 임베딩 모델", modelType: "EMBEDDING", version: "미선정", provider: "미정", origin: "THIRD_PARTY_PRETRAINED", status: "EXPERIMENTAL", evaluationCount: 0, runtime: "FastAPI + Qdrant (예정)", registeredAt: "2026-12-28", plannedStep: "STEP 16" },
+  { id: demoId(22, 5), name: "문서 임베딩 모델", modelType: "EMBEDDING", version: "multilingual-e5-small", provider: "intfloat", origin: "THIRD_PARTY_PRETRAINED", status: "EXPERIMENTAL", evaluationCount: 0, runtime: "FastAPI + pgvector", registeredAt: "2026-12-28", plannedStep: "STEP 16" },
 ];
 
 export const demoAuditLogs: AuditLogRecord[] = [

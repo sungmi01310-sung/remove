@@ -55,7 +55,16 @@ export class OutboxPublisher {
   /** 한 번의 폴링. 발행한 이벤트 수를 반환한다. */
   /** STEP 14: TRANSCRIPTION 작업은 speechQueue(있으면)로 — 긴 STT가 기존 분석 Queue를 막지 않게 분리 */
   /** STEP 15: NOTE_GENERATION 작업은 llmQueue(llm-generation, 있으면)로 — CPU LLM 추론이 다른 Queue를 막지 않게 분리 */
-  async publishBatch(queue: Queue, speechQueue?: Queue, llmQueue?: Queue): Promise<number> {
+  /** STEP 16: 지식 문서 처리·재색인은 knowledgeQueue로, 답변 생성은 일지 생성과 같은 llmQueue로(LLM을 동시에 두 번 돌리지 않는다) */
+  async publishBatch(queue: Queue, speechQueue?: Queue, llmQueue?: Queue, knowledgeQueue?: Queue, agentQueue?: Queue): Promise<number> {
+    const route = (jobType: string): Queue => {
+      if (jobType === 'TRANSCRIPTION') return speechQueue ?? queue;
+      if (jobType === 'NOTE_GENERATION' || jobType === 'KNOWLEDGE_ANSWER_GENERATION') return llmQueue ?? queue;
+      if (jobType === 'KNOWLEDGE_INDEXING' || jobType === 'KNOWLEDGE_EMBEDDING_REBUILD') return knowledgeQueue ?? queue;
+      // STEP 17: Copilot은 기록 조회·검증이 대부분이라 따로 두고, LLM 호출만 AI 서버의 공용 슬롯에서 차례를 기다린다
+      if (jobType === 'AGENT_WORKFLOW_RUN' || jobType === 'AGENT_WORKFLOW_RESUME') return agentQueue ?? queue;
+      return queue;
+    };
     let published = 0;
     await this.prisma.$transaction(
       async (tx) => {
@@ -80,7 +89,7 @@ export class OutboxPublisher {
           const payload: AnalysisQueuePayload = { aiJobId: event.aggregate_id, organizationId: event.organization_id, requestId: job.requestId, schemaVersion: '1.0' };
           try {
             await withTimeout(
-              (job.jobType === 'TRANSCRIPTION' && speechQueue ? speechQueue : job.jobType === 'NOTE_GENERATION' && llmQueue ? llmQueue : queue).add(ANALYSIS_JOB_NAME, payload, {
+              route(job.jobType).add(ANALYSIS_JOB_NAME, payload, {
                 jobId: event.id,
                 attempts: Math.max(1, job.maxAttempts - job.attempts),
                 backoff: { type: 'exponential', delay: this.config.aiJobBackoffMs },

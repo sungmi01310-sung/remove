@@ -466,6 +466,129 @@ export class EnvironmentVariables {
   @Max(4)
   AI_LLM_WORKER_CONCURRENCY = 1;
 
+  // ── Knowledge AI (STEP 16) ─────────────
+  /** 지식 검색·근거 기반 답변 사용 여부(기본 false). AI 서버 AI_RAG_ENABLED와 함께 켠다. 외부 임베딩·LLM API는 쓰지 않는다 */
+  @IsOptional()
+  @Transform(toBool)
+  @IsBoolean()
+  KNOWLEDGE_ENABLED?: boolean;
+
+  /** 검색 색인을 처음 만드는 기관의 기본 임베딩 모델. 이미 색인이 있는 기관은 재색인·전환 절차로만 바뀐다 */
+  @IsIn(['multilingual-e5-small', 'multilingual-e5-base', 'bge-m3'])
+  KNOWLEDGE_EMBEDDING_MODEL_ID: 'multilingual-e5-small' | 'multilingual-e5-base' | 'bge-m3' = 'multilingual-e5-small';
+
+  /** 답변 생성 LLM 모델 ID. AI 서버 허용 목록과 같아야 한다 */
+  @Matches(/^[a-z0-9][a-z0-9.-]{1,62}[a-z0-9]$/)
+  KNOWLEDGE_LLM_MODEL_ID = 'qwen3-4b-instruct-q4km';
+
+  /** 벡터 검색 방식. exact는 허용된 문서를 모두 비교하고, hnsw는 근사 색인을 쓴다 */
+  @IsIn(['exact', 'hnsw'])
+  KNOWLEDGE_VECTOR_SEARCH: 'exact' | 'hnsw' = 'exact';
+
+  /** 사용자(Membership)별 분당 검색·질문 요청 수 */
+  @Transform(intOr(20))
+  @IsInt()
+  @Min(1)
+  @Max(1000)
+  KNOWLEDGE_REQUESTS_PER_MINUTE = 20;
+
+  /** 기관별 진행 중 문서 처리·답변 생성 작업 수 상한(각각 적용) */
+  @Transform(intOr(4))
+  @IsInt()
+  @Min(1)
+  @Max(100)
+  KNOWLEDGE_ORG_MAX_ACTIVE_JOBS = 4;
+
+  /** 질문·답변 본문 보관 시간. 지나면 정리 배치가 본문과 인용을 지운다 */
+  @Transform(intOr(24))
+  @IsInt()
+  @Min(1)
+  @Max(720)
+  KNOWLEDGE_QUESTION_RETENTION_HOURS = 24;
+
+  /** 검색 요청에서 AI 서버 호출 한 번의 최대 대기(ms). 모델을 처음 올릴 때 오래 걸린다 */
+  @Transform(intOr(60000))
+  @IsInt()
+  @Min(1000)
+  @Max(300000)
+  KNOWLEDGE_SEARCH_TIMEOUT_MS = 60000;
+
+  /** 문서 처리·임베딩 배치 호출 한 번의 최대 대기(ms) */
+  @Transform(intOr(240000))
+  @IsInt()
+  @Min(10000)
+  @Max(1800000)
+  KNOWLEDGE_PROCESS_TIMEOUT_MS = 240000;
+
+  /** 문서 처리 Queue(knowledge) Worker 동시 실행 수(메모리 보호, 기본 1) */
+  @Transform(intOr(1))
+  @IsInt()
+  @Min(1)
+  @Max(4)
+  KNOWLEDGE_WORKER_CONCURRENCY = 1;
+
+  /** 검색 분석 정보(순위·점수·시간) 응답 포함. 개발·평가 환경 전용, production에서 true 금지 */
+  @IsOptional()
+  @Transform(toBool)
+  @IsBoolean()
+  KNOWLEDGE_DEBUG_ENABLED?: boolean;
+
+  // ── AI Copilot (STEP 17) ─────────────
+  /** LangGraph Copilot 사용 여부(기본 false). AI 서버 AI_AGENT_ENABLED와 함께 켠다 */
+  @IsOptional()
+  @Transform(toBool)
+  @IsBoolean()
+  AGENT_ENABLED?: boolean;
+
+  /** AI 서버가 기록 조회 Gateway를 부를 때 쓰는 Token. AI_INTERNAL_SERVICE_TOKEN(반대 방향)과 달라야 한다 */
+  @Transform(emptyToUndefined)
+  @IsOptional()
+  @IsString()
+  @MinLength(32)
+  AGENT_GATEWAY_TOKEN?: string;
+
+  /** 한 번의 실행 시도에서 AI 서버 응답을 기다리는 최대 시간(초). AI_AGENT_TIMEOUT_SECONDS보다 길게 둔다 */
+  @Transform(intOr(960))
+  @IsInt()
+  @Min(60)
+  @Max(7200)
+  AGENT_TIMEOUT_SECONDS = 960;
+
+  /** Copilot 전용 Queue(agent-workflow) Worker 동시 실행 수. LLM 호출은 AI 서버에서 따로 한 번에 하나만 돈다 */
+  @Transform(intOr(2))
+  @IsInt()
+  @Min(1)
+  @Max(4)
+  AGENT_WORKER_CONCURRENCY = 2;
+
+  /** 치료사 한 명의 분당 실행 요청 수 */
+  @Transform(intOr(10))
+  @IsInt()
+  @Min(1)
+  @Max(1000)
+  AGENT_REQUESTS_PER_MINUTE = 10;
+
+  /** 치료사 한 명이 동시에 진행할 수 있는 실행 수(검토 대기 제외) */
+  @Transform(intOr(3))
+  @IsInt()
+  @Min(1)
+  @Max(50)
+  AGENT_MAX_ACTIVE_RUNS = 3;
+
+  /** 초안 검토 대기 시간. 지나면 만료되고 다시 요청해야 한다 */
+  @Transform(intOr(24))
+  @IsInt()
+  @Min(1)
+  @Max(168)
+  AGENT_REVIEW_TTL_HOURS = 24;
+
+  /** 마지막 사용 후 대화·초안·근거·Checkpoint 보관 일수 */
+  @Transform(intOr(7))
+  @IsInt()
+  @Min(1)
+  @Max(90)
+  AGENT_THREAD_RETENTION_DAYS = 7;
+
   /** 인스턴스 식별자(로그·지표용, 비밀 아님). 미설정 시 hostname+pid */
   @IsOptional()
   @IsString()
@@ -555,7 +678,15 @@ export function validateEnv(raw: Record<string, unknown>): EnvironmentVariables 
   config.LIVE_STORE ??= prod ? 'redis' : 'memory';
   if (prod && config.LIVE_STORE !== 'redis') throw new Error('production에서는 LIVE_STORE=redis만 허용됩니다(다중 인스턴스 세션 상태·Ticket 공유).');
   config.AI_POSE_ENGINE_ENABLED ??= false;
+  if (prod && config.KNOWLEDGE_DEBUG_ENABLED) throw new Error('production에서는 KNOWLEDGE_DEBUG_ENABLED=true를 사용할 수 없습니다(검색 점수·순위 노출).');
   if (prod && config.AI_POSE_ENGINE_ENABLED) throw new Error('production에서는 AI_POSE_ENGINE_ENABLED=true를 사용할 수 없습니다(개발·테스트 전용 진단 추론).');
+  if (config.AGENT_ENABLED && !config.AGENT_GATEWAY_TOKEN) throw new Error('AGENT_ENABLED=true에는 AGENT_GATEWAY_TOKEN이 필요합니다.');
+  if (config.AGENT_GATEWAY_TOKEN) {
+    if ([config.JWT_ACCESS_SECRET, config.CSRF_SECRET, config.AI_INTERNAL_SERVICE_TOKEN].includes(config.AGENT_GATEWAY_TOKEN)) {
+      throw new Error('AGENT_GATEWAY_TOKEN은 JWT_ACCESS_SECRET·CSRF_SECRET·AI_INTERNAL_SERVICE_TOKEN과 다른 값이어야 합니다.');
+    }
+    if (/change[_-]?me|replace|example/i.test(config.AGENT_GATEWAY_TOKEN)) throw new Error('AGENT_GATEWAY_TOKEN에 예시 값을 사용할 수 없습니다. 무작위 값을 생성하세요.');
+  }
   const storageKeys = [config.OBJECT_STORAGE_ENDPOINT, config.OBJECT_STORAGE_ACCESS_KEY, config.OBJECT_STORAGE_SECRET_KEY];
   if (storageKeys.some(Boolean) && !storageKeys.every(Boolean)) {
     throw new Error('OBJECT_STORAGE_ENDPOINT/ACCESS_KEY/SECRET_KEY는 함께 설정해야 합니다.');

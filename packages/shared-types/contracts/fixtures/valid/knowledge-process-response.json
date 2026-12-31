@@ -1,0 +1,50 @@
+{
+  "model": "KnowledgeProcessResponse",
+  "payload": {
+    "schemaVersion": "1.0",
+    "documentVersionId": "00000000-0000-4000-8000-000000000002",
+    "parserName": "pypdf",
+    "parserVersion": "7.4.2+remove.1",
+    "normalizerVersion": "ko-nfc-1.0.0",
+    "chunkerVersion": "1.0.0",
+    "chunking": {
+      "strategy": "SECTION",
+      "size": 256,
+      "overlap": 32
+    },
+    "chunkingConfigHash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "sourceTextSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "characterCount": 100,
+    "pageCount": 1,
+    "pages": [
+      {
+        "pageNumber": 1,
+        "start": 0,
+        "end": 100
+      }
+    ],
+    "sectionCount": 1,
+    "chunks": [
+      {
+        "index": 0,
+        "content": "측정 불가를 0으로 적지 않는다.",
+        "searchText": "기록 매뉴얼 > 값\n측정 불가를 0으로 적지 않는다.",
+        "sourceStart": 10,
+        "sourceEnd": 28,
+        "pageStart": 1,
+        "pageEnd": 1,
+        "sectionPath": [
+          "값을 적는 방법"
+        ],
+        "tokenCount": 12,
+        "contentHash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      }
+    ],
+    "warnings": [
+      "BLANK_PAGES"
+    ],
+    "timings": {
+      "parseMs": 12.5
+    }
+  }
+}

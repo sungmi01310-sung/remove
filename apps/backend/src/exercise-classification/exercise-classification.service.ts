@@ -26,6 +26,7 @@ import { ConsentPolicy } from '../consents/consent.policy.js';
 import { PrismaService } from '../database/prisma.service.js';
 import type { Prisma } from '../generated/prisma/client.js';
 import { AiIntegrationService } from '../integrations/ai/ai-integration.service.js';
+import { AiServerError } from '../integrations/ai/ai-integration.types.js';
 
 const CONFIRMATION_SELECT = {
   id: true,
@@ -224,11 +225,16 @@ export class ExerciseClassificationService {
   // ── 모델 정보(개인정보 없음 — 모델 파일·경로·학습 데이터 원본은 제공하지 않음) ──
 
   async models(requestId: string): Promise<ClassificationModelsResponse> {
-    return this.ai.getClassificationModels(requestId);
+    try {
+      return await this.ai.getClassificationModels(requestId);
+    } catch (e) {
+      if (!(e instanceof AiServerError)) throw e;
+      throw new AppException('MODEL_UNAVAILABLE', '분류 모델 상태를 확인할 수 없습니다. 잠시 후 다시 시도하세요.', HttpStatus.SERVICE_UNAVAILABLE, [{ field: 'model', reason: 'AI_SERVER_UNREACHABLE' }]);
+    }
   }
 
   async model(version: string, requestId: string): Promise<ClassificationModelEntry> {
-    const all = await this.ai.getClassificationModels(requestId);
+    const all = await this.models(requestId);
     const m = all.models.find((x) => x.modelVersion === version || x.modelId === version);
     if (!m) throw AuthErrors.notFound();
     return m;

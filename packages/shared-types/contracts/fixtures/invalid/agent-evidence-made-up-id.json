@@ -1,0 +1,60 @@
+{
+  "model": "AgentToolResult",
+  "schemaDetectable": true,
+  "payload": {
+    "toolCallId": "tc_000000000000000000000000",
+    "toolName": "compare_posture_results",
+    "evidence": [
+      {
+        "evidenceId": "DOC-1",
+        "type": "POSTURE_MEASUREMENT",
+        "scopeRef": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "sourceId": "44444444-4444-4444-8444-444444444444",
+        "sourceVersion": "1",
+        "recordedAt": "2026-12-20T01:00:00.000Z",
+        "qualityStatus": "GOOD",
+        "reviewStatus": "REVIEWED",
+        "attribution": "MEASURED_RESULT",
+        "metricId": "SHOULDER_LINE_ANGLE",
+        "label": "어깨선 기울기",
+        "value": 3.8,
+        "unit": "deg",
+        "calculation": {
+          "calculationId": "calc:SHOULDER_LINE_ANGLE",
+          "previousValue": 5.2,
+          "latestValue": 3.8,
+          "delta": -1.4,
+          "relativeChange": null,
+          "previousRecordedAt": "2026-12-01T01:00:00.000Z",
+          "comparability": "COMPARABLE",
+          "reasons": []
+        },
+        "quote": null,
+        "speaker": null,
+        "segmentIndex": null,
+        "startMs": null,
+        "endMs": null,
+        "documentId": null,
+        "documentVersionId": null,
+        "chunkId": null,
+        "page": null,
+        "sectionPath": [],
+        "experimental": false,
+        "limitations": [],
+        "contentHash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      }
+    ],
+    "missing": [
+      {
+        "kind": "GAIT",
+        "reason": "NO_RECORD",
+        "detail": null
+      }
+    ],
+    "excluded": {
+      "NOT_REVIEWED": 1
+    },
+    "limitations": [],
+    "replayed": false
+  }
+}

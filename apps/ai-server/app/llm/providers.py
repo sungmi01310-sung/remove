@@ -138,12 +138,23 @@ class OllamaProvider(LlmProvider):
     def generate_json(
         self, messages: list[dict[str, str]], schema: dict[str, Any], config: GenerationConfig
     ) -> LlmResponse:
+        return self._chat(messages, config, format=schema)[0]
+
+    def generate_with_tools(
+        self, messages: list[dict[str, Any]], tools: list[dict[str, Any]], config: GenerationConfig
+    ) -> tuple[LlmResponse, dict[str, Any]]:
+        """Native Tool Calling(비교 평가용 단일 Agent). 모델이 낸 호출은 실행하지 않고 그대로 돌려준다."""
+        return self._chat(messages, config, tools=tools)
+
+    def _chat(
+        self, messages: list[dict[str, Any]], config: GenerationConfig, **extra: Any
+    ) -> tuple[LlmResponse, dict[str, Any]]:
         if self._verified_digest is None:
             self.verify()
         body = {
             "model": self._spec.upstream_tag,
             "messages": messages,
-            "format": schema,
+            **extra,
             "stream": False,
             "think": False,
             "keep_alive": self._keep_alive,
@@ -194,7 +205,7 @@ class OllamaProvider(LlmProvider):
                 "doneReason": resp.done_reason,
             },
         )
-        return resp
+        return resp, data.get("message") or {}
 
 
 class MockProvider(LlmProvider):
@@ -229,6 +240,18 @@ class MockProvider(LlmProvider):
         self.calls.append(messages)
         if self._scripted is not None:
             text = self._scripted.pop(0) if self._scripted else '{"facts": []}'
+        elif "claims" in schema.get("properties", {}):
+            from app.rag.generation.mock_answer import answer_from_rendered
+
+            text = json.dumps(answer_from_rendered(messages[-1]["content"]), ensure_ascii=False)
+        elif "toolNames" in schema.get("properties", {}):
+            from app.agents.mock import mock_plan
+
+            text = json.dumps(mock_plan(messages[1]["content"]), ensure_ascii=False)
+        elif "statements" in schema.get("properties", {}):
+            from app.agents.mock import mock_statements
+
+            text = json.dumps(mock_statements(messages[1]["content"]), ensure_ascii=False)
         else:
             from app.llm.rule_baseline import extract_from_rendered
 

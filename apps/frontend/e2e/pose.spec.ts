@@ -16,6 +16,7 @@ const STORAGE = Boolean(process.env.E2E_STORAGE_ENDPOINT);
 const shot = async (page: Page, name: string) => {
   if (process.env.E2E_SCREENSHOT_DIR) await page.screenshot({ path: `${process.env.E2E_SCREENSHOT_DIR}/${name}.png`, fullPage: true });
 };
+const shotPath = (name: string) => (process.env.E2E_SCREENSHOT_DIR ? `${process.env.E2E_SCREENSHOT_DIR}/${name}.png` : undefined);
 // CI(E2E_REQUIRE_STORAGE=1)에서는 저장소가 없으면 skip 대신 실패
 if (process.env.E2E_REQUIRE_STORAGE === "1" && !STORAGE) throw new Error("E2E_REQUIRE_STORAGE=1인데 E2E_STORAGE_ENDPOINT가 없습니다.");
 
@@ -235,6 +236,27 @@ test.describe("STEP 08 실시간 Pose (실제 모델 · 가짜 카메라)", () =
     // 계산하지 않은 점수·진단 문구 없음
     await expect(tp.getByTestId("posture-results")).not.toContainText(/자세 점수|정상 범위|거북목|척추측만|회복률/);
     await shot(tp, "step09-10-posture-analysis-result");
+    // X-ray 스타일 요약: 표의 값과 카드의 값이 같고, 360° 버튼·카드 선택이 실제로 동작한다
+    const xray = tp.getByTestId("posture-xray");
+    const cell = await tp.getByTestId("metric-SHOULDER_TILT_DEG").getByTestId("metric-value").innerText();
+    await expect(tp.getByTestId("xray-card-SHOULDER_TILT_DEG")).toContainText(cell);
+    await expect(xray).toContainText("표준 골격 모형입니다");
+    await expect(xray).not.toContainText(/체지방|점수|정상 범위/);
+    await expect(tp.getByTestId("xray-canvas")).toHaveAttribute("data-yaw", "0");
+    await xray.screenshot({ path: shotPath("posture-xray-01-front") });
+    await tp.getByLabel("모형 방향").fill("40");
+    await tp.getByTestId("xray-card-HIP_LINE_TILT_DEG").click();
+    await expect(tp.getByTestId("xray-card-HIP_LINE_TILT_DEG")).toHaveAttribute("aria-pressed", "true");
+    await expect(tp.getByTestId("xray-canvas")).toHaveAttribute("data-yaw", "40");
+    await xray.screenshot({ path: shotPath("posture-xray-02-rotated") });
+    await tp.getByTestId("xray-spin").click();
+    await expect.poll(async () => Number(await tp.getByTestId("xray-canvas").getAttribute("data-yaw"))).toBeGreaterThan(80);
+    await tp.getByTestId("xray-spin").click();
+    await tp.setViewportSize({ width: 390, height: 844 });
+    await tp.getByLabel("모형 방향").fill("0");
+    await expect.poll(() => tp.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
+    await xray.screenshot({ path: shotPath("posture-xray-03-mobile") });
+    await tp.setViewportSize({ width: 1280, height: 900 });
     // 검토 → 공개
     await tp.getByTestId("review-approve").click();
     await expect(detail).toContainText("검토 완료");

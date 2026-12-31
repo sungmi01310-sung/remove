@@ -1,0 +1,12 @@
+{
+  "version": "retrieval-v1",
+  "description": "검색 기본 설정. 2026-12-31 dev split(정답 근거가 있는 24문항)으로만 골랐다(docs/135). 점수 하한은 확률이 아니며 모델마다 다르다. 하한 아래면 LLM을 부르지 않고 근거 부족으로 답한다.",
+  "chunking": { "strategy": "SECTION", "size": 256, "overlap": 32 },
+  "strategy": "HYBRID_RRF_RERANK",
+  "rrfK": 60,
+  "fusedTop": 20,
+  "rerankTop": 20,
+  "finalTop": 5,
+  "minDenseScore": {},
+  "minRerankScore": { "mmarco-mminilmv2-l12@1427fd652930": -4.5, "bge-reranker-v2-m3@953dc6f6f85a": 0.1 }
+}

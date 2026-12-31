@@ -1,0 +1,136 @@
+{
+ "note": "STEP 13 부하 도구(자동화 클라이언트, 합성 동작)를 5·10 연결로 20초씩. 서버와 클라이언트가 같은 프로세스, memory 저장소. 시나리오마다 1회. agent는 실제 LLM으로 Copilot을 반복 실행하는 동안 잰 값",
+ "environment": {
+  "node": "v24.14.1",
+  "platform": "win32",
+  "cpus": 8,
+  "cpuModel": "Intel(R) Core(TM) i3-14100F",
+  "totalMemMb": 16197.3,
+  "ci": false
+ },
+ "agentRunSeconds": [
+  27.8,
+  26.2,
+  25.7
+ ],
+ "live": [
+  {
+   "clients": 5,
+   "durationMs": 20407,
+   "batchesSent": 200,
+   "batchesAccepted": 200,
+   "errors": 0,
+   "errorRate": 0,
+   "framesPerSecondAccepted": 49,
+   "ackRttMs": {
+    "p50": 1.77,
+    "p95": 17.59,
+    "p99": 30.56,
+    "max": 32.61
+   },
+   "serverProcessingMs": {
+    "p50": 0.08,
+    "p95": 0.33,
+    "p99": 0.8
+   },
+   "backpressureDroppedFrames": 0,
+   "memoryMb": {
+    "rssBefore": 394.7,
+    "rssAfter": 219,
+    "heapUsedBefore": 119.6,
+    "heapUsedAfter": 124.8
+   },
+   "writerRuntimesDuring": 5,
+   "writerRuntimesAfterDisconnect": 0
+  },
+  {
+   "clients": 10,
+   "durationMs": 20455,
+   "batchesSent": 400,
+   "batchesAccepted": 400,
+   "errors": 0,
+   "errorRate": 0,
+   "framesPerSecondAccepted": 97.8,
+   "ackRttMs": {
+    "p50": 1.44,
+    "p95": 20.69,
+    "p99": 27.08,
+    "max": 38.88
+   },
+   "serverProcessingMs": {
+    "p50": 0.07,
+    "p95": 0.26,
+    "p99": 0.46
+   },
+   "backpressureDroppedFrames": 0,
+   "memoryMb": {
+    "rssBefore": 296.2,
+    "rssAfter": 241.7,
+    "heapUsedBefore": 121.2,
+    "heapUsedAfter": 131.1
+   },
+   "writerRuntimesDuring": 10,
+   "writerRuntimesAfterDisconnect": 0
+  }
+ ],
+ "live+agent": [
+  {
+   "clients": 5,
+   "durationMs": 20410,
+   "batchesSent": 200,
+   "batchesAccepted": 200,
+   "errors": 0,
+   "errorRate": 0,
+   "framesPerSecondAccepted": 49,
+   "ackRttMs": {
+    "p50": 1.54,
+    "p95": 20.23,
+    "p99": 24.64,
+    "max": 67.32
+   },
+   "serverProcessingMs": {
+    "p50": 0.09,
+    "p95": 0.22,
+    "p99": 0.61
+   },
+   "backpressureDroppedFrames": 0,
+   "memoryMb": {
+    "rssBefore": 399.6,
+    "rssAfter": 218.7,
+    "heapUsedBefore": 119.6,
+    "heapUsedAfter": 125.1
+   },
+   "writerRuntimesDuring": 5,
+   "writerRuntimesAfterDisconnect": 0
+  },
+  {
+   "clients": 10,
+   "durationMs": 20463,
+   "batchesSent": 400,
+   "batchesAccepted": 400,
+   "errors": 0,
+   "errorRate": 0,
+   "framesPerSecondAccepted": 97.7,
+   "ackRttMs": {
+    "p50": 1.35,
+    "p95": 17.72,
+    "p99": 23.08,
+    "max": 34.19
+   },
+   "serverProcessingMs": {
+    "p50": 0.08,
+    "p95": 0.14,
+    "p99": 0.35
+   },
+   "backpressureDroppedFrames": 0,
+   "memoryMb": {
+    "rssBefore": 295.4,
+    "rssAfter": 242.5,
+    "heapUsedBefore": 121.2,
+    "heapUsedAfter": 131
+   },
+   "writerRuntimesDuring": 10,
+   "writerRuntimesAfterDisconnect": 0
+  }
+ ]
+}

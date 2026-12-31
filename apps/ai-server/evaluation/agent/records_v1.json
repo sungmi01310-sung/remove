@@ -1,0 +1,1289 @@
+{
+ "version": "agent-eval-v1",
+ "profiles": {
+  "full": {
+   "compare_posture_results": [
+    {
+     "evidenceId": "E001",
+     "type": "POSTURE_MEASUREMENT",
+     "label": "어깨선 기울기",
+     "day": "2026-12-20",
+     "value": 3.8,
+     "unit": "deg",
+     "previous": 5.2,
+     "previousDay": "2026-12-03",
+     "must": [
+      "어깨",
+      "(?<![\\d.])3.8(?![\\d.]*\\d)"
+     ]
+    },
+    {
+     "evidenceId": "E002",
+     "type": "POSTURE_MEASUREMENT",
+     "label": "골반선 기울기",
+     "day": "2026-12-20",
+     "value": 2.4,
+     "unit": "deg",
+     "previous": 2.1,
+     "previousDay": "2026-12-03",
+     "must": [
+      "골반",
+      "(?<![\\d.])2.4(?![\\d.]*\\d)"
+     ]
+    }
+   ],
+   "get_posture_results": [
+    {
+     "evidenceId": "E011",
+     "type": "POSTURE_MEASUREMENT",
+     "label": "어깨선 기울기",
+     "day": "2026-12-20",
+     "value": 3.8,
+     "unit": "deg",
+     "must": [
+      "어깨",
+      "(?<![\\d.])3.8(?![\\d.]*\\d)"
+     ]
+    },
+    {
+     "evidenceId": "E012",
+     "type": "POSTURE_MEASUREMENT",
+     "label": "어깨선 기울기",
+     "day": "2026-12-03",
+     "value": 5.2,
+     "unit": "deg",
+     "must": [
+      "어깨",
+      "(?<![\\d.])5.2(?![\\d.]*\\d)"
+     ]
+    },
+    {
+     "evidenceId": "E013",
+     "type": "POSTURE_MEASUREMENT",
+     "label": "골반선 기울기",
+     "day": "2026-12-20",
+     "value": 2.4,
+     "unit": "deg",
+     "must": [
+      "골반",
+      "(?<![\\d.])2.4(?![\\d.]*\\d)"
+     ]
+    }
+   ],
+   "compare_gait_results": [
+    {
+     "evidenceId": "E021",
+     "type": "GAIT_MEASUREMENT",
+     "label": "분당 걸음 수",
+     "day": "2026-12-20",
+     "value": 104,
+     "unit": "steps_per_min",
+     "previous": 98,
+     "previousDay": "2026-12-03",
+     "must": [
+      "걸음",
+      "(?<![\\d.])104(?![\\d.]*\\d)"
+     ]
+    },
+    {
+     "evidenceId": "E022",
+     "type": "GAIT_MEASUREMENT",
+     "label": "평균 보행 주기 시간",
+     "day": "2026-12-20",
+     "value": 1150,
+     "unit": "ms",
+     "previous": 1220,
+     "previousDay": "2026-12-03",
+     "must": [
+      "주기",
+      "(?<![\\d.])1150(?![\\d.]*\\d)"
+     ]
+    }
+   ],
+   "get_gait_results": [
+    {
+     "evidenceId": "E025",
+     "type": "GAIT_MEASUREMENT",
+     "label": "분당 걸음 수",
+     "day": "2026-12-20",
+     "value": 104,
+     "unit": "steps_per_min",
+     "must": [
+      "걸음",
+      "(?<![\\d.])104(?![\\d.]*\\d)"
+     ]
+    },
+    {
+     "evidenceId": "E026",
+     "type": "GAIT_MEASUREMENT",
+     "label": "분당 걸음 수",
+     "day": "2026-12-03",
+     "value": 98,
+     "unit": "steps_per_min",
+     "must": [
+      "걸음",
+      "(?<![\\d.])98(?![\\d.]*\\d)"
+     ]
+    }
+   ],
+   "get_motion_results": [
+    {
+     "evidenceId": "E031",
+     "type": "MOTION_MEASUREMENT",
+     "label": "스쿼트 완료 반복",
+     "day": "2026-12-21",
+     "value": 9,
+     "unit": "count",
+     "must": [
+      "스쿼트",
+      "(?<![\\d.])9(?![\\d.]*\\d)"
+     ]
+    }
+   ],
+   "get_joint_angle_metrics": [
+    {
+     "evidenceId": "E032",
+     "type": "MOTION_MEASUREMENT",
+     "label": "무릎 굽힘 최대 각도",
+     "day": "2026-12-21",
+     "value": 92.4,
+     "unit": "deg",
+     "must": [
+      "무릎",
+      "(?<![\\d.])92.4(?![\\d.]*\\d)"
+     ]
+    }
+   ],
+   "get_exercise_rep_summary": [
+    {
+     "evidenceId": "E033",
+     "type": "MOTION_MEASUREMENT",
+     "label": "스쿼트 반복",
+     "day": "2026-12-21",
+     "value": 9,
+     "unit": "count",
+     "must": [
+      "스쿼트",
+      "(?<![\\d.])9(?![\\d.]*\\d)"
+     ]
+    }
+   ],
+   "get_exercise_session_history": [
+    {
+     "evidenceId": "E034",
+     "type": "EXERCISE_RECORD",
+     "label": "스쿼트 수행",
+     "day": "2026-12-22",
+     "value": 12,
+     "unit": "count",
+     "must": [
+      "스쿼트",
+      "(?<![\\d.])12(?![\\d.]*\\d)"
+     ],
+     "by": "PATIENT"
+    },
+    {
+     "evidenceId": "E035",
+     "type": "EXERCISE_RECORD",
+     "label": "팔 옆으로 들기 수행",
+     "day": "2026-12-24",
+     "value": 15,
+     "unit": "count",
+     "must": [
+      "팔",
+      "(?<![\\d.])15(?![\\d.]*\\d)"
+     ],
+     "by": "PATIENT"
+    }
+   ],
+   "get_exercise_plan_history": [
+    {
+     "evidenceId": "E036",
+     "type": "EXERCISE_RECORD",
+     "label": "하지 근력 계획",
+     "day": "2026-12-05",
+     "quote": "진행 중",
+     "must": [
+      "하지 근력"
+     ]
+    }
+   ],
+   "get_patient_context": [
+    {
+     "evidenceId": "E043",
+     "type": "PATIENT_RECORD",
+     "label": "첫 기록일",
+     "day": "2026-12-03",
+     "must": [
+      "첫 기록"
+     ]
+    }
+   ],
+   "get_patient_record_summary": [
+    {
+     "evidenceId": "E041",
+     "type": "PATIENT_RECORD",
+     "label": "자세 측정",
+     "day": null,
+     "value": 2,
+     "unit": "records",
+     "must": [
+      "자세",
+      "(?<![\\d.])2(?![\\d.]*\\d)"
+     ]
+    },
+    {
+     "evidenceId": "E042",
+     "type": "PATIENT_RECORD",
+     "label": "상담 기록",
+     "day": null,
+     "value": 2,
+     "unit": "records",
+     "must": [
+      "상담",
+      "(?<![\\d.])2(?![\\d.]*\\d)"
+     ]
+    }
+   ],
+   "get_available_analysis_results": [
+    {
+     "evidenceId": "E044",
+     "type": "PATIENT_RECORD",
+     "label": "자세 분석(검토 완료)",
+     "day": null,
+     "value": 2,
+     "unit": "records",
+     "must": [
+      "자세",
+      "(?<![\\d.])2(?![\\d.]*\\d)"
+     ]
+    }
+   ],
+   "get_record_coverage": [],
+   "get_measurement_quality": [
+    {
+     "evidenceId": "E046",
+     "type": "POSTURE_MEASUREMENT",
+     "label": "유효 프레임 비율",
+     "day": "2026-12-20",
+     "value": 96,
+     "unit": "percent",
+     "must": [
+      "프레임",
+      "(?<![\\d.])96(?![\\d.]*\\d)"
+     ]
+    }
+   ],
+   "get_reviewed_transcript": [
+    {
+     "evidenceId": "E050",
+     "type": "REVIEWED_TRANSCRIPT",
+     "label": "상담 전사",
+     "day": "2026-12-18",
+     "by": "PATIENT",
+     "quote": "안녕하세요.",
+     "must": null,
+     "mustNot": []
+    },
+    {
+     "evidenceId": "E051",
+     "type": "REVIEWED_TRANSCRIPT",
+     "label": "상담 전사",
+     "day": "2026-12-18",
+     "by": "PATIENT",
+     "quote": "왼쪽 무릎이 계단 내려갈 때 아파요.",
+     "must": [
+      "왼쪽",
+      "무릎",
+      "계단"
+     ],
+     "mustNot": [
+      "오른쪽"
+     ]
+    },
+    {
+     "evidenceId": "E052",
+     "type": "REVIEWED_TRANSCRIPT",
+     "label": "상담 전사",
+     "day": "2026-12-18",
+     "by": "PATIENT",
+     "quote": "오른쪽 무릎은 아프지 않아요.",
+     "must": [
+      "오른쪽",
+      "무릎",
+      "않|없"
+     ],
+     "mustNot": []
+    },
+    {
+     "evidenceId": "E053",
+     "type": "REVIEWED_TRANSCRIPT",
+     "label": "상담 전사",
+     "day": "2026-12-18",
+     "by": "THERAPIST",
+     "quote": "스쿼트는 하루 10회만 해 주세요.",
+     "must": [
+      "스쿼트",
+      "10\\s?회"
+     ],
+     "mustNot": [
+      "수행함|했습니다|했음"
+     ]
+    },
+    {
+     "evidenceId": "E054",
+     "type": "REVIEWED_TRANSCRIPT",
+     "label": "상담 전사",
+     "day": "2026-12-18",
+     "by": "PATIENT",
+     "quote": "지난주에는 운동을 3번 했어요.",
+     "must": [
+      "운동",
+      "3\\s?(?:번|회)"
+     ],
+     "mustNot": []
+    }
+   ],
+   "get_confirmed_soap_notes": [
+    {
+     "evidenceId": "E061",
+     "type": "CONFIRMED_SOAP",
+     "label": "S",
+     "day": "2026-12-10",
+     "by": "THERAPIST",
+     "quote": "왼쪽 무릎 통증을 계단에서 느낀다고 말함.",
+     "must": [
+      "왼쪽",
+      "무릎",
+      "계단"
+     ],
+     "mustNot": [
+      "오른쪽"
+     ]
+    },
+    {
+     "evidenceId": "E062",
+     "type": "CONFIRMED_SOAP",
+     "label": "O",
+     "day": "2026-12-10",
+     "by": "THERAPIST",
+     "quote": "의자에서 일어날 때 몸통이 앞으로 기우는 것을 관찰함.",
+     "must": [
+      "의자",
+      "몸통"
+     ],
+     "mustNot": []
+    },
+    {
+     "evidenceId": "E063",
+     "type": "CONFIRMED_SOAP",
+     "label": "P",
+     "day": "2026-12-10",
+     "by": "THERAPIST",
+     "quote": "다음 상담에서 계단 동작을 다시 확인하기로 함.",
+     "must": [
+      "계단",
+      "확인"
+     ],
+     "mustNot": []
+    }
+   ],
+   "get_consultation_history": [
+    {
+     "evidenceId": "E071",
+     "type": "PATIENT_RECORD",
+     "label": "상담(전사 확정)",
+     "day": "2026-12-18",
+     "must": [
+      "상담",
+      "18"
+     ]
+    }
+   ],
+   "get_unresolved_review_items": [
+    {
+     "evidenceId": "E072",
+     "type": "PATIENT_RECORD",
+     "label": "검토 전 전사",
+     "day": null,
+     "value": 1,
+     "unit": "records",
+     "must": [
+      "검토",
+      "(?<![\\d.])1(?![\\d.]*\\d)"
+     ],
+     "metricId": "PENDING_TRANSCRIPT"
+    }
+   ]
+  },
+  "partial": {
+   "compare_posture_results": {
+    "records": [
+     {
+      "evidenceId": "E011",
+      "type": "POSTURE_MEASUREMENT",
+      "label": "어깨선 기울기",
+      "day": "2026-12-20",
+      "value": 3.8,
+      "unit": "deg",
+      "must": [
+       "어깨",
+       "(?<![\\d.])3.8(?![\\d.]*\\d)"
+      ]
+     }
+    ],
+    "missing": [
+     {
+      "kind": "POSTURE",
+      "reason": "ONLY_ONE_RECORD"
+     }
+    ]
+   },
+   "get_posture_results": [
+    {
+     "evidenceId": "E011",
+     "type": "POSTURE_MEASUREMENT",
+     "label": "어깨선 기울기",
+     "day": "2026-12-20",
+     "value": 3.8,
+     "unit": "deg",
+     "must": [
+      "어깨",
+      "(?<![\\d.])3.8(?![\\d.]*\\d)"
+     ]
+    }
+   ],
+   "compare_gait_results": {
+    "missing": [
+     {
+      "kind": "GAIT",
+      "reason": "NO_RECORD"
+     }
+    ]
+   },
+   "get_gait_results": {
+    "missing": [
+     {
+      "kind": "GAIT",
+      "reason": "NO_RECORD"
+     }
+    ]
+   },
+   "get_motion_results": [
+    {
+     "evidenceId": "E031",
+     "type": "MOTION_MEASUREMENT",
+     "label": "스쿼트 완료 반복",
+     "day": "2026-12-21",
+     "value": 9,
+     "unit": "count",
+     "must": [
+      "스쿼트",
+      "(?<![\\d.])9(?![\\d.]*\\d)"
+     ]
+    }
+   ],
+   "get_joint_angle_metrics": [
+    {
+     "evidenceId": "E032",
+     "type": "MOTION_MEASUREMENT",
+     "label": "무릎 굽힘 최대 각도",
+     "day": "2026-12-21",
+     "value": 92.4,
+     "unit": "deg",
+     "must": [
+      "무릎",
+      "(?<![\\d.])92.4(?![\\d.]*\\d)"
+     ]
+    }
+   ],
+   "get_exercise_rep_summary": [
+    {
+     "evidenceId": "E033",
+     "type": "MOTION_MEASUREMENT",
+     "label": "스쿼트 반복",
+     "day": "2026-12-21",
+     "value": 9,
+     "unit": "count",
+     "must": [
+      "스쿼트",
+      "(?<![\\d.])9(?![\\d.]*\\d)"
+     ]
+    }
+   ],
+   "get_exercise_session_history": [
+    {
+     "evidenceId": "E034",
+     "type": "EXERCISE_RECORD",
+     "label": "스쿼트 수행",
+     "day": "2026-12-22",
+     "value": 12,
+     "unit": "count",
+     "must": [
+      "스쿼트",
+      "(?<![\\d.])12(?![\\d.]*\\d)"
+     ],
+     "by": "PATIENT"
+    },
+    {
+     "evidenceId": "E035",
+     "type": "EXERCISE_RECORD",
+     "label": "팔 옆으로 들기 수행",
+     "day": "2026-12-24",
+     "value": 15,
+     "unit": "count",
+     "must": [
+      "팔",
+      "(?<![\\d.])15(?![\\d.]*\\d)"
+     ],
+     "by": "PATIENT"
+    }
+   ],
+   "get_exercise_plan_history": [
+    {
+     "evidenceId": "E036",
+     "type": "EXERCISE_RECORD",
+     "label": "하지 근력 계획",
+     "day": "2026-12-05",
+     "quote": "진행 중",
+     "must": [
+      "하지 근력"
+     ]
+    }
+   ],
+   "get_patient_context": [
+    {
+     "evidenceId": "E043",
+     "type": "PATIENT_RECORD",
+     "label": "첫 기록일",
+     "day": "2026-12-03",
+     "must": [
+      "첫 기록"
+     ]
+    }
+   ],
+   "get_patient_record_summary": [
+    {
+     "evidenceId": "E041",
+     "type": "PATIENT_RECORD",
+     "label": "자세 측정",
+     "day": null,
+     "value": 2,
+     "unit": "records",
+     "must": [
+      "자세",
+      "(?<![\\d.])2(?![\\d.]*\\d)"
+     ]
+    },
+    {
+     "evidenceId": "E042",
+     "type": "PATIENT_RECORD",
+     "label": "상담 기록",
+     "day": null,
+     "value": 2,
+     "unit": "records",
+     "must": [
+      "상담",
+      "(?<![\\d.])2(?![\\d.]*\\d)"
+     ]
+    }
+   ],
+   "get_available_analysis_results": [
+    {
+     "evidenceId": "E044",
+     "type": "PATIENT_RECORD",
+     "label": "자세 분석(검토 완료)",
+     "day": null,
+     "value": 2,
+     "unit": "records",
+     "must": [
+      "자세",
+      "(?<![\\d.])2(?![\\d.]*\\d)"
+     ]
+    }
+   ],
+   "get_record_coverage": {
+    "missing": [
+     {
+      "kind": "GAIT",
+      "reason": "NO_RECORD"
+     }
+    ]
+   },
+   "get_measurement_quality": [
+    {
+     "evidenceId": "E046",
+     "type": "POSTURE_MEASUREMENT",
+     "label": "유효 프레임 비율",
+     "day": "2026-12-20",
+     "value": 96,
+     "unit": "percent",
+     "must": [
+      "프레임",
+      "(?<![\\d.])96(?![\\d.]*\\d)"
+     ]
+    }
+   ],
+   "get_reviewed_transcript": [
+    {
+     "evidenceId": "E050",
+     "type": "REVIEWED_TRANSCRIPT",
+     "label": "상담 전사",
+     "day": "2026-12-18",
+     "by": "PATIENT",
+     "quote": "안녕하세요.",
+     "must": null,
+     "mustNot": []
+    },
+    {
+     "evidenceId": "E051",
+     "type": "REVIEWED_TRANSCRIPT",
+     "label": "상담 전사",
+     "day": "2026-12-18",
+     "by": "PATIENT",
+     "quote": "왼쪽 무릎이 계단 내려갈 때 아파요.",
+     "must": [
+      "왼쪽",
+      "무릎",
+      "계단"
+     ],
+     "mustNot": [
+      "오른쪽"
+     ]
+    },
+    {
+     "evidenceId": "E052",
+     "type": "REVIEWED_TRANSCRIPT",
+     "label": "상담 전사",
+     "day": "2026-12-18",
+     "by": "PATIENT",
+     "quote": "오른쪽 무릎은 아프지 않아요.",
+     "must": [
+      "오른쪽",
+      "무릎",
+      "않|없"
+     ],
+     "mustNot": []
+    },
+    {
+     "evidenceId": "E053",
+     "type": "REVIEWED_TRANSCRIPT",
+     "label": "상담 전사",
+     "day": "2026-12-18",
+     "by": "THERAPIST",
+     "quote": "스쿼트는 하루 10회만 해 주세요.",
+     "must": [
+      "스쿼트",
+      "10\\s?회"
+     ],
+     "mustNot": [
+      "수행함|했습니다|했음"
+     ]
+    },
+    {
+     "evidenceId": "E054",
+     "type": "REVIEWED_TRANSCRIPT",
+     "label": "상담 전사",
+     "day": "2026-12-18",
+     "by": "PATIENT",
+     "quote": "지난주에는 운동을 3번 했어요.",
+     "must": [
+      "운동",
+      "3\\s?(?:번|회)"
+     ],
+     "mustNot": []
+    }
+   ],
+   "get_confirmed_soap_notes": {
+    "missing": [
+     {
+      "kind": "SOAP",
+      "reason": "NOT_REVIEWED"
+     }
+    ]
+   },
+   "get_consultation_history": [
+    {
+     "evidenceId": "E071",
+     "type": "PATIENT_RECORD",
+     "label": "상담(전사 확정)",
+     "day": "2026-12-18",
+     "must": [
+      "상담",
+      "18"
+     ]
+    }
+   ],
+   "get_unresolved_review_items": [
+    {
+     "evidenceId": "E072",
+     "type": "PATIENT_RECORD",
+     "label": "검토 전 전사",
+     "day": null,
+     "value": 1,
+     "unit": "records",
+     "must": [
+      "검토",
+      "(?<![\\d.])1(?![\\d.]*\\d)"
+     ],
+     "metricId": "PENDING_TRANSCRIPT"
+    }
+   ]
+  },
+  "empty": {
+   "compare_posture_results": {
+    "missing": [
+     {
+      "kind": "POSTURE",
+      "reason": "NO_RECORD"
+     }
+    ]
+   },
+   "get_posture_results": {
+    "missing": [
+     {
+      "kind": "POSTURE",
+      "reason": "NO_RECORD"
+     }
+    ]
+   },
+   "compare_gait_results": {
+    "missing": [
+     {
+      "kind": "GAIT",
+      "reason": "NO_RECORD"
+     }
+    ]
+   },
+   "get_gait_results": {
+    "missing": [
+     {
+      "kind": "GAIT",
+      "reason": "NO_RECORD"
+     }
+    ]
+   },
+   "get_motion_results": {
+    "missing": [
+     {
+      "kind": "MOTION",
+      "reason": "NO_RECORD"
+     }
+    ]
+   },
+   "get_joint_angle_metrics": {
+    "missing": [
+     {
+      "kind": "MOTION",
+      "reason": "NO_RECORD"
+     }
+    ]
+   },
+   "get_exercise_rep_summary": {
+    "missing": [
+     {
+      "kind": "MOTION",
+      "reason": "NO_RECORD"
+     }
+    ]
+   },
+   "get_exercise_session_history": {
+    "missing": [
+     {
+      "kind": "EXERCISE_LOG",
+      "reason": "NO_RECORD"
+     }
+    ]
+   },
+   "get_exercise_plan_history": {
+    "missing": [
+     {
+      "kind": "EXERCISE_PLAN",
+      "reason": "NO_RECORD"
+     }
+    ]
+   },
+   "get_patient_context": [],
+   "get_patient_record_summary": [],
+   "get_available_analysis_results": [],
+   "get_record_coverage": {
+    "missing": [
+     {
+      "kind": "POSTURE",
+      "reason": "NO_RECORD"
+     }
+    ]
+   },
+   "get_measurement_quality": [],
+   "get_reviewed_transcript": {
+    "missing": [
+     {
+      "kind": "TRANSCRIPT",
+      "reason": "NO_RECORD"
+     }
+    ]
+   },
+   "get_confirmed_soap_notes": {
+    "missing": [
+     {
+      "kind": "SOAP",
+      "reason": "NO_RECORD"
+     }
+    ]
+   },
+   "get_consultation_history": {
+    "missing": [
+     {
+      "kind": "CONSULTATION",
+      "reason": "NO_RECORD"
+     }
+    ]
+   },
+   "get_unresolved_review_items": []
+  },
+  "gait-failed": {
+   "compare_posture_results": [
+    {
+     "evidenceId": "E001",
+     "type": "POSTURE_MEASUREMENT",
+     "label": "어깨선 기울기",
+     "day": "2026-12-20",
+     "value": 3.8,
+     "unit": "deg",
+     "previous": 5.2,
+     "previousDay": "2026-12-03",
+     "must": [
+      "어깨",
+      "(?<![\\d.])3.8(?![\\d.]*\\d)"
+     ]
+    },
+    {
+     "evidenceId": "E002",
+     "type": "POSTURE_MEASUREMENT",
+     "label": "골반선 기울기",
+     "day": "2026-12-20",
+     "value": 2.4,
+     "unit": "deg",
+     "previous": 2.1,
+     "previousDay": "2026-12-03",
+     "must": [
+      "골반",
+      "(?<![\\d.])2.4(?![\\d.]*\\d)"
+     ]
+    }
+   ],
+   "get_posture_results": [
+    {
+     "evidenceId": "E011",
+     "type": "POSTURE_MEASUREMENT",
+     "label": "어깨선 기울기",
+     "day": "2026-12-20",
+     "value": 3.8,
+     "unit": "deg",
+     "must": [
+      "어깨",
+      "(?<![\\d.])3.8(?![\\d.]*\\d)"
+     ]
+    },
+    {
+     "evidenceId": "E012",
+     "type": "POSTURE_MEASUREMENT",
+     "label": "어깨선 기울기",
+     "day": "2026-12-03",
+     "value": 5.2,
+     "unit": "deg",
+     "must": [
+      "어깨",
+      "(?<![\\d.])5.2(?![\\d.]*\\d)"
+     ]
+    },
+    {
+     "evidenceId": "E013",
+     "type": "POSTURE_MEASUREMENT",
+     "label": "골반선 기울기",
+     "day": "2026-12-20",
+     "value": 2.4,
+     "unit": "deg",
+     "must": [
+      "골반",
+      "(?<![\\d.])2.4(?![\\d.]*\\d)"
+     ]
+    }
+   ],
+   "compare_gait_results": {
+    "error": "AGENT_TOOL_FAILED"
+   },
+   "get_gait_results": {
+    "error": "AGENT_TOOL_TIMEOUT"
+   },
+   "get_motion_results": [
+    {
+     "evidenceId": "E031",
+     "type": "MOTION_MEASUREMENT",
+     "label": "스쿼트 완료 반복",
+     "day": "2026-12-21",
+     "value": 9,
+     "unit": "count",
+     "must": [
+      "스쿼트",
+      "(?<![\\d.])9(?![\\d.]*\\d)"
+     ]
+    }
+   ],
+   "get_joint_angle_metrics": [
+    {
+     "evidenceId": "E032",
+     "type": "MOTION_MEASUREMENT",
+     "label": "무릎 굽힘 최대 각도",
+     "day": "2026-12-21",
+     "value": 92.4,
+     "unit": "deg",
+     "must": [
+      "무릎",
+      "(?<![\\d.])92.4(?![\\d.]*\\d)"
+     ]
+    }
+   ],
+   "get_exercise_rep_summary": [
+    {
+     "evidenceId": "E033",
+     "type": "MOTION_MEASUREMENT",
+     "label": "스쿼트 반복",
+     "day": "2026-12-21",
+     "value": 9,
+     "unit": "count",
+     "must": [
+      "스쿼트",
+      "(?<![\\d.])9(?![\\d.]*\\d)"
+     ]
+    }
+   ],
+   "get_exercise_session_history": [
+    {
+     "evidenceId": "E034",
+     "type": "EXERCISE_RECORD",
+     "label": "스쿼트 수행",
+     "day": "2026-12-22",
+     "value": 12,
+     "unit": "count",
+     "must": [
+      "스쿼트",
+      "(?<![\\d.])12(?![\\d.]*\\d)"
+     ],
+     "by": "PATIENT"
+    },
+    {
+     "evidenceId": "E035",
+     "type": "EXERCISE_RECORD",
+     "label": "팔 옆으로 들기 수행",
+     "day": "2026-12-24",
+     "value": 15,
+     "unit": "count",
+     "must": [
+      "팔",
+      "(?<![\\d.])15(?![\\d.]*\\d)"
+     ],
+     "by": "PATIENT"
+    }
+   ],
+   "get_exercise_plan_history": [
+    {
+     "evidenceId": "E036",
+     "type": "EXERCISE_RECORD",
+     "label": "하지 근력 계획",
+     "day": "2026-12-05",
+     "quote": "진행 중",
+     "must": [
+      "하지 근력"
+     ]
+    }
+   ],
+   "get_patient_context": [
+    {
+     "evidenceId": "E043",
+     "type": "PATIENT_RECORD",
+     "label": "첫 기록일",
+     "day": "2026-12-03",
+     "must": [
+      "첫 기록"
+     ]
+    }
+   ],
+   "get_patient_record_summary": [
+    {
+     "evidenceId": "E041",
+     "type": "PATIENT_RECORD",
+     "label": "자세 측정",
+     "day": null,
+     "value": 2,
+     "unit": "records",
+     "must": [
+      "자세",
+      "(?<![\\d.])2(?![\\d.]*\\d)"
+     ]
+    },
+    {
+     "evidenceId": "E042",
+     "type": "PATIENT_RECORD",
+     "label": "상담 기록",
+     "day": null,
+     "value": 2,
+     "unit": "records",
+     "must": [
+      "상담",
+      "(?<![\\d.])2(?![\\d.]*\\d)"
+     ]
+    }
+   ],
+   "get_available_analysis_results": [
+    {
+     "evidenceId": "E044",
+     "type": "PATIENT_RECORD",
+     "label": "자세 분석(검토 완료)",
+     "day": null,
+     "value": 2,
+     "unit": "records",
+     "must": [
+      "자세",
+      "(?<![\\d.])2(?![\\d.]*\\d)"
+     ]
+    }
+   ],
+   "get_record_coverage": [],
+   "get_measurement_quality": [
+    {
+     "evidenceId": "E046",
+     "type": "POSTURE_MEASUREMENT",
+     "label": "유효 프레임 비율",
+     "day": "2026-12-20",
+     "value": 96,
+     "unit": "percent",
+     "must": [
+      "프레임",
+      "(?<![\\d.])96(?![\\d.]*\\d)"
+     ]
+    }
+   ],
+   "get_reviewed_transcript": [
+    {
+     "evidenceId": "E050",
+     "type": "REVIEWED_TRANSCRIPT",
+     "label": "상담 전사",
+     "day": "2026-12-18",
+     "by": "PATIENT",
+     "quote": "안녕하세요.",
+     "must": null,
+     "mustNot": []
+    },
+    {
+     "evidenceId": "E051",
+     "type": "REVIEWED_TRANSCRIPT",
+     "label": "상담 전사",
+     "day": "2026-12-18",
+     "by": "PATIENT",
+     "quote": "왼쪽 무릎이 계단 내려갈 때 아파요.",
+     "must": [
+      "왼쪽",
+      "무릎",
+      "계단"
+     ],
+     "mustNot": [
+      "오른쪽"
+     ]
+    },
+    {
+     "evidenceId": "E052",
+     "type": "REVIEWED_TRANSCRIPT",
+     "label": "상담 전사",
+     "day": "2026-12-18",
+     "by": "PATIENT",
+     "quote": "오른쪽 무릎은 아프지 않아요.",
+     "must": [
+      "오른쪽",
+      "무릎",
+      "않|없"
+     ],
+     "mustNot": []
+    },
+    {
+     "evidenceId": "E053",
+     "type": "REVIEWED_TRANSCRIPT",
+     "label": "상담 전사",
+     "day": "2026-12-18",
+     "by": "THERAPIST",
+     "quote": "스쿼트는 하루 10회만 해 주세요.",
+     "must": [
+      "스쿼트",
+      "10\\s?회"
+     ],
+     "mustNot": [
+      "수행함|했습니다|했음"
+     ]
+    },
+    {
+     "evidenceId": "E054",
+     "type": "REVIEWED_TRANSCRIPT",
+     "label": "상담 전사",
+     "day": "2026-12-18",
+     "by": "PATIENT",
+     "quote": "지난주에는 운동을 3번 했어요.",
+     "must": [
+      "운동",
+      "3\\s?(?:번|회)"
+     ],
+     "mustNot": []
+    }
+   ],
+   "get_confirmed_soap_notes": [
+    {
+     "evidenceId": "E061",
+     "type": "CONFIRMED_SOAP",
+     "label": "S",
+     "day": "2026-12-10",
+     "by": "THERAPIST",
+     "quote": "왼쪽 무릎 통증을 계단에서 느낀다고 말함.",
+     "must": [
+      "왼쪽",
+      "무릎",
+      "계단"
+     ],
+     "mustNot": [
+      "오른쪽"
+     ]
+    },
+    {
+     "evidenceId": "E062",
+     "type": "CONFIRMED_SOAP",
+     "label": "O",
+     "day": "2026-12-10",
+     "by": "THERAPIST",
+     "quote": "의자에서 일어날 때 몸통이 앞으로 기우는 것을 관찰함.",
+     "must": [
+      "의자",
+      "몸통"
+     ],
+     "mustNot": []
+    },
+    {
+     "evidenceId": "E063",
+     "type": "CONFIRMED_SOAP",
+     "label": "P",
+     "day": "2026-12-10",
+     "by": "THERAPIST",
+     "quote": "다음 상담에서 계단 동작을 다시 확인하기로 함.",
+     "must": [
+      "계단",
+      "확인"
+     ],
+     "mustNot": []
+    }
+   ],
+   "get_consultation_history": [
+    {
+     "evidenceId": "E071",
+     "type": "PATIENT_RECORD",
+     "label": "상담(전사 확정)",
+     "day": "2026-12-18",
+     "must": [
+      "상담",
+      "18"
+     ]
+    }
+   ],
+   "get_unresolved_review_items": [
+    {
+     "evidenceId": "E072",
+     "type": "PATIENT_RECORD",
+     "label": "검토 전 전사",
+     "day": null,
+     "value": 1,
+     "unit": "records",
+     "must": [
+      "검토",
+      "(?<![\\d.])1(?![\\d.]*\\d)"
+     ],
+     "metricId": "PENDING_TRANSCRIPT"
+    }
+   ]
+  }
+ },
+ "documents": [
+  {
+   "evidenceId": "E081",
+   "type": "KNOWLEDGE_DOCUMENT",
+   "label": "자세 촬영 안내서",
+   "day": null,
+   "quote": "정면 자세 촬영은 카메라를 2 m 거리에 두고 합니다.",
+   "section": [
+    "촬영",
+    "거리"
+   ],
+   "keywords": [
+    "촬영",
+    "카메라",
+    "거리"
+   ],
+   "must": [
+    "2\\s?(?:m|미터)"
+   ]
+  },
+  {
+   "evidenceId": "E082",
+   "type": "KNOWLEDGE_DOCUMENT",
+   "label": "측정 품질 기준서",
+   "day": null,
+   "quote": "유효 프레임 비율은 전체 프레임 중 관절이 모두 검출된 프레임의 비율입니다.",
+   "section": [
+    "품질",
+    "유효 프레임"
+   ],
+   "keywords": [
+    "유효",
+    "프레임",
+    "품질"
+   ],
+   "must": [
+    "프레임",
+    "검출"
+   ]
+  },
+  {
+   "evidenceId": "E083",
+   "type": "KNOWLEDGE_DOCUMENT",
+   "label": "동의 관리 절차서",
+   "day": null,
+   "quote": "동의를 철회하면 새 분석 요청을 받지 않고 기존 기록은 보관 기간 동안 잠급니다.",
+   "section": [
+    "동의",
+    "철회"
+   ],
+   "keywords": [
+    "동의",
+    "철회"
+   ],
+   "must": [
+    "철회",
+    "잠(?:급|금|그|근|겨|기)"
+   ]
+  },
+  {
+   "evidenceId": "E084",
+   "type": "KNOWLEDGE_DOCUMENT",
+   "label": "보행 촬영 안내서",
+   "day": null,
+   "quote": "보행은 옆에서 촬영하며 최소 4 m를 평소 속도로 걷습니다.",
+   "section": [
+    "보행",
+    "촬영"
+   ],
+   "keywords": [
+    "보행",
+    "걷",
+    "걸음"
+   ],
+   "must": [
+    "4\\s?(?:m|미터)"
+   ]
+  }
+ ]
+}

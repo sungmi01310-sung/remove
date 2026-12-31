@@ -9,6 +9,8 @@ import { E2E_API_PORT, E2E_DEMO_PASSWORD, E2E_WEB_PORT } from "./env";
  *  14b) 실제 인프라: MediaRecorder 녹음(일시정지·재개) → 저장소 업로드 → 서버 검증 → TRANSCRIPTION 작업 → Worker → FastAPI 실제 Whisper
  *       → 세그먼트 표시 → Timestamp Seek → 수정 Revision·화자 지정 → 검토 확정 → STEP 15 입력 Contract(CI 전용)
  */
+// 생성 음성의 문장과 다르게 쓴다. 전사가 정확하면 같은 문장은 수정으로 기록되지 않는다
+const EDITED_TEXT = "오늘은 왼쪽 어깨 상태를 치료사와 함께 확인했습니다.";
 const API = `http://localhost:${E2E_API_PORT}/api/v1`;
 const ORIGIN = `http://localhost:${E2E_WEB_PORT}`;
 const PATIENT = "patient04.demo@example.test";
@@ -130,7 +132,7 @@ test.describe("STEP 14 상담 녹음·전사 (가짜 마이크 · 생성 음성)
     await tp.getByTestId(`segment-seek-${target}`).click();
     await expect.poll(async () => tp.getByTestId("transcript-audio").evaluate((a: HTMLAudioElement) => a.currentTime), { timeout: 10_000 }).toBeGreaterThan(0);
     // 수정 + 화자 지정 → 새 Revision
-    await tp.getByTestId("segment-text-0").fill("오늘은 왼쪽 어깨 상태를 확인했습니다.");
+    await tp.getByTestId("segment-text-0").fill(EDITED_TEXT);
     await tp.getByTestId("segment-speaker-0").selectOption("THERAPIST");
     await tp.getByTestId("transcript-save").click();
     await expect(tp.getByTestId("segment-0")).toContainText("수정됨", { timeout: 15_000 });
@@ -150,7 +152,7 @@ test.describe("STEP 14 상담 녹음·전사 (가짜 마이크 · 생성 음성)
     expect(rec).toBeTruthy();
     const input = (await (await apiCall(tp, "GET", `/transcriptions/${rec.transcriptId}/reviewed-input`)).json()).data as { reviewStatus: string; transcriptSegments: Array<{ text: string; speakerLabel: string; edited: boolean }> };
     expect(input.reviewStatus).toBe("FINALIZED");
-    expect(input.transcriptSegments[0]).toMatchObject({ text: "오늘은 왼쪽 어깨 상태를 확인했습니다.", speakerLabel: "THERAPIST" });
+    expect(input.transcriptSegments[0]).toMatchObject({ text: EDITED_TEXT, speakerLabel: "THERAPIST" });
     // 화면에 진단·처방 표현이 없다(고지 문구 제외)
     const main = (await tp.locator("main").innerText())
       .replace(/진단·환자 상태 판단·운동 처방·치료 계획 변경을 하지 않으며/g, "")

@@ -1,4 +1,4 @@
-import { NOTE_FACT_CATEGORIES, THERAPY_NOTE_CONTRACT_KEYS, THERAPY_NOTE_SECTIONS } from '@remove/shared-types';
+import { NOTE_FACT_CATEGORIES, NOTE_SECTION_OF, THERAPY_NOTE_CONTRACT_KEYS, THERAPY_NOTE_SECTIONS } from '@remove/shared-types';
 
 /** STEP 15 작업 생성 시 고정한 값 + 실제로 보낸 입력(세그먼트 번호) */
 export interface ExpectedTherapyNote {
@@ -19,13 +19,8 @@ const FACT_ID = /^F[0-9]{3,4}$/;
 const CATEGORIES = new Set<string>(NOTE_FACT_CATEGORIES);
 const LATERALITY = new Set(['LEFT', 'RIGHT', 'BILATERAL', 'NOT_STATED']);
 const SPEAKERS = new Set(['PATIENT', 'THERAPIST', 'UNKNOWN']);
-/** 서버 SOAP 조립 규칙(AI 서버 app/llm/soap.py와 같음) — 섹션별 허용 사실 범주. 평가(A)는 치료사가 말한 평가만 */
-export const NOTE_SECTION_OF: Record<string, string> = {
-  CHIEF_COMPLAINT: 'subjective', SYMPTOM: 'subjective', PAIN: 'subjective', FUNCTIONAL_LIMITATION: 'subjective', DAILY_ACTIVITY: 'subjective',
-  HOME_EXERCISE_ADHERENCE: 'subjective', PATIENT_GOAL: 'subjective', MEDICATION_MENTIONED: 'subjective',
-  EXERCISE_PERFORMED: 'objective', THERAPIST_OBSERVATION: 'objective', MEASUREMENT_STATED: 'objective',
-  THERAPIST_ASSESSMENT_STATED: 'assessment', THERAPIST_INSTRUCTION: 'plan', FOLLOW_UP: 'plan',
-};
+/** 섹션별 허용 사실 범주(서버 SOAP 조립 규칙) */
+const SECTION_OF: Readonly<Record<string, string>> = NOTE_SECTION_OF;
 
 const K = THERAPY_NOTE_CONTRACT_KEYS;
 const keySet = (k: readonly string[]) => new Set(k);
@@ -107,7 +102,7 @@ export function validateTherapyNote(v: unknown, exp: ExpectedTherapyNote): strin
       for (const id of item.factIds as unknown[]) {
         const cat = typeof id === 'string' ? factCategory.get(id) : undefined;
         // 섹션과 사실 범주가 서버 조립 규칙과 다르면 거부(예: 시스템이 만든 평가 문장)
-        if (!cat || NOTE_SECTION_OF[cat] !== key) return 'NOTE_ITEM_SECTION_MISMATCH';
+        if (!cat || SECTION_OF[cat] !== key) return 'NOTE_ITEM_SECTION_MISMATCH';
       }
       if (!evidenceOk(item.evidence, exp.segmentIndexes, 1)) return 'NOTE_ITEM_EVIDENCE';
     }

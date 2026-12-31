@@ -34,7 +34,7 @@ from app.llm.validation import (
 from app.schemas.therapy_note import NoteGenerationInput, NoteSegmentIn
 
 ENGINE_NAME = "therapy-note-generation"
-ENGINE_VERSION = "1.0.0"
+ENGINE_VERSION = "1.1.0"  # 1.1.0: 지시·수행 구분 검증 추가
 
 
 def canonical_input(segments: list[NoteSegmentIn]) -> str:

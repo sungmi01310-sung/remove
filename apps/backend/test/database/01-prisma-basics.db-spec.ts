@@ -29,6 +29,11 @@ const EXPECTED_TABLES = [
   'consultation_recordings', 'transcript_revisions',
   // STEP 15 치료 일지 Revision·근거·검토 이력(불변)
   'therapy_note_revisions', 'therapy_note_evidence', 'therapy_note_reviews',
+  // STEP 16 지식 문서 버전·벡터·질문·인용(knowledge_documents·knowledge_chunks는 기존 테이블 확장)
+  'knowledge_document_versions', 'knowledge_embeddings', 'knowledge_embedding_indexes', 'knowledge_corpus_states', 'knowledge_permissions',
+  'knowledge_publication_history', 'knowledge_questions', 'knowledge_citations', 'knowledge_retrieval_logs',
+  // STEP 17 Copilot 대화·실행·근거·초안·검토(LangGraph Checkpoint는 별도 스키마 agent_checkpoint)
+  'agent_threads', 'agent_runs', 'agent_tool_executions', 'agent_evidence_references', 'agent_drafts', 'agent_reviews', 'agent_trace_spans', 'agent_run_artifacts',
 ];
 
 describe('Prisma 기본 (실제 PostgreSQL)', () => {
@@ -48,7 +53,7 @@ describe('Prisma 기본 (실제 PostgreSQL)', () => {
     expect(rows.every((r) => r.finished_at !== null && r.rolled_back_at === null)).toBe(true);
   });
 
-  it('62개 애플리케이션 테이블이 snake_case로 존재한다 (STEP 05 인증 3개 + STEP 06 재활 11개 + STEP 07 파이프라인 3개 + STEP 08 1개 + STEP 09 2개 + STEP 10 2개 + STEP 11 1개 + STEP 13 2개 + STEP 14 2개 + STEP 15 3개 포함)', async () => {
+  it('79개 애플리케이션 테이블이 snake_case로 존재한다 (STEP 05 인증 3개 + STEP 06 재활 11개 + STEP 07 파이프라인 3개 + STEP 08 1개 + STEP 09 2개 + STEP 10 2개 + STEP 11 1개 + STEP 13 2개 + STEP 14 2개 + STEP 15 3개 + STEP 16 9개 + STEP 17 8개 포함)', async () => {
     const rows = await prisma.$queryRaw<Array<{ tablename: string }>>`
       SELECT tablename FROM pg_tables WHERE schemaname = 'public' AND tablename <> '_prisma_migrations'`;
     expect(rows.map((r) => r.tablename).sort()).toEqual([...EXPECTED_TABLES].sort());
@@ -73,7 +78,7 @@ describe('Prisma 기본 (실제 PostgreSQL)', () => {
     const service = new PrismaService({ databaseUrl: testDatabaseUrl(), databasePoolMax: 2, healthCheckTimeoutMs: 2000 } as unknown as AppConfigService);
     try {
       await expect(service.ping(2000)).resolves.toMatchObject({ ok: true });
-      await expect(service.latestMigration()).resolves.toMatch(/step15_/);
+      await expect(service.latestMigration()).resolves.toMatch(/step17_/);
     } finally {
       await service.onModuleDestroy();
     }

@@ -1,0 +1,66 @@
+{
+ "measuredAt": "2027-01-01T02:17:55+0900",
+ "note": "시험용 LLM과 AI 서버 대역을 썼다(구조 검증이며 모델 성능이 아님). 저장소는 실제 PostgreSQL",
+ "groups": [
+  {
+   "name": "단계 도중 강제 종료 뒤 다른 프로세스가 이어서 완료",
+   "how": "프로세스 강제 종료 + PostgreSQL",
+   "passed": 5,
+   "total": 5
+  },
+  {
+   "name": "검토 대기 중 서버 재시작 뒤 승인",
+   "how": "프로세스 강제 종료 + PostgreSQL",
+   "passed": 1,
+   "total": 1
+  },
+  {
+   "name": "두 프로세스가 동시에 재개하면 하나만 실행",
+   "how": "프로세스 강제 종료 + PostgreSQL",
+   "passed": 1,
+   "total": 1
+  },
+  {
+   "name": "일시 오류 재시도 때 조회·초안이 중복되지 않음",
+   "how": "실제 API·Worker·PostgreSQL",
+   "passed": 1,
+   "total": 1
+  },
+  {
+   "name": "같은 작업을 두 Worker가 받아도 한 번 실행",
+   "how": "실제 API·Worker·PostgreSQL",
+   "passed": 1,
+   "total": 1
+  },
+  {
+   "name": "취소한 뒤 늦게 온 결과를 저장하지 않음",
+   "how": "실제 API·Worker·PostgreSQL",
+   "passed": 2,
+   "total": 2
+  },
+  {
+   "name": "승인·반려·수정 요청을 동시에 누르면 하나만 기록",
+   "how": "실제 API·Worker·PostgreSQL",
+   "passed": 2,
+   "total": 2
+  },
+  {
+   "name": "검토 중 동의 철회·담당 종료·로그아웃",
+   "how": "실제 API·Worker·PostgreSQL",
+   "passed": 4,
+   "total": 4
+  },
+  {
+   "name": "근거가 바뀌면 승인·확정하지 않음",
+   "how": "실제 API·Worker·PostgreSQL",
+   "passed": 2,
+   "total": 2
+  },
+  {
+   "name": "끊긴 실행과 기한 지난 검토를 정리",
+   "how": "실제 API·Worker·PostgreSQL",
+   "passed": 2,
+   "total": 2
+  }
+ ]
+}

@@ -9,9 +9,11 @@ import { EXERCISE_CONTRACT_KEYS } from '../src/exercise-motion.js';
 import { GAIT_CONTRACT_KEYS } from '../src/gait.js';
 import { TRANSCRIPTION_CONTRACT_KEYS } from '../src/transcription.js';
 import { THERAPY_NOTE_CONTRACT_KEYS } from '../src/therapy-note.js';
+import { KNOWLEDGE_CONTRACT_KEYS } from '../src/knowledge.js';
+import { AGENT_CONTRACT_KEYS } from '../src/agent.js';
 import { BODY_SIDES, CAPTURE_DIRECTIONS, MEASUREMENT_UNITS, METRIC_STATUSES, REPETITION_QUALITIES, SERIES_FORMATS } from '../src/enums.js';
 
-const CONTRACT_KEYS: Record<string, readonly string[]> = { ...DATA_CONTRACT_KEYS, ...ANALYSIS_CONTRACT_KEYS, ...EXERCISE_CONTRACT_KEYS, ...CLASSIFICATION_CONTRACT_KEYS, ...GAIT_CONTRACT_KEYS, ...TRANSCRIPTION_CONTRACT_KEYS, ...THERAPY_NOTE_CONTRACT_KEYS };
+const CONTRACT_KEYS: Record<string, readonly string[]> = { ...DATA_CONTRACT_KEYS, ...ANALYSIS_CONTRACT_KEYS, ...EXERCISE_CONTRACT_KEYS, ...CLASSIFICATION_CONTRACT_KEYS, ...GAIT_CONTRACT_KEYS, ...TRANSCRIPTION_CONTRACT_KEYS, ...THERAPY_NOTE_CONTRACT_KEYS, ...KNOWLEDGE_CONTRACT_KEYS, ...AGENT_CONTRACT_KEYS };
 
 const root = path.resolve(import.meta.dirname, '..', 'contracts');
 const schema = JSON.parse(readFileSync(path.join(root, 'ai-contract.schema.json'), 'utf8')) as {

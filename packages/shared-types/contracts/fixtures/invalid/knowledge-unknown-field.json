@@ -1,0 +1,37 @@
+{
+  "model": "KnowledgeAnswerRequest",
+  "description": "환자 이름 등 정의되지 않은 필드는 거부된다",
+  "schemaDetectable": true,
+  "payload": {
+    "schemaVersion": "1.0",
+    "question": "측정하지 못한 값은 어떻게 적나요?",
+    "strategy": "HYBRID_RRF",
+    "embeddingModelKey": "multilingual-e5-small@614241f622f5",
+    "finalTop": 5,
+    "candidates": [
+      {
+        "chunkId": "00000000-0000-4000-8000-000000000010",
+        "documentId": "00000000-0000-4000-8000-000000000011",
+        "documentVersionId": "00000000-0000-4000-8000-000000000012",
+        "title": "기록 매뉴얼",
+        "sectionPath": [
+          "값을 적는 방법"
+        ],
+        "content": "측정 불가를 0으로 적지 않는다.",
+        "sourceStart": 10,
+        "sourceEnd": 28,
+        "pageStart": 1,
+        "pageEnd": 1,
+        "denseRank": 1,
+        "denseScore": 0.83,
+        "lexicalRank": null,
+        "lexicalScore": null
+      }
+    ],
+    "organizationId": "00000000-0000-4000-8000-000000000001",
+    "questionId": "00000000-0000-4000-8000-000000000020",
+    "llmModelId": "mock-rule-extractor",
+    "promptVersion": "rag-answer-v1",
+    "patientName": "가상"
+  }
+}

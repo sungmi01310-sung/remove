@@ -483,6 +483,51 @@ export class AiJobsService {
     });
   }
 
+  /** STEP 16 지식 작업(문서 처리·재색인·답변). prepare는 작업 생성과 같은 트랜잭션에서 실행한다. 기관별 진행 중 작업 수를 제한한다. */
+  async createKnowledgeJob(
+    ctx: AuthContext,
+    input: {
+      jobType: 'KNOWLEDGE_INDEXING' | 'KNOWLEDGE_EMBEDDING_REBUILD' | 'KNOWLEDGE_ANSWER_GENERATION';
+      target: { knowledgeDocumentId: string } | { knowledgeQuestionId: string } | { knowledgeIndexId: string };
+      inputPayload: Record<string, unknown>;
+      idempotencyKey: string | undefined;
+      requestId: string;
+      prepare?: (tx: Prisma.TransactionClient) => Promise<void>;
+    },
+  ): Promise<AnalysisJobAccepted> {
+    return this.createJob(ctx, {
+      ...input,
+      patientId: null,
+      inputFileId: null,
+      // 답변 생성은 한 번에 수 분이 걸리므로 재시도를 한 번만 한다
+      maxAttempts: input.jobType === 'KNOWLEDGE_ANSWER_GENERATION' ? Math.min(2, this.config.aiJobMaxAttempts) : undefined,
+      prepare: async (tx) => {
+        await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${`knowledge-jobs:${ctx.organizationId}`}, 0))`;
+        const active = await tx.aIJob.count({ where: { organizationId: ctx.organizationId, jobType: input.jobType, status: { in: [...AI_JOB_ACTIVE_STATUSES] } } });
+        if (active >= this.config.knowledgeOrgMaxActiveJobs) throw new AppException('KNOWLEDGE_BUSY', '기관에서 진행 중인 작업이 많습니다. 끝난 뒤 다시 시도해 주세요.', HttpStatus.TOO_MANY_REQUESTS);
+        await input.prepare?.(tx);
+      },
+    });
+  }
+
+  /** STEP 17 Copilot 실행·재개. prepare에서 실행 상태 변경을 같은 트랜잭션으로 묶는다. Queue에는 작업 ID만 간다. */
+  async createAgentJob(
+    ctx: AuthContext,
+    input: {
+      jobType: 'AGENT_WORKFLOW_RUN' | 'AGENT_WORKFLOW_RESUME';
+      agentRunId: string;
+      patientId: string | null;
+      inputPayload: Record<string, unknown>;
+      idempotencyKey: string | undefined;
+      requestId: string;
+      prepare: (tx: Prisma.TransactionClient) => Promise<void>;
+    },
+  ): Promise<AnalysisJobAccepted> {
+    const { agentRunId, ...rest } = input;
+    // 중단되면 Checkpoint에서 이어서 하므로 재시도 비용이 작다
+    return this.createJob(ctx, { ...rest, inputFileId: null, target: { agentRunId }, maxAttempts: Math.min(3, this.config.aiJobMaxAttempts) });
+  }
+
   private async createJob(
     ctx: AuthContext,
     input: {
@@ -495,6 +540,9 @@ export class AiJobsService {
       motionSessionId?: string | null;
       configVersion?: string | null;
       consultationId?: string | null;
+      target?: { knowledgeDocumentId?: string; knowledgeQuestionId?: string; knowledgeIndexId?: string; agentRunId?: string };
+      maxAttempts?: number;
+      prepare?: (tx: Prisma.TransactionClient) => Promise<void>;
     },
   ): Promise<AnalysisJobAccepted> {
     const idem = this.resolveIdempotency(ctx, input.idempotencyKey);
@@ -507,6 +555,7 @@ export class AiJobsService {
 
     try {
       const job = await this.prisma.$transaction(async (tx) => {
+        await input.prepare?.(tx);
         const created = await tx.aIJob.create({
           data: {
             organizationId: ctx.organizationId,
@@ -521,8 +570,9 @@ export class AiJobsService {
             inputFileId: input.inputFileId,
             motionSessionId: input.motionSessionId ?? null,
             consultationId: input.consultationId ?? null,
+            ...input.target,
             configVersion: input.configVersion ?? null,
-            maxAttempts: this.config.aiJobMaxAttempts,
+            maxAttempts: input.maxAttempts ?? this.config.aiJobMaxAttempts,
             requestId: input.requestId.slice(0, 128),
           },
           include: { result: { select: { id: true } }, pipelineCheckResult: { select: { id: true } }, serverPoseResult: { select: { id: true } } },
@@ -586,6 +636,10 @@ export class AiJobsService {
     if (job.jobType === 'PIPELINE_CHECK' || job.jobType === 'POSE_ESTIMATION') {
       // 개발·테스트 진단 작업(합성 연결 검증·허가된 테스트 이미지 Pose): 요청자 본인 또는 같은 기관 ADMIN. 환자 역할에는 노출하지 않는다.
       return ctx.role === 'ADMIN' || (ctx.role === 'THERAPIST' && job.requestedByUserId === ctx.userId);
+    }
+    if (job.jobType === 'KNOWLEDGE_INDEXING' || job.jobType === 'KNOWLEDGE_EMBEDDING_REBUILD' || job.jobType === 'KNOWLEDGE_ANSWER_GENERATION' || job.jobType === 'AGENT_WORKFLOW_RUN' || job.jobType === 'AGENT_WORKFLOW_RESUME') {
+      // STEP 16·17: 작업 상태·취소는 요청자 본인만(내용은 각 기능 API가 따로 확인)
+      return job.requestedByUserId === ctx.userId && job.requestedByMembershipId === ctx.membershipId;
     }
     if (!job.patientId) return false;
     return this.policy.can(ctx, job.patientId, 'VIEW_ANALYSIS');

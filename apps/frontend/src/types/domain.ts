@@ -13,7 +13,6 @@ import type {
   GaitResultView,
   IsoDate,
   IsoDateTime,
-  KnowledgeAudience,
   Landmark,
   ModelOrigin,
   ModelStatus,
@@ -33,7 +32,6 @@ import type {
   Uuid,
   AuditAction,
   AIJobType,
-  DocumentStatus,
 } from "@remove/shared-types";
 
 /** 모든 데모 레코드는 synthetic=true — 화면에서 시연 데이터 표식을 결정하는 근거 */
@@ -213,12 +211,16 @@ export interface NotificationItem {
   href?: string;
 }
 
+/** 시연 화면 전용 분류(실제 STEP 16 API는 shared-types의 Knowledge* 타입을 쓴다) */
+export type DemoKnowledgeAudience = "THERAPIST" | "PATIENT" | "ALL";
+export type DemoDocumentStatus = "DRAFT" | "APPROVED" | "ARCHIVED" | "FAILED";
+
 export interface KnowledgeDocumentView {
   id: Uuid;
   title: string;
   version: string;
-  audience: KnowledgeAudience;
-  status: DocumentStatus;
+  audience: DemoKnowledgeAudience;
+  status: DemoDocumentStatus;
   pageCount: number;
   approvedBy: string | null;
   updatedAt: IsoDateTime;

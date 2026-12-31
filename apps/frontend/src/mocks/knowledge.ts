@@ -3,7 +3,7 @@ import { dayOffset, demoId } from "./constants";
 
 /**
  * 지식 검색 시연 자료. 문서는 이 프로젝트에서 작성한 '[시연 자료]'이며 실제 의료 문헌·가이드라인이 아니다.
- * 응답은 미리 작성된 예시로, LLM·RAG를 호출하지 않는다(STEP 16~17 연결 예정).
+ * 응답은 미리 작성된 예시로, LLM·RAG를 호출하지 않는다(실제 검색은 로그인 모드의 STEP 16 API).
  */
 export const demoKnowledgeDocuments: KnowledgeDocumentView[] = [
   { id: demoId(20, 1), title: "[시연 자료] 가정 운동 촬영 환경 안내", version: "v1.2", audience: "ALL", status: "APPROVED", pageCount: 6, approvedBy: "데모 치료사 A1", updatedAt: dayOffset(-20) },

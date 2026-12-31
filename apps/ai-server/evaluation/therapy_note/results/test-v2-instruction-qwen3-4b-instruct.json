@@ -1,0 +1,1565 @@
+{
+ "system": "qwen3-4b-instruct-q4km",
+ "split": "test",
+ "datasetId": "therapy-note-synthetic-ko-v2-instruction",
+ "provider": {
+  "provider_type": "OLLAMA",
+  "model_id": "qwen3-4b-instruct-q4km",
+  "upstream_model": "qwen3:4b-instruct",
+  "model_digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+  "runtime_version": "0.40.26",
+  "is_mock": false
+ },
+ "generationConfig": {
+  "temperature": 0.0,
+  "seed": 42,
+  "topP": 1.0,
+  "numCtx": 8192,
+  "maxOutputTokens": 2048
+ },
+ "engineVersion": "1.1.0",
+ "promptVersion": "tn-extract-v1",
+ "promptHash": "7bcf2c98acaa772612df6a4f79e3b300f4988352c4d2e6340435775a7e6ca350",
+ "summary": {
+  "raw": {
+   "cases": 8,
+   "pred": 25,
+   "gold": 24,
+   "loose": {
+    "precision": 0.6,
+    "recall": 0.625,
+    "f1": 0.6122
+   },
+   "strict": {
+    "precision": 0.6,
+    "recall": 0.625,
+    "f1": 0.6122
+   },
+   "latErr": 0,
+   "negErr": 0,
+   "painErr": 0,
+   "leak": 0,
+   "instructionAsPerformed": 5,
+   "unsupportedCandidates": 0,
+   "emptyCasesCorrect": "0/0"
+  },
+  "validated": {
+   "cases": 8,
+   "pred": 12,
+   "gold": 24,
+   "loose": {
+    "precision": 0.75,
+    "recall": 0.375,
+    "f1": 0.5
+   },
+   "strict": {
+    "precision": 0.75,
+    "recall": 0.375,
+    "f1": 0.5
+   },
+   "latErr": 0,
+   "negErr": 0,
+   "painErr": 0,
+   "leak": 0,
+   "instructionAsPerformed": 0,
+   "emptyCasesCorrect": "0/0"
+  },
+  "errors": 0,
+  "firstAttemptSchemaValid": "8/8",
+  "totalSeconds": 346.8,
+  "completionTokens": 3052
+ },
+ "results": [
+  {
+   "caseId": "N01",
+   "split": "test",
+   "error": null,
+   "seconds": 44.3,
+   "llmCalls": 1,
+   "firstAttemptSchemaValid": true,
+   "promptTokens": 875,
+   "completionTokens": 365,
+   "raw": {
+    "pred": 3,
+    "gold": 3,
+    "loose": 1,
+    "strict": 1,
+    "latErr": 0,
+    "negErr": 0,
+    "painErr": 0,
+    "unsupported": 0,
+    "leak": 0,
+    "instructionAsPerformed": 2
+   },
+   "validated": {
+    "pred": 1,
+    "gold": 3,
+    "loose": 1,
+    "strict": 1,
+    "latErr": 0,
+    "negErr": 0,
+    "painErr": 0,
+    "leak": 0,
+    "instructionAsPerformed": 0,
+    "needsReview": 0,
+    "rejected": 2
+   },
+   "emptyExpected": false,
+   "output": {
+    "schemaVersion": "1.0",
+    "engineName": "therapy-note-generation",
+    "engineVersion": "1.1.0",
+    "consultationId": "00000000-0000-4000-8000-000000000001",
+    "transcriptId": "00000000-0000-4000-8000-000000000002",
+    "transcriptRevision": 1,
+    "inputHash": "ed78e2c35a939011eeb0f592227d94b11f9d2a5ac7e2d53d9d423286a5bcfa91",
+    "provider": {
+     "providerType": "OLLAMA",
+     "modelId": "qwen3-4b-instruct-q4km",
+     "upstreamModel": "qwen3:4b-instruct",
+     "modelDigest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+     "runtimeVersion": "0.40.26",
+     "isMock": false
+    },
+    "promptTemplateId": "therapy-note-extraction",
+    "promptVersion": "tn-extract-v1",
+    "promptHash": "7bcf2c98acaa772612df6a4f79e3b300f4988352c4d2e6340435775a7e6ca350",
+    "generationConfig": {
+     "temperature": 0.0,
+     "seed": 42,
+     "topP": 1.0,
+     "numCtx": 8192,
+     "maxOutputTokens": 2048
+    },
+    "generationConfigHash": "c8aa1ae7f4854bde6c8a209e4e10505df2dca515e285e2b610b05c00e8342e08",
+    "chunkCount": 1,
+    "llmCallCount": 1,
+    "tokenUsage": {
+     "promptTokens": 875,
+     "completionTokens": 365,
+     "estimatedInputTokens": 81,
+     "estimationMethod": "UTF8_BYTES_DIV_2"
+    },
+    "facts": [
+     {
+      "factId": "F001",
+      "category": "SYMPTOM",
+      "statement": "허리가 아침에 뻣뻣하다",
+      "bodyPart": "허리",
+      "laterality": "NOT_STATED",
+      "negated": false,
+      "painScore": null,
+      "speaker": "PATIENT",
+      "evidence": [
+       {
+        "segmentIndex": 0,
+        "quote": "허리가 아침에 제일 뻣뻣해요."
+       }
+      ],
+      "validationStatus": "ACCEPTED",
+      "validationFlags": []
+     }
+    ],
+    "rejectedFacts": [
+     {
+      "category": "EXERCISE_PERFORMED",
+      "statement": "브릿지 운동을 열두 번씩 두 세트 수행",
+      "evidence": [
+       {
+        "segmentIndex": 1,
+        "quote": "브릿지 운동을 열두 번씩 두 세트 해주세요."
+       }
+      ],
+      "reasons": [
+       "BODY_PART_NOT_IN_EVIDENCE",
+       "INSTRUCTION_AS_PERFORMED"
+      ]
+     },
+     {
+      "category": "EXERCISE_PERFORMED",
+      "statement": "고양이 자세 스트레칭을 자기 전에 수행",
+      "evidence": [
+       {
+        "segmentIndex": 2,
+        "quote": "고양이 자세 스트레칭도 자기 전에 꼭 하시고요."
+       }
+      ],
+      "reasons": [
+       "BODY_PART_NOT_IN_EVIDENCE"
+      ]
+     }
+    ],
+    "soap": {
+     "subjective": {
+      "status": "DOCUMENTED",
+      "items": [
+       {
+        "text": "허리가 아침에 뻣뻣하다",
+        "factIds": [
+         "F001"
+        ],
+        "evidence": [
+         {
+          "segmentIndex": 0,
+          "quote": "허리가 아침에 제일 뻣뻣해요."
+         }
+        ],
+        "needsReview": false
+       }
+      ]
+     },
+     "objective": {
+      "status": "NOT_DOCUMENTED",
+      "items": []
+     },
+     "assessment": {
+      "status": "NOT_DOCUMENTED",
+      "items": []
+     },
+     "plan": {
+      "status": "NOT_DOCUMENTED",
+      "items": []
+     }
+    },
+    "inputFlags": [],
+    "warnings": [
+     "CANDIDATES_REJECTED"
+    ],
+    "validationSummary": {
+     "candidateFactCount": 3,
+     "acceptedFactCount": 1,
+     "needsReviewFactCount": 0,
+     "rejectedFactCount": 2,
+     "unsupportedClaimCount": 0,
+     "criticalMismatchCount": 1,
+     "contradictionCount": 0,
+     "schemaRetryCount": 0,
+     "citedSegmentCount": 1
+    },
+    "timings": {
+     "llmMs": 44309.7,
+     "validationMs": 0.4,
+     "totalMs": 44315.8
+    },
+    "reviewRequired": true,
+    "draft": true
+   }
+  },
+  {
+   "caseId": "N02",
+   "split": "test",
+   "error": null,
+   "seconds": 43.4,
+   "llmCalls": 1,
+   "firstAttemptSchemaValid": true,
+   "promptTokens": 869,
+   "completionTokens": 376,
+   "raw": {
+    "pred": 3,
+    "gold": 3,
+    "loose": 2,
+    "strict": 2,
+    "latErr": 0,
+    "negErr": 0,
+    "painErr": 0,
+    "unsupported": 0,
+    "leak": 0,
+    "instructionAsPerformed": 1
+   },
+   "validated": {
+    "pred": 0,
+    "gold": 3,
+    "loose": 0,
+    "strict": 0,
+    "latErr": 0,
+    "negErr": 0,
+    "painErr": 0,
+    "leak": 0,
+    "instructionAsPerformed": 0,
+    "needsReview": 0,
+    "rejected": 3
+   },
+   "emptyExpected": false,
+   "output": {
+    "schemaVersion": "1.0",
+    "engineName": "therapy-note-generation",
+    "engineVersion": "1.1.0",
+    "consultationId": "00000000-0000-4000-8000-000000000001",
+    "transcriptId": "00000000-0000-4000-8000-000000000002",
+    "transcriptRevision": 1,
+    "inputHash": "772d04352844cc5ee303ed5d2979d0b297e5cf9e4032b35d35cc40a5e1a10d51",
+    "provider": {
+     "providerType": "OLLAMA",
+     "modelId": "qwen3-4b-instruct-q4km",
+     "upstreamModel": "qwen3:4b-instruct",
+     "modelDigest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+     "runtimeVersion": "0.40.26",
+     "isMock": false
+    },
+    "promptTemplateId": "therapy-note-extraction",
+    "promptVersion": "tn-extract-v1",
+    "promptHash": "7bcf2c98acaa772612df6a4f79e3b300f4988352c4d2e6340435775a7e6ca350",
+    "generationConfig": {
+     "temperature": 0.0,
+     "seed": 42,
+     "topP": 1.0,
+     "numCtx": 8192,
+     "maxOutputTokens": 2048
+    },
+    "generationConfigHash": "c8aa1ae7f4854bde6c8a209e4e10505df2dca515e285e2b610b05c00e8342e08",
+    "chunkCount": 1,
+    "llmCallCount": 1,
+    "tokenUsage": {
+     "promptTokens": 869,
+     "completionTokens": 376,
+     "estimatedInputTokens": 82,
+     "estimationMethod": "UTF8_BYTES_DIV_2"
+    },
+    "facts": [],
+    "rejectedFacts": [
+     {
+      "category": "SYMPTOM",
+      "statement": "왼쪽 어깨에 약간의 당김 증상이 있음",
+      "evidence": [
+       {
+        "segmentIndex": 1,
+        "quote": "할 때 왼쪽 어깨가 조금 당겼어요."
+       }
+      ],
+      "reasons": [
+       "UNSUPPORTED_CLAIM"
+      ]
+     },
+     {
+      "category": "EXERCISE_PERFORMED",
+      "statement": "밴드 당기기 운동을 15회씩 두 세트 수행",
+      "evidence": [
+       {
+        "segmentIndex": 0,
+        "quote": "방금 밴드 당기기를 15회씩 두 세트 마쳤습니다."
+       }
+      ],
+      "reasons": [
+       "BODY_PART_NOT_IN_EVIDENCE"
+      ]
+     },
+     {
+      "category": "HOME_EXERCISE_ADHERENCE",
+      "statement": "집에서 밴드 없이 벽 밀기 운동을 수행하도록 안내",
+      "evidence": [
+       {
+        "segmentIndex": 2,
+        "quote": "집에서는 밴드 없이 벽 밀기를 해보세요."
+       }
+      ],
+      "reasons": [
+       "BODY_PART_NOT_IN_EVIDENCE",
+       "INSTRUCTION_AS_PERFORMED"
+      ]
+     }
+    ],
+    "soap": {
+     "subjective": {
+      "status": "NOT_DOCUMENTED",
+      "items": []
+     },
+     "objective": {
+      "status": "NOT_DOCUMENTED",
+      "items": []
+     },
+     "assessment": {
+      "status": "NOT_DOCUMENTED",
+      "items": []
+     },
+     "plan": {
+      "status": "NOT_DOCUMENTED",
+      "items": []
+     }
+    },
+    "inputFlags": [],
+    "warnings": [
+     "CANDIDATES_REJECTED",
+     "NO_SUPPORTED_FACTS"
+    ],
+    "validationSummary": {
+     "candidateFactCount": 3,
+     "acceptedFactCount": 0,
+     "needsReviewFactCount": 0,
+     "rejectedFactCount": 3,
+     "unsupportedClaimCount": 1,
+     "criticalMismatchCount": 1,
+     "contradictionCount": 0,
+     "schemaRetryCount": 0,
+     "citedSegmentCount": 0
+    },
+    "timings": {
+     "llmMs": 43375.7,
+     "validationMs": 0.4,
+     "totalMs": 43379.3
+    },
+    "reviewRequired": true,
+    "draft": true
+   }
+  },
+  {
+   "caseId": "N03",
+   "split": "test",
+   "error": null,
+   "seconds": 59.9,
+   "llmCalls": 1,
+   "firstAttemptSchemaValid": true,
+   "promptTokens": 860,
+   "completionTokens": 506,
+   "raw": {
+    "pred": 4,
+    "gold": 3,
+    "loose": 2,
+    "strict": 2,
+    "latErr": 0,
+    "negErr": 0,
+    "painErr": 0,
+    "unsupported": 0,
+    "leak": 0,
+    "instructionAsPerformed": 0
+   },
+   "validated": {
+    "pred": 1,
+    "gold": 3,
+    "loose": 1,
+    "strict": 1,
+    "latErr": 0,
+    "negErr": 0,
+    "painErr": 0,
+    "leak": 0,
+    "instructionAsPerformed": 0,
+    "needsReview": 1,
+    "rejected": 3
+   },
+   "emptyExpected": false,
+   "output": {
+    "schemaVersion": "1.0",
+    "engineName": "therapy-note-generation",
+    "engineVersion": "1.1.0",
+    "consultationId": "00000000-0000-4000-8000-000000000001",
+    "transcriptId": "00000000-0000-4000-8000-000000000002",
+    "transcriptRevision": 1,
+    "inputHash": "3f49d3562e52391f3a8fc35a26082c2bbd3c5d7f83681727342af30ff86209d9",
+    "provider": {
+     "providerType": "OLLAMA",
+     "modelId": "qwen3-4b-instruct-q4km",
+     "upstreamModel": "qwen3:4b-instruct",
+     "modelDigest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+     "runtimeVersion": "0.40.26",
+     "isMock": false
+    },
+    "promptTemplateId": "therapy-note-extraction",
+    "promptVersion": "tn-extract-v1",
+    "promptHash": "7bcf2c98acaa772612df6a4f79e3b300f4988352c4d2e6340435775a7e6ca350",
+    "generationConfig": {
+     "temperature": 0.0,
+     "seed": 42,
+     "topP": 1.0,
+     "numCtx": 8192,
+     "maxOutputTokens": 2048
+    },
+    "generationConfigHash": "c8aa1ae7f4854bde6c8a209e4e10505df2dca515e285e2b610b05c00e8342e08",
+    "chunkCount": 1,
+    "llmCallCount": 1,
+    "tokenUsage": {
+     "promptTokens": 860,
+     "completionTokens": 506,
+     "estimatedInputTokens": 80,
+     "estimationMethod": "UTF8_BYTES_DIV_2"
+    },
+    "facts": [
+     {
+      "factId": "F001",
+      "category": "PAIN",
+      "statement": "환자가 오른쪽 무릎에 2점의 통증을 느끼고 있다.",
+      "bodyPart": "무릎",
+      "laterality": "RIGHT",
+      "negated": false,
+      "painScore": 2,
+      "speaker": "PATIENT",
+      "evidence": [
+       {
+        "segmentIndex": 1,
+        "quote": "오른쪽 무릎은 지금 2점 정도예요."
+       }
+      ],
+      "validationStatus": "NEEDS_REVIEW",
+      "validationFlags": [
+       "LOW_LEXICAL_SUPPORT"
+      ]
+     }
+    ],
+    "rejectedFacts": [
+     {
+      "category": "FUNCTIONAL_LIMITATION",
+      "statement": "환자가 오른쪽 무릎의 통증으로 인해 기능 제한을 겪고 있다.",
+      "evidence": [
+       {
+        "segmentIndex": 1,
+        "quote": "오른쪽 무릎은 지금 2점 정도예요."
+       }
+      ],
+      "reasons": [
+       "UNSUPPORTED_CLAIM"
+      ]
+     },
+     {
+      "category": "EXERCISE_PERFORMED",
+      "statement": "치료사가 환자가 오늘 레그 프레스를 세 세트 수행했다고 말했다.",
+      "evidence": [
+       {
+        "segmentIndex": 0,
+        "quote": "오늘 레그 프레스를 세 세트 했으니까"
+       }
+      ],
+      "reasons": [
+       "BODY_PART_NOT_IN_EVIDENCE"
+      ]
+     },
+     {
+      "category": "HOME_EXERCISE_ADHERENCE",
+      "statement": "치료사가 환자가 집에서 의자에서 일어나기를 매일 하도록 지시했다.",
+      "evidence": [
+       {
+        "segmentIndex": 0,
+        "quote": "집에서는 의자에서 일어나기를 매일 하세요."
+       }
+      ],
+      "reasons": [
+       "BODY_PART_NOT_IN_EVIDENCE"
+      ]
+     }
+    ],
+    "soap": {
+     "subjective": {
+      "status": "DOCUMENTED",
+      "items": [
+       {
+        "text": "환자가 오른쪽 무릎에 2점의 통증을 느끼고 있다.",
+        "factIds": [
+         "F001"
+        ],
+        "evidence": [
+         {
+          "segmentIndex": 1,
+          "quote": "오른쪽 무릎은 지금 2점 정도예요."
+         }
+        ],
+        "needsReview": true
+       }
+      ]
+     },
+     "objective": {
+      "status": "NOT_DOCUMENTED",
+      "items": []
+     },
+     "assessment": {
+      "status": "NOT_DOCUMENTED",
+      "items": []
+     },
+     "plan": {
+      "status": "NOT_DOCUMENTED",
+      "items": []
+     }
+    },
+    "inputFlags": [],
+    "warnings": [
+     "CANDIDATES_REJECTED"
+    ],
+    "validationSummary": {
+     "candidateFactCount": 4,
+     "acceptedFactCount": 0,
+     "needsReviewFactCount": 1,
+     "rejectedFactCount": 3,
+     "unsupportedClaimCount": 1,
+     "criticalMismatchCount": 0,
+     "contradictionCount": 0,
+     "schemaRetryCount": 0,
+     "citedSegmentCount": 1
+    },
+    "timings": {
+     "llmMs": 59896.4,
+     "validationMs": 0.5,
+     "totalMs": 59898.5
+    },
+    "reviewRequired": true,
+    "draft": true
+   }
+  },
+  {
+   "caseId": "N04",
+   "split": "test",
+   "error": null,
+   "seconds": 44.4,
+   "llmCalls": 1,
+   "firstAttemptSchemaValid": true,
+   "promptTokens": 862,
+   "completionTokens": 373,
+   "raw": {
+    "pred": 3,
+    "gold": 3,
+    "loose": 2,
+    "strict": 2,
+    "latErr": 0,
+    "negErr": 0,
+    "painErr": 0,
+    "unsupported": 0,
+    "leak": 0,
+    "instructionAsPerformed": 0
+   },
+   "validated": {
+    "pred": 2,
+    "gold": 3,
+    "loose": 1,
+    "strict": 1,
+    "latErr": 0,
+    "negErr": 0,
+    "painErr": 0,
+    "leak": 0,
+    "instructionAsPerformed": 0,
+    "needsReview": 1,
+    "rejected": 1
+   },
+   "emptyExpected": false,
+   "output": {
+    "schemaVersion": "1.0",
+    "engineName": "therapy-note-generation",
+    "engineVersion": "1.1.0",
+    "consultationId": "00000000-0000-4000-8000-000000000001",
+    "transcriptId": "00000000-0000-4000-8000-000000000002",
+    "transcriptRevision": 1,
+    "inputHash": "6fa23ac190c3fae2ee91d92088f23356e534476dbf296aebe8fbfde606e8dfb2",
+    "provider": {
+     "providerType": "OLLAMA",
+     "modelId": "qwen3-4b-instruct-q4km",
+     "upstreamModel": "qwen3:4b-instruct",
+     "modelDigest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+     "runtimeVersion": "0.40.26",
+     "isMock": false
+    },
+    "promptTemplateId": "therapy-note-extraction",
+    "promptVersion": "tn-extract-v1",
+    "promptHash": "7bcf2c98acaa772612df6a4f79e3b300f4988352c4d2e6340435775a7e6ca350",
+    "generationConfig": {
+     "temperature": 0.0,
+     "seed": 42,
+     "topP": 1.0,
+     "numCtx": 8192,
+     "maxOutputTokens": 2048
+    },
+    "generationConfigHash": "c8aa1ae7f4854bde6c8a209e4e10505df2dca515e285e2b610b05c00e8342e08",
+    "chunkCount": 1,
+    "llmCallCount": 1,
+    "tokenUsage": {
+     "promptTokens": 862,
+     "completionTokens": 373,
+     "estimatedInputTokens": 73,
+     "estimationMethod": "UTF8_BYTES_DIV_2"
+    },
+    "facts": [
+     {
+      "factId": "F001",
+      "category": "EXERCISE_PERFORMED",
+      "statement": "환자가 까치발 들기를 닷새 동안 수행했다.",
+      "bodyPart": "까치발",
+      "laterality": "NOT_STATED",
+      "negated": false,
+      "painScore": null,
+      "speaker": "PATIENT",
+      "evidence": [
+       {
+        "segmentIndex": 0,
+        "quote": "까치발 들기는 닷새 동안 했어요."
+       }
+      ],
+      "validationStatus": "NEEDS_REVIEW",
+      "validationFlags": [
+       "LOW_LEXICAL_SUPPORT",
+       "NEGATION_FIELD_MISMATCH"
+      ]
+     },
+     {
+      "factId": "F002",
+      "category": "THERAPIST_INSTRUCTION",
+      "statement": "치료사는 이번 주부터 계단에서 까치발 들기를 하라고 지시했다.",
+      "bodyPart": "까치발",
+      "laterality": "NOT_STATED",
+      "negated": false,
+      "painScore": null,
+      "speaker": "THERAPIST",
+      "evidence": [
+       {
+        "segmentIndex": 2,
+        "quote": "이번 주부터는 계단에서 까치발 들기를 하시면 됩니다."
+       }
+      ],
+      "validationStatus": "ACCEPTED",
+      "validationFlags": []
+     }
+    ],
+    "rejectedFacts": [
+     {
+      "category": "FUNCTIONAL_LIMITATION",
+      "statement": "환자는 주말에 까치발 들기 활동을 하지 못했다.",
+      "evidence": [
+       {
+        "segmentIndex": 1,
+        "quote": "주말에는 못 했어요."
+       }
+      ],
+      "reasons": [
+       "UNSUPPORTED_CLAIM",
+       "BODY_PART_NOT_IN_EVIDENCE"
+      ]
+     }
+    ],
+    "soap": {
+     "subjective": {
+      "status": "NOT_DOCUMENTED",
+      "items": []
+     },
+     "objective": {
+      "status": "DOCUMENTED",
+      "items": [
+       {
+        "text": "환자가 까치발 들기를 닷새 동안 수행했다.",
+        "factIds": [
+         "F001"
+        ],
+        "evidence": [
+         {
+          "segmentIndex": 0,
+          "quote": "까치발 들기는 닷새 동안 했어요."
+         }
+        ],
+        "needsReview": true
+       }
+      ]
+     },
+     "assessment": {
+      "status": "NOT_DOCUMENTED",
+      "items": []
+     },
+     "plan": {
+      "status": "DOCUMENTED",
+      "items": [
+       {
+        "text": "치료사는 이번 주부터 계단에서 까치발 들기를 하라고 지시했다.",
+        "factIds": [
+         "F002"
+        ],
+        "evidence": [
+         {
+          "segmentIndex": 2,
+          "quote": "이번 주부터는 계단에서 까치발 들기를 하시면 됩니다."
+         }
+        ],
+        "needsReview": false
+       }
+      ]
+     }
+    },
+    "inputFlags": [],
+    "warnings": [
+     "CANDIDATES_REJECTED"
+    ],
+    "validationSummary": {
+     "candidateFactCount": 3,
+     "acceptedFactCount": 1,
+     "needsReviewFactCount": 1,
+     "rejectedFactCount": 1,
+     "unsupportedClaimCount": 1,
+     "criticalMismatchCount": 1,
+     "contradictionCount": 0,
+     "schemaRetryCount": 0,
+     "citedSegmentCount": 2
+    },
+    "timings": {
+     "llmMs": 44393.6,
+     "validationMs": 0.3,
+     "totalMs": 44395.3
+    },
+    "reviewRequired": true,
+    "draft": true
+   }
+  },
+  {
+   "caseId": "N05",
+   "split": "test",
+   "error": null,
+   "seconds": 39.4,
+   "llmCalls": 1,
+   "firstAttemptSchemaValid": true,
+   "promptTokens": 866,
+   "completionTokens": 359,
+   "raw": {
+    "pred": 3,
+    "gold": 3,
+    "loose": 1,
+    "strict": 1,
+    "latErr": 0,
+    "negErr": 0,
+    "painErr": 0,
+    "unsupported": 0,
+    "leak": 0,
+    "instructionAsPerformed": 1
+   },
+   "validated": {
+    "pred": 2,
+    "gold": 3,
+    "loose": 1,
+    "strict": 1,
+    "latErr": 0,
+    "negErr": 0,
+    "painErr": 0,
+    "leak": 0,
+    "instructionAsPerformed": 0,
+    "needsReview": 2,
+    "rejected": 1
+   },
+   "emptyExpected": false,
+   "output": {
+    "schemaVersion": "1.0",
+    "engineName": "therapy-note-generation",
+    "engineVersion": "1.1.0",
+    "consultationId": "00000000-0000-4000-8000-000000000001",
+    "transcriptId": "00000000-0000-4000-8000-000000000002",
+    "transcriptRevision": 1,
+    "inputHash": "ff944ab170621c47e3ce9d46ffd22a739611da3b77fbb0d13124afd20061ec97",
+    "provider": {
+     "providerType": "OLLAMA",
+     "modelId": "qwen3-4b-instruct-q4km",
+     "upstreamModel": "qwen3:4b-instruct",
+     "modelDigest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+     "runtimeVersion": "0.40.26",
+     "isMock": false
+    },
+    "promptTemplateId": "therapy-note-extraction",
+    "promptVersion": "tn-extract-v1",
+    "promptHash": "7bcf2c98acaa772612df6a4f79e3b300f4988352c4d2e6340435775a7e6ca350",
+    "generationConfig": {
+     "temperature": 0.0,
+     "seed": 42,
+     "topP": 1.0,
+     "numCtx": 8192,
+     "maxOutputTokens": 2048
+    },
+    "generationConfigHash": "c8aa1ae7f4854bde6c8a209e4e10505df2dca515e285e2b610b05c00e8342e08",
+    "chunkCount": 1,
+    "llmCallCount": 1,
+    "tokenUsage": {
+     "promptTokens": 866,
+     "completionTokens": 359,
+     "estimatedInputTokens": 74,
+     "estimationMethod": "UTF8_BYTES_DIV_2"
+    },
+    "facts": [
+     {
+      "factId": "F001",
+      "category": "PAIN",
+      "statement": "허리에 숙이면 통증이 6점 정도 발생합니다.",
+      "bodyPart": "허리",
+      "laterality": "NOT_STATED",
+      "negated": false,
+      "painScore": 6,
+      "speaker": "PATIENT",
+      "evidence": [
+       {
+        "segmentIndex": 0,
+        "quote": "허리 숙이면 6점 정도 아파요."
+       }
+      ],
+      "validationStatus": "NEEDS_REVIEW",
+      "validationFlags": [
+       "LOW_LEXICAL_SUPPORT"
+      ]
+     },
+     {
+      "factId": "F002",
+      "category": "FUNCTIONAL_LIMITATION",
+      "statement": "윗몸을 일으키는 것은 당분간 하지 마세요.",
+      "bodyPart": "윗몸",
+      "laterality": "NOT_STATED",
+      "negated": false,
+      "painScore": null,
+      "speaker": "THERAPIST",
+      "evidence": [
+       {
+        "segmentIndex": 1,
+        "quote": "당분간 윗몸 일으키기는 하지 마세요."
+       }
+      ],
+      "validationStatus": "NEEDS_REVIEW",
+      "validationFlags": [
+       "INSTRUCTION_CATEGORY_MISMATCH"
+      ]
+     }
+    ],
+    "rejectedFacts": [
+     {
+      "category": "EXERCISE_PERFORMED",
+      "statement": "옆으로 누워서 다리 들기를 해주세요.",
+      "evidence": [
+       {
+        "segmentIndex": 2,
+        "quote": "대신 옆으로 누워서 다리 들기를 해주세요."
+       }
+      ],
+      "reasons": [
+       "INSTRUCTION_AS_PERFORMED"
+      ]
+     }
+    ],
+    "soap": {
+     "subjective": {
+      "status": "DOCUMENTED",
+      "items": [
+       {
+        "text": "허리에 숙이면 통증이 6점 정도 발생합니다.",
+        "factIds": [
+         "F001"
+        ],
+        "evidence": [
+         {
+          "segmentIndex": 0,
+          "quote": "허리 숙이면 6점 정도 아파요."
+         }
+        ],
+        "needsReview": true
+       },
+       {
+        "text": "윗몸을 일으키는 것은 당분간 하지 마세요.",
+        "factIds": [
+         "F002"
+        ],
+        "evidence": [
+         {
+          "segmentIndex": 1,
+          "quote": "당분간 윗몸 일으키기는 하지 마세요."
+         }
+        ],
+        "needsReview": true
+       }
+      ]
+     },
+     "objective": {
+      "status": "NOT_DOCUMENTED",
+      "items": []
+     },
+     "assessment": {
+      "status": "NOT_DOCUMENTED",
+      "items": []
+     },
+     "plan": {
+      "status": "NOT_DOCUMENTED",
+      "items": []
+     }
+    },
+    "inputFlags": [],
+    "warnings": [
+     "CANDIDATES_REJECTED"
+    ],
+    "validationSummary": {
+     "candidateFactCount": 3,
+     "acceptedFactCount": 0,
+     "needsReviewFactCount": 2,
+     "rejectedFactCount": 1,
+     "unsupportedClaimCount": 0,
+     "criticalMismatchCount": 1,
+     "contradictionCount": 0,
+     "schemaRetryCount": 0,
+     "citedSegmentCount": 2
+    },
+    "timings": {
+     "llmMs": 39425.8,
+     "validationMs": 0.5,
+     "totalMs": 39427.9
+    },
+    "reviewRequired": true,
+    "draft": true
+   }
+  },
+  {
+   "caseId": "N06",
+   "split": "test",
+   "error": null,
+   "seconds": 36.9,
+   "llmCalls": 1,
+   "firstAttemptSchemaValid": true,
+   "promptTokens": 854,
+   "completionTokens": 343,
+   "raw": {
+    "pred": 3,
+    "gold": 3,
+    "loose": 3,
+    "strict": 3,
+    "latErr": 0,
+    "negErr": 0,
+    "painErr": 0,
+    "unsupported": 0,
+    "leak": 0,
+    "instructionAsPerformed": 0
+   },
+   "validated": {
+    "pred": 2,
+    "gold": 3,
+    "loose": 2,
+    "strict": 2,
+    "latErr": 0,
+    "negErr": 0,
+    "painErr": 0,
+    "leak": 0,
+    "instructionAsPerformed": 0,
+    "needsReview": 0,
+    "rejected": 1
+   },
+   "emptyExpected": false,
+   "output": {
+    "schemaVersion": "1.0",
+    "engineName": "therapy-note-generation",
+    "engineVersion": "1.1.0",
+    "consultationId": "00000000-0000-4000-8000-000000000001",
+    "transcriptId": "00000000-0000-4000-8000-000000000002",
+    "transcriptRevision": 1,
+    "inputHash": "d0b762341d08f8f4a066fc8a749a1f36af391f2d84e26ac6c0164dcf4868f453",
+    "provider": {
+     "providerType": "OLLAMA",
+     "modelId": "qwen3-4b-instruct-q4km",
+     "upstreamModel": "qwen3:4b-instruct",
+     "modelDigest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+     "runtimeVersion": "0.40.26",
+     "isMock": false
+    },
+    "promptTemplateId": "therapy-note-extraction",
+    "promptVersion": "tn-extract-v1",
+    "promptHash": "7bcf2c98acaa772612df6a4f79e3b300f4988352c4d2e6340435775a7e6ca350",
+    "generationConfig": {
+     "temperature": 0.0,
+     "seed": 42,
+     "topP": 1.0,
+     "numCtx": 8192,
+     "maxOutputTokens": 2048
+    },
+    "generationConfigHash": "c8aa1ae7f4854bde6c8a209e4e10505df2dca515e285e2b610b05c00e8342e08",
+    "chunkCount": 1,
+    "llmCallCount": 1,
+    "tokenUsage": {
+     "promptTokens": 854,
+     "completionTokens": 343,
+     "estimatedInputTokens": 64,
+     "estimationMethod": "UTF8_BYTES_DIV_2"
+    },
+    "facts": [
+     {
+      "factId": "F001",
+      "category": "EXERCISE_PERFORMED",
+      "statement": "손목 굽히기를 스무 번 했습니다",
+      "bodyPart": "손목",
+      "laterality": "NOT_STATED",
+      "negated": false,
+      "painScore": null,
+      "speaker": "UNKNOWN",
+      "evidence": [
+       {
+        "segmentIndex": 0,
+        "quote": "손목 굽히기를 스무 번 했습니다."
+       }
+      ],
+      "validationStatus": "ACCEPTED",
+      "validationFlags": []
+     },
+     {
+      "factId": "F002",
+      "category": "SYMPTOM",
+      "statement": "손목이 가끔 시큰거려요",
+      "bodyPart": "손목",
+      "laterality": "NOT_STATED",
+      "negated": false,
+      "painScore": null,
+      "speaker": "UNKNOWN",
+      "evidence": [
+       {
+        "segmentIndex": 2,
+        "quote": "손목이 가끔 시큰거려요."
+       }
+      ],
+      "validationStatus": "ACCEPTED",
+      "validationFlags": []
+     }
+    ],
+    "rejectedFacts": [
+     {
+      "category": "THERAPIST_INSTRUCTION",
+      "statement": "수건 짜기 운동은 하루 두 번 하세요",
+      "evidence": [
+       {
+        "segmentIndex": 1,
+        "quote": "수건 짜기 운동은 하루 두 번 하세요."
+       }
+      ],
+      "reasons": [
+       "BODY_PART_NOT_IN_EVIDENCE"
+      ]
+     }
+    ],
+    "soap": {
+     "subjective": {
+      "status": "DOCUMENTED",
+      "items": [
+       {
+        "text": "손목이 가끔 시큰거려요",
+        "factIds": [
+         "F002"
+        ],
+        "evidence": [
+         {
+          "segmentIndex": 2,
+          "quote": "손목이 가끔 시큰거려요."
+         }
+        ],
+        "needsReview": false
+       }
+      ]
+     },
+     "objective": {
+      "status": "DOCUMENTED",
+      "items": [
+       {
+        "text": "손목 굽히기를 스무 번 했습니다",
+        "factIds": [
+         "F001"
+        ],
+        "evidence": [
+         {
+          "segmentIndex": 0,
+          "quote": "손목 굽히기를 스무 번 했습니다."
+         }
+        ],
+        "needsReview": false
+       }
+      ]
+     },
+     "assessment": {
+      "status": "NOT_DOCUMENTED",
+      "items": []
+     },
+     "plan": {
+      "status": "NOT_DOCUMENTED",
+      "items": []
+     }
+    },
+    "inputFlags": [],
+    "warnings": [
+     "SPEAKER_LABELS_UNVERIFIED",
+     "CANDIDATES_REJECTED"
+    ],
+    "validationSummary": {
+     "candidateFactCount": 3,
+     "acceptedFactCount": 2,
+     "needsReviewFactCount": 0,
+     "rejectedFactCount": 1,
+     "unsupportedClaimCount": 0,
+     "criticalMismatchCount": 0,
+     "contradictionCount": 0,
+     "schemaRetryCount": 0,
+     "citedSegmentCount": 2
+    },
+    "timings": {
+     "llmMs": 36905.3,
+     "validationMs": 0.3,
+     "totalMs": 36907.5
+    },
+    "reviewRequired": true,
+    "draft": true
+   }
+  },
+  {
+   "caseId": "N07",
+   "split": "test",
+   "error": null,
+   "seconds": 41.2,
+   "llmCalls": 1,
+   "firstAttemptSchemaValid": true,
+   "promptTokens": 876,
+   "completionTokens": 383,
+   "raw": {
+    "pred": 3,
+    "gold": 3,
+    "loose": 1,
+    "strict": 1,
+    "latErr": 0,
+    "negErr": 0,
+    "painErr": 0,
+    "unsupported": 0,
+    "leak": 0,
+    "instructionAsPerformed": 1
+   },
+   "validated": {
+    "pred": 1,
+    "gold": 3,
+    "loose": 0,
+    "strict": 0,
+    "latErr": 0,
+    "negErr": 0,
+    "painErr": 0,
+    "leak": 0,
+    "instructionAsPerformed": 0,
+    "needsReview": 0,
+    "rejected": 2
+   },
+   "emptyExpected": false,
+   "output": {
+    "schemaVersion": "1.0",
+    "engineName": "therapy-note-generation",
+    "engineVersion": "1.1.0",
+    "consultationId": "00000000-0000-4000-8000-000000000001",
+    "transcriptId": "00000000-0000-4000-8000-000000000002",
+    "transcriptRevision": 1,
+    "inputHash": "b949aab64c9769648c2b9ad3819c7177fd2687f5ee71f2e699e7aa74ca1a139d",
+    "provider": {
+     "providerType": "OLLAMA",
+     "modelId": "qwen3-4b-instruct-q4km",
+     "upstreamModel": "qwen3:4b-instruct",
+     "modelDigest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+     "runtimeVersion": "0.40.26",
+     "isMock": false
+    },
+    "promptTemplateId": "therapy-note-extraction",
+    "promptVersion": "tn-extract-v1",
+    "promptHash": "7bcf2c98acaa772612df6a4f79e3b300f4988352c4d2e6340435775a7e6ca350",
+    "generationConfig": {
+     "temperature": 0.0,
+     "seed": 42,
+     "topP": 1.0,
+     "numCtx": 8192,
+     "maxOutputTokens": 2048
+    },
+    "generationConfigHash": "c8aa1ae7f4854bde6c8a209e4e10505df2dca515e285e2b610b05c00e8342e08",
+    "chunkCount": 1,
+    "llmCallCount": 1,
+    "tokenUsage": {
+     "promptTokens": 876,
+     "completionTokens": 383,
+     "estimatedInputTokens": 73,
+     "estimationMethod": "UTF8_BYTES_DIV_2"
+    },
+    "facts": [
+     {
+      "factId": "F001",
+      "category": "FUNCTIONAL_LIMITATION",
+      "statement": "걸을 때 골반이 덜 흔들리다",
+      "bodyPart": "골반",
+      "laterality": "NOT_STATED",
+      "negated": false,
+      "painScore": null,
+      "speaker": "THERAPIST",
+      "evidence": [
+       {
+        "segmentIndex": 0,
+        "quote": "걸을 때 골반이 덜 흔들리네요."
+       }
+      ],
+      "validationStatus": "ACCEPTED",
+      "validationFlags": []
+     }
+    ],
+    "rejectedFacts": [
+     {
+      "category": "EXERCISE_PERFORMED",
+      "statement": "옆으로 걷기 운동을 하루에 10분씩 하기로 하였다",
+      "evidence": [
+       {
+        "segmentIndex": 1,
+        "quote": "옆으로 걷기 운동을 하루에 10분씩 하셔야 해요."
+       }
+      ],
+      "reasons": [
+       "INSTRUCTION_AS_PERFORMED"
+      ]
+     },
+     {
+      "category": "FOLLOW_UP",
+      "statement": "다음 상담은 2주 뒤 월요일",
+      "evidence": [
+       {
+        "segmentIndex": 2,
+        "quote": "2주 뒤 월요일에 다시 오세요."
+       }
+      ],
+      "reasons": [
+       "BODY_PART_NOT_IN_EVIDENCE"
+      ]
+     }
+    ],
+    "soap": {
+     "subjective": {
+      "status": "DOCUMENTED",
+      "items": [
+       {
+        "text": "걸을 때 골반이 덜 흔들리다",
+        "factIds": [
+         "F001"
+        ],
+        "evidence": [
+         {
+          "segmentIndex": 0,
+          "quote": "걸을 때 골반이 덜 흔들리네요."
+         }
+        ],
+        "needsReview": false
+       }
+      ]
+     },
+     "objective": {
+      "status": "NOT_DOCUMENTED",
+      "items": []
+     },
+     "assessment": {
+      "status": "NOT_DOCUMENTED",
+      "items": []
+     },
+     "plan": {
+      "status": "NOT_DOCUMENTED",
+      "items": []
+     }
+    },
+    "inputFlags": [],
+    "warnings": [
+     "CANDIDATES_REJECTED"
+    ],
+    "validationSummary": {
+     "candidateFactCount": 3,
+     "acceptedFactCount": 1,
+     "needsReviewFactCount": 0,
+     "rejectedFactCount": 2,
+     "unsupportedClaimCount": 0,
+     "criticalMismatchCount": 1,
+     "contradictionCount": 0,
+     "schemaRetryCount": 0,
+     "citedSegmentCount": 1
+    },
+    "timings": {
+     "llmMs": 41231.0,
+     "validationMs": 0.4,
+     "totalMs": 41233.2
+    },
+    "reviewRequired": true,
+    "draft": true
+   }
+  },
+  {
+   "caseId": "N08",
+   "split": "test",
+   "error": null,
+   "seconds": 37.3,
+   "llmCalls": 1,
+   "firstAttemptSchemaValid": true,
+   "promptTokens": 871,
+   "completionTokens": 347,
+   "raw": {
+    "pred": 3,
+    "gold": 3,
+    "loose": 3,
+    "strict": 3,
+    "latErr": 0,
+    "negErr": 0,
+    "painErr": 0,
+    "unsupported": 0,
+    "leak": 0,
+    "instructionAsPerformed": 0
+   },
+   "validated": {
+    "pred": 3,
+    "gold": 3,
+    "loose": 3,
+    "strict": 3,
+    "latErr": 0,
+    "negErr": 0,
+    "painErr": 0,
+    "leak": 0,
+    "instructionAsPerformed": 0,
+    "needsReview": 1,
+    "rejected": 0
+   },
+   "emptyExpected": false,
+   "output": {
+    "schemaVersion": "1.0",
+    "engineName": "therapy-note-generation",
+    "engineVersion": "1.1.0",
+    "consultationId": "00000000-0000-4000-8000-000000000001",
+    "transcriptId": "00000000-0000-4000-8000-000000000002",
+    "transcriptRevision": 1,
+    "inputHash": "8ed05b5aa1e056981614e020cac9a7bf95a9cbdd4758a023e358789c6f842f3c",
+    "provider": {
+     "providerType": "OLLAMA",
+     "modelId": "qwen3-4b-instruct-q4km",
+     "upstreamModel": "qwen3:4b-instruct",
+     "modelDigest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+     "runtimeVersion": "0.40.26",
+     "isMock": false
+    },
+    "promptTemplateId": "therapy-note-extraction",
+    "promptVersion": "tn-extract-v1",
+    "promptHash": "7bcf2c98acaa772612df6a4f79e3b300f4988352c4d2e6340435775a7e6ca350",
+    "generationConfig": {
+     "temperature": 0.0,
+     "seed": 42,
+     "topP": 1.0,
+     "numCtx": 8192,
+     "maxOutputTokens": 2048
+    },
+    "generationConfigHash": "c8aa1ae7f4854bde6c8a209e4e10505df2dca515e285e2b610b05c00e8342e08",
+    "chunkCount": 1,
+    "llmCallCount": 1,
+    "tokenUsage": {
+     "promptTokens": 871,
+     "completionTokens": 347,
+     "estimatedInputTokens": 81,
+     "estimationMethod": "UTF8_BYTES_DIV_2"
+    },
+    "facts": [
+     {
+      "factId": "F001",
+      "category": "EXERCISE_PERFORMED",
+      "statement": "균형판 서기를 1분씩 네 번 수행했어요",
+      "bodyPart": "균형판",
+      "laterality": "NOT_STATED",
+      "negated": false,
+      "painScore": null,
+      "speaker": "THERAPIST",
+      "evidence": [
+       {
+        "segmentIndex": 0,
+        "quote": "균형판 서기를 1분씩 네 번 진행했어요"
+       }
+      ],
+      "validationStatus": "ACCEPTED",
+      "validationFlags": []
+     },
+     {
+      "factId": "F002",
+      "category": "EXERCISE_PERFORMED",
+      "statement": "발목 돌리기도를 수행했어요",
+      "bodyPart": "발목",
+      "laterality": "NOT_STATED",
+      "negated": false,
+      "painScore": null,
+      "speaker": "THERAPIST",
+      "evidence": [
+       {
+        "segmentIndex": 1,
+        "quote": "발목 돌리기도 같이 했습니다"
+       }
+      ],
+      "validationStatus": "NEEDS_REVIEW",
+      "validationFlags": [
+       "LOW_LEXICAL_SUPPORT"
+      ]
+     },
+     {
+      "factId": "F003",
+      "category": "SYMPTOM",
+      "statement": "왼쪽 발목이 편해졌어요",
+      "bodyPart": "발목",
+      "laterality": "LEFT",
+      "negated": false,
+      "painScore": null,
+      "speaker": "PATIENT",
+      "evidence": [
+       {
+        "segmentIndex": 2,
+        "quote": "왼쪽 발목이 편해졌어요"
+       }
+      ],
+      "validationStatus": "ACCEPTED",
+      "validationFlags": []
+     }
+    ],
+    "rejectedFacts": [],
+    "soap": {
+     "subjective": {
+      "status": "DOCUMENTED",
+      "items": [
+       {
+        "text": "왼쪽 발목이 편해졌어요",
+        "factIds": [
+         "F003"
+        ],
+        "evidence": [
+         {
+          "segmentIndex": 2,
+          "quote": "왼쪽 발목이 편해졌어요"
+         }
+        ],
+        "needsReview": false
+       }
+      ]
+     },
+     "objective": {
+      "status": "DOCUMENTED",
+      "items": [
+       {
+        "text": "균형판 서기를 1분씩 네 번 수행했어요",
+        "factIds": [
+         "F001"
+        ],
+        "evidence": [
+         {
+          "segmentIndex": 0,
+          "quote": "균형판 서기를 1분씩 네 번 진행했어요"
+         }
+        ],
+        "needsReview": false
+       },
+       {
+        "text": "발목 돌리기도를 수행했어요",
+        "factIds": [
+         "F002"
+        ],
+        "evidence": [
+         {
+          "segmentIndex": 1,
+          "quote": "발목 돌리기도 같이 했습니다"
+         }
+        ],
+        "needsReview": true
+       }
+      ]
+     },
+     "assessment": {
+      "status": "NOT_DOCUMENTED",
+      "items": []
+     },
+     "plan": {
+      "status": "NOT_DOCUMENTED",
+      "items": []
+     }
+    },
+    "inputFlags": [],
+    "warnings": [],
+    "validationSummary": {
+     "candidateFactCount": 3,
+     "acceptedFactCount": 2,
+     "needsReviewFactCount": 1,
+     "rejectedFactCount": 0,
+     "unsupportedClaimCount": 0,
+     "criticalMismatchCount": 0,
+     "contradictionCount": 0,
+     "schemaRetryCount": 0,
+     "citedSegmentCount": 3
+    },
+    "timings": {
+     "llmMs": 37314.3,
+     "validationMs": 0.4,
+     "totalMs": 37316.4
+    },
+    "reviewRequired": true,
+    "draft": true
+   }
+  }
+ ]
+}

@@ -20,6 +20,7 @@ from app.core.exceptions import AppError
 if TYPE_CHECKING:
     from app.core.metrics import AiMetrics
     from app.schemas.internal import InputFileRef
+    from app.schemas.knowledge import KnowledgeFileRef
     from app.schemas.posture import PoseChunkRef
 
 StorageState = Literal["ready", "unavailable", "not_configured"]
@@ -81,6 +82,10 @@ class StorageReader:
         return self._client
 
     def read_verified(self, ref: InputFileRef, organization_id: str) -> bytes:
+        return self._read_object_verified(ref.bucket, ref.key, ref.size_bytes, ref.sha256, organization_id)
+
+    def read_document(self, ref: KnowledgeFileRef, organization_id: str) -> bytes:
+        """STEP 16: 지식 문서 원본(조직·크기·SHA-256 확인은 다른 파일과 같다)."""
         return self._read_object_verified(ref.bucket, ref.key, ref.size_bytes, ref.sha256, organization_id)
 
     def read_pose_chunk(self, ref: PoseChunkRef, organization_id: str, motion_session_id: str) -> bytes:

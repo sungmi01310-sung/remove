@@ -75,6 +75,11 @@ class InferenceService:
         # STEP 15: LLM 생성도 별도 슬롯(기본 1)·별도 Timeout — 메모리 보호, 다른 분석을 막지 않음
         self._llm_semaphore = asyncio.Semaphore(settings.llm_max_concurrency)
 
+    @property
+    def llm_semaphore(self) -> asyncio.Semaphore:
+        """STEP 16 답변 생성이 일지 생성과 같은 슬롯을 쓰도록 공유한다."""
+        return self._llm_semaphore
+
     def _fail(self, analysis_type: str, code: str) -> None:
         self._metrics.execution_errors.labels(analysis_type, code).inc()
 

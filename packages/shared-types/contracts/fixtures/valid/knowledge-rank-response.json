@@ -1,0 +1,39 @@
+{
+  "model": "KnowledgeRankResponse",
+  "payload": {
+    "schemaVersion": "1.0",
+    "items": [
+      {
+        "chunkId": "00000000-0000-4000-8000-000000000010",
+        "rank": 1,
+        "denseRank": 1,
+        "denseScore": 0.83,
+        "lexicalRank": null,
+        "lexicalScore": null,
+        "rrfScore": 0.0164,
+        "fusedRank": 1,
+        "rerankerScore": null,
+        "sourceId": "S1",
+        "excludedReason": null
+      }
+    ],
+    "retrieval": {
+      "requestedStrategy": "HYBRID_RRF_RERANK",
+      "retrievalStrategy": "HYBRID_RRF",
+      "retrievalConfigVersion": "retrieval-v1",
+      "embeddingModelKey": "multilingual-e5-small@614241f622f5",
+      "rerankerModelKey": null,
+      "denseCandidateCount": 1,
+      "lexicalCandidateCount": 0,
+      "fusedCandidateCount": 1,
+      "finalContextCount": 1,
+      "contextTokenEstimate": 80,
+      "fusionMs": 0.1,
+      "rerankingMs": 0.0,
+      "evidenceWeak": false,
+      "warnings": [
+        "RERANKER_DISABLED"
+      ]
+    }
+  }
+}

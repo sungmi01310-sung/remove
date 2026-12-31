@@ -1,0 +1,116 @@
+{
+  "model": "KnowledgeAnswerResponse",
+  "description": "claimId는 중복될 수 없다",
+  "schemaDetectable": false,
+  "payload": {
+    "schemaVersion": "1.0",
+    "questionId": "00000000-0000-4000-8000-000000000020",
+    "pipelineName": "knowledge-answer-generation",
+    "pipelineVersion": "1.0.0",
+    "status": "PARTIAL_ANSWER",
+    "statusReason": null,
+    "claims": [
+      {
+        "claimId": "claim-1",
+        "text": "측정 불가를 0으로 적지 않는다.",
+        "citations": [
+          {
+            "sourceId": "S1",
+            "chunkId": "00000000-0000-4000-8000-000000000010",
+            "documentId": "00000000-0000-4000-8000-000000000011",
+            "documentVersionId": "00000000-0000-4000-8000-000000000012",
+            "integrity": "VERIFIED",
+            "quote": "측정 불가를 0으로 적지 않는다.",
+            "sourceStart": 10,
+            "sourceEnd": 28
+          }
+        ],
+        "textOverlap": 1.0,
+        "reviewFlags": []
+      },
+      {
+        "claimId": "claim-1",
+        "text": "측정 불가를 0으로 적지 않는다.",
+        "citations": [
+          {
+            "sourceId": "S1",
+            "chunkId": "00000000-0000-4000-8000-000000000010",
+            "documentId": "00000000-0000-4000-8000-000000000011",
+            "documentVersionId": "00000000-0000-4000-8000-000000000012",
+            "integrity": "VERIFIED",
+            "quote": "측정 불가를 0으로 적지 않는다.",
+            "sourceStart": 10,
+            "sourceEnd": 28
+          }
+        ],
+        "textOverlap": 1.0,
+        "reviewFlags": []
+      }
+    ],
+    "conflicts": [],
+    "limitations": [
+      "기한은 문서에 없습니다."
+    ],
+    "rejectedClaims": [
+      {
+        "reasons": [
+          "QUOTE_NOT_FOUND"
+        ]
+      }
+    ],
+    "retrieval": {
+      "requestedStrategy": "HYBRID_RRF_RERANK",
+      "retrievalStrategy": "HYBRID_RRF",
+      "retrievalConfigVersion": "retrieval-v1",
+      "embeddingModelKey": "multilingual-e5-small@614241f622f5",
+      "rerankerModelKey": null,
+      "denseCandidateCount": 1,
+      "lexicalCandidateCount": 0,
+      "fusedCandidateCount": 1,
+      "finalContextCount": 1,
+      "contextTokenEstimate": 80,
+      "fusionMs": 0.1,
+      "rerankingMs": 0.0,
+      "evidenceWeak": false,
+      "warnings": [
+        "RERANKER_DISABLED"
+      ]
+    },
+    "items": [
+      {
+        "chunkId": "00000000-0000-4000-8000-000000000010",
+        "rank": 1,
+        "denseRank": 1,
+        "denseScore": 0.83,
+        "lexicalRank": null,
+        "lexicalScore": null,
+        "rrfScore": 0.0164,
+        "fusedRank": 1,
+        "rerankerScore": null,
+        "sourceId": "S1",
+        "excludedReason": null
+      }
+    ],
+    "provider": {
+      "providerType": "MOCK",
+      "modelId": "mock-rule-extractor",
+      "upstreamModel": null,
+      "modelDigest": null,
+      "runtimeVersion": null,
+      "isMock": true
+    },
+    "promptVersion": "rag-answer-v1",
+    "promptHash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "generationConfig": {
+      "temperature": 0.0
+    },
+    "schemaRetryCount": 0,
+    "tokenUsage": {
+      "promptTokens": null,
+      "completionTokens": null
+    },
+    "timings": {
+      "llmMs": 1.0
+    }
+  }
+}

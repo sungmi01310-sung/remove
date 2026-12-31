@@ -13,6 +13,7 @@ import { Button } from "@/components/ui/button";
 import { Panel } from "@/components/ui/panel";
 import { Select } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
+import { PostureXrayView } from "@/features/posture-xray/posture-xray-view";
 import { useOrg } from "@/features/rehab/use-org";
 import { toast } from "@/stores/toast-store";
 import { formatDateTime } from "@/utils/format";
@@ -85,12 +86,18 @@ export function PostureResultsPanel({ patientId, isTherapist }: { patientId?: st
   );
 }
 
+/** 같은 촬영 방향의 이전 결과가 있는지 */
+const hasEarlier = (history: PostureResultSummary[], current: PostureResultDetail) =>
+  history.some((h) => h.captureView === current.captureView && Date.parse(h.createdAt) < Date.parse(current.createdAt));
+
 function PostureResultDetailView({ id, isTherapist, history, subject }: { id: string; isTherapist: boolean; history: PostureResultSummary[]; subject: string }) {
   const { orgId } = useOrg();
   const qc = useQueryClient();
   const q = useQuery({ queryKey: postureKeys.detail(orgId, id), queryFn: () => postureApi.detail(id) });
   const [metric, setMetric] = useState<string | null>(null);
   const [note, setNote] = useState("");
+  const hasPrev = q.data ? hasEarlier(history, q.data) : false;
+  const cmp = useQuery({ queryKey: postureKeys.compare(orgId, id), queryFn: () => postureApi.compare(id), enabled: hasPrev, retry: false });
   const refresh = (d: PostureResultDetail) => {
     qc.setQueryData(postureKeys.detail(orgId, id), d);
     void qc.invalidateQueries({ queryKey: postureKeys.results(orgId, subject) });
@@ -107,6 +114,7 @@ function PostureResultDetailView({ id, isTherapist, history, subject }: { id: st
 
   return (
     <div className="flex flex-col gap-5 border-t border-line pt-5" data-testid="posture-result-detail">
+      <PostureXrayView analysis={a} comparison={cmp.data} selected={selectedCode} onSelect={setMetric} />
       <dl className="grid grid-cols-2 gap-x-4 gap-y-2 text-[13px] md:grid-cols-4">
         <Item k="분석 시각" v={formatDateTime(d.createdAt)} />
         <Item k="촬영 시각" v={d.sessionStartedAt ? formatDateTime(d.sessionStartedAt) : "—"} />
@@ -286,7 +294,7 @@ function QualityChart({ metric }: { metric: PostureMetricResult }) {
 function HistorySection({ id, history, current, code }: { id: string; history: PostureResultSummary[]; current: PostureResultDetail; code: string | null }) {
   const { orgId } = useOrg();
   const sameView = useMemo(() => history.filter((h) => h.captureView === current.captureView).slice().reverse(), [history, current.captureView]);
-  const hasPrev = sameView.some((h) => Date.parse(h.createdAt) < Date.parse(current.createdAt));
+  const hasPrev = hasEarlier(history, current);
   const cmp = useQuery({ queryKey: postureKeys.compare(orgId, id), queryFn: () => postureApi.compare(id), enabled: hasPrev, retry: false });
   const [chartCode, setChartCode] = useState(code);
   const unit = current.analysis.metrics.find((m) => m.code === chartCode)?.unit ?? "deg";

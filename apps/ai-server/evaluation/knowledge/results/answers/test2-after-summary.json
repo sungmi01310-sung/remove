@@ -1,0 +1,58 @@
+{
+ "RERANK/raw": {
+  "questions": 28,
+  "answerable": 24,
+  "unanswerable": 4,
+  "claimPrecision": 0.9688,
+  "factRecall": 0.9697,
+  "factF1": 0.9692,
+  "missedFacts": 1,
+  "facts": 33,
+  "claims": 32,
+  "forbiddenFacts": 0,
+  "claimsFailingValidation": 1,
+  "claimsWithoutVerifiedCitation": 0,
+  "citationValidity": 1.0,
+  "correctAbstention": 1.0,
+  "answeredUnanswerable": 0,
+  "falseAbstention": 0.0,
+  "statusMatch": 0.7143,
+  "llmCalls": 27,
+  "schemaFirstPass": 1.0,
+  "llmSecondsP50": 20.929,
+  "llmSecondsP95": 34.262,
+  "promptTokensMean": 1066.0741,
+  "completionTokensMean": 118.5556,
+  "rejectReasons": {
+   "LATERALITY_NOT_IN_EVIDENCE": 1
+  }
+ },
+ "RERANK/final": {
+  "questions": 28,
+  "answerable": 24,
+  "unanswerable": 4,
+  "claimPrecision": 0.9677,
+  "factRecall": 0.9394,
+  "factF1": 0.9533,
+  "missedFacts": 2,
+  "facts": 33,
+  "claims": 31,
+  "forbiddenFacts": 0,
+  "claimsFailingValidation": 0,
+  "claimsWithoutVerifiedCitation": 0,
+  "citationValidity": 1.0,
+  "correctAbstention": 1.0,
+  "answeredUnanswerable": 0,
+  "falseAbstention": 0.0,
+  "statusMatch": 1.0,
+  "llmCalls": 27,
+  "schemaFirstPass": 1.0,
+  "llmSecondsP50": 20.929,
+  "llmSecondsP95": 34.262,
+  "promptTokensMean": 1066.0741,
+  "completionTokensMean": 118.5556,
+  "rejectReasons": {
+   "LATERALITY_NOT_IN_EVIDENCE": 1
+  }
+ }
+}

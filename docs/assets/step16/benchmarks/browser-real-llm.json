@@ -1,0 +1,117 @@
+{
+  "searchVisibleMs": 4750,
+  "answerVisibleMs": 74503,
+  "questionId": "5b24593c-3659-40f5-8236-40e50d26af4e",
+  "question": "카메라와 대상자 사이 거리는 몇 m로 하나요?",
+  "answerStatus": "PARTIAL_ANSWER",
+  "statusReason": null,
+  "claims": [
+    {
+      "claimId": "claim-1",
+      "text": "카메라와 대상자 사이의 거리는 2.5 m 이상 3.5 m 이하로 한다.",
+      "reviewFlags": [],
+      "citations": [
+        {
+          "id": "01a2cb5b-8ae2-731a-966d-78fe9d2cb648",
+          "ordinal": 1,
+          "integrity": "VERIFIED",
+          "availability": "AVAILABLE",
+          "title": "카메라 촬영 환경 안내",
+          "versionLabel": "2.0",
+          "page": 1
+        }
+      ]
+    }
+  ],
+  "conflicts": [],
+  "limitations": [],
+  "rejectedClaimCount": 0,
+  "isMock": false,
+  "llmModelId": "qwen3-4b-instruct-q4km",
+  "createdAt": "2026-12-31T09:07:15.106Z",
+  "completedAt": "2026-12-31T09:08:23.902Z",
+  "expiresAt": "2027-01-01T09:07:15.105Z",
+  "debug": {
+    "items": [
+      {
+        "rank": 1,
+        "chunkId": "01a2cb5a-1293-757a-acd8-45e26544c022",
+        "rrfScore": 0.03278688524590164,
+        "sourceId": "S1",
+        "denseRank": 1,
+        "fusedRank": 1,
+        "denseScore": 0.8933419585227966,
+        "lexicalRank": 1,
+        "lexicalScore": 0.8275153636932373,
+        "rerankerScore": 8.377052307128906,
+        "excludedReason": null
+      },
+      {
+        "rank": 2,
+        "chunkId": "01a2cb5a-1293-757a-acd8-534eb767a236",
+        "rrfScore": 0.031009615384615385,
+        "sourceId": "S2",
+        "denseRank": 4,
+        "fusedRank": 4,
+        "denseScore": 0.8321850299835205,
+        "lexicalRank": 5,
+        "lexicalScore": 0.34110188484191895,
+        "rerankerScore": -4.495748996734619,
+        "excludedReason": null
+      },
+      {
+        "rank": 3,
+        "chunkId": "01a2cb5a-1293-757a-acd8-56924faeac8d",
+        "rrfScore": 0.030536130536130537,
+        "sourceId": "S3",
+        "denseRank": 5,
+        "fusedRank": 7,
+        "denseScore": 0.8284053308722195,
+        "lexicalRank": 6,
+        "lexicalScore": 0.31678104400634766,
+        "rerankerScore": -4.6033101081848145,
+        "excludedReason": null
+      },
+      {
+        "rank": 4,
+        "chunkId": "01a2cb5a-1293-757a-acd8-4b62339dab03",
+        "rrfScore": 0.030834914611005692,
+        "sourceId": "S4",
+        "denseRank": 2,
+        "fusedRank": 5,
+        "denseScore": 0.8439836595068196,
+        "lexicalRank": 8,
+        "lexicalScore": 0.31154608726501465,
+        "rerankerScore": -5.2108683586120605,
+        "excludedReason": null
+      },
+      {
+        "rank": 5,
+        "chunkId": "01a2cb5a-1293-757a-acd8-4d7bff899567",
+        "rrfScore": 0.03149801587301587,
+        "sourceId": "S5",
+        "denseRank": 3,
+        "fusedRank": 2,
+        "denseScore": 0.8436229983231159,
+        "lexicalRank": 4,
+        "lexicalScore": 0.34110188484191895,
+        "rerankerScore": -5.423672199249268,
+        "excludedReason": null
+      }
+    ],
+    "timings": {
+      "totalMs": 68546,
+      "fusionMs": 0.032,
+      "rerankMs": 458,
+      "databaseMs": 13,
+      "generationMs": 67954,
+      "queryEmbeddingMs": 29
+    },
+    "strategy": "HYBRID_RRF_RERANK",
+    "configVersion": "retrieval-v1",
+    "rerankerModel": "mmarco-mminilmv2-l12@1427fd652930",
+    "embeddingModel": "multilingual-e5-small@614241f622f5",
+    "embeddingDimension": 384,
+    "contextTokenEstimate": 1047
+  }
+}

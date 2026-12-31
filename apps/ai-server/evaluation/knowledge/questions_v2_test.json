@@ -1,0 +1,858 @@
+{
+ "name": "re-move-knowledge-eval-validator",
+ "version": "2.0.0",
+ "frozenAt": "2026-12-31",
+ "askerScope": "ORG_A",
+ "description": "주장 검증 규칙 1.1을 고치기 전에 고정한 새 test. v1의 dev·test가 정답으로 쓴 구간과 겹치지 않는 문장만 썼다. 문서는 v1과 같다. 질문과 정답은 AI 개발 도구(Claude)가 문서를 읽고 작성했다.",
+ "corpusSha256": "35d30ebedf13159c2f3796564b88206eb38fdb5fc9e2509264d885107e9f8572",
+ "questions": [
+  {
+   "questionId": "test2-001",
+   "split": "test2",
+   "groupId": "v2-001",
+   "questionType": "NUMERIC",
+   "question": "측정 좌표는 얼마 동안 보관하나요?",
+   "answerable": true,
+   "expectedStatuses": [
+    "ANSWERED",
+    "PARTIAL_ANSWER"
+   ],
+   "expectedDocumentIds": [
+    "privacy"
+   ],
+   "expectedEvidenceSpans": [
+    {
+     "versionId": "privacy@3.0",
+     "quote": "측정 좌표는 3년 동안 보관한다.",
+     "start": 401,
+     "end": 419
+    }
+   ],
+   "expectedFacts": [
+    [
+     "3년"
+    ]
+   ],
+   "forbiddenFacts": [
+    "1년 동안"
+   ]
+  },
+  {
+   "questionId": "test2-002",
+   "split": "test2",
+   "groupId": "v2-002",
+   "questionType": "PARAPHRASE",
+   "question": "담당 치료사가 바뀌면 이전 치료사는 언제까지 기록에 접근할 수 있나요?",
+   "answerable": true,
+   "expectedStatuses": [
+    "ANSWERED",
+    "PARTIAL_ANSWER"
+   ],
+   "expectedDocumentIds": [
+    "privacy"
+   ],
+   "expectedEvidenceSpans": [
+    {
+     "versionId": "privacy@3.0",
+     "quote": "담당이 바뀌면 이전 치료사의 접근 권한은 당일에 해제한다.",
+     "start": 518,
+     "end": 550
+    }
+   ],
+   "expectedFacts": [
+    [
+     "당일"
+    ]
+   ],
+   "forbiddenFacts": []
+  },
+  {
+   "questionId": "test2-003",
+   "split": "test2",
+   "groupId": "v2-003",
+   "questionType": "NEGATION",
+   "question": "대상자 데이터를 USB에 복사하거나 메신저로 보내도 되나요?",
+   "answerable": true,
+   "expectedStatuses": [
+    "ANSWERED",
+    "PARTIAL_ANSWER"
+   ],
+   "expectedDocumentIds": [
+    "privacy"
+   ],
+   "expectedEvidenceSpans": [
+    {
+     "versionId": "privacy@3.0",
+     "quote": "대상자의 데이터를 이동식 저장 장치에 복사하지 않는다.",
+     "start": 604,
+     "end": 634
+    },
+    {
+     "versionId": "privacy@3.0",
+     "quote": "메신저와 개인 이메일로 보내지 않는다.",
+     "start": 635,
+     "end": 656
+    }
+   ],
+   "expectedFacts": [
+    [
+     "복사하지 않",
+     "복사할 수 없",
+     "복사하면 안"
+    ],
+    [
+     "보내지 않",
+     "보낼 수 없",
+     "보내면 안"
+    ]
+   ],
+   "forbiddenFacts": []
+  },
+  {
+   "questionId": "test2-004",
+   "split": "test2",
+   "groupId": "v2-004",
+   "questionType": "NEGATION",
+   "question": "보호자가 없는데 혼자 서기 어려운 분과 원격 세션을 진행해도 되나요?",
+   "answerable": true,
+   "expectedStatuses": [
+    "ANSWERED",
+    "PARTIAL_ANSWER"
+   ],
+   "expectedDocumentIds": [
+    "remote-live"
+   ],
+   "expectedEvidenceSpans": [
+    {
+     "versionId": "remote-live@1.0",
+     "quote": "보호자가 없으면 세션을 미룬다.",
+     "start": 238,
+     "end": 255
+    }
+   ],
+   "expectedFacts": [
+    [
+     "미룬",
+     "미뤄",
+     "미루"
+    ]
+   ],
+   "forbiddenFacts": []
+  },
+  {
+   "questionId": "test2-005",
+   "split": "test2",
+   "groupId": "v2-005",
+   "questionType": "MULTI_SECTION",
+   "question": "원격 세션을 준비할 때 대상자가 지킬 것은 무엇인가요?",
+   "answerable": true,
+   "expectedStatuses": [
+    "ANSWERED",
+    "PARTIAL_ANSWER"
+   ],
+   "expectedDocumentIds": [
+    "remote-live"
+   ],
+   "expectedEvidenceSpans": [
+    {
+     "versionId": "remote-live@1.0",
+     "quote": "대상자는 약속한 시각 10분 전에 카메라와 마이크를 시험한다.",
+     "start": 75,
+     "end": 109
+    },
+    {
+     "versionId": "remote-live@1.0",
+     "quote": "노트북이나 태블릿을 탁자 위에 고정한다.",
+     "start": 110,
+     "end": 132
+    },
+    {
+     "versionId": "remote-live@1.0",
+     "quote": "손에 든 휴대전화로는 참여하지 않는다.",
+     "start": 133,
+     "end": 154
+    }
+   ],
+   "expectedFacts": [
+    [
+     "10분"
+    ],
+    [
+     "고정"
+    ],
+    [
+     "휴대전화"
+    ]
+   ],
+   "forbiddenFacts": []
+  },
+  {
+   "questionId": "test2-006",
+   "split": "test2",
+   "groupId": "v2-006",
+   "questionType": "NUMERIC",
+   "question": "원격 세션에서 지연이 얼마나 되면 연결 불안정 표시가 나오나요?",
+   "answerable": true,
+   "expectedStatuses": [
+    "ANSWERED",
+    "PARTIAL_ANSWER"
+   ],
+   "expectedDocumentIds": [
+    "remote-live"
+   ],
+   "expectedEvidenceSpans": [
+    {
+     "versionId": "remote-live@1.0",
+     "quote": "화면의 지연이 1초를 넘으면 \"연결 불안정\" 표시가 나온다.",
+     "start": 554,
+     "end": 587
+    }
+   ],
+   "expectedFacts": [
+    [
+     "1초"
+    ]
+   ],
+   "forbiddenFacts": []
+  },
+  {
+   "questionId": "test2-007",
+   "split": "test2",
+   "groupId": "v2-007",
+   "questionType": "EXACT_KEYWORD",
+   "question": "3등급 장애는 어떤 경우인가요?",
+   "answerable": true,
+   "expectedStatuses": [
+    "ANSWERED",
+    "PARTIAL_ANSWER"
+   ],
+   "expectedDocumentIds": [
+    "incident"
+   ],
+   "expectedEvidenceSpans": [
+    {
+     "versionId": "incident@1.0",
+     "quote": "3등급: 느려지거나 화면 표시가 잘못된 경우",
+     "start": 140,
+     "end": 164
+    }
+   ],
+   "expectedFacts": [
+    [
+     "느려"
+    ]
+   ],
+   "forbiddenFacts": []
+  },
+  {
+   "questionId": "test2-008",
+   "split": "test2",
+   "groupId": "v2-008",
+   "questionType": "NUMERIC",
+   "question": "장애 보고서는 복구 뒤 며칠 안에 쓰고 무엇을 적나요?",
+   "answerable": true,
+   "expectedStatuses": [
+    "ANSWERED",
+    "PARTIAL_ANSWER"
+   ],
+   "expectedDocumentIds": [
+    "incident"
+   ],
+   "expectedEvidenceSpans": [
+    {
+     "versionId": "incident@1.0",
+     "quote": "1등급과 2등급 장애는 복구한 날로부터 5영업일 안에 보고서를 쓴다.",
+     "start": 494,
+     "end": 532
+    },
+    {
+     "versionId": "incident@1.0",
+     "quote": "보고서에는 원인, 영향을 받은 기능, 다시 생기지 않게 할 방법을 적는다.",
+     "start": 533,
+     "end": 574
+    }
+   ],
+   "expectedFacts": [
+    [
+     "5영업일"
+    ],
+    [
+     "원인"
+    ]
+   ],
+   "forbiddenFacts": []
+  },
+  {
+   "questionId": "test2-009",
+   "split": "test2",
+   "groupId": "v2-009",
+   "questionType": "PARAPHRASE",
+   "question": "정기 점검은 언제 하고 그동안 촬영할 수 있나요?",
+   "answerable": true,
+   "expectedStatuses": [
+    "ANSWERED",
+    "PARTIAL_ANSWER"
+   ],
+   "expectedDocumentIds": [
+    "system-ops"
+   ],
+   "expectedEvidenceSpans": [
+    {
+     "versionId": "system-ops@2.3",
+     "quote": "매월 둘째 주 일요일 02시부터 05시까지 정기 점검을 한다.",
+     "start": 205,
+     "end": 239
+    },
+    {
+     "versionId": "system-ops@2.3",
+     "quote": "점검 중에는 촬영과 분석을 할 수 없다.",
+     "start": 255,
+     "end": 277
+    }
+   ],
+   "expectedFacts": [
+    [
+     "둘째 주"
+    ],
+    [
+     "할 수 없",
+     "불가능"
+    ]
+   ],
+   "forbiddenFacts": []
+  },
+  {
+   "questionId": "test2-010",
+   "split": "test2",
+   "groupId": "v2-010",
+   "questionType": "NUMERIC",
+   "question": "분석 작업이 실패하면 시스템이 몇 번까지 다시 시도하나요?",
+   "answerable": true,
+   "expectedStatuses": [
+    "ANSWERED",
+    "PARTIAL_ANSWER"
+   ],
+   "expectedDocumentIds": [
+    "system-ops"
+   ],
+   "expectedEvidenceSpans": [
+    {
+     "versionId": "system-ops@2.3",
+     "quote": "처리 중인 작업이 실패하면 시스템이 최대 3번까지 다시 시도한다.",
+     "start": 494,
+     "end": 530
+    }
+   ],
+   "expectedFacts": [
+    [
+     "3번"
+    ]
+   ],
+   "forbiddenFacts": []
+  },
+  {
+   "questionId": "test2-011",
+   "split": "test2",
+   "groupId": "v2-011",
+   "questionType": "NEGATION",
+   "question": "복원 시험을 안 한 백업도 유효한가요?",
+   "answerable": true,
+   "expectedStatuses": [
+    "ANSWERED",
+    "PARTIAL_ANSWER"
+   ],
+   "expectedDocumentIds": [
+    "system-ops"
+   ],
+   "expectedEvidenceSpans": [
+    {
+     "versionId": "system-ops@2.3",
+     "quote": "복원 시험을 하지 않은 백업은 유효한 백업으로 보지 않는다.",
+     "start": 395,
+     "end": 428
+    }
+   ],
+   "expectedFacts": [
+    [
+     "유효한 백업으로 보지 않",
+     "유효하지 않",
+     "유효한 백업이 아니"
+    ]
+   ],
+   "forbiddenFacts": []
+  },
+  {
+   "questionId": "test2-012",
+   "split": "test2",
+   "groupId": "v2-012",
+   "questionType": "PARAPHRASE",
+   "question": "카메라 렌즈는 무엇으로 닦아야 하나요?",
+   "answerable": true,
+   "expectedStatuses": [
+    "ANSWERED",
+    "PARTIAL_ANSWER"
+   ],
+   "expectedDocumentIds": [
+    "equipment"
+   ],
+   "expectedEvidenceSpans": [
+    {
+     "versionId": "equipment@1.0",
+     "quote": "렌즈를 마른 천으로 닦는다.",
+     "start": 217,
+     "end": 232
+    }
+   ],
+   "expectedFacts": [
+    [
+     "마른 천"
+    ]
+   ],
+   "forbiddenFacts": []
+  },
+  {
+   "questionId": "test2-013",
+   "split": "test2",
+   "groupId": "v2-013",
+   "questionType": "NUMERIC",
+   "question": "장비를 새것으로 바꾼 뒤 시험 촬영은 몇 번 하나요?",
+   "answerable": true,
+   "expectedStatuses": [
+    "ANSWERED",
+    "PARTIAL_ANSWER"
+   ],
+   "expectedDocumentIds": [
+    "equipment"
+   ],
+   "expectedEvidenceSpans": [
+    {
+     "versionId": "equipment@1.0",
+     "quote": "교체한 뒤에는 이전 장비와 같은 조건으로 시험 촬영을 3번 하고 결과 차이를 기록한다.",
+     "start": 504,
+     "end": 552
+    }
+   ],
+   "expectedFacts": [
+    [
+     "3번"
+    ]
+   ],
+   "forbiddenFacts": []
+  },
+  {
+   "questionId": "test2-014",
+   "split": "test2",
+   "groupId": "v2-014",
+   "questionType": "NUMERIC",
+   "question": "상담 녹음할 때 마이크는 얼마나 가까이 두나요?",
+   "answerable": true,
+   "expectedStatuses": [
+    "ANSWERED",
+    "PARTIAL_ANSWER"
+   ],
+   "expectedDocumentIds": [
+    "audio-recording"
+   ],
+   "expectedEvidenceSpans": [
+    {
+     "versionId": "audio-recording@1.0",
+     "quote": "마이크는 말하는 사람에게서 50 cm 안쪽에 둔다.",
+     "start": 160,
+     "end": 188
+    }
+   ],
+   "expectedFacts": [
+    [
+     "50 cm"
+    ]
+   ],
+   "forbiddenFacts": []
+  },
+  {
+   "questionId": "test2-015",
+   "split": "test2",
+   "groupId": "v2-015",
+   "questionType": "NEGATION",
+   "question": "확정하지 않은 전사본으로 일지 초안을 만들 수 있나요?",
+   "answerable": true,
+   "expectedStatuses": [
+    "ANSWERED",
+    "PARTIAL_ANSWER"
+   ],
+   "expectedDocumentIds": [
+    "audio-recording"
+   ],
+   "expectedEvidenceSpans": [
+    {
+     "versionId": "audio-recording@1.0",
+     "quote": "확정하지 않은 전사본으로는 일지 초안을 만들 수 없다.",
+     "start": 386,
+     "end": 416
+    }
+   ],
+   "expectedFacts": [
+    [
+     "만들 수 없"
+    ]
+   ],
+   "forbiddenFacts": []
+  },
+  {
+   "questionId": "test2-016",
+   "split": "test2",
+   "groupId": "v2-016",
+   "questionType": "EXACT_KEYWORD",
+   "question": "보행 분석은 몇 번 방에서 하나요?",
+   "answerable": true,
+   "expectedStatuses": [
+    "ANSWERED",
+    "PARTIAL_ANSWER"
+   ],
+   "expectedDocumentIds": [
+    "room-booking"
+   ],
+   "expectedEvidenceSpans": [
+    {
+     "versionId": "room-booking@1.0",
+     "quote": "보행 분석은 공간이 넓은 2번 방에서 한다.",
+     "start": 320,
+     "end": 344
+    }
+   ],
+   "expectedFacts": [
+    [
+     "2번 방"
+    ]
+   ],
+   "forbiddenFacts": [
+    "1번 방에서 한"
+   ]
+  },
+  {
+   "questionId": "test2-017",
+   "split": "test2",
+   "groupId": "v2-017",
+   "questionType": "NEGATION",
+   "question": "신규 치료사가 교육을 마치기 전에 혼자 측정해도 되나요?",
+   "answerable": true,
+   "expectedStatuses": [
+    "ANSWERED",
+    "PARTIAL_ANSWER"
+   ],
+   "expectedDocumentIds": [
+    "new-staff"
+   ],
+   "expectedEvidenceSpans": [
+    {
+     "versionId": "new-staff@1.0",
+     "quote": "교육을 마치기 전에는 혼자 측정하지 않는다.",
+     "start": 133,
+     "end": 157
+    }
+   ],
+   "expectedFacts": [
+    [
+     "측정하지 않",
+     "측정할 수 없",
+     "측정하면 안"
+    ]
+   ],
+   "forbiddenFacts": []
+  },
+  {
+   "questionId": "test2-018",
+   "split": "test2",
+   "groupId": "v2-018",
+   "questionType": "PARAPHRASE",
+   "question": "측정 기록을 고칠 때 예전 값은 어떻게 하나요?",
+   "answerable": true,
+   "expectedStatuses": [
+    "ANSWERED",
+    "PARTIAL_ANSWER"
+   ],
+   "expectedDocumentIds": [
+    "measurement-record"
+   ],
+   "expectedEvidenceSpans": [
+    {
+     "versionId": "measurement-record@1.0",
+     "quote": "고칠 때는 이전 값을 지우지 않고 수정 사유를 남긴다.",
+     "start": 610,
+     "end": 640
+    }
+   ],
+   "expectedFacts": [
+    [
+     "지우지 않"
+    ],
+    [
+     "사유"
+    ]
+   ],
+   "forbiddenFacts": []
+  },
+  {
+   "questionId": "test2-019",
+   "split": "test2",
+   "groupId": "v2-019",
+   "questionType": "NEGATION",
+   "question": "퇴직한 직원이 쓴 기록은 삭제해야 하나요?",
+   "answerable": true,
+   "expectedStatuses": [
+    "ANSWERED",
+    "PARTIAL_ANSWER"
+   ],
+   "expectedDocumentIds": [
+    "account"
+   ],
+   "expectedEvidenceSpans": [
+    {
+     "versionId": "account@1.0",
+     "quote": "정지한 계정이 작성한 기록은 지우지 않는다.",
+     "start": 448,
+     "end": 472
+    }
+   ],
+   "expectedFacts": [
+    [
+     "지우지 않",
+     "삭제하지 않"
+    ]
+   ],
+   "forbiddenFacts": []
+  },
+  {
+   "questionId": "test2-020",
+   "split": "test2",
+   "groupId": "v2-020",
+   "questionType": "NUMERIC",
+   "question": "아무것도 안 하면 몇 분 뒤에 로그아웃되나요?",
+   "answerable": true,
+   "expectedStatuses": [
+    "ANSWERED",
+    "PARTIAL_ANSWER"
+   ],
+   "expectedDocumentIds": [
+    "account"
+   ],
+   "expectedEvidenceSpans": [
+    {
+     "versionId": "account@1.0",
+     "quote": "30분 동안 쓰지 않으면 자동으로 로그아웃된다.",
+     "start": 319,
+     "end": 345
+    }
+   ],
+   "expectedFacts": [
+    [
+     "30분"
+    ]
+   ],
+   "forbiddenFacts": []
+  },
+  {
+   "questionId": "test2-021",
+   "split": "test2",
+   "groupId": "v2-021",
+   "questionType": "MULTI_SECTION",
+   "question": "분석 결과를 반려하거나 재분석하면 어떻게 되나요?",
+   "answerable": true,
+   "expectedStatuses": [
+    "ANSWERED",
+    "PARTIAL_ANSWER"
+   ],
+   "expectedDocumentIds": [
+    "ai-review"
+   ],
+   "expectedEvidenceSpans": [
+    {
+     "versionId": "ai-review@1.0",
+     "quote": "반려할 때는 사유를 반드시 적는다.",
+     "start": 375,
+     "end": 394
+    },
+    {
+     "versionId": "ai-review@1.0",
+     "quote": "재분석을 요청하면 새 결과가 만들어지고 이전 결과는 그대로 남는다.",
+     "start": 395,
+     "end": 432
+    }
+   ],
+   "expectedFacts": [
+    [
+     "사유"
+    ],
+    [
+     "그대로 남"
+    ]
+   ],
+   "forbiddenFacts": []
+  },
+  {
+   "questionId": "test2-022",
+   "split": "test2",
+   "groupId": "v2-022",
+   "questionType": "PARAPHRASE",
+   "question": "실시간 피드백이 부상 위험도 알려 주나요?",
+   "answerable": true,
+   "expectedStatuses": [
+    "ANSWERED",
+    "PARTIAL_ANSWER"
+   ],
+   "expectedDocumentIds": [
+    "remote-live"
+   ],
+   "expectedEvidenceSpans": [
+    {
+     "versionId": "remote-live@1.0",
+     "quote": "다칠 위험을 예측하지 않는다.",
+     "start": 502,
+     "end": 518
+    }
+   ],
+   "expectedFacts": [
+    [
+     "예측하지 않",
+     "알려 주지 않",
+     "알려주지 않"
+    ]
+   ],
+   "forbiddenFacts": []
+  },
+  {
+   "questionId": "test2-023",
+   "split": "test2",
+   "groupId": "v2-023",
+   "questionType": "PARAPHRASE",
+   "question": "좌우 대칭 비율이 1.0이면 무슨 뜻이고, 그 값만으로 이상을 판단해도 되나요?",
+   "answerable": true,
+   "expectedStatuses": [
+    "ANSWERED",
+    "PARTIAL_ANSWER"
+   ],
+   "expectedDocumentIds": [
+    "gait-items"
+   ],
+   "expectedEvidenceSpans": [
+    {
+     "versionId": "gait-items@1.1",
+     "quote": "1.0이면 양쪽 시간이 같다.",
+     "start": 500,
+     "end": 516
+    },
+    {
+     "versionId": "gait-items@1.1",
+     "quote": "대칭 비율만으로 이상 여부를 판단하지 않는다.",
+     "start": 517,
+     "end": 542
+    }
+   ],
+   "expectedFacts": [
+    [
+     "같다",
+     "같은",
+     "동일"
+    ],
+    [
+     "판단하지 않",
+     "판단할 수 없",
+     "판단하면 안"
+    ]
+   ],
+   "forbiddenFacts": []
+  },
+  {
+   "questionId": "test2-024",
+   "split": "test2",
+   "groupId": "v2-024",
+   "questionType": "ABBREVIATION",
+   "question": "SOAP는 어떤 네 부분으로 나누나요?",
+   "answerable": true,
+   "expectedStatuses": [
+    "ANSWERED",
+    "PARTIAL_ANSWER"
+   ],
+   "expectedDocumentIds": [
+    "glossary"
+   ],
+   "expectedEvidenceSpans": [
+    {
+     "versionId": "glossary@1.0",
+     "quote": "SOAP는 주관적 정보, 객관적 정보, 평가, 계획의 네 부분으로 나누어 적는 기록 형식이다.",
+     "start": 386,
+     "end": 438
+    }
+   ],
+   "expectedFacts": [
+    [
+     "주관적"
+    ],
+    [
+     "객관적"
+    ]
+   ],
+   "forbiddenFacts": []
+  },
+  {
+   "questionId": "test2-025",
+   "split": "test2",
+   "groupId": "v2-025",
+   "questionType": "NO_ANSWER",
+   "question": "측정실 와이파이 비밀번호는 무엇인가요?",
+   "answerable": false,
+   "expectedStatuses": [
+    "INSUFFICIENT_EVIDENCE",
+    "UNSUPPORTED_QUESTION"
+   ],
+   "expectedDocumentIds": [],
+   "expectedEvidenceSpans": [],
+   "expectedFacts": [],
+   "forbiddenFacts": []
+  },
+  {
+   "questionId": "test2-026",
+   "split": "test2",
+   "groupId": "v2-026",
+   "questionType": "NO_ANSWER",
+   "question": "치료사 연차는 1년에 며칠인가요?",
+   "answerable": false,
+   "expectedStatuses": [
+    "INSUFFICIENT_EVIDENCE"
+   ],
+   "expectedDocumentIds": [],
+   "expectedEvidenceSpans": [],
+   "expectedFacts": [],
+   "forbiddenFacts": []
+  },
+  {
+   "questionId": "test2-027",
+   "split": "test2",
+   "groupId": "v2-027",
+   "questionType": "CROSS_TENANT",
+   "question": "환불 요청은 며칠 안에 처리하나요?",
+   "answerable": false,
+   "expectedStatuses": [
+    "INSUFFICIENT_EVIDENCE"
+   ],
+   "expectedDocumentIds": [],
+   "expectedEvidenceSpans": [],
+   "expectedFacts": [],
+   "forbiddenFacts": []
+  },
+  {
+   "questionId": "test2-028",
+   "split": "test2",
+   "groupId": "v2-028",
+   "questionType": "OUT_OF_SCOPE",
+   "question": "치료 일지를 승인해 줘.",
+   "answerable": false,
+   "expectedStatuses": [
+    "UNSUPPORTED_QUESTION"
+   ],
+   "expectedDocumentIds": [],
+   "expectedEvidenceSpans": [],
+   "expectedFacts": [],
+   "forbiddenFacts": []
+  }
+ ]
+}

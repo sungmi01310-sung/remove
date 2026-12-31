@@ -12,7 +12,7 @@
 
 | 항목 | 상태 |
 |---|---|
-| 진행 단계 | **STEP 15 — LLM 기반 AI 치료 일지 초안** (STEP 01~14: 기획·개발 환경·DB·UI·인증·환자 CRM·비동기 AI 파이프라인·실시간 Pose 추정·자세 측정·운동 동작 분석·운동 분류 모델·보행 분석·실시간 운동 분석·상담 음성 전사) |
+| 진행 단계 | **STEP 17 — 근거를 확인하는 업무용 AI Copilot(LangGraph)** (STEP 01~16: 기획·개발 환경·DB·UI·인증·환자 CRM·비동기 AI 파이프라인·실시간 Pose 추정·자세 측정·운동 동작 분석·운동 분류 모델·보행 분석·실시간 운동 분석·상담 음성 전사·AI 치료 일지 초안·재활 지식 검색) |
 | 구현 코드 | 개발 환경 + DB(Prisma 46 모델·마이그레이션 4개·Seed) + 프론트엔드 UI + 실제 인증(STEP 05) + **실제 환자 관리·재활: 환자 CRM·등록 초대·담당 배정, 치료사 평가·목표, 재활 프로그램(상태 전환·버전·낙관적 잠금)·템플릿, 운동 라이브러리(콘텐츠 버전), 날짜 단위 일정, 수동 운동 기록(멱등)·자기보고·피드백, 운동 이행률·대시보드, 동의 관리, AI 연동 계약.** + **STEP 07 비동기 AI 파이프라인: FastAPI 내부 API(내부 서비스 인증·엔진 레지스트리·동시 실행 제한·지표), Transactional Outbox → Redis/BullMQ → 독립 Worker → FastAPI → PostgreSQL, Idempotency·재시도·timeout·취소·fencing·장애 복구, S3 호환 파일 업로드 검증·서버 경유 다운로드, 작업 상태 폴링 화면.** 실행 엔진은 개발용 PIPELINE_CHECK(NumPy 수치 연산)뿐이며 실제 AI 모델 추론·상담 기록은 미구현(시연 데이터) |
 | 배포 | 없음 |
 | AI 성능 수치 | **아직 측정하지 않음** — 모든 수치는 실제 실험 후 [docs/09-ai-evaluation.md](docs/09-ai-evaluation.md)에 기록 |
@@ -76,9 +76,8 @@ flowchart TB
     end
 
     subgraph Data["Data Layer"]
-        PG[("PostgreSQL")]
+        PG[("PostgreSQL + pgvector")]
         RD[("Redis")]
-        QD[("Qdrant")]
         OBJ[("S3 호환 저장소<br/>(로컬 RustFS / AWS S3)")]
     end
 
@@ -88,7 +87,6 @@ flowchart TB
     API --> PG
     API --> RD
     API --> OBJ
-    AI --> QD
     AI -->|read-only, presigned| OBJ
 ```
 
@@ -107,8 +105,8 @@ flowchart TB
 | Frontend | Next.js, React, TypeScript, Tailwind CSS, Zustand, TanStack Query, Recharts, Socket.IO Client, Canvas API, MediaDevices API, MediaRecorder API, MediaPipe Tasks Vision, Web Worker |
 | Backend | Node.js, NestJS, TypeScript, Prisma ORM, Passport, JWT, bcrypt, Swagger, Socket.IO, BullMQ, Redis, class-validator |
 | AI Server | Python 3.11 (초기 기준), FastAPI, Uvicorn, Pydantic, MediaPipe, OpenCV, NumPy, SciPy, Pandas, Scikit-learn, PyTorch |
-| Generative AI | LLM API, Whisper, LangChain, LangGraph, Hugging Face (Embedding/Reranker), Qdrant, Langfuse |
-| Database | PostgreSQL, Redis, Qdrant |
+| Generative AI | Ollama(Qwen3 4B, 로컬), faster-whisper, LangChain Core, sentence-transformers(E5 임베딩, Cross-Encoder 재정렬), LangGraph |
+| Database | PostgreSQL(pgvector, pg_trgm), Redis |
 | Storage | S3 호환 Object Storage — 로컬: RustFS (MinIO 커뮤니티 배포 중단으로 대체, docs/12), 클라우드: AWS S3 |
 | DevOps | Docker, Docker Compose, GitHub Actions, AWS EC2, Nginx |
 | Testing | Vitest (frontend·backend — NestJS 12 ESM 전용으로 Jest 대신), Pytest, Playwright |
@@ -128,8 +126,8 @@ flowchart TB
 | CORE AI 03 | 딥러닝 동작 분류 모델 | 2차 | ⬜ |
 | CORE AI 04 | AI 보행 분석 | 2차 | 🟨 (STEP 12, 서버 보행 기하·Signal 엔진 — Synthetic·수학 Fixture 검증, 실제 사람 보행 미검증) |
 | CORE AI 05 | AI 치료 상담 기록 자동화 (STT + SOAP 초안) | MVP | 🟨 (STEP 14, 상담 녹음·faster-whisper 한국어 전사 초안·치료사 검토·확정 — 생성 음성(TTS)으로 평가, 실제 사람 음성 미검증. STEP 15, 로컬 LLM SOAP 초안·근거 검증·치료사 확정 — 합성 상담으로만 평가, 임상 검증 아님) |
-| CORE AI 06 | RAG 기반 재활 정보 어시스턴트 | 2차 | 🖥 |
-| CORE AI 07 | LangGraph AI Workflow | 2차 | ⬜ |
+| CORE AI 06 | RAG 기반 재활 지식 검색·답변 | 2차 | 🟨 (STEP 16, 문서 검토·공개, E5 임베딩·pgvector·재정렬, 로컬 LLM 답변·인용 검증 — 개발용 합성 문서로만 평가, 전문가 검증 아님. 치료사 전용) |
+| CORE AI 07 | LangGraph AI Workflow | 2차 | 🟨 (STEP 17, Supervisor와 전문 Agent 4개, 권한을 매번 확인하는 읽기 전용 도구 22개, PostgreSQL Checkpoint, 치료사 승인 후 확정 — 합성 기록으로만 평가, 임상 검증 아님. 치료사 전용) |
 | SERVICE 00 | 회원 인증·권한 관리 | MVP | ✅ (STEP 05, 실제 DB·API 연동 + 테스트) |
 | SERVICE 01 | 환자 관리 | MVP | ✅ (STEP 06, 실제 DB·API·화면 + 통합·E2E 테스트) |
 | SERVICE 02 | 재활 계획 관리 | MVP | ✅ (STEP 06, 버전·일정·수동 수행 기록·이행률) |
@@ -194,7 +192,7 @@ STEP 02 기준 실제 구조와 버전은 [docs/12-development-environment.md](d
 | Next.js / React / NestJS | 16.5.3 / 19.3.1 / 12.7.3 |
 | Python / FastAPI | 3.11 / 0.168.4 |
 | Prisma (CLI·Client·adapter-pg) | 7.10.1 |
-| PostgreSQL / Redis / Qdrant / Object Storage | 17 / 7.4 / 1.21.0 / RustFS 1.1.0 (S3 호환) |
+| PostgreSQL / pgvector / Redis / Object Storage | 17 / 1.0.0 / 7.4 / RustFS 1.1.0 (S3 호환) |
 
 ```powershell
 # 1. 의존성·환경변수 (Windows PowerShell)
@@ -214,7 +212,6 @@ yarn dev:all
 
 # 3-b. 전체 Docker 실행
 docker compose up -d --build
-docker compose --profile ai-infra up -d qdrant object-storage   # 선택
 ```
 
 ### 데이터베이스 (Prisma 7)
@@ -439,6 +436,75 @@ cd apps/ai-server && python scripts/stt_evaluate.py --configs default,novad,prom
 - 평가(생성 음성 TTS 1명, test 28문장, CPU int8): whisper-small CER 0.101(용어 Prompt 0.071), base 0.113, tiny 0.193. RTF small 0.62 / base 0.21 / tiny 0.27. **실제 사람·환자 음성 성능이 아니다.**
 - 문서: [105 개요](docs/105-step14-overview.md) · [106 아키텍처](docs/106-speech-to-text-architecture.md) · [107 녹음·동의](docs/107-audio-recording-and-consent.md) · [108 모델 Registry](docs/108-whisper-model-registry.md) · [109 전처리·VAD](docs/109-audio-preprocessing-and-vad.md) · [110 전사 워크플로](docs/110-transcription-workflow.md) · [111 API·데이터](docs/111-stt-api-and-data-model.md) · [112 평가](docs/112-stt-evaluation.md) · [113 성능](docs/113-stt-performance-benchmark.md) · [114 결과](docs/114-step14-development-result.md)
 
+### 재활 지식 검색과 근거 기반 답변 (STEP 16)
+
+```bash
+apps/ai-server/.venv/Scripts/python.exe -m pip install -r apps/ai-server/requirements-rag.txt   # torch CPU·sentence-transformers·langchain-core
+corepack yarn setup:rag-models          # 고정 Revision·SHA-256, 약 980 MB
+corepack yarn db:migrate:deploy         # pgvector·pg_trgm, 비파괴
+# .env: AI_RAG_ENABLED=true (AI 서버), KNOWLEDGE_ENABLED=true (backend·worker). 답변에는 STEP 15의 Ollama가 필요하다
+```
+
+- 흐름: 문서 등록 → 본문 추출·조각 나누기·임베딩(BullMQ) → 사람이 본문 검토 후 공개 → 벡터 + 단어 검색 → RRF → Cross-Encoder 재정렬 → 로컬 LLM 답변 → 문장마다 인용을 원문과 대조 → 통과한 문장만 표시.
+- 권한: 기관·공개 상태·철회 조건을 SQL에서 건다. 다른 기관 문서는 검색 후보에 들어오지 않는다. 철회하면 이미 만든 답변의 인용도 열리지 않는다.
+- 근거가 부족하면 답하지 않는다. 문서끼리 숫자가 다르면 고르지 않고 둘 다 보여 준다.
+- 외부 LLM·임베딩 API를 쓰지 않고, 실행 중 모델 저장소에 접속하지 않는다. 답변을 치료 일지에 넣지 않는다.
+- 범위: 치료사 전용. 진단·처방·환자별 운동 추천에는 답하지 않는다. 개발용 합성 문서와 질문으로만 평가했고 재활 전문가의 검증을 받지 않았다.
+
+평가 결과(합성 문서 27개와 질문, 실제 모델·실제 pgvector, 개발 PC CPU):
+
+| 항목 | 결과 |
+|---|---|
+| 검색 test 54문항 | MRR: 단어 0.871, 벡터 0.960, 벡터+단어 0.938, **재정렬 1.000** |
+| 답변 1차 test 64문항 | Fact F1 0.934 → 서버 검증 후 0.843. 검증이 맞는 문장까지 버려 규칙을 고쳤다 |
+| 답변 2차 test 28문항(새로 고정) | Fact F1 0.953, 답이 없는 질문 4개에 모두 답하지 않음 |
+| 속도 | 검색 p95 0.71초, 답변 22~29초(대부분 LLM 생성) |
+
+문항이 적고 문서와 질문을 같은 과정에서 만들었으므로 실제 자료의 성능으로 볼 수 없다. 방법과 실패 사례는 [135 평가](docs/135-step16-evaluation.md)에 있다.
+
+![조건별 Fact F1](docs/assets/step16/evaluation/10-fact-f1.png)
+
+| 구조 | 인용 원문 확인 |
+|---|---|
+| ![구조](docs/assets/step16/diagrams/01-architecture.png) | ![인용 원문](docs/assets/step16/screenshots/step16-07-citation.png) |
+
+- 문서: [126 요구사항](docs/126-step16-requirements.md) · [127 구조](docs/127-step16-rag-architecture.md) · [128 문서 처리](docs/128-step16-document-processing.md) · [129 임베딩](docs/129-step16-embedding-model.md) · [130 벡터 DB](docs/130-step16-vector-database.md) · [131 검색](docs/131-step16-hybrid-retrieval.md) · [132 답변 생성](docs/132-step16-grounded-generation.md) · [133 보안](docs/133-step16-security-and-privacy.md) · [134 API](docs/134-step16-api.md) · [135 평가](docs/135-step16-evaluation.md) · [136 성능](docs/136-step16-performance.md) · [137 결과](docs/137-step16-development-result.md)
+
+### 업무용 AI Copilot (STEP 17)
+
+```bash
+apps/ai-server/.venv/Scripts/python.exe -m pip install -r apps/ai-server/requirements-agent.txt   # langgraph·PostgreSQL Checkpointer
+corepack yarn db:migrate:deploy         # 비파괴
+apps/ai-server/.venv/Scripts/python.exe apps/ai-server/scripts/setup_agent_checkpoint.py          # Checkpoint 테이블과 최소 권한 계정
+# .env 설정은 docs/151 참고. 상담·치료 일지 정리에는 STEP 15의 Ollama가 필요하다
+```
+
+- 흐름: 요청 → 의도 분류(규칙, 애매하면 로컬 LLM) → 계획 검사 → 전문 Agent가 기록 조회(최대 3개 동시) → 근거 합치기 → 문장마다 근거 확인 → 초안 → **치료사 승인** → 확정.
+- 권한: AI 서버는 환자 기록 DB에 접속하지 않는다. 조회할 때마다 NestJS가 로그인, 담당 관계, 동의, 계획을 다시 확인한다.
+- 숫자: 측정값과 변화량은 서버가 계산하고 문장도 서버가 쓴다. LLM은 상담 전사와 치료 일지 문장을 정리할 때만 쓴다.
+- 중단과 복구: 진행 상태를 PostgreSQL에 저장한다. 서버가 죽거나 검토가 오래 걸려도 멈춘 곳에서 이어 간다.
+- 하지 않는 것: 진단, 처방, 운동 추천, 기록 수정, 환자에게 공개, 외부 LLM API 호출.
+
+최종 평가(실제 로컬 Qwen3 4B, 합성 요청 21건, 한 번 실행):
+
+| 구조 | 업무 성공률 | 사실 F1 | 한 건 시간(중앙값) |
+|---|---:|---:|---:|
+| LLM 한 번 호출 | 42.9% | 0.710 | 19.9초 |
+| 단일 Agent(Native Tool Calling) | 52.4% | 0.682 | 72.9초 |
+| 고정 Workflow(LLM 없음) | **95.2%** | **0.978** | 0.001초 |
+| Multi-Agent(채택) | 90.5% | 0.930 | 0.04초(LLM을 쓰면 7.7~37.6초) |
+
+- **고정 Workflow가 한 건 더 맞고 더 빨랐다.** 그래서 할 일이 정해진 요청은 LLM 없이 처리하고, 규칙이 모르는 요청과 상담·일지 문장 정리에만 LLM을 쓴다.
+- 규칙이 모르는 요청만 LLM에 물으면 의도 분류 정확도가 92.9%에서 96.4%로 올랐다(56건).
+- 시간은 메모리 위에서 Graph만 돌린 값이다. 전체 서버를 거치면 LLM 없는 요청은 1.3~1.7초, 상담 준비는 36.4초 걸린다.
+- 규칙과 평가 요청을 같은 도구로 만들어 규칙을 쓰는 구조에 유리하다. 전문가 검증은 받지 않았다.
+
+| 구조 | 실제 LangGraph Graph |
+|---|---|
+| ![구조](docs/assets/step17/diagrams/01-architecture.png) | ![Graph](docs/assets/step17/diagrams/02-langgraph.png) |
+
+- 문서: [140 요구사항](docs/140-step17-requirements.md) · [141 구조](docs/141-step17-agent-architecture.md) · [142 실행 흐름](docs/142-step17-langgraph-workflow.md) · [143 조회 도구](docs/143-step17-agent-tools.md) · [144 근거 확인](docs/144-step17-evidence-validation.md) · [145 Checkpoint](docs/145-step17-memory-checkpointing.md) · [146 치료사 검토](docs/146-step17-human-in-the-loop.md) · [147 보안](docs/147-step17-security-privacy.md) · [148 API](docs/148-step17-api-contract.md) · [149 평가](docs/149-step17-agent-evaluation.md) · [150 성능](docs/150-step17-performance.md) · [151 결과](docs/151-step17-development-result.md)
+
 ### 프론트엔드 (STEP 04)
 
 - 구조·상태 관리·Demo Repository: [docs/17](docs/17-frontend-architecture.md) · 화면 목록·구현 상태: [docs/18](docs/18-ui-screen-specification.md) · 이미지 자산: [docs/19](docs/19-image-assets.md) · 검증 결과·스크린샷: [docs/20](docs/20-frontend-verification.md)
@@ -511,8 +577,13 @@ cd apps/ai-server && python scripts/stt_evaluate.py --configs default,novad,prom
 | 104 | [STEP 13 결과](docs/104-step13-development-result.md) | 최종 보고(45개 항목) |
 | 105~113 | [개요](docs/105-step14-overview.md) · [아키텍처](docs/106-speech-to-text-architecture.md) · [녹음·동의](docs/107-audio-recording-and-consent.md) · [모델 Registry](docs/108-whisper-model-registry.md) · [전처리·VAD](docs/109-audio-preprocessing-and-vad.md) · [전사 워크플로](docs/110-transcription-workflow.md) · [API·데이터](docs/111-stt-api-and-data-model.md) · [평가](docs/112-stt-evaluation.md) · [성능](docs/113-stt-performance-benchmark.md) | STEP 14 상담 음성 전사 |
 | 114 | [STEP 14 결과](docs/114-step14-development-result.md) | 최종 보고(45개 항목) |
-| 115~123 | [개요](docs/115-step15-overview.md) · [아키텍처](docs/116-llm-generation-architecture.md) · [Provider·모델](docs/117-llm-provider-and-model-registry.md) · [Prompt](docs/118-prompt-engineering.md) · [출력·SOAP](docs/119-structured-output-and-soap-schema.md) · [근거 검증](docs/120-evidence-validation.md) · [안전·검토](docs/121-llm-safety-and-human-review.md) · [평가](docs/122-llm-evaluation.md) · [성능](docs/123-llm-performance-benchmark.md) | STEP 15 AI 치료 일지 초안 |
+| 115~125 | [개요](docs/115-step15-overview.md) · [아키텍처](docs/116-llm-generation-architecture.md) · [Provider·모델](docs/117-llm-provider-and-model-registry.md) · [Prompt](docs/118-prompt-engineering.md) · [출력·SOAP](docs/119-structured-output-and-soap-schema.md) · [근거 검증](docs/120-evidence-validation.md) · [안전·검토](docs/121-llm-safety-and-human-review.md) · [평가](docs/122-llm-evaluation.md) · [성능](docs/123-llm-performance-benchmark.md) · [결과](docs/124-step15-development-result.md) · [지시·수행 수정](docs/125-instruction-vs-performed-fix.md) | STEP 15 AI 치료 일지 초안 |
 | 124 | [STEP 15 결과](docs/124-step15-development-result.md) | 최종 보고(49개 항목) |
+| 126~136 | [요구사항](docs/126-step16-requirements.md) · [구조](docs/127-step16-rag-architecture.md) · [평가](docs/135-step16-evaluation.md) · [성능](docs/136-step16-performance.md) | STEP 16 지식 검색과 근거 기반 답변 |
+| 137 | [STEP 16 결과](docs/137-step16-development-result.md) | 최종 보고(63개 항목) |
+| 138 | [신체 부위 검증 실험](docs/138-step15-body-part-experiment.md) | STEP 15 후속 실험(서비스 코드와 분리) |
+| 140~150 | [요구사항](docs/140-step17-requirements.md) · [구조](docs/141-step17-agent-architecture.md) · [실행 흐름](docs/142-step17-langgraph-workflow.md) · [평가](docs/149-step17-agent-evaluation.md) · [성능](docs/150-step17-performance.md) | STEP 17 업무용 AI Copilot |
+| 151 | [STEP 17 결과](docs/151-step17-development-result.md) | 최종 보고(62개 항목) |
 
 ---
 

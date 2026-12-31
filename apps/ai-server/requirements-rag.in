@@ -1,0 +1,11 @@
+# STEP 16 RAG(문서 파싱 · 임베딩 · Cross-Encoder · LangChain 파이프라인). 모델 파일은 별도: yarn setup:rag-models
+# 설치하지 않으면 지식 검색 기능만 RAG_RUNTIME_UNAVAILABLE로 비활성(다른 엔진 영향 없음).
+# torch는 requirements-ml-inference.txt(CPU 빌드)를 먼저 설치한다.
+-c requirements.txt
+-c requirements-stt.txt
+-c requirements-dev.txt
+sentence-transformers==6.3.0
+transformers==5.27.1
+langchain-core==1.9.8
+pypdf==7.4.2
+psutil==7.2.2

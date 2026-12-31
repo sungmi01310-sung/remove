@@ -3,6 +3,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 import {
+  NOTE_SECTION_OF,
   THERAPY_NOTE_SECTIONS,
   validateNoteSections,
   type ExtractedFact,
@@ -164,6 +165,14 @@ function NoteView({ id, consultationId }: { id: string; consultationId: string }
   const sections = draft ?? n.sections;
   const g = n.generation;
 
+  /** 빈 섹션의 이유를 구분한다. AI가 찾지 못했거나 검증에서 빠진 것을 "원문에 없다"고 말하지 않는다. */
+  const emptyReason = (key: TherapyNoteSectionKey) => {
+    const rejected = n.rejectedFacts.filter((r) => r.category && NOTE_SECTION_OF[r.category] === key).length;
+    if (rejected) return `기록 없음 — AI가 찾은 후보 ${rejected}건이 검증에서 제외되었습니다. 원문에 있는 내용일 수 있으니 아래 제외된 후보와 원문을 확인해주세요.`;
+    if (n.facts.some((f) => NOTE_SECTION_OF[f.category] === key)) return "기록 없음 — 이 섹션의 문장이 모두 삭제되었습니다.";
+    return "기록 없음 — AI가 해당 내용을 찾지 못했습니다. 원문에 있는지 확인해주세요.";
+  };
+
   const setItems = (key: TherapyNoteSectionKey, items: TherapyNoteItem[]) =>
     setDraft((d) => {
       const base = d ?? structuredClone(n.sections);
@@ -201,7 +210,7 @@ function NoteView({ id, consultationId }: { id: string; consultationId: string }
               <h3 className="text-[14px] font-semibold text-ink">{NOTE_SECTION_LABEL[key]}</h3>
               {sec.status === "NOT_DOCUMENTED" ? (
                 <p className="text-[13px] text-ink-3" data-testid={`note-section-empty-${key}`}>
-                  기록 없음 — 상담 원문에서 확인되지 않았습니다(확인 필요).
+                  {emptyReason(key)}
                 </p>
               ) : null}
               <ul className="flex flex-col gap-2">
@@ -250,7 +259,7 @@ function NoteView({ id, consultationId }: { id: string; consultationId: string }
 
       {n.rejectedFacts.length ? (
         <details className="text-[12.5px] text-ink-2" data-testid="note-rejected">
-          <summary className="cursor-pointer">검증에서 제외된 후보 {n.rejectedFacts.length}건(원문 근거 불일치 등 — 일지에 넣지 않음)</summary>
+          <summary className="cursor-pointer">검증에서 제외된 후보 {n.rejectedFacts.length}건(일지에 넣지 않음 — 원문에 있는 내용도 제외될 수 있으니 확인 필요)</summary>
           <ul className="mt-2 flex flex-col gap-1">
             {n.rejectedFacts.map((r, i) => (
               <li key={i}>

@@ -67,10 +67,26 @@ describe("AI 치료 일지 초안 화면", () => {
     expect(screen.getAllByTestId("note-evidence-chip").length).toBeGreaterThan(0);
     const assessment = screen.getByTestId("note-section-assessment");
     expect(assessment).toHaveAttribute("data-section-status", NOTE.soap.assessment.status);
-    if (NOTE.soap.assessment.status === "NOT_DOCUMENTED") expect(assessment).toHaveTextContent("기록 없음");
+    if (NOTE.soap.assessment.status === "NOT_DOCUMENTED") expect(assessment).toHaveTextContent("AI가 해당 내용을 찾지 못했습니다");
+    expect(screen.getByTestId("note-sections")).not.toHaveTextContent("원문에서 확인되지 않았습니다");
     expect(screen.getByTestId("note-rejected")).toHaveTextContent("원문에 없는 통증 점수");
     await userEvent.click(screen.getByTestId("note-evidence-reviewed"));
     expect(screen.getByTestId("note-approve")).toBeDisabled();
+  });
+
+  it("검증에서 제외된 후보가 있는 빈 섹션은 원문에 없다고 말하지 않고 제외 건수를 안내한다", async () => {
+    const empty = { status: "NOT_DOCUMENTED" as const, items: [] };
+    noteApi.list.mockResolvedValue(list);
+    noteApi.get.mockResolvedValue({
+      ...detail,
+      sections: { ...detail.sections, objective: empty, plan: empty },
+      rejectedFacts: [{ category: "EXERCISE_PERFORMED", statement: "스쿼트를 수행", evidence: [], reasons: ["INSTRUCTION_AS_PERFORMED"] }],
+    });
+    noteApi.revisions.mockResolvedValue([]);
+    wrap(<TherapyNotePanel consultationId="c1" transcriptId="t1" consentOk />);
+    expect(await screen.findByTestId("note-section-empty-objective")).toHaveTextContent("후보 1건이 검증에서 제외되었습니다");
+    expect(screen.getByTestId("note-section-empty-plan")).toHaveTextContent("문장이 모두 삭제되었습니다"); // 사실은 있으나 치료사가 문장을 지운 경우
+    expect(screen.getByTestId("note-rejected")).toHaveTextContent("앞으로 하라는 지시를 이미 한 것으로 기록");
   });
 
   it("동의가 없으면 생성 버튼이 꺼져 있고 안내가 보인다", async () => {

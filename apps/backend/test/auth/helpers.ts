@@ -94,7 +94,7 @@ export class Client {
     }
   }
 
-  async send(method: 'get' | 'post' | 'patch' | 'delete', path: string, body?: unknown, opts: { csrf?: string | null; headers?: Record<string, string> } = {}) {
+  async send(method: 'get' | 'post' | 'put' | 'patch' | 'delete', path: string, body?: unknown, opts: { csrf?: string | null; headers?: Record<string, string> } = {}) {
     let r = request(this.app.getHttpServer())[method](`/api/v1${path}`);
     if (this.origin) r = r.set('Origin', this.origin);
     if (this.jar.size) r = r.set('Cookie', [...this.jar].map(([k, v]) => `${k}=${encodeURIComponent(v)}`).join('; '));

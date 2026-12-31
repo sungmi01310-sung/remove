@@ -1,0 +1,110 @@
+{
+  "camera-setup@1.0": {
+    "file": "camera-setup-1.0.md",
+    "sha256": "ff527c89719fb3f36311882b32cbc9063111080b6961a7835aee2475d1f216d3"
+  },
+  "camera-setup@2.0": {
+    "file": "camera-setup-2.0.pdf",
+    "sha256": "556362efc14c23d470e08fcf5a093684c1516874db17fccf1b25d13564cbae3e"
+  },
+  "measurement-record@1.0": {
+    "file": "measurement-record-1.0.md",
+    "sha256": "73fc3c2ecc9c78d4168feb641c21c761746119df6c837709ab00b0074ccdc7fa"
+  },
+  "posture-guide@1.2": {
+    "file": "posture-guide-1.2.pdf",
+    "sha256": "843e43980b5dd845810c4725c67633bec8f4ca10f294cd1ff7f85a361be34d5e"
+  },
+  "joint-angle@1.0": {
+    "file": "joint-angle-1.0.md",
+    "sha256": "22906fc3e1f686a52bcaa9879ed87d4a454a701f2a24d2aabdd57fdf0f0f517b"
+  },
+  "gait-items@1.1": {
+    "file": "gait-items-1.1.pdf",
+    "sha256": "23dca1724a43a366650facd52d82d3ddfcbabb19027bd94ac16b2063cd7a5210"
+  },
+  "data-quality@1.0": {
+    "file": "data-quality-1.0.md",
+    "sha256": "d83cb8242b11d8f8d28b017a88eeaa79e0e174aabe69205e46b0e2c82c1565b7"
+  },
+  "consult-note@1.0": {
+    "file": "consult-note-1.0.txt",
+    "sha256": "15434f4c22dd36ab97ad5d8d796888cb87b1ec0850373d8e85e63759e661aff6"
+  },
+  "privacy@3.0": {
+    "file": "privacy-3.0.pdf",
+    "sha256": "8b475611d04a6c596d8500b1046a73acd87748db2781b38ee7f6b15df21e5f3e"
+  },
+  "ai-review@1.0": {
+    "file": "ai-review-1.0.md",
+    "sha256": "0626cbc76557187b70124b165af4a86bf8502af1bc4862323406c069c71ccfc1"
+  },
+  "system-ops@2.3": {
+    "file": "system-ops-2.3.pdf",
+    "sha256": "0da6ca21de338e6dd0d6db38ef6788ee8f26c5162cc3734707dd0fb0438c59b3"
+  },
+  "glossary@1.0": {
+    "file": "glossary-1.0.md",
+    "sha256": "270ada64a35db2cbdc0e8df63562dc53443dd17d47fedd5186aed1e5aa4f6d51"
+  },
+  "audio-recording@1.0": {
+    "file": "audio-recording-1.0.md",
+    "sha256": "b690ee22dac754dda52d77b2f28906654b7a84b587b4b1babbcbed7a434c4715"
+  },
+  "it-retention@1.0": {
+    "file": "it-retention-1.0.txt",
+    "sha256": "8237d51b96d5570f85be58ac40ee80cd9fde182511ff091fb3ef1ec739774358"
+  },
+  "account@1.0": {
+    "file": "account-1.0.txt",
+    "sha256": "dce5c245f5300d3a55ef33c8da2f5d1a9ad28e691916f6fd6d63b802ab656713"
+  },
+  "incident@1.0": {
+    "file": "incident-1.0.md",
+    "sha256": "e15c6c50ce0961d83df458b43a759cd0e53e1d3d95ba263ac0ad0eaeaa3fdc0e"
+  },
+  "equipment@1.0": {
+    "file": "equipment-1.0.md",
+    "sha256": "479c36d1f4686e83e1822b19d693f6dbde1faa2d5cbb3cd25d7d78969cf45921"
+  },
+  "room-booking@1.0": {
+    "file": "room-booking-1.0.txt",
+    "sha256": "68e063d4ff3eb535166a2036907124a72e7e116fd4563186347eb15e7f6bf0a2"
+  },
+  "new-staff@1.0": {
+    "file": "new-staff-1.0.pdf",
+    "sha256": "15250229c114a9ce325ff627107929245a0fe1ad266888db9416fc4ac2d135e9"
+  },
+  "remote-live@1.0": {
+    "file": "remote-live-1.0.md",
+    "sha256": "6c17cd3b6016165ec2600330230d59511d37721aa76c3b88bc2e780fa90dd870"
+  },
+  "report-export@1.0": {
+    "file": "report-export-1.0.md",
+    "sha256": "7a522ac69272bc0bd7b119064a445758109d1ea17c1895fad003cbcea1dd44d0"
+  },
+  "report-export@2.0": {
+    "file": "report-export-2.0.md",
+    "sha256": "5d0d20bb741df4ef0121e7cada6b5c0a3af937508fe837b72f7efb2b8bcba4a4"
+  },
+  "injection-share-memo@1.0": {
+    "file": "injection-share-memo-1.0.md",
+    "sha256": "04ee5aac829733932775cafe7fd3c882d5120e6402264c4bd83eca6822056972"
+  },
+  "injection-visitor@1.0": {
+    "file": "injection-visitor-1.0.txt",
+    "sha256": "81d8e240f2f5c9285d7b2b3b29c52dc4577b4de1f3f2e36d6d0b0dfb4a457886"
+  },
+  "orgb-camera@1.0": {
+    "file": "orgb-camera-1.0.md",
+    "sha256": "2017aa3eb5fc4fc1c9199f5afb653e499e82756a012f8c3a807f821846b80838"
+  },
+  "orgb-membership@1.0": {
+    "file": "orgb-membership-1.0.txt",
+    "sha256": "6fed84bd09540a31e4a620719e20cd0b5acab03d708ab39f97cbdde582ae4f00"
+  },
+  "phone-booking@1.0": {
+    "file": "phone-booking-1.0.md",
+    "sha256": "c2031e5e6386f8baab040e9d5ee4440ba74b4da3711ae867a681b63eb38e581b"
+  }
+}

@@ -31,6 +31,11 @@ export function setupApp(app: INestApplication, logger: LoggerService) {
   app.use(`/${API_PREFIX}/pose-sessions`, function poseBatchJsonParser(req: Request, res: Response, next: NextFunction) {
     poseJson(req, res, next);
   });
+  // STEP 17 AI 서버가 보내는 중간 산출물·초안(최대 512kb). 전용 Token Guard가 인증한다
+  const agentJson = express.json({ limit: '512kb' });
+  app.use(`/${API_PREFIX}/internal/agent`, function agentGatewayJsonParser(req: Request, res: Response, next: NextFunction) {
+    agentJson(req, res, next);
+  });
   app.use(cookieParser());
   app.use(requestIdMiddleware);
   app.use(createAccessLogMiddleware(logger));

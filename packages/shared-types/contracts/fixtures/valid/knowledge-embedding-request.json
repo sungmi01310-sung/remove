@@ -1,0 +1,12 @@
+{
+  "model": "KnowledgeEmbeddingRequest",
+  "payload": {
+    "schemaVersion": "1.0",
+    "modelId": "multilingual-e5-small",
+    "expectedModelKey": "multilingual-e5-small@614241f622f5",
+    "purpose": "QUERY",
+    "texts": [
+      "측정 불가 기록 방법"
+    ]
+  }
+}

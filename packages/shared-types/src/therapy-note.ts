@@ -17,6 +17,13 @@ export const NOTE_FACT_CATEGORIES = [
   'EXERCISE_PERFORMED', 'THERAPIST_OBSERVATION', 'MEASUREMENT_STATED', 'THERAPIST_ASSESSMENT_STATED', 'THERAPIST_INSTRUCTION', 'FOLLOW_UP',
 ] as const;
 export type NoteFactCategory = (typeof NOTE_FACT_CATEGORIES)[number];
+/** 사실 범주 → SOAP 섹션(AI 서버 app/llm/soap.py와 같음). 평가(A)는 치료사가 말한 평가만 */
+export const NOTE_SECTION_OF: Record<NoteFactCategory, TherapyNoteSectionKey> = {
+  CHIEF_COMPLAINT: 'subjective', SYMPTOM: 'subjective', PAIN: 'subjective', FUNCTIONAL_LIMITATION: 'subjective', DAILY_ACTIVITY: 'subjective',
+  HOME_EXERCISE_ADHERENCE: 'subjective', PATIENT_GOAL: 'subjective', MEDICATION_MENTIONED: 'subjective',
+  EXERCISE_PERFORMED: 'objective', THERAPIST_OBSERVATION: 'objective', MEASUREMENT_STATED: 'objective',
+  THERAPIST_ASSESSMENT_STATED: 'assessment', THERAPIST_INSTRUCTION: 'plan', FOLLOW_UP: 'plan',
+};
 export type NoteLaterality = 'LEFT' | 'RIGHT' | 'BILATERAL' | 'NOT_STATED';
 export type NoteFactSpeaker = 'PATIENT' | 'THERAPIST' | 'UNKNOWN';
 export type NoteSectionStatus = 'DOCUMENTED' | 'NOT_DOCUMENTED';

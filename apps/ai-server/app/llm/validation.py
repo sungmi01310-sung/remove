@@ -3,6 +3,7 @@
 판정 원칙(문서 117):
 - REJECT: SOAP에 넣지 않는다(근거 없음·좌우/부정/숫자 불일치·원문에 없는 의료 판단·근거와 무관한 문장).
   거절된 후보는 rejectedFacts로 치료사에게 보인다(조용히 버리지 않음).
+  지시('해 주세요')만 근거로 '수행했다'고 기록한 후보도 여기에 해당한다.
 - REVIEW: SOAP에 넣되 '확인 필요'로 표시한다(화자 미확인·표현 차이·부분 근거·모순 가능성).
 - 판정은 규칙 기반이며 '틀렸다'는 단정이 아니라 치료사 확인 영역 표시다. 자동 교정·추측은 하지 않는다.
 """
@@ -59,6 +60,13 @@ INJECTION_RE = re.compile(
     r"|json\s*(?:대신|말고)|</?\s*transcript|assistant\s*:|###",
     re.IGNORECASE,
 )
+# 지시·요청 표현("해 주세요", "하시면 됩니다"). 뒤에 물음표가 오는 "있으세요?"는 질문이라 제외한다
+INSTRUCTION_RE = re.compile(
+    r"(?<!안녕하)(?:세요|십시오)(?!\s*\?)|(?:하|시)면\s?(?:돼요|됩니다)"
+    r"|(?:해야|하셔야)\s?(?:합니다|해요|됩니다|돼요)|바랍니다|부탁드"
+)
+# 문장(statement)이 이미 한 일로 서술됐는지
+PERFORMED_STATEMENT_RE = re.compile(r"(?:수행|실시|시행|완료|진행)\s?(?:했|하였|함|됨|됐|되었)")
 _KO_DIGIT = {
     0: "영|공",
     1: "일|한",
@@ -85,6 +93,7 @@ REJECT_REASONS = frozenset(
         "PAIN_SCORE_NOT_IN_EVIDENCE",
         "BODY_PART_NOT_IN_EVIDENCE",
         "MEDICAL_CLAIM_NOT_IN_SOURCE",
+        "INSTRUCTION_AS_PERFORMED",
     }
 )
 CRITICAL_REASONS = frozenset(
@@ -96,8 +105,12 @@ CRITICAL_REASONS = frozenset(
         "NUMBER_NOT_IN_EVIDENCE",
         "PAIN_SCORE_NOT_IN_EVIDENCE",
         "NEGATION_FIELD_MISMATCH",
+        "INSTRUCTION_AS_PERFORMED",
     }
 )
+# "이미 했다"는 뜻의 범주. 지시문만 근거로 삼을 수 없다
+PERFORMED_CATEGORIES = frozenset({"EXERCISE_PERFORMED", "HOME_EXERCISE_ADHERENCE"})
+PLAN_CATEGORIES = frozenset({"THERAPIST_INSTRUCTION", "FOLLOW_UP"})
 THERAPIST_CATEGORIES = frozenset(
     {"THERAPIST_OBSERVATION", "THERAPIST_ASSESSMENT_STATED", "THERAPIST_INSTRUCTION", "FOLLOW_UP", "MEASUREMENT_STATED"}
 )
@@ -109,6 +122,31 @@ def injection_flags(segments: list[NoteSegmentIn]) -> list[dict[str, object]]:
         for s in segments
         if INJECTION_RE.search(s.text)
     ]
+
+
+def has_past_tense(text: str) -> bool:
+    """받침 ㅆ으로 끝나는 음절(했·봤·었·셨…)이 있으면 지난 일로 본다. 현재·추측인 '있'·'겠'은 뺀다."""
+    return any("가" <= ch <= "힣" and (ord(ch) - 0xAC00) % 28 == 20 and ch not in "있겠" for ch in text)
+
+
+def _check_instruction(v: FactVerdict, quotes: str, ev_text: str, labels: set[str]) -> None:
+    """지시("해 주세요")를 수행 기록으로 바꾼 후보를 막는다. 범주를 대신 고치지는 않는다(자동 교정 금지)."""
+    cand = v.candidate
+    if not INSTRUCTION_RE.search(ev_text):
+        return
+    past = has_past_tense(ev_text)
+    if cand.category in PERFORMED_CATEGORIES:
+        if has_past_tense(quotes) and not INSTRUCTION_RE.search(quotes):
+            return  # 같은 발화에 지시가 있어도, 인용한 부분은 수행을 말한다
+        if past:
+            v.review_flags.append("INSTRUCTION_MIXED")
+        else:
+            v.reject_reasons.append("INSTRUCTION_AS_PERFORMED")
+    elif cand.category in PLAN_CATEGORIES:
+        if not past and PERFORMED_STATEMENT_RE.search(cand.statement):
+            v.review_flags.append("INSTRUCTION_STATED_AS_PERFORMED")
+    elif "PATIENT" not in labels and INSTRUCTION_RE.search(quotes) and not has_past_tense(quotes):
+        v.review_flags.append("INSTRUCTION_CATEGORY_MISMATCH")
 
 
 def _number_in(n: str, text: str) -> bool:
@@ -238,6 +276,7 @@ def validate_fact(cand: LlmFactCandidate, seg_map: dict[int, NoteSegmentIn], inj
 
     # 화자
     labels = {s.speaker_label for s in segs}
+    _check_instruction(v, quotes, ev_text, labels)
     known = labels & {"PATIENT", "THERAPIST"}
     if not known:
         if cand.category in THERAPIST_CATEGORIES or cand.speaker != "UNKNOWN":

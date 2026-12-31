@@ -34,6 +34,8 @@ export class AiServerError extends Error {
     readonly code?: string,
     /** FastAPI 오류 본문의 error.retryable (AI 실행 오류에만 존재) */
     readonly retryable?: boolean,
+    /** 세부 사유 코드(STEP 16: 문서 거부 사유 등). 대문자 코드일 때만 채운다 */
+    readonly detail?: string,
   ) {
     super(`AI server request failed: ${reason}${code ? ` (${code})` : ''}`);
     this.name = 'AiServerError';

@@ -1,0 +1,1013 @@
+{
+ "measuredAt": "2027-01-01T01:58:10+0900",
+ "llm": "ollama",
+ "maxParallel": 3,
+ "machine": "Intel64 Family 6 Model 191 Stepping 5, GenuineIntel · 8 threads · RAM 15.8 GB",
+ "note": "합성 환자 1명. 요청을 하나씩 순서대로 실행. 검토 시간은 제외",
+ "scenarios": {
+  "A 단일 조회(자세 이력)": {
+   "request": "자세 측정값 이력을 보여 줘.",
+   "usesLlm": false,
+   "summary": {
+    "totalMs": {
+     "n": 5,
+     "p50": 1335.9,
+     "p95": 1387.2,
+     "max": 1387.2
+    },
+    "acceptMs": {
+     "n": 5,
+     "p50": 38.8,
+     "p95": 40.7,
+     "max": 40.7
+    },
+    "queueMs": {
+     "n": 5,
+     "p50": 504.4,
+     "p95": 548.6,
+     "max": 548.6
+    },
+    "graphMs": {
+     "n": 5,
+     "p50": 683.0,
+     "p95": 753.0,
+     "max": 753.0
+    },
+    "llmMs": {
+     "n": 5,
+     "p50": 0,
+     "p95": 0,
+     "max": 0
+    },
+    "specialistWallMs": {
+     "n": 5,
+     "p50": 65.0,
+     "p95": 78.0,
+     "max": 78.0
+    },
+    "specialistSumMs": {
+     "n": 5,
+     "p50": 62,
+     "p95": 78,
+     "max": 78
+    },
+    "resumeMs": {
+     "n": 0,
+     "p50": null,
+     "p95": null,
+     "max": null
+    },
+    "nodeMs": {
+     "aggregate_evidence": {
+      "n": 5,
+      "p50": 47,
+      "p95": 47,
+      "max": 47
+     },
+     "authorize_request": {
+      "n": 5,
+      "p50": 31,
+      "p95": 47,
+      "max": 47
+     },
+     "classify_intent": {
+      "n": 5,
+      "p50": 32,
+      "p95": 32,
+      "max": 32
+     },
+     "finalize": {
+      "n": 5,
+      "p50": 16,
+      "p95": 31,
+      "max": 31
+     },
+     "motion_analysis_agent": {
+      "n": 5,
+      "p50": 62,
+      "p95": 78,
+      "max": 78
+     },
+     "persist_draft": {
+      "n": 5,
+      "p50": 63,
+      "p95": 63,
+      "max": 63
+     },
+     "supervisor_plan": {
+      "n": 5,
+      "p50": 31,
+      "p95": 31,
+      "max": 31
+     },
+     "synthesize_response": {
+      "n": 5,
+      "p50": 62,
+      "p95": 78,
+      "max": 78
+     },
+     "validate_plan": {
+      "n": 5,
+      "p50": 31,
+      "p95": 32,
+      "max": 32
+     },
+     "verify_response": {
+      "n": 5,
+      "p50": 62,
+      "p95": 110,
+      "max": 110
+     }
+    },
+    "toolMs": {
+     "get_posture_results": {
+      "n": 5,
+      "p50": 22,
+      "p95": 34,
+      "max": 34
+     }
+    },
+    "llmCalls": 0.0,
+    "graphSteps": 10,
+    "statuses": [
+     "COMPLETED/ANSWERED"
+    ]
+   },
+   "runs": [
+    {
+     "status": "COMPLETED",
+     "outcome": "ANSWERED",
+     "totalMs": 1387.2,
+     "acceptMs": 39.2,
+     "queueMs": 504.4,
+     "graphMs": 739.0,
+     "nodeMs": {
+      "authorize_request": 31,
+      "classify_intent": 31,
+      "supervisor_plan": 31,
+      "validate_plan": 31,
+      "motion_analysis_agent": 78,
+      "aggregate_evidence": 47,
+      "synthesize_response": 78,
+      "verify_response": 62,
+      "persist_draft": 62,
+      "finalize": 16
+     },
+     "toolMs": {
+      "get_posture_results": 34
+     },
+     "specialistWallMs": 78.0,
+     "specialistSumMs": 78,
+     "llmCalls": 0,
+     "llmMs": 0,
+     "tokens": [
+      0,
+      0
+     ],
+     "graphSteps": 10
+    },
+    {
+     "status": "COMPLETED",
+     "outcome": "ANSWERED",
+     "totalMs": 1385.8,
+     "acceptMs": 40.7,
+     "queueMs": 524.7,
+     "graphMs": 753.0,
+     "nodeMs": {
+      "authorize_request": 47,
+      "classify_intent": 32,
+      "supervisor_plan": 31,
+      "validate_plan": 32,
+      "motion_analysis_agent": 62,
+      "aggregate_evidence": 46,
+      "synthesize_response": 62,
+      "verify_response": 110,
+      "persist_draft": 63,
+      "finalize": 31
+     },
+     "toolMs": {
+      "get_posture_results": 22
+     },
+     "specialistWallMs": 65.0,
+     "specialistSumMs": 62,
+     "llmCalls": 0,
+     "llmMs": 0,
+     "tokens": [
+      0,
+      0
+     ],
+     "graphSteps": 10
+    },
+    {
+     "status": "COMPLETED",
+     "outcome": "ANSWERED",
+     "totalMs": 1335.9,
+     "acceptMs": 38.8,
+     "queueMs": 548.6,
+     "graphMs": 683.0,
+     "nodeMs": {
+      "authorize_request": 31,
+      "classify_intent": 32,
+      "supervisor_plan": 16,
+      "validate_plan": 31,
+      "motion_analysis_agent": 63,
+      "aggregate_evidence": 47,
+      "synthesize_response": 63,
+      "verify_response": 78,
+      "persist_draft": 63,
+      "finalize": 15
+     },
+     "toolMs": {
+      "get_posture_results": 23
+     },
+     "specialistWallMs": 69.0,
+     "specialistSumMs": 63,
+     "llmCalls": 0,
+     "llmMs": 0,
+     "tokens": [
+      0,
+      0
+     ],
+     "graphSteps": 10
+    },
+    {
+     "status": "COMPLETED",
+     "outcome": "ANSWERED",
+     "totalMs": 1223.4,
+     "acceptMs": 35.5,
+     "queueMs": 449.5,
+     "graphMs": 669.0,
+     "nodeMs": {
+      "authorize_request": 31,
+      "classify_intent": 16,
+      "supervisor_plan": 31,
+      "validate_plan": 31,
+      "motion_analysis_agent": 62,
+      "aggregate_evidence": 47,
+      "synthesize_response": 62,
+      "verify_response": 62,
+      "persist_draft": 63,
+      "finalize": 16
+     },
+     "toolMs": {
+      "get_posture_results": 17
+     },
+     "specialistWallMs": 57.0,
+     "specialistSumMs": 62,
+     "llmCalls": 0,
+     "llmMs": 0,
+     "tokens": [
+      0,
+      0
+     ],
+     "graphSteps": 10
+    },
+    {
+     "status": "COMPLETED",
+     "outcome": "ANSWERED",
+     "totalMs": 1166.2,
+     "acceptMs": 33.3,
+     "queueMs": 427.8,
+     "graphMs": 652.0,
+     "nodeMs": {
+      "authorize_request": 47,
+      "classify_intent": 32,
+      "supervisor_plan": 15,
+      "validate_plan": 31,
+      "motion_analysis_agent": 47,
+      "aggregate_evidence": 32,
+      "synthesize_response": 62,
+      "verify_response": 62,
+      "persist_draft": 47,
+      "finalize": 15
+     },
+     "toolMs": {
+      "get_posture_results": 16
+     },
+     "specialistWallMs": 50.0,
+     "specialistSumMs": 47,
+     "llmCalls": 0,
+     "llmMs": 0,
+     "tokens": [
+      0,
+      0
+     ],
+     "graphSteps": 10
+    }
+   ]
+  },
+  "C 상담 요약": {
+   "request": "이전 상담 기록을 요약해 줘.",
+   "usesLlm": true,
+   "summary": {
+    "totalMs": {
+     "n": 5,
+     "p50": 18168.7,
+     "p95": 42928.1,
+     "max": 42928.1
+    },
+    "acceptMs": {
+     "n": 5,
+     "p50": 35.2,
+     "p95": 36.6,
+     "max": 36.6
+    },
+    "queueMs": {
+     "n": 5,
+     "p50": 489.0,
+     "p95": 602.1,
+     "max": 602.1
+    },
+    "graphMs": {
+     "n": 5,
+     "p50": 17400.0,
+     "p95": 42251.0,
+     "max": 42251.0
+    },
+    "llmMs": {
+     "n": 5,
+     "p50": 16657,
+     "p95": 41500,
+     "max": 41500
+    },
+    "specialistWallMs": {
+     "n": 5,
+     "p50": 101.0,
+     "p95": 111.0,
+     "max": 111.0
+    },
+    "specialistSumMs": {
+     "n": 5,
+     "p50": 109,
+     "p95": 110,
+     "max": 110
+    },
+    "resumeMs": {
+     "n": 5,
+     "p50": 696.3,
+     "p95": 700.8,
+     "max": 700.8
+    },
+    "nodeMs": {
+     "aggregate_evidence": {
+      "n": 5,
+      "p50": 62,
+      "p95": 63,
+      "max": 63
+     },
+     "authorize_request": {
+      "n": 5,
+      "p50": 31,
+      "p95": 47,
+      "max": 47
+     },
+     "classify_intent": {
+      "n": 5,
+      "p50": 31,
+      "p95": 32,
+      "max": 32
+     },
+     "consultation_agent": {
+      "n": 5,
+      "p50": 109,
+      "p95": 110,
+      "max": 110
+     },
+     "human_review": {
+      "n": 5,
+      "p50": 16,
+      "p95": 31,
+      "max": 31
+     },
+     "persist_draft": {
+      "n": 5,
+      "p50": 62,
+      "p95": 63,
+      "max": 63
+     },
+     "supervisor_plan": {
+      "n": 5,
+      "p50": 32,
+      "p95": 47,
+      "max": 47
+     },
+     "synthesize_response": {
+      "n": 5,
+      "p50": 16750,
+      "p95": 41609,
+      "max": 41609
+     },
+     "validate_plan": {
+      "n": 5,
+      "p50": 31,
+      "p95": 47,
+      "max": 47
+     },
+     "verify_response": {
+      "n": 5,
+      "p50": 63,
+      "p95": 94,
+      "max": 94
+     }
+    },
+    "toolMs": {
+     "get_consultation_history": {
+      "n": 5,
+      "p50": 14,
+      "p95": 23,
+      "max": 23
+     },
+     "get_reviewed_transcript": {
+      "n": 5,
+      "p50": 24,
+      "p95": 28,
+      "max": 28
+     }
+    },
+    "llmCalls": 1.0,
+    "graphSteps": 9,
+    "statuses": [
+     "WAITING_FOR_REVIEW/ANSWERED"
+    ]
+   },
+   "runs": [
+    {
+     "status": "WAITING_FOR_REVIEW",
+     "outcome": "ANSWERED",
+     "totalMs": 42928.1,
+     "acceptMs": 35.9,
+     "queueMs": 489.0,
+     "graphMs": 42251.0,
+     "nodeMs": {
+      "authorize_request": 47,
+      "classify_intent": 32,
+      "supervisor_plan": 31,
+      "validate_plan": 31,
+      "consultation_agent": 110,
+      "aggregate_evidence": 62,
+      "synthesize_response": 41609,
+      "verify_response": 62,
+      "persist_draft": 63,
+      "human_review": 16
+     },
+     "toolMs": {
+      "get_consultation_history": 15,
+      "get_reviewed_transcript": 28
+     },
+     "specialistWallMs": 102.0,
+     "specialistSumMs": 110,
+     "llmCalls": 1,
+     "llmMs": 41500,
+     "tokens": [
+      629,
+      165
+     ],
+     "graphSteps": 9,
+     "resumeMs": 675.9,
+     "finalStatus": "COMPLETED"
+    },
+    {
+     "status": "WAITING_FOR_REVIEW",
+     "outcome": "ANSWERED",
+     "totalMs": 18168.7,
+     "acceptMs": 35.2,
+     "queueMs": 602.1,
+     "graphMs": 17400.0,
+     "nodeMs": {
+      "authorize_request": 31,
+      "classify_intent": 31,
+      "supervisor_plan": 47,
+      "validate_plan": 31,
+      "consultation_agent": 93,
+      "aggregate_evidence": 63,
+      "synthesize_response": 16719,
+      "verify_response": 78,
+      "persist_draft": 62,
+      "human_review": 15
+     },
+     "toolMs": {
+      "get_consultation_history": 14,
+      "get_reviewed_transcript": 24
+     },
+     "specialistWallMs": 99.0,
+     "specialistSumMs": 93,
+     "llmCalls": 1,
+     "llmMs": 16641,
+     "tokens": [
+      629,
+      165
+     ],
+     "graphSteps": 9,
+     "resumeMs": 700.8,
+     "finalStatus": "COMPLETED"
+    },
+    {
+     "status": "WAITING_FOR_REVIEW",
+     "outcome": "ANSWERED",
+     "totalMs": 17936.9,
+     "acceptMs": 30.0,
+     "queueMs": 426.9,
+     "graphMs": 17363.0,
+     "nodeMs": {
+      "authorize_request": 31,
+      "classify_intent": 32,
+      "supervisor_plan": 47,
+      "validate_plan": 31,
+      "consultation_agent": 109,
+      "aggregate_evidence": 47,
+      "synthesize_response": 16688,
+      "verify_response": 63,
+      "persist_draft": 62,
+      "human_review": 15
+     },
+     "toolMs": {
+      "get_consultation_history": 23,
+      "get_reviewed_transcript": 21
+     },
+     "specialistWallMs": 111.0,
+     "specialistSumMs": 109,
+     "llmCalls": 1,
+     "llmMs": 16594,
+     "tokens": [
+      629,
+      165
+     ],
+     "graphSteps": 9,
+     "resumeMs": 696.3,
+     "finalStatus": "COMPLETED"
+    },
+    {
+     "status": "WAITING_FOR_REVIEW",
+     "outcome": "ANSWERED",
+     "totalMs": 18106.2,
+     "acceptMs": 34.4,
+     "queueMs": 559.0,
+     "graphMs": 17394.0,
+     "nodeMs": {
+      "authorize_request": 31,
+      "classify_intent": 31,
+      "supervisor_plan": 32,
+      "validate_plan": 16,
+      "consultation_agent": 109,
+      "aggregate_evidence": 62,
+      "synthesize_response": 16750,
+      "verify_response": 94,
+      "persist_draft": 62,
+      "human_review": 16
+     },
+     "toolMs": {
+      "get_consultation_history": 14,
+      "get_reviewed_transcript": 24
+     },
+     "specialistWallMs": 101.0,
+     "specialistSumMs": 109,
+     "llmCalls": 1,
+     "llmMs": 16657,
+     "tokens": [
+      629,
+      165
+     ],
+     "graphSteps": 9,
+     "resumeMs": 697.7,
+     "finalStatus": "COMPLETED"
+    },
+    {
+     "status": "WAITING_FOR_REVIEW",
+     "outcome": "ANSWERED",
+     "totalMs": 18420.9,
+     "acceptMs": 36.6,
+     "queueMs": 461.9,
+     "graphMs": 17824.0,
+     "nodeMs": {
+      "authorize_request": 31,
+      "classify_intent": 31,
+      "supervisor_plan": 32,
+      "validate_plan": 47,
+      "consultation_agent": 94,
+      "aggregate_evidence": 47,
+      "synthesize_response": 17172,
+      "verify_response": 63,
+      "persist_draft": 62,
+      "human_review": 31
+     },
+     "toolMs": {
+      "get_consultation_history": 13,
+      "get_reviewed_transcript": 20
+     },
+     "specialistWallMs": 98.0,
+     "specialistSumMs": 94,
+     "llmCalls": 1,
+     "llmMs": 17078,
+     "tokens": [
+      629,
+      165
+     ],
+     "graphSteps": 9,
+     "resumeMs": 693.5,
+     "finalStatus": "COMPLETED"
+    }
+   ]
+  },
+  "E 상담 준비(여러 기록)": {
+   "request": "최근 기록을 바탕으로 다음 상담에 필요한 내용을 정리해 줘.",
+   "usesLlm": true,
+   "summary": {
+    "totalMs": {
+     "n": 5,
+     "p50": 36433.7,
+     "p95": 37260.8,
+     "max": 37260.8
+    },
+    "acceptMs": {
+     "n": 5,
+     "p50": 31.4,
+     "p95": 39.1,
+     "max": 39.1
+    },
+    "queueMs": {
+     "n": 5,
+     "p50": 582.1,
+     "p95": 606.9,
+     "max": 606.9
+    },
+    "graphMs": {
+     "n": 5,
+     "p50": 35758.0,
+     "p95": 36499.0,
+     "max": 36499.0
+    },
+    "llmMs": {
+     "n": 5,
+     "p50": 34875,
+     "p95": 35625,
+     "max": 35625
+    },
+    "specialistWallMs": {
+     "n": 5,
+     "p50": 190.0,
+     "p95": 226.0,
+     "max": 226.0
+    },
+    "specialistSumMs": {
+     "n": 5,
+     "p50": 516,
+     "p95": 532,
+     "max": 532
+    },
+    "resumeMs": {
+     "n": 5,
+     "p50": 788.7,
+     "p95": 865.7,
+     "max": 865.7
+    },
+    "nodeMs": {
+     "aggregate_evidence": {
+      "n": 5,
+      "p50": 62,
+      "p95": 63,
+      "max": 63
+     },
+     "authorize_request": {
+      "n": 5,
+      "p50": 31,
+      "p95": 47,
+      "max": 47
+     },
+     "classify_intent": {
+      "n": 5,
+      "p50": 31,
+      "p95": 32,
+      "max": 32
+     },
+     "consultation_agent": {
+      "n": 5,
+      "p50": 203,
+      "p95": 219,
+      "max": 219
+     },
+     "human_review": {
+      "n": 5,
+      "p50": 16,
+      "p95": 32,
+      "max": 32
+     },
+     "motion_analysis_agent": {
+      "n": 5,
+      "p50": 141,
+      "p95": 172,
+      "max": 172
+     },
+     "patient_record_agent": {
+      "n": 5,
+      "p50": 156,
+      "p95": 187,
+      "max": 187
+     },
+     "persist_draft": {
+      "n": 5,
+      "p50": 63,
+      "p95": 78,
+      "max": 78
+     },
+     "supervisor_plan": {
+      "n": 5,
+      "p50": 31,
+      "p95": 31,
+      "max": 31
+     },
+     "synthesize_response": {
+      "n": 5,
+      "p50": 34984,
+      "p95": 35734,
+      "max": 35734
+     },
+     "validate_plan": {
+      "n": 5,
+      "p50": 31,
+      "p95": 32,
+      "max": 32
+     },
+     "verify_response": {
+      "n": 5,
+      "p50": 78,
+      "p95": 93,
+      "max": 93
+     }
+    },
+    "toolMs": {
+     "compare_gait_results": {
+      "n": 5,
+      "p50": 33,
+      "p95": 40,
+      "max": 40
+     },
+     "compare_posture_results": {
+      "n": 5,
+      "p50": 27,
+      "p95": 48,
+      "max": 48
+     },
+     "get_confirmed_soap_notes": {
+      "n": 5,
+      "p50": 21,
+      "p95": 26,
+      "max": 26
+     },
+     "get_exercise_session_history": {
+      "n": 5,
+      "p50": 34,
+      "p95": 46,
+      "max": 46
+     },
+     "get_record_coverage": {
+      "n": 5,
+      "p50": 32,
+      "p95": 39,
+      "max": 39
+     },
+     "get_reviewed_transcript": {
+      "n": 5,
+      "p50": 34,
+      "p95": 38,
+      "max": 38
+     },
+     "get_unresolved_review_items": {
+      "n": 5,
+      "p50": 35,
+      "p95": 36,
+      "max": 36
+     }
+    },
+    "llmCalls": 1.0,
+    "graphSteps": 11,
+    "statuses": [
+     "WAITING_FOR_REVIEW/ANSWERED"
+    ]
+   },
+   "runs": [
+    {
+     "status": "WAITING_FOR_REVIEW",
+     "outcome": "ANSWERED",
+     "totalMs": 37260.8,
+     "acceptMs": 39.1,
+     "queueMs": 606.9,
+     "graphMs": 36499.0,
+     "nodeMs": {
+      "authorize_request": 31,
+      "classify_intent": 31,
+      "supervisor_plan": 31,
+      "validate_plan": 31,
+      "patient_record_agent": 141,
+      "motion_analysis_agent": 157,
+      "consultation_agent": 219,
+      "aggregate_evidence": 62,
+      "synthesize_response": 35734,
+      "verify_response": 93,
+      "persist_draft": 62,
+      "human_review": 16
+     },
+     "toolMs": {
+      "get_record_coverage": 32,
+      "get_exercise_session_history": 34,
+      "compare_posture_results": 22,
+      "compare_gait_results": 32,
+      "get_reviewed_transcript": 34,
+      "get_confirmed_soap_notes": 26,
+      "get_unresolved_review_items": 23
+     },
+     "specialistWallMs": 217.0,
+     "specialistSumMs": 517,
+     "llmCalls": 1,
+     "llmMs": 35625,
+     "tokens": [
+      899,
+      260
+     ],
+     "graphSteps": 11,
+     "resumeMs": 865.7,
+     "finalStatus": "COMPLETED"
+    },
+    {
+     "status": "WAITING_FOR_REVIEW",
+     "outcome": "ANSWERED",
+     "totalMs": 36750.8,
+     "acceptMs": 29.4,
+     "queueMs": 596.9,
+     "graphMs": 35999.0,
+     "nodeMs": {
+      "authorize_request": 31,
+      "classify_intent": 31,
+      "supervisor_plan": 31,
+      "validate_plan": 16,
+      "patient_record_agent": 187,
+      "motion_analysis_agent": 109,
+      "consultation_agent": 172,
+      "aggregate_evidence": 47,
+      "synthesize_response": 35281,
+      "verify_response": 78,
+      "persist_draft": 62,
+      "human_review": 15
+     },
+     "toolMs": {
+      "get_record_coverage": 39,
+      "get_exercise_session_history": 32,
+      "compare_posture_results": 27,
+      "compare_gait_results": 20,
+      "get_reviewed_transcript": 25,
+      "get_confirmed_soap_notes": 17,
+      "get_unresolved_review_items": 19
+     },
+     "specialistWallMs": 190.0,
+     "specialistSumMs": 468,
+     "llmCalls": 1,
+     "llmMs": 35187,
+     "tokens": [
+      899,
+      260
+     ],
+     "graphSteps": 11,
+     "resumeMs": 767.6,
+     "finalStatus": "COMPLETED"
+    },
+    {
+     "status": "WAITING_FOR_REVIEW",
+     "outcome": "ANSWERED",
+     "totalMs": 35963.6,
+     "acceptMs": 31.4,
+     "queueMs": 426.5,
+     "graphMs": 35382.0,
+     "nodeMs": {
+      "authorize_request": 31,
+      "classify_intent": 31,
+      "supervisor_plan": 31,
+      "validate_plan": 31,
+      "patient_record_agent": 156,
+      "motion_analysis_agent": 141,
+      "consultation_agent": 188,
+      "aggregate_evidence": 47,
+      "synthesize_response": 34657,
+      "verify_response": 62,
+      "persist_draft": 78,
+      "human_review": 32
+     },
+     "toolMs": {
+      "get_record_coverage": 23,
+      "get_exercise_session_history": 46,
+      "compare_posture_results": 36,
+      "compare_gait_results": 34,
+      "get_reviewed_transcript": 29,
+      "get_confirmed_soap_notes": 26,
+      "get_unresolved_review_items": 36
+     },
+     "specialistWallMs": 184.0,
+     "specialistSumMs": 485,
+     "llmCalls": 1,
+     "llmMs": 34578,
+     "tokens": [
+      899,
+      260
+     ],
+     "graphSteps": 11,
+     "resumeMs": 853.0,
+     "finalStatus": "COMPLETED"
+    },
+    {
+     "status": "WAITING_FOR_REVIEW",
+     "outcome": "ANSWERED",
+     "totalMs": 36433.7,
+     "acceptMs": 32.7,
+     "queueMs": 582.1,
+     "graphMs": 35758.0,
+     "nodeMs": {
+      "authorize_request": 47,
+      "classify_intent": 32,
+      "supervisor_plan": 31,
+      "validate_plan": 32,
+      "patient_record_agent": 156,
+      "motion_analysis_agent": 141,
+      "consultation_agent": 219,
+      "aggregate_evidence": 62,
+      "synthesize_response": 34984,
+      "verify_response": 78,
+      "persist_draft": 63,
+      "human_review": 16
+     },
+     "toolMs": {
+      "get_record_coverage": 23,
+      "get_exercise_session_history": 39,
+      "compare_posture_results": 22,
+      "compare_gait_results": 33,
+      "get_reviewed_transcript": 35,
+      "get_confirmed_soap_notes": 21,
+      "get_unresolved_review_items": 35
+     },
+     "specialistWallMs": 226.0,
+     "specialistSumMs": 516,
+     "llmCalls": 1,
+     "llmMs": 34875,
+     "tokens": [
+      899,
+      260
+     ],
+     "graphSteps": 11,
+     "resumeMs": 788.7,
+     "finalStatus": "COMPLETED"
+    },
+    {
+     "status": "WAITING_FOR_REVIEW",
+     "outcome": "ANSWERED",
+     "totalMs": 36113.0,
+     "acceptMs": 30.0,
+     "queueMs": 560.8,
+     "graphMs": 35423.0,
+     "nodeMs": {
+      "authorize_request": 16,
+      "classify_intent": 31,
+      "supervisor_plan": 31,
+      "validate_plan": 32,
+      "patient_record_agent": 157,
+      "motion_analysis_agent": 172,
+      "consultation_agent": 203,
+      "aggregate_evidence": 63,
+      "synthesize_response": 34687,
+      "verify_response": 93,
+      "persist_draft": 78,
+      "human_review": 16
+     },
+     "toolMs": {
+      "get_record_coverage": 36,
+      "get_exercise_session_history": 18,
+      "compare_posture_results": 48,
+      "compare_gait_results": 40,
+      "get_reviewed_transcript": 38,
+      "get_confirmed_soap_notes": 21,
+      "get_unresolved_review_items": 35
+     },
+     "specialistWallMs": 190.0,
+     "specialistSumMs": 532,
+     "llmCalls": 1,
+     "llmMs": 34578,
+     "tokens": [
+      899,
+      260
+     ],
+     "graphSteps": 11,
+     "resumeMs": 630.7,
+     "finalStatus": "COMPLETED"
+    }
+   ]
+  }
+ },
+ "peakMb": {
+  "ai": 184.8,
+  "api": 320.8,
+  "worker": 167.6,
+  "ollama": 5679.1
+ },
+ "systemCpuPercent": {
+  "n": 588,
+  "p50": 65.0,
+  "p95": 78.1,
+  "max": 89.1
+ }
+}
