@@ -1,5 +1,1444 @@
 {
   "$defs": {
+    "AgentCalculation": {
+      "additionalProperties": false,
+      "properties": {
+        "calculationId": {
+          "maxLength": 80,
+          "title": "Calculationid",
+          "type": "string"
+        },
+        "comparability": {
+          "enum": [
+            "COMPARABLE",
+            "COMPARISON_LIMITED"
+          ],
+          "title": "Comparability",
+          "type": "string"
+        },
+        "delta": {
+          "title": "Delta",
+          "type": "number"
+        },
+        "latestValue": {
+          "title": "Latestvalue",
+          "type": "number"
+        },
+        "previousRecordedAt": {
+          "maxLength": 40,
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T[0-9:.]+(?:Z|[+-]\\d{2}:\\d{2})$",
+          "title": "Previousrecordedat",
+          "type": "string"
+        },
+        "previousValue": {
+          "title": "Previousvalue",
+          "type": "number"
+        },
+        "reasons": {
+          "items": {
+            "pattern": "^[A-Z][A-Z0-9_]{1,63}$",
+            "type": "string"
+          },
+          "title": "Reasons",
+          "type": "array"
+        },
+        "relativeChange": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Relativechange"
+        }
+      },
+      "required": [
+        "calculationId",
+        "previousValue",
+        "latestValue",
+        "delta",
+        "relativeChange",
+        "previousRecordedAt",
+        "comparability",
+        "reasons"
+      ],
+      "title": "AgentCalculation",
+      "type": "object"
+    },
+    "AgentClaim": {
+      "additionalProperties": false,
+      "properties": {
+        "claimId": {
+          "pattern": "^C[0-9]{3}$",
+          "title": "Claimid",
+          "type": "string"
+        },
+        "evidenceIds": {
+          "items": {
+            "pattern": "^E[0-9]{3,6}$",
+            "type": "string"
+          },
+          "maxItems": 12,
+          "title": "Evidenceids",
+          "type": "array"
+        },
+        "flags": {
+          "items": {
+            "pattern": "^[A-Z][A-Z0-9_]{1,63}$",
+            "type": "string"
+          },
+          "title": "Flags",
+          "type": "array"
+        },
+        "origin": {
+          "enum": [
+            "RULE",
+            "LLM"
+          ],
+          "title": "Origin",
+          "type": "string"
+        },
+        "text": {
+          "maxLength": 600,
+          "minLength": 1,
+          "title": "Text",
+          "type": "string"
+        },
+        "verification": {
+          "enum": [
+            "SUPPORTED_BY_REFERENCE",
+            "REVIEW_REQUIRED",
+            "UNSUPPORTED",
+            "INVALID_CITATION",
+            "NUMERIC_MISMATCH",
+            "STALE_SOURCE",
+            "SOURCE_ACCESS_REVOKED"
+          ],
+          "title": "Verification",
+          "type": "string"
+        }
+      },
+      "required": [
+        "claimId",
+        "text",
+        "evidenceIds",
+        "origin",
+        "verification",
+        "flags"
+      ],
+      "title": "AgentClaim",
+      "type": "object"
+    },
+    "AgentConflict": {
+      "additionalProperties": false,
+      "properties": {
+        "evidenceIds": {
+          "items": {
+            "pattern": "^E[0-9]{3,6}$",
+            "type": "string"
+          },
+          "title": "Evidenceids",
+          "type": "array"
+        },
+        "reason": {
+          "pattern": "^[A-Z][A-Z0-9_]{1,63}$",
+          "title": "Reason",
+          "type": "string"
+        }
+      },
+      "required": [
+        "evidenceIds",
+        "reason"
+      ],
+      "title": "AgentConflict",
+      "type": "object"
+    },
+    "AgentDraftContent": {
+      "additionalProperties": false,
+      "properties": {
+        "conflicts": {
+          "items": {
+            "$ref": "#/$defs/AgentConflict"
+          },
+          "title": "Conflicts",
+          "type": "array"
+        },
+        "excluded": {
+          "patternProperties": {
+            "^[A-Z][A-Z0-9_]{1,63}$": {
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          "title": "Excluded",
+          "type": "object"
+        },
+        "measurementLimitations": {
+          "items": {
+            "pattern": "^[A-Z][A-Z0-9_]{1,63}$",
+            "type": "string"
+          },
+          "title": "Measurementlimitations",
+          "type": "array"
+        },
+        "missingRecords": {
+          "items": {
+            "$ref": "#/$defs/AgentMissingRecord"
+          },
+          "title": "Missingrecords",
+          "type": "array"
+        },
+        "notice": {
+          "anyOf": [
+            {
+              "maxLength": 300,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Notice"
+        },
+        "outputType": {
+          "enum": [
+            "PATIENT_OVERVIEW",
+            "MEASUREMENT_COMPARISON",
+            "CONSULTATION_BRIEF",
+            "RECORD_SUMMARY",
+            "DATA_QUALITY_REPORT",
+            "KNOWLEDGE_REFERENCE"
+          ],
+          "title": "Outputtype",
+          "type": "string"
+        },
+        "period": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/AgentPeriodRange"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "removedClaims": {
+          "items": {
+            "$ref": "#/$defs/AgentRemovedClaim"
+          },
+          "title": "Removedclaims",
+          "type": "array"
+        },
+        "reviewRequired": {
+          "title": "Reviewrequired",
+          "type": "boolean"
+        },
+        "schemaVersion": {
+          "const": "1.0",
+          "default": "1.0",
+          "title": "Schemaversion",
+          "type": "string"
+        },
+        "sections": {
+          "items": {
+            "$ref": "#/$defs/AgentSection"
+          },
+          "maxItems": 12,
+          "title": "Sections",
+          "type": "array"
+        },
+        "title": {
+          "maxLength": 120,
+          "minLength": 1,
+          "title": "Title",
+          "type": "string"
+        },
+        "toolFailures": {
+          "items": {
+            "$ref": "#/$defs/AgentToolFailure"
+          },
+          "title": "Toolfailures",
+          "type": "array"
+        }
+      },
+      "required": [
+        "outputType",
+        "title",
+        "period",
+        "sections",
+        "missingRecords",
+        "measurementLimitations",
+        "conflicts",
+        "toolFailures",
+        "excluded",
+        "removedClaims",
+        "notice",
+        "reviewRequired"
+      ],
+      "title": "AgentDraftContent",
+      "type": "object"
+    },
+    "AgentDraftRef": {
+      "additionalProperties": false,
+      "properties": {
+        "contentSha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Contentsha256",
+          "type": "string"
+        },
+        "draftId": {
+          "format": "uuid",
+          "title": "Draftid",
+          "type": "string"
+        },
+        "evidenceSnapshotHash": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Evidencesnapshothash",
+          "type": "string"
+        },
+        "version": {
+          "minimum": 1,
+          "title": "Version",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "draftId",
+        "version",
+        "contentSha256",
+        "evidenceSnapshotHash"
+      ],
+      "title": "AgentDraftRef",
+      "type": "object"
+    },
+    "AgentEvidence": {
+      "additionalProperties": false,
+      "properties": {
+        "attribution": {
+          "enum": [
+            "PATIENT_REPORTED",
+            "THERAPIST_OBSERVED",
+            "THERAPIST_DOCUMENTED",
+            "MEASURED_RESULT",
+            "UNKNOWN_SOURCE"
+          ],
+          "title": "Attribution",
+          "type": "string"
+        },
+        "calculation": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/AgentCalculation"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "chunkId": {
+          "anyOf": [
+            {
+              "format": "uuid",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Chunkid"
+        },
+        "contentHash": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Contenthash",
+          "type": "string"
+        },
+        "documentId": {
+          "anyOf": [
+            {
+              "format": "uuid",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Documentid"
+        },
+        "documentVersionId": {
+          "anyOf": [
+            {
+              "format": "uuid",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Documentversionid"
+        },
+        "endMs": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Endms"
+        },
+        "evidenceId": {
+          "pattern": "^E[0-9]{3,6}$",
+          "title": "Evidenceid",
+          "type": "string"
+        },
+        "experimental": {
+          "title": "Experimental",
+          "type": "boolean"
+        },
+        "label": {
+          "maxLength": 200,
+          "title": "Label",
+          "type": "string"
+        },
+        "limitations": {
+          "items": {
+            "pattern": "^[A-Z][A-Z0-9_]{1,63}$",
+            "type": "string"
+          },
+          "title": "Limitations",
+          "type": "array"
+        },
+        "metricId": {
+          "anyOf": [
+            {
+              "maxLength": 100,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Metricid"
+        },
+        "page": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Page"
+        },
+        "qualityStatus": {
+          "anyOf": [
+            {
+              "maxLength": 40,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Qualitystatus"
+        },
+        "quote": {
+          "anyOf": [
+            {
+              "maxLength": 2000,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Quote"
+        },
+        "recordedAt": {
+          "anyOf": [
+            {
+              "maxLength": 40,
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}T[0-9:.]+(?:Z|[+-]\\d{2}:\\d{2})$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Recordedat"
+        },
+        "reviewStatus": {
+          "anyOf": [
+            {
+              "maxLength": 40,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Reviewstatus"
+        },
+        "scopeRef": {
+          "title": "Scoperef",
+          "type": "string"
+        },
+        "sectionPath": {
+          "items": {
+            "maxLength": 200,
+            "type": "string"
+          },
+          "title": "Sectionpath",
+          "type": "array"
+        },
+        "segmentIndex": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Segmentindex"
+        },
+        "sourceId": {
+          "format": "uuid",
+          "title": "Sourceid",
+          "type": "string"
+        },
+        "sourceVersion": {
+          "maxLength": 80,
+          "title": "Sourceversion",
+          "type": "string"
+        },
+        "speaker": {
+          "anyOf": [
+            {
+              "maxLength": 40,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Speaker"
+        },
+        "startMs": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Startms"
+        },
+        "type": {
+          "enum": [
+            "PATIENT_RECORD",
+            "POSTURE_MEASUREMENT",
+            "MOTION_MEASUREMENT",
+            "GAIT_MEASUREMENT",
+            "EXERCISE_RECORD",
+            "REVIEWED_TRANSCRIPT",
+            "CONFIRMED_SOAP",
+            "KNOWLEDGE_DOCUMENT"
+          ],
+          "title": "Type",
+          "type": "string"
+        },
+        "unit": {
+          "anyOf": [
+            {
+              "maxLength": 40,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Unit"
+        },
+        "value": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Value"
+        }
+      },
+      "required": [
+        "evidenceId",
+        "type",
+        "scopeRef",
+        "sourceId",
+        "sourceVersion",
+        "recordedAt",
+        "qualityStatus",
+        "reviewStatus",
+        "attribution",
+        "metricId",
+        "label",
+        "value",
+        "unit",
+        "calculation",
+        "quote",
+        "speaker",
+        "segmentIndex",
+        "startMs",
+        "endMs",
+        "documentId",
+        "documentVersionId",
+        "chunkId",
+        "page",
+        "sectionPath",
+        "experimental",
+        "limitations",
+        "contentHash"
+      ],
+      "title": "AgentEvidence",
+      "type": "object"
+    },
+    "AgentExecuteRequest": {
+      "additionalProperties": false,
+      "properties": {
+        "attemptId": {
+          "format": "uuid",
+          "title": "Attemptid",
+          "type": "string"
+        },
+        "capabilityToken": {
+          "maxLength": 128,
+          "minLength": 32,
+          "title": "Capabilitytoken",
+          "type": "string"
+        },
+        "graphVersion": {
+          "maxLength": 20,
+          "pattern": "^\\d+\\.\\d+\\.\\d+$",
+          "title": "Graphversion",
+          "type": "string"
+        },
+        "mode": {
+          "enum": [
+            "RUN",
+            "RESUME"
+          ],
+          "title": "Mode",
+          "type": "string"
+        },
+        "requestId": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z0-9._:-]{8,128}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Requestid"
+        },
+        "resume": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/AgentResumeDecision"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "runId": {
+          "format": "uuid",
+          "title": "Runid",
+          "type": "string"
+        },
+        "schemaVersion": {
+          "const": "1.0",
+          "default": "1.0",
+          "title": "Schemaversion",
+          "type": "string"
+        },
+        "threadId": {
+          "format": "uuid",
+          "title": "Threadid",
+          "type": "string"
+        }
+      },
+      "required": [
+        "mode",
+        "runId",
+        "threadId",
+        "attemptId",
+        "capabilityToken",
+        "graphVersion"
+      ],
+      "title": "AgentExecuteRequest",
+      "type": "object"
+    },
+    "AgentExecuteResponse": {
+      "additionalProperties": false,
+      "properties": {
+        "draft": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/AgentDraftRef"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "errorCode": {
+          "anyOf": [
+            {
+              "enum": [
+                "AGENT_MODEL_UNAVAILABLE",
+                "AGENT_PLAN_INVALID",
+                "AGENT_TOOL_NOT_FOUND",
+                "AGENT_TOOL_ARGUMENT_INVALID",
+                "AGENT_TOOL_TIMEOUT",
+                "AGENT_TOOL_FAILED",
+                "AGENT_TOOL_ACCESS_DENIED",
+                "AGENT_CONSENT_REVOKED",
+                "AGENT_CONTEXT_INVALID",
+                "AGENT_EVIDENCE_STALE",
+                "AGENT_VALIDATION_FAILED",
+                "AGENT_BUDGET_EXCEEDED",
+                "AGENT_CHECKPOINT_FAILED",
+                "AGENT_CHECKPOINT_INCOMPATIBLE",
+                "AGENT_REVIEW_CONFLICT",
+                "AGENT_RUN_CANCELLED"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Errorcode"
+        },
+        "graphVersion": {
+          "title": "Graphversion",
+          "type": "string"
+        },
+        "intent": {
+          "anyOf": [
+            {
+              "enum": [
+                "GENERAL_KNOWLEDGE_SEARCH",
+                "PATIENT_OVERVIEW",
+                "POSTURE_COMPARISON",
+                "MOTION_RECORD_SUMMARY",
+                "GAIT_COMPARISON",
+                "CONSULTATION_SUMMARY",
+                "SOAP_SUMMARY",
+                "PREPARE_CONSULTATION",
+                "DATA_QUALITY_CHECK",
+                "COMBINED_REVIEW",
+                "UNSUPPORTED_REQUEST",
+                "AMBIGUOUS_REQUEST"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Intent"
+        },
+        "intentSource": {
+          "anyOf": [
+            {
+              "enum": [
+                "RULE",
+                "LLM",
+                "MEMORY"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Intentsource"
+        },
+        "outcome": {
+          "anyOf": [
+            {
+              "enum": [
+                "ANSWERED",
+                "PARTIAL",
+                "INSUFFICIENT_EVIDENCE",
+                "NEEDS_CLARIFICATION",
+                "UNSUPPORTED"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Outcome"
+        },
+        "promptHashes": {
+          "additionalProperties": {
+            "pattern": "^[0-9a-f]{64}$",
+            "type": "string"
+          },
+          "title": "Prompthashes",
+          "type": "object"
+        },
+        "provider": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/LlmProviderInfo"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "route": {
+          "anyOf": [
+            {
+              "enum": [
+                "FAST_PATH",
+                "SUPERVISOR"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Route"
+        },
+        "runId": {
+          "format": "uuid",
+          "title": "Runid",
+          "type": "string"
+        },
+        "schemaVersion": {
+          "const": "1.0",
+          "default": "1.0",
+          "title": "Schemaversion",
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "WAITING_FOR_REVIEW",
+            "COMPLETED",
+            "PARTIAL",
+            "REJECTED",
+            "FAILED"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "threadId": {
+          "format": "uuid",
+          "title": "Threadid",
+          "type": "string"
+        },
+        "usage": {
+          "$ref": "#/$defs/AgentUsage"
+        }
+      },
+      "required": [
+        "runId",
+        "threadId",
+        "graphVersion",
+        "status",
+        "outcome",
+        "errorCode",
+        "intent",
+        "intentSource",
+        "route",
+        "draft",
+        "usage",
+        "promptHashes",
+        "provider"
+      ],
+      "title": "AgentExecuteResponse",
+      "type": "object"
+    },
+    "AgentMissingRecord": {
+      "additionalProperties": false,
+      "properties": {
+        "detail": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Z][A-Z0-9_]{1,63}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Detail"
+        },
+        "kind": {
+          "pattern": "^[A-Z][A-Z0-9_]{1,63}$",
+          "title": "Kind",
+          "type": "string"
+        },
+        "reason": {
+          "enum": [
+            "NO_RECORD",
+            "NOT_REVIEWED",
+            "ONLY_ONE_RECORD",
+            "NOT_COMPARABLE",
+            "TOOL_FAILED"
+          ],
+          "title": "Reason",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "reason",
+        "detail"
+      ],
+      "title": "AgentMissingRecord",
+      "type": "object"
+    },
+    "AgentPeriodRange": {
+      "additionalProperties": false,
+      "properties": {
+        "end": {
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+          "title": "End",
+          "type": "string"
+        },
+        "start": {
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+          "title": "Start",
+          "type": "string"
+        }
+      },
+      "required": [
+        "start",
+        "end"
+      ],
+      "title": "AgentPeriodRange",
+      "type": "object"
+    },
+    "AgentRemovedClaim": {
+      "additionalProperties": false,
+      "properties": {
+        "reasons": {
+          "items": {
+            "pattern": "^[A-Z][A-Z0-9_]{1,63}$",
+            "type": "string"
+          },
+          "title": "Reasons",
+          "type": "array"
+        }
+      },
+      "required": [
+        "reasons"
+      ],
+      "title": "AgentRemovedClaim",
+      "type": "object"
+    },
+    "AgentResumeDecision": {
+      "additionalProperties": false,
+      "properties": {
+        "decision": {
+          "enum": [
+            "APPROVE",
+            "REQUEST_CHANGES",
+            "REJECT"
+          ],
+          "title": "Decision",
+          "type": "string"
+        },
+        "draftContentHash": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Draftcontenthash",
+          "type": "string"
+        },
+        "draftVersion": {
+          "minimum": 1,
+          "title": "Draftversion",
+          "type": "integer"
+        },
+        "reviewId": {
+          "format": "uuid",
+          "title": "Reviewid",
+          "type": "string"
+        }
+      },
+      "required": [
+        "reviewId",
+        "decision",
+        "draftVersion",
+        "draftContentHash"
+      ],
+      "title": "AgentResumeDecision",
+      "type": "object"
+    },
+    "AgentRunContext": {
+      "additionalProperties": false,
+      "properties": {
+        "allowedSkills": {
+          "items": {
+            "enum": [
+              "PATIENT_RECORD",
+              "MOTION_ANALYSIS",
+              "CONSULTATION",
+              "KNOWLEDGE_RAG"
+            ],
+            "type": "string"
+          },
+          "title": "Allowedskills",
+          "type": "array"
+        },
+        "changeRequest": {
+          "anyOf": [
+            {
+              "maxLength": 500,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Changerequest"
+        },
+        "draftVersion": {
+          "minimum": 0,
+          "title": "Draftversion",
+          "type": "integer"
+        },
+        "hasPatient": {
+          "title": "Haspatient",
+          "type": "boolean"
+        },
+        "includeExperimental": {
+          "title": "Includeexperimental",
+          "type": "boolean"
+        },
+        "request": {
+          "maxLength": 500,
+          "minLength": 1,
+          "title": "Request",
+          "type": "string"
+        },
+        "runId": {
+          "format": "uuid",
+          "title": "Runid",
+          "type": "string"
+        },
+        "scopeRef": {
+          "pattern": "^[0-9a-f]{16,64}$",
+          "title": "Scoperef",
+          "type": "string"
+        },
+        "threadId": {
+          "format": "uuid",
+          "title": "Threadid",
+          "type": "string"
+        },
+        "today": {
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+          "title": "Today",
+          "type": "string"
+        }
+      },
+      "required": [
+        "runId",
+        "threadId",
+        "request",
+        "hasPatient",
+        "scopeRef",
+        "today",
+        "includeExperimental",
+        "allowedSkills",
+        "changeRequest",
+        "draftVersion"
+      ],
+      "title": "AgentRunContext",
+      "type": "object"
+    },
+    "AgentSection": {
+      "additionalProperties": false,
+      "properties": {
+        "claims": {
+          "items": {
+            "$ref": "#/$defs/AgentClaim"
+          },
+          "maxItems": 60,
+          "title": "Claims",
+          "type": "array"
+        },
+        "type": {
+          "enum": [
+            "RECORD_OVERVIEW",
+            "MEASUREMENT_COMPARISON",
+            "MEASUREMENT_HISTORY",
+            "EXERCISE_HISTORY",
+            "CONSULTATION_RECORD",
+            "SOAP_RECORD",
+            "KNOWLEDGE",
+            "DATA_QUALITY",
+            "CHECKLIST",
+            "EXPERIMENTAL_REFERENCE"
+          ],
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "claims"
+      ],
+      "title": "AgentSection",
+      "type": "object"
+    },
+    "AgentToolFailure": {
+      "additionalProperties": false,
+      "properties": {
+        "errorCode": {
+          "pattern": "^[A-Z][A-Z0-9_]{1,63}$",
+          "title": "Errorcode",
+          "type": "string"
+        },
+        "toolName": {
+          "pattern": "^[a-z][a-z_]{2,59}$",
+          "title": "Toolname",
+          "type": "string"
+        }
+      },
+      "required": [
+        "toolName",
+        "errorCode"
+      ],
+      "title": "AgentToolFailure",
+      "type": "object"
+    },
+    "AgentToolResult": {
+      "additionalProperties": false,
+      "properties": {
+        "evidence": {
+          "items": {
+            "$ref": "#/$defs/AgentEvidence"
+          },
+          "maxItems": 80,
+          "title": "Evidence",
+          "type": "array"
+        },
+        "excluded": {
+          "patternProperties": {
+            "^[A-Z][A-Z0-9_]{1,63}$": {
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          "title": "Excluded",
+          "type": "object"
+        },
+        "limitations": {
+          "items": {
+            "pattern": "^[A-Z][A-Z0-9_]{1,63}$",
+            "type": "string"
+          },
+          "title": "Limitations",
+          "type": "array"
+        },
+        "missing": {
+          "items": {
+            "$ref": "#/$defs/AgentMissingRecord"
+          },
+          "title": "Missing",
+          "type": "array"
+        },
+        "replayed": {
+          "title": "Replayed",
+          "type": "boolean"
+        },
+        "toolCallId": {
+          "pattern": "^tc_[0-9a-f]{24}$",
+          "title": "Toolcallid",
+          "type": "string"
+        },
+        "toolName": {
+          "pattern": "^[a-z][a-z_]{2,59}$",
+          "title": "Toolname",
+          "type": "string"
+        }
+      },
+      "required": [
+        "toolCallId",
+        "toolName",
+        "evidence",
+        "missing",
+        "excluded",
+        "limitations",
+        "replayed"
+      ],
+      "title": "AgentToolResult",
+      "type": "object"
+    },
+    "AgentTraceSpanIn": {
+      "additionalProperties": false,
+      "properties": {
+        "durationMs": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Durationms"
+        },
+        "endedAt": {
+          "anyOf": [
+            {
+              "maxLength": 40,
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}T[0-9:.]+(?:Z|[+-]\\d{2}:\\d{2})$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Endedat"
+        },
+        "errorCode": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Z][A-Z0-9_]{1,63}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Errorcode"
+        },
+        "inputTokens": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Inputtokens"
+        },
+        "kind": {
+          "enum": [
+            "NODE",
+            "LLM"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "modelId": {
+          "anyOf": [
+            {
+              "maxLength": 80,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Modelid"
+        },
+        "name": {
+          "maxLength": 60,
+          "title": "Name",
+          "type": "string"
+        },
+        "outputTokens": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Outputtokens"
+        },
+        "parentKey": {
+          "anyOf": [
+            {
+              "maxLength": 120,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Parentkey"
+        },
+        "promptVersion": {
+          "anyOf": [
+            {
+              "maxLength": 40,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Promptversion"
+        },
+        "resultCount": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Resultcount"
+        },
+        "retryCount": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Retrycount",
+          "type": "integer"
+        },
+        "spanKey": {
+          "pattern": "^[A-Za-z0-9:_.-]{3,120}$",
+          "title": "Spankey",
+          "type": "string"
+        },
+        "startedAt": {
+          "maxLength": 40,
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T[0-9:.]+(?:Z|[+-]\\d{2}:\\d{2})$",
+          "title": "Startedat",
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "RUNNING",
+            "COMPLETED",
+            "FAILED",
+            "INTERRUPTED"
+          ],
+          "title": "Status",
+          "type": "string"
+        }
+      },
+      "required": [
+        "spanKey",
+        "kind",
+        "name",
+        "status",
+        "startedAt"
+      ],
+      "title": "AgentTraceSpanIn",
+      "type": "object"
+    },
+    "AgentUsage": {
+      "additionalProperties": false,
+      "properties": {
+        "completionTokens": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Completiontokens"
+        },
+        "graphSteps": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Graphsteps",
+          "type": "integer"
+        },
+        "llmCalls": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Llmcalls",
+          "type": "integer"
+        },
+        "llmMs": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Llmms",
+          "type": "integer"
+        },
+        "promptTokens": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Prompttokens"
+        },
+        "repairs": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Repairs",
+          "type": "integer"
+        },
+        "schemaRetries": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Schemaretries",
+          "type": "integer"
+        },
+        "toolCalls": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Toolcalls",
+          "type": "integer"
+        }
+      },
+      "title": "AgentUsage",
+      "type": "object"
+    },
     "AnalysisConfig": {
       "additionalProperties": false,
       "description": "치료사가 등록한 운동 분석 설정(버전별). AI가 처방하지 않는다.",
@@ -168,7 +1607,9 @@
             "POSE_ESTIMATION",
             "EXERCISE_CLASSIFICATION",
             "KNOWLEDGE_EMBEDDING_REBUILD",
-            "KNOWLEDGE_ANSWER_GENERATION"
+            "KNOWLEDGE_ANSWER_GENERATION",
+            "AGENT_WORKFLOW_RUN",
+            "AGENT_WORKFLOW_RESUME"
           ],
           "title": "Analysistype",
           "type": "string"
@@ -339,7 +1780,9 @@
             "POSE_ESTIMATION",
             "EXERCISE_CLASSIFICATION",
             "KNOWLEDGE_EMBEDDING_REBUILD",
-            "KNOWLEDGE_ANSWER_GENERATION"
+            "KNOWLEDGE_ANSWER_GENERATION",
+            "AGENT_WORKFLOW_RUN",
+            "AGENT_WORKFLOW_RESUME"
           ],
           "title": "Analysistype",
           "type": "string"
@@ -782,7 +2225,9 @@
             "POSE_ESTIMATION",
             "EXERCISE_CLASSIFICATION",
             "KNOWLEDGE_EMBEDDING_REBUILD",
-            "KNOWLEDGE_ANSWER_GENERATION"
+            "KNOWLEDGE_ANSWER_GENERATION",
+            "AGENT_WORKFLOW_RUN",
+            "AGENT_WORKFLOW_RESUME"
           ],
           "title": "Type",
           "type": "string"
@@ -10878,6 +12323,12 @@
   "x-analysis-schema-version": "1.0",
   "x-contract-version": "1.0",
   "x-models": [
+    "AgentDraftContent",
+    "AgentExecuteRequest",
+    "AgentExecuteResponse",
+    "AgentRunContext",
+    "AgentToolResult",
+    "AgentTraceSpanIn",
     "AnalysisExecuteRequest",
     "AnalysisExecuteResponse",
     "CapabilitiesResponse",

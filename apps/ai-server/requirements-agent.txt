@@ -1,0 +1,218 @@
+# 이 파일은 requirements-agent.in 에서 생성된 잠금 파일이다 (Python 3.11). 직접 수정하지 말 것.
+# 재생성: uv pip compile requirements-agent.in -o requirements-agent.txt --python-version 3.11 --universal --no-header --extra-index-url https://download.pytorch.org/whl/cpu --index-strategy unsafe-best-match
+annotated-types==0.8.0
+    # via
+    #   -c requirements-rag.txt
+    #   -c requirements.txt
+    #   pydantic
+anyio==4.16.0
+    # via
+    #   -c requirements-rag.txt
+    #   -c requirements.txt
+    #   httpx
+    #   httpx2
+    #   langsmith
+certifi==2026.11.20
+    # via
+    #   -c requirements-rag.txt
+    #   -c requirements.txt
+    #   httpcore
+    #   httpx
+    #   langchain-core
+    #   requests
+charset-normalizer==3.5.3
+    # via
+    #   -c requirements-rag.txt
+    #   requests
+distro==1.9.0
+    # via
+    #   -c requirements-rag.txt
+    #   langsmith
+h11==0.16.0
+    # via
+    #   -c requirements-rag.txt
+    #   -c requirements.txt
+    #   httpcore
+    #   httpcore2
+httpcore==1.0.9
+    # via
+    #   -c requirements-rag.txt
+    #   -c requirements.txt
+    #   httpx
+httpcore2==2.18.4 ; sys_platform != 'emscripten'
+    # via
+    #   -c requirements-rag.txt
+    #   httpx2
+httpx==0.29.0
+    # via
+    #   -c requirements-rag.txt
+    #   -c requirements.txt
+    #   langchain-core
+    #   langgraph-sdk
+httpx2==2.18.4
+    # via
+    #   -c requirements-rag.txt
+    #   langsmith
+httpx2-jsfetch==1.0 ; python_full_version >= '3.12' and sys_platform == 'emscripten'
+    # via
+    #   -c requirements-rag.txt
+    #   httpx2
+idna==3.22
+    # via
+    #   -c requirements-rag.txt
+    #   -c requirements.txt
+    #   anyio
+    #   httpx
+    #   httpx2
+    #   requests
+jsonpatch==1.49
+    # via
+    #   -c requirements-rag.txt
+    #   langchain-core
+jsonpointer==3.13
+    # via
+    #   -c requirements-rag.txt
+    #   jsonpatch
+    #   langchain-core
+langchain-core==1.9.8
+    # via
+    #   -c requirements-rag.txt
+    #   langgraph
+    #   langgraph-checkpoint
+    #   langgraph-prebuilt
+    #   langgraph-sdk
+langchain-protocol==0.0.22
+    # via
+    #   -c requirements-rag.txt
+    #   langchain-core
+    #   langgraph-sdk
+langgraph==1.3.6
+    # via -r requirements-agent.in
+langgraph-checkpoint==4.4.2
+    # via
+    #   langgraph
+    #   langgraph-checkpoint-postgres
+    #   langgraph-prebuilt
+langgraph-checkpoint-postgres==3.3.1
+    # via -r requirements-agent.in
+langgraph-prebuilt==1.2.0
+    # via langgraph
+langgraph-sdk==0.4.17
+    # via langgraph
+langsmith==0.18.4
+    # via
+    #   -c requirements-rag.txt
+    #   langchain-core
+meteorjson==3.13.0
+    # via
+    #   -c requirements-rag.txt
+    #   langgraph-checkpoint-postgres
+    #   langgraph-sdk
+    #   langsmith
+ormsgpack==1.13.1
+    # via langgraph-checkpoint
+packaging==26.4
+    # via
+    #   -c requirements-dev.txt
+    #   -c requirements-rag.txt
+    #   -c requirements.txt
+    #   langchain-core
+    #   langsmith
+psycopg==3.3.11
+    # via
+    #   -r requirements-agent.in
+    #   langgraph-checkpoint-postgres
+psycopg-binary==3.3.11 ; implementation_name != 'pypy'
+    # via psycopg
+psycopg-pool==3.3.4
+    # via
+    #   langgraph-checkpoint-postgres
+    #   psycopg
+pydantic==2.14.4
+    # via
+    #   -c requirements-rag.txt
+    #   -c requirements.txt
+    #   langchain-core
+    #   langgraph
+    #   langsmith
+pydantic-core==2.50.5
+    # via
+    #   -c requirements-rag.txt
+    #   -c requirements.txt
+    #   pydantic
+pyyaml==6.0.5
+    # via
+    #   -c requirements-rag.txt
+    #   -c requirements.txt
+    #   langchain-core
+requests==2.34.2
+    # via
+    #   -c requirements-rag.txt
+    #   langsmith
+    #   requests-toolbelt
+requests-toolbelt==1.0.0
+    # via
+    #   -c requirements-rag.txt
+    #   langsmith
+sniffio==1.3.1
+    # via
+    #   -c requirements-rag.txt
+    #   langsmith
+tenacity==9.2.1
+    # via
+    #   -c requirements-rag.txt
+    #   langchain-core
+truststore==0.10.5 ; sys_platform != 'emscripten'
+    # via
+    #   -c requirements-rag.txt
+    #   httpcore2
+    #   httpx2
+typing-extensions==4.16.0
+    # via
+    #   -c requirements-dev.txt
+    #   -c requirements-rag.txt
+    #   -c requirements.txt
+    #   anyio
+    #   httpx2
+    #   langchain-core
+    #   langchain-protocol
+    #   langsmith
+    #   psycopg
+    #   psycopg-pool
+    #   pydantic
+    #   pydantic-core
+    #   typing-inspection
+typing-inspection==0.4.5
+    # via
+    #   -c requirements-rag.txt
+    #   -c requirements.txt
+    #   pydantic
+tzdata==2026.6 ; sys_platform == 'win32'
+    # via
+    #   -c requirements.txt
+    #   psycopg
+urllib3==2.8.1
+    # via
+    #   -c requirements-rag.txt
+    #   -c requirements.txt
+    #   requests
+uuid-utils==1.3.0
+    # via
+    #   -c requirements-rag.txt
+    #   langchain-core
+    #   langsmith
+websockets==17.4
+    # via
+    #   -c requirements-rag.txt
+    #   -c requirements.txt
+    #   langgraph-sdk
+    #   langsmith
+xxhash==4.1.0
+    # via
+    #   -c requirements-rag.txt
+    #   langgraph
+    #   langsmith
+zstandard==0.26.0
+    # via
+    #   -c requirements-rag.txt
+    #   langsmith

@@ -1,0 +1,37 @@
+{
+  "model": "AgentDraftContent",
+  "payload": {
+    "schemaVersion": "1.0",
+    "outputType": "MEASUREMENT_COMPARISON",
+    "title": "자세 측정 기록",
+    "period": {
+      "start": "2026-07-05",
+      "end": "2026-12-31"
+    },
+    "sections": [
+      {
+        "type": "MEASUREMENT_COMPARISON",
+        "claims": [
+          {
+            "claimId": "C001",
+            "text": "어깨선 기울기: 2026-12-01 5.2° → 2026-12-20 3.8°, 변화량 -1.4°",
+            "evidenceIds": [
+              "E001"
+            ],
+            "origin": "RULE",
+            "verification": "SUPPORTED_BY_REFERENCE",
+            "flags": []
+          }
+        ]
+      }
+    ],
+    "missingRecords": [],
+    "measurementLimitations": [],
+    "conflicts": [],
+    "toolFailures": [],
+    "excluded": {},
+    "removedClaims": [],
+    "notice": null,
+    "reviewRequired": false
+  }
+}

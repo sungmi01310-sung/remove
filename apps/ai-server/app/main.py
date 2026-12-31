@@ -16,6 +16,7 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 
+from app.api.internal.agent import router as agent_router
 from app.api.internal.knowledge import router as knowledge_router
 from app.api.internal.routes import router as internal_router
 from app.api.v1.health import router as health_router
@@ -25,8 +26,10 @@ from app.core.limits import RequestSizeLimitMiddleware
 from app.core.logging import configure_logging
 from app.core.metrics import build_metrics
 from app.core.middleware import RequestContextMiddleware
+from app.engines.agent import AGENT_JOB_TYPES, AgentEngine
 from app.engines.knowledge import KNOWLEDGE_ENGINES, KnowledgeEngine
 from app.engines.registry import build_registry
+from app.services.agent import AgentService
 from app.services.inference import InferenceService
 from app.services.knowledge import KnowledgeService
 from app.services.storage import StorageReader
@@ -55,6 +58,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             yield
         finally:
             app.state.initialized = False
+            await asyncio.to_thread(app.state.agent.close)
             logger.info("ai_server_stopped", extra={"event": "shutdown"})
 
     app = FastAPI(
@@ -79,6 +83,11 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     for analysis_type in KNOWLEDGE_ENGINES:
         app.state.engine_registry.register(KnowledgeEngine(analysis_type, knowledge.status))
 
+    agent = AgentService(settings, app.state.metrics, app.state.inference.llm_semaphore)
+    app.state.agent = agent
+    for analysis_type in AGENT_JOB_TYPES:
+        app.state.engine_registry.register(AgentEngine(analysis_type, agent.status))
+
     # add_middleware는 바깥쪽에 쌓인다: RequestContext(가장 바깥) → 크기 제한 → 라우터
     app.add_middleware(RequestSizeLimitMiddleware, max_bytes=settings.max_request_bytes)
     app.add_middleware(RequestContextMiddleware)
@@ -86,6 +95,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(health_router)
     app.include_router(internal_router)
     app.include_router(knowledge_router)
+    app.include_router(agent_router)
     return app
 
 

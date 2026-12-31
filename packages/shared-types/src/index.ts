@@ -25,3 +25,4 @@ export * from './live-analysis.js';
 export * from './transcription.js';
 export * from './therapy-note.js';
 export * from './knowledge.js';
+export * from './agent.js';

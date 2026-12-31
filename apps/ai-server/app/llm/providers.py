@@ -233,6 +233,14 @@ class MockProvider(LlmProvider):
             from app.rag.generation.mock_answer import answer_from_rendered
 
             text = json.dumps(answer_from_rendered(messages[-1]["content"]), ensure_ascii=False)
+        elif "toolNames" in schema.get("properties", {}):
+            from app.agents.mock import mock_plan
+
+            text = json.dumps(mock_plan(messages[1]["content"]), ensure_ascii=False)
+        elif "statements" in schema.get("properties", {}):
+            from app.agents.mock import mock_statements
+
+            text = json.dumps(mock_statements(messages[1]["content"]), ensure_ascii=False)
         else:
             from app.llm.rule_baseline import extract_from_rendered
 

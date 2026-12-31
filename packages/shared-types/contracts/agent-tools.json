@@ -1,0 +1,433 @@
+{
+  "schemaVersion": "1.0",
+  "tools": [
+    {
+      "name": "get_patient_context",
+      "group": "PATIENT_TOOLS",
+      "skill": "PATIENT_RECORD",
+      "arguments": [],
+      "requiredArguments": [],
+      "consents": [
+        "AI_COPILOT_RECORD_SYNTHESIS"
+      ],
+      "roles": [
+        "THERAPIST"
+      ],
+      "permission": "VIEW_CLINICAL",
+      "readOnly": true,
+      "sensitivity": "CLINICAL"
+    },
+    {
+      "name": "get_patient_record_summary",
+      "group": "PATIENT_TOOLS",
+      "skill": "PATIENT_RECORD",
+      "arguments": [
+        "period"
+      ],
+      "requiredArguments": [],
+      "consents": [
+        "AI_COPILOT_RECORD_SYNTHESIS"
+      ],
+      "roles": [
+        "THERAPIST"
+      ],
+      "permission": "VIEW_CLINICAL",
+      "readOnly": true,
+      "sensitivity": "CLINICAL"
+    },
+    {
+      "name": "get_exercise_plan_history",
+      "group": "PATIENT_TOOLS",
+      "skill": "PATIENT_RECORD",
+      "arguments": [
+        "limit",
+        "period"
+      ],
+      "requiredArguments": [],
+      "consents": [
+        "AI_COPILOT_RECORD_SYNTHESIS"
+      ],
+      "roles": [
+        "THERAPIST"
+      ],
+      "permission": "VIEW_CLINICAL",
+      "readOnly": true,
+      "sensitivity": "CLINICAL"
+    },
+    {
+      "name": "get_exercise_session_history",
+      "group": "PATIENT_TOOLS",
+      "skill": "PATIENT_RECORD",
+      "arguments": [
+        "limit",
+        "period"
+      ],
+      "requiredArguments": [],
+      "consents": [
+        "AI_COPILOT_RECORD_SYNTHESIS"
+      ],
+      "roles": [
+        "THERAPIST"
+      ],
+      "permission": "VIEW_CLINICAL",
+      "readOnly": true,
+      "sensitivity": "CLINICAL"
+    },
+    {
+      "name": "get_available_analysis_results",
+      "group": "PATIENT_TOOLS",
+      "skill": "PATIENT_RECORD",
+      "arguments": [
+        "period"
+      ],
+      "requiredArguments": [],
+      "consents": [
+        "AI_COPILOT_RECORD_SYNTHESIS"
+      ],
+      "roles": [
+        "THERAPIST"
+      ],
+      "permission": "VIEW_CLINICAL",
+      "readOnly": true,
+      "sensitivity": "CLINICAL"
+    },
+    {
+      "name": "get_record_coverage",
+      "group": "RECORD_QUALITY_TOOLS",
+      "skill": "PATIENT_RECORD",
+      "arguments": [
+        "period"
+      ],
+      "requiredArguments": [],
+      "consents": [
+        "AI_COPILOT_RECORD_SYNTHESIS"
+      ],
+      "roles": [
+        "THERAPIST"
+      ],
+      "permission": "VIEW_CLINICAL",
+      "readOnly": true,
+      "sensitivity": "CLINICAL"
+    },
+    {
+      "name": "get_posture_results",
+      "group": "POSTURE_TOOLS",
+      "skill": "MOTION_ANALYSIS",
+      "arguments": [
+        "limit",
+        "period"
+      ],
+      "requiredArguments": [],
+      "consents": [
+        "AI_COPILOT_RECORD_SYNTHESIS",
+        "AI_PROCESSING",
+        "LANDMARK_DATA_STORAGE"
+      ],
+      "roles": [
+        "THERAPIST"
+      ],
+      "permission": "VIEW_CLINICAL",
+      "readOnly": true,
+      "sensitivity": "CLINICAL"
+    },
+    {
+      "name": "compare_posture_results",
+      "group": "POSTURE_TOOLS",
+      "skill": "MOTION_ANALYSIS",
+      "arguments": [
+        "period"
+      ],
+      "requiredArguments": [],
+      "consents": [
+        "AI_COPILOT_RECORD_SYNTHESIS",
+        "AI_PROCESSING",
+        "LANDMARK_DATA_STORAGE"
+      ],
+      "roles": [
+        "THERAPIST"
+      ],
+      "permission": "VIEW_CLINICAL",
+      "readOnly": true,
+      "sensitivity": "CLINICAL"
+    },
+    {
+      "name": "get_motion_results",
+      "group": "MOTION_TOOLS",
+      "skill": "MOTION_ANALYSIS",
+      "arguments": [
+        "limit",
+        "period"
+      ],
+      "requiredArguments": [],
+      "consents": [
+        "AI_COPILOT_RECORD_SYNTHESIS",
+        "AI_PROCESSING",
+        "LANDMARK_DATA_STORAGE"
+      ],
+      "roles": [
+        "THERAPIST"
+      ],
+      "permission": "VIEW_CLINICAL",
+      "readOnly": true,
+      "sensitivity": "CLINICAL"
+    },
+    {
+      "name": "get_joint_angle_metrics",
+      "group": "MOTION_TOOLS",
+      "skill": "MOTION_ANALYSIS",
+      "arguments": [
+        "period"
+      ],
+      "requiredArguments": [],
+      "consents": [
+        "AI_COPILOT_RECORD_SYNTHESIS",
+        "AI_PROCESSING",
+        "LANDMARK_DATA_STORAGE"
+      ],
+      "roles": [
+        "THERAPIST"
+      ],
+      "permission": "VIEW_CLINICAL",
+      "readOnly": true,
+      "sensitivity": "CLINICAL"
+    },
+    {
+      "name": "get_exercise_rep_summary",
+      "group": "MOTION_TOOLS",
+      "skill": "MOTION_ANALYSIS",
+      "arguments": [
+        "limit",
+        "period"
+      ],
+      "requiredArguments": [],
+      "consents": [
+        "AI_COPILOT_RECORD_SYNTHESIS",
+        "AI_PROCESSING",
+        "LANDMARK_DATA_STORAGE"
+      ],
+      "roles": [
+        "THERAPIST"
+      ],
+      "permission": "VIEW_CLINICAL",
+      "readOnly": true,
+      "sensitivity": "CLINICAL"
+    },
+    {
+      "name": "get_gait_results",
+      "group": "GAIT_TOOLS",
+      "skill": "MOTION_ANALYSIS",
+      "arguments": [
+        "limit",
+        "period"
+      ],
+      "requiredArguments": [],
+      "consents": [
+        "AI_COPILOT_RECORD_SYNTHESIS",
+        "AI_PROCESSING",
+        "LANDMARK_DATA_STORAGE"
+      ],
+      "roles": [
+        "THERAPIST"
+      ],
+      "permission": "VIEW_CLINICAL",
+      "readOnly": true,
+      "sensitivity": "CLINICAL"
+    },
+    {
+      "name": "compare_gait_results",
+      "group": "GAIT_TOOLS",
+      "skill": "MOTION_ANALYSIS",
+      "arguments": [
+        "period"
+      ],
+      "requiredArguments": [],
+      "consents": [
+        "AI_COPILOT_RECORD_SYNTHESIS",
+        "AI_PROCESSING",
+        "LANDMARK_DATA_STORAGE"
+      ],
+      "roles": [
+        "THERAPIST"
+      ],
+      "permission": "VIEW_CLINICAL",
+      "readOnly": true,
+      "sensitivity": "CLINICAL"
+    },
+    {
+      "name": "get_measurement_quality",
+      "group": "RECORD_QUALITY_TOOLS",
+      "skill": "MOTION_ANALYSIS",
+      "arguments": [
+        "limit",
+        "period"
+      ],
+      "requiredArguments": [],
+      "consents": [
+        "AI_COPILOT_RECORD_SYNTHESIS",
+        "AI_PROCESSING",
+        "LANDMARK_DATA_STORAGE"
+      ],
+      "roles": [
+        "THERAPIST"
+      ],
+      "permission": "VIEW_CLINICAL",
+      "readOnly": true,
+      "sensitivity": "CLINICAL"
+    },
+    {
+      "name": "get_analysis_provenance",
+      "group": "RECORD_QUALITY_TOOLS",
+      "skill": "MOTION_ANALYSIS",
+      "arguments": [
+        "limit",
+        "period"
+      ],
+      "requiredArguments": [],
+      "consents": [
+        "AI_COPILOT_RECORD_SYNTHESIS",
+        "AI_PROCESSING",
+        "LANDMARK_DATA_STORAGE"
+      ],
+      "roles": [
+        "THERAPIST"
+      ],
+      "permission": "VIEW_CLINICAL",
+      "readOnly": true,
+      "sensitivity": "CLINICAL"
+    },
+    {
+      "name": "get_reviewed_transcript",
+      "group": "CONSULTATION_TOOLS",
+      "skill": "CONSULTATION",
+      "arguments": [
+        "limit",
+        "period"
+      ],
+      "requiredArguments": [],
+      "consents": [
+        "AI_COPILOT_RECORD_SYNTHESIS",
+        "CONSULTATION_TRANSCRIPT_STORAGE"
+      ],
+      "roles": [
+        "THERAPIST"
+      ],
+      "permission": "VIEW_CLINICAL",
+      "readOnly": true,
+      "sensitivity": "CLINICAL_TEXT"
+    },
+    {
+      "name": "get_confirmed_soap_notes",
+      "group": "CONSULTATION_TOOLS",
+      "skill": "CONSULTATION",
+      "arguments": [
+        "limit",
+        "period"
+      ],
+      "requiredArguments": [],
+      "consents": [
+        "AI_COPILOT_RECORD_SYNTHESIS"
+      ],
+      "roles": [
+        "THERAPIST"
+      ],
+      "permission": "VIEW_CLINICAL",
+      "readOnly": true,
+      "sensitivity": "CLINICAL_TEXT"
+    },
+    {
+      "name": "get_consultation_history",
+      "group": "CONSULTATION_TOOLS",
+      "skill": "CONSULTATION",
+      "arguments": [
+        "limit",
+        "period"
+      ],
+      "requiredArguments": [],
+      "consents": [
+        "AI_COPILOT_RECORD_SYNTHESIS"
+      ],
+      "roles": [
+        "THERAPIST"
+      ],
+      "permission": "VIEW_CLINICAL",
+      "readOnly": true,
+      "sensitivity": "CLINICAL"
+    },
+    {
+      "name": "get_consultation_record_evidence",
+      "group": "CONSULTATION_TOOLS",
+      "skill": "CONSULTATION",
+      "arguments": [
+        "citationId"
+      ],
+      "requiredArguments": [
+        "citationId"
+      ],
+      "consents": [
+        "AI_COPILOT_RECORD_SYNTHESIS",
+        "CONSULTATION_TRANSCRIPT_STORAGE"
+      ],
+      "roles": [
+        "THERAPIST"
+      ],
+      "permission": "VIEW_CLINICAL",
+      "readOnly": true,
+      "sensitivity": "CLINICAL_TEXT"
+    },
+    {
+      "name": "get_unresolved_review_items",
+      "group": "CONSULTATION_TOOLS",
+      "skill": "CONSULTATION",
+      "arguments": [
+        "period"
+      ],
+      "requiredArguments": [],
+      "consents": [
+        "AI_COPILOT_RECORD_SYNTHESIS"
+      ],
+      "roles": [
+        "THERAPIST"
+      ],
+      "permission": "VIEW_CLINICAL",
+      "readOnly": true,
+      "sensitivity": "CLINICAL"
+    },
+    {
+      "name": "search_knowledge",
+      "group": "KNOWLEDGE_TOOLS",
+      "skill": "KNOWLEDGE_RAG",
+      "arguments": [
+        "limit",
+        "query"
+      ],
+      "requiredArguments": [
+        "query"
+      ],
+      "consents": [],
+      "roles": [
+        "THERAPIST"
+      ],
+      "permission": "KNOWLEDGE_SEARCH",
+      "readOnly": true,
+      "sensitivity": "ORGANIZATION"
+    },
+    {
+      "name": "get_knowledge_citation",
+      "group": "KNOWLEDGE_TOOLS",
+      "skill": "KNOWLEDGE_RAG",
+      "arguments": [
+        "citationId"
+      ],
+      "requiredArguments": [
+        "citationId"
+      ],
+      "consents": [],
+      "roles": [
+        "THERAPIST"
+      ],
+      "permission": "KNOWLEDGE_SEARCH",
+      "readOnly": true,
+      "sensitivity": "ORGANIZATION"
+    }
+  ]
+}

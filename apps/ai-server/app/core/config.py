@@ -130,6 +130,16 @@ class Settings(BaseSettings):
     rag_num_ctx: int = Field(default=4096, ge=2048, le=32768, alias="AI_RAG_NUM_CTX")
     rag_max_output_tokens: int = Field(default=768, ge=128, le=4096, alias="AI_RAG_MAX_OUTPUT_TOKENS")
     rag_max_schema_retries: int = Field(default=1, ge=0, le=2, alias="AI_RAG_MAX_SCHEMA_RETRIES")
+    # ── STEP 17 AI Copilot(LangGraph) ─ 기본 비활성. LLM은 위 AI_LLM_* 설정을 그대로 쓴다
+    agent_enabled: bool = Field(default=False, alias="AI_AGENT_ENABLED")
+    # NestJS API 주소와, 그 내부 API 전용 Token(AI_INTERNAL_SERVICE_TOKEN과 다른 값)
+    agent_gateway_url: str = Field(default="http://127.0.0.1:14000", alias="AI_AGENT_GATEWAY_URL")
+    agent_gateway_token: SecretStr | None = Field(default=None, alias="AI_AGENT_GATEWAY_TOKEN")
+    # Checkpoint 전용 최소 권한 Role의 접속 문자열(agent_checkpoint schema만 접근)
+    agent_checkpoint_url: SecretStr | None = Field(default=None, alias="AI_AGENT_CHECKPOINT_URL")
+    agent_max_concurrency: int = Field(default=2, ge=1, le=8, alias="AI_AGENT_MAX_CONCURRENCY")
+    # 실행 한 번(다음 검토 대기까지)의 전체 제한 시간. 검토를 기다리는 시간은 들어가지 않는다
+    agent_timeout_seconds: float = Field(default=900.0, gt=0, le=7200, alias="AI_AGENT_TIMEOUT_SECONDS")
     max_pose_image_pixels: int = Field(default=4096 * 4096, ge=64 * 64, alias="AI_POSE_MAX_IMAGE_PIXELS")
 
     # ── Object Storage (S3 호환: MinIO/RustFS) ─
@@ -150,6 +160,17 @@ class Settings(BaseSettings):
             raise ValueError("AI_INTERNAL_SERVICE_TOKEN is required in production")
         if self.environment == "production" and self.llm_provider == "mock":
             raise ValueError("AI_LLM_PROVIDER=mock is not allowed in production")
+        if self.agent_enabled:
+            gateway = self.agent_gateway_token.get_secret_value() if self.agent_gateway_token else ""
+            if len(gateway) < MIN_INTERNAL_TOKEN_LENGTH:
+                raise ValueError(f"AI_AGENT_GATEWAY_TOKEN must be at least {MIN_INTERNAL_TOKEN_LENGTH} characters")
+            if gateway == token:
+                raise ValueError("AI_AGENT_GATEWAY_TOKEN must differ from AI_INTERNAL_SERVICE_TOKEN")
+            if not self.agent_checkpoint_url:
+                raise ValueError("AI_AGENT_CHECKPOINT_URL is required when AI_AGENT_ENABLED=true")
+            url = urlparse(self.agent_gateway_url)
+            if url.scheme not in ("http", "https") or not url.hostname or url.username or url.password:
+                raise ValueError("AI_AGENT_GATEWAY_URL must be an http(s) URL without credentials")
         parsed = urlparse(self.llm_base_url)
         if parsed.scheme not in ("http", "https") or not parsed.hostname or parsed.username or parsed.password:
             raise ValueError("AI_LLM_BASE_URL must be an http(s) URL without credentials")

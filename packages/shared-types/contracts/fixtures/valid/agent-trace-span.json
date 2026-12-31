@@ -1,0 +1,20 @@
+{
+  "model": "AgentTraceSpanIn",
+  "payload": {
+    "spanKey": "a1b2:verify_response:01",
+    "parentKey": null,
+    "kind": "NODE",
+    "name": "verify_response",
+    "status": "COMPLETED",
+    "startedAt": "2026-12-31T01:00:00.000Z",
+    "endedAt": "2026-12-31T01:00:00.020Z",
+    "durationMs": 20,
+    "resultCount": 1,
+    "errorCode": null,
+    "modelId": null,
+    "promptVersion": null,
+    "inputTokens": null,
+    "outputTokens": null,
+    "retryCount": 0
+  }
+}

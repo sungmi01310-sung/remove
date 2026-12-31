@@ -65,6 +65,16 @@ class AiMetrics:
     rag_answers_total: Counter
     rag_claim_rejections_total: Counter
     rag_citations_total: Counter
+    # STEP 17 AI Copilot(라벨: Node·Prompt·상태·사유 코드만 — 실행 ID·환자·요청 없음)
+    agent_runs_total: Counter
+    agent_run_duration_seconds: Histogram
+    agent_node_duration_seconds: Histogram
+    agent_node_errors_total: Counter
+    agent_llm_duration_seconds: Histogram
+    agent_llm_calls_total: Counter
+    agent_llm_tokens_total: Counter
+    agent_checkpoint_errors_total: Counter
+    agent_active_runs: Gauge
 
 
 def build_metrics() -> AiMetrics:
@@ -199,6 +209,39 @@ def build_metrics() -> AiMetrics:
             "ai_llm_fact_rejections_total", "검증에서 거절된 사실 후보 수", ["reason"], registry=registry
         ),
         llm_active_generations=Gauge("ai_llm_active_generations", "진행 중 LLM 생성 수", registry=registry),
+        agent_runs_total=Counter("agent_runs_total", "Graph 실행 종료 수", ["mode", "status"], registry=registry),
+        agent_run_duration_seconds=Histogram(
+            "agent_run_duration_seconds",
+            "Graph 실행 시간(초, 검토 대기 제외)",
+            ["mode"],
+            buckets=(0.1, 0.25, 0.5, 1, 2.5, 5, 10, 30, 60, 120, 300, 600, 1200),
+            registry=registry,
+        ),
+        agent_node_duration_seconds=Histogram(
+            "agent_node_duration_seconds",
+            "Graph Node 실행 시간(초)",
+            ["node"],
+            buckets=(0.005, 0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1, 5, 10, 30, 60, 120, 300),
+            registry=registry,
+        ),
+        agent_node_errors_total=Counter(
+            "agent_node_errors_total", "Graph Node 오류 수", ["node", "error_code"], registry=registry
+        ),
+        agent_llm_duration_seconds=Histogram(
+            "agent_llm_duration_seconds",
+            "Agent LLM 호출 시간(초)",
+            ["prompt"],
+            buckets=(1, 2.5, 5, 10, 20, 30, 60, 120, 300, 600),
+            registry=registry,
+        ),
+        agent_llm_calls_total=Counter(
+            "agent_llm_calls_total", "Agent LLM 호출 수", ["prompt", "outcome"], registry=registry
+        ),
+        agent_llm_tokens_total=Counter("agent_llm_tokens_total", "Agent LLM Token 수", ["kind"], registry=registry),
+        agent_checkpoint_errors_total=Counter(
+            "agent_checkpoint_errors_total", "Checkpoint 저장·조회 실패 수", registry=registry
+        ),
+        agent_active_runs=Gauge("agent_active_runs", "실행 중인 Graph 수", registry=registry),
         rag_operations_total=Counter(
             "rag_operations_total", "Knowledge AI 단계별 실행 수", ["operation", "outcome"], registry=registry
         ),

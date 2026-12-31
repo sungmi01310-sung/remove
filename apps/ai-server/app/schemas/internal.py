@@ -14,6 +14,7 @@ from uuid import UUID
 
 from pydantic import Field
 
+from app.schemas.agent import AGENT_CONTRACT_MODELS
 from app.schemas.contracts import ContractModel
 from app.schemas.exercise_classification import (
     ClassificationModelsResponse,
@@ -42,6 +43,8 @@ AnalysisType = Literal[
     "EXERCISE_CLASSIFICATION",
     "KNOWLEDGE_EMBEDDING_REBUILD",
     "KNOWLEDGE_ANSWER_GENERATION",
+    "AGENT_WORKFLOW_RUN",
+    "AGENT_WORKFLOW_RESUME",
 ]
 EngineKindLiteral = Literal["NUMERIC_CHECK", "AI_MODEL", "GEOMETRY_ALGORITHM", "LLM"]
 ResultSourceLiteral = Literal["SYNTHETIC_TEST", "PATIENT_DATA"]
@@ -233,4 +236,5 @@ INTERNAL_CONTRACT_MODELS: dict[str, type[ContractModel]] = {
     "NoteGenerationInput": NoteGenerationInput,
     "TherapyNoteGenerationOutput": TherapyNoteGenerationOutput,
     **KNOWLEDGE_CONTRACT_MODELS,
+    **AGENT_CONTRACT_MODELS,
 }

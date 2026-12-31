@@ -58,6 +58,16 @@ ErrorCode = Literal[
     "KNOWLEDGE_UNAVAILABLE",
     "KNOWLEDGE_MODEL_UNAVAILABLE",
     "KNOWLEDGE_INPUT_INVALID",
+    # STEP 17 AI Copilot — 재시도하지 않는 실패는 실행 응답(status=FAILED)의 errorCode로 돌려준다
+    "AGENT_UNAVAILABLE",
+    "AGENT_THREAD_BUSY",
+    "AGENT_MODEL_UNAVAILABLE",
+    "AGENT_TOOL_FAILED",
+    "AGENT_CHECKPOINT_FAILED",
+    "AGENT_CHECKPOINT_INCOMPATIBLE",
+    "AGENT_CONTEXT_INVALID",
+    "AGENT_REVIEW_CONFLICT",
+    "AGENT_RUN_CANCELLED",
 ]
 # 향후 AI 단계 예약 코드(현재 미사용): POSE_DETECTION_FAILED, LOW_CONFIDENCE, INVALID_MOTION_SEQUENCE,
 # MODEL_NOT_READY, TRANSCRIPTION_FAILED, RAG_RETRIEVAL_FAILED
@@ -107,6 +117,15 @@ _MESSAGES: dict[ErrorCode, str] = {
     "KNOWLEDGE_UNAVAILABLE": "지식 검색 기능이 꺼져 있습니다.",
     "KNOWLEDGE_MODEL_UNAVAILABLE": "지식 검색 모델을 사용할 수 없습니다.",
     "KNOWLEDGE_INPUT_INVALID": "지식 문서 또는 검색 입력을 처리할 수 없습니다.",
+    "AGENT_UNAVAILABLE": "AI Copilot 기능이 꺼져 있습니다.",
+    "AGENT_THREAD_BUSY": "같은 대화의 다른 실행이 아직 끝나지 않았습니다.",
+    "AGENT_MODEL_UNAVAILABLE": "AI Copilot 모델을 사용할 수 없습니다.",
+    "AGENT_TOOL_FAILED": "기록 조회 서버에 일시적으로 연결할 수 없습니다.",
+    "AGENT_CHECKPOINT_FAILED": "실행 상태를 저장하지 못했습니다.",
+    "AGENT_CHECKPOINT_INCOMPATIBLE": "이전 버전에서 저장한 실행은 이어서 처리할 수 없습니다.",
+    "AGENT_CONTEXT_INVALID": "실행 권한 정보가 유효하지 않습니다.",
+    "AGENT_REVIEW_CONFLICT": "검토할 초안과 실행 상태가 맞지 않습니다.",
+    "AGENT_RUN_CANCELLED": "취소되었거나 더 이상 유효하지 않은 실행입니다.",
 }
 
 

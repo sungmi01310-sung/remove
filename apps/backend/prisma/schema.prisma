@@ -85,6 +85,8 @@ enum ConsentType {
   CONSULTATION_TRANSCRIPT_STORAGE
   /// STEP 15: 확정 전사본을 로컬 LLM으로 처리해 치료 일지 초안을 만드는 데 동의(외부 LLM 전송은 EXTERNAL_LLM_PROCESSING 별도)
   AI_THERAPY_NOTE_GENERATION
+  /// STEP 17: AI Copilot이 여러 종류의 기록을 모아 업무용 초안을 만들고, 치료사 검토를 위해 저장하는 데 동의
+  AI_COPILOT_RECORD_SYNTHESIS
 
   @@map("consent_type")
 }
@@ -196,6 +198,10 @@ enum AIJobType {
   KNOWLEDGE_EMBEDDING_REBUILD
   /// STEP 16: 근거 기반 지식 답변 생성
   KNOWLEDGE_ANSWER_GENERATION
+  /// STEP 17: LangGraph Agent 실행(새 실행·장애 후 이어서 실행)
+  AGENT_WORKFLOW_RUN
+  /// STEP 17: 치료사 검토 결과로 중단된 Graph를 재개
+  AGENT_WORKFLOW_RESUME
 
   @@map("ai_job_type")
 }
@@ -644,6 +650,13 @@ enum AuditAction {
   KNOWLEDGE_INDEX_REBUILD_REQUESTED
   KNOWLEDGE_INDEX_ACTIVATED
   KNOWLEDGE_QUESTION_ASKED
+  /// STEP 17 AI Copilot(요청 본문·초안 내용은 metadata에 넣지 않는다)
+  AGENT_RUN_REQUESTED
+  AGENT_RUN_STATUS_CHANGED
+  AGENT_RUN_CANCELLED
+  AGENT_RESULT_VIEWED
+  AGENT_DRAFT_REVIEWED
+  AGENT_THREAD_DELETED
 
   @@map("audit_action")
 }
@@ -898,6 +911,8 @@ model Organization {
   knowledgeEmbeddingIndexes   KnowledgeEmbeddingIndex[]
   knowledgeQuestions          KnowledgeQuestion[]
   knowledgeRetrievalLogs      KnowledgeRetrievalLog[]
+  agentThreads                AgentThread[]
+  agentRuns                   AgentRun[]
   aiJobs                      AIJob[]
   aiExecutions                AIExecution[]
   analysisResults             AnalysisResult[]
@@ -955,6 +970,8 @@ model Membership {
   exerciseReferencesCreated   ExerciseReferenceMotion[]            @relation("ExerciseReferenceCreator")
   liveSessionsCreated         LiveAnalysisSession[]                @relation("LiveSessionCreator")
   knowledgePermission         KnowledgePermission?
+  agentThreads                AgentThread[]
+  agentReviews                AgentReview[]
 
   @@unique([organizationId, userId])
   /// AuthSession이 (membership, user)를 함께 참조해 다른 사용자의 Membership으로 세션을 만들 수 없게 한다.
@@ -1007,6 +1024,7 @@ model Patient {
   aiReports              AIReport[]
   rehabSchedules         RehabSchedule[]
   analysisResults        AnalysisResult[]
+  agentThreads           AgentThread[]
 
   @@unique([organizationId, id])
   @@unique([organizationId, patientCode])
@@ -2258,6 +2276,7 @@ model AIJob {
   reportId                String?     @map("report_id") @db.Uuid
   knowledgeQuestionId     String?     @map("knowledge_question_id") @db.Uuid
   knowledgeIndexId        String?     @map("knowledge_index_id") @db.Uuid
+  agentRunId              String?     @map("agent_run_id") @db.Uuid
   idempotencyKey          String      @map("idempotency_key") @db.VarChar(100)
   /// BullMQ job id
   externalJobId           String?     @map("external_job_id") @db.VarChar(100)
@@ -2299,6 +2318,7 @@ model AIJob {
   report              AIReport?                @relation(fields: [organizationId, reportId], references: [organizationId, id], onDelete: Restrict)
   knowledgeQuestion   KnowledgeQuestion?       @relation(fields: [organizationId, knowledgeQuestionId], references: [organizationId, id], onDelete: Restrict)
   knowledgeIndex      KnowledgeEmbeddingIndex? @relation(fields: [organizationId, knowledgeIndexId], references: [organizationId, id], onDelete: Restrict)
+  agentRun            AgentRun?                @relation(fields: [organizationId, agentRunId], references: [organizationId, id], onDelete: Restrict)
   inputFile           MediaAsset?              @relation("AIJobInputFile", fields: [organizationId, inputFileId], references: [organizationId, id], onDelete: Restrict)
   executions          AIExecution[]
   result              AnalysisResult?
@@ -2320,6 +2340,8 @@ model AIJob {
   @@unique([jobType, reportId], where: raw("status = ANY (ARRAY['QUEUED'::ai_job_status, 'RUNNING'::ai_job_status, 'PENDING'::ai_job_status, 'RETRYING'::ai_job_status, 'CANCEL_REQUESTED'::ai_job_status])"), map: "ai_jobs_one_active_per_report_key")
   @@unique([jobType, knowledgeQuestionId], where: raw("status = ANY (ARRAY['QUEUED'::ai_job_status, 'RUNNING'::ai_job_status, 'PENDING'::ai_job_status, 'RETRYING'::ai_job_status, 'CANCEL_REQUESTED'::ai_job_status])"), map: "ai_jobs_one_active_per_knowledge_question_key")
   @@unique([jobType, knowledgeIndexId], where: raw("status = ANY (ARRAY['QUEUED'::ai_job_status, 'RUNNING'::ai_job_status, 'PENDING'::ai_job_status, 'RETRYING'::ai_job_status, 'CANCEL_REQUESTED'::ai_job_status])"), map: "ai_jobs_one_active_per_knowledge_index_key")
+  /// 한 실행(Run)에는 새 실행·재개를 통틀어 진행 중 작업이 하나만 있다
+  @@unique([agentRunId], where: raw("status = ANY (ARRAY['QUEUED'::ai_job_status, 'RUNNING'::ai_job_status, 'PENDING'::ai_job_status, 'RETRYING'::ai_job_status, 'CANCEL_REQUESTED'::ai_job_status])"), map: "ai_jobs_one_active_per_agent_run_key")
   @@index([organizationId, status, createdAt])
   @@index([organizationId, jobType, status])
   @@index([status, leaseExpiresAt])
@@ -3361,4 +3383,274 @@ model TranscriptRevision {
   @@unique([organizationId, id])
   @@unique([transcriptId, version])
   @@map("transcript_revisions")
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// STEP 17 AI Copilot (LangGraph Agent). Checkpoint 테이블은 별도 schema(agent_checkpoint)에서 LangGraph가 관리한다.
+// ─────────────────────────────────────────────────────────────────────────────
+
+enum AgentRunStatus {
+  CREATED
+  QUEUED
+  PLANNING
+  EXECUTING
+  AGGREGATING
+  GENERATING
+  VALIDATING
+  WAITING_FOR_REVIEW
+  APPROVED
+  REJECTED
+  COMPLETED
+  PARTIAL
+  FAILED
+  CANCELLED
+  EXPIRED
+
+  @@map("agent_run_status")
+}
+
+enum AgentThreadStatus {
+  ACTIVE
+  CLOSED
+  DELETED
+
+  @@map("agent_thread_status")
+}
+
+enum AgentReviewDecision {
+  APPROVE
+  REQUEST_CHANGES
+  REJECT
+
+  @@map("agent_review_decision")
+}
+
+/// 업무 대화 단위. LangGraph thread_id = id. 만든 치료사·기관·환자에 고정되고 바꿀 수 없다.
+model AgentThread {
+  id             String            @id @default(uuid(7)) @db.Uuid
+  organizationId String            @map("organization_id") @db.Uuid
+  membershipId   String            @map("membership_id") @db.Uuid
+  userId         String            @map("user_id") @db.Uuid
+  /// 환자 기록을 쓰지 않는 지식 검색 업무는 null
+  patientId      String?           @map("patient_id") @db.Uuid
+  status         AgentThreadStatus @default(ACTIVE)
+  createdAt      DateTime          @default(now()) @map("created_at") @db.Timestamptz(3)
+  lastActivityAt DateTime          @default(now()) @map("last_activity_at") @db.Timestamptz(3)
+  expiresAt      DateTime          @map("expires_at") @db.Timestamptz(3)
+  /// Checkpoint·질문·초안 본문을 지운 시각
+  purgedAt       DateTime?         @map("purged_at") @db.Timestamptz(3)
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  membership   Membership   @relation(fields: [membershipId, userId], references: [id, userId], onDelete: Restrict)
+  patient      Patient?     @relation(fields: [organizationId, patientId], references: [organizationId, id], onDelete: Restrict)
+  runs         AgentRun[]
+
+  @@unique([organizationId, id])
+  @@index([membershipId, lastActivityAt])
+  @@index([organizationId, patientId])
+  @@index([status, expiresAt])
+  @@map("agent_threads")
+}
+
+model AgentRun {
+  id                  String         @id @default(uuid(7)) @db.Uuid
+  organizationId      String         @map("organization_id") @db.Uuid
+  threadId            String         @map("thread_id") @db.Uuid
+  status              AgentRunStatus @default(CREATED)
+  /// 요청 본문(식별정보 형식 검사 후 저장). 보관 기간이 지나면 지운다.
+  requestText         String?        @map("request_text") @db.VarChar(500)
+  requestSha256       String         @map("request_sha256") @db.Char(64)
+  /// 치료사가 직접 켠 경우에만 실험용 분류 결과를 참고로 표시
+  includeExperimental Boolean        @default(false) @map("include_experimental")
+  /// 이 실행을 허가한 로그인 세션(재개할 때는 검토자의 현재 세션으로 바뀐다)
+  authSessionId       String         @map("auth_session_id") @db.Uuid
+  /// 실행 시도마다 새로 만드는 Tool 호출 권한 Token의 SHA-256
+  capabilityHash      String?        @map("capability_hash") @db.Char(64)
+  capabilityExpiresAt DateTime?      @map("capability_expires_at") @db.Timestamptz(3)
+  /// 실행 시작 시 유효했던 동의 행의 해시
+  consentRevision     String?        @map("consent_revision") @db.Char(64)
+  intent              String?        @db.VarChar(40)
+  /// RULE(규칙) · LLM(모델) · MEMORY(직전 업무 이어받기)
+  intentSource        String?        @map("intent_source") @db.VarChar(16)
+  /// FAST_PATH(규칙 계획) · SUPERVISOR(모델 계획)
+  route               String?        @db.VarChar(16)
+  /// 서버 검증을 통과한 계획(Tool 이름·기간만)
+  plan                Json?
+  graphVersion        String         @map("graph_version") @db.VarChar(20)
+  /// ANSWERED · PARTIAL · INSUFFICIENT_EVIDENCE · NEEDS_CLARIFICATION · UNSUPPORTED
+  outcome             String?        @db.VarChar(32)
+  errorCode           String?        @map("error_code") @db.VarChar(64)
+  currentDraftVersion Int            @default(0) @map("current_draft_version")
+  resultDraftId       String?        @unique @map("result_draft_id") @db.Uuid
+  llmModelId          String?        @map("llm_model_id") @db.VarChar(80)
+  llmModelDigest      String?        @map("llm_model_digest") @db.Char(64)
+  isMock              Boolean        @default(false) @map("is_mock")
+  /// {promptVersion: sha256}
+  promptHashes        Json?          @map("prompt_hashes")
+  /// {nodeCount, toolCalls, llmCalls, …} — 실제 사용량
+  usage               Json?
+  evidenceCounter     Int            @default(0) @map("evidence_counter")
+  createdAt           DateTime       @default(now()) @map("created_at") @db.Timestamptz(3)
+  startedAt           DateTime?      @map("started_at") @db.Timestamptz(3)
+  reviewRequestedAt   DateTime?      @map("review_requested_at") @db.Timestamptz(3)
+  reviewExpiresAt     DateTime?      @map("review_expires_at") @db.Timestamptz(3)
+  completedAt         DateTime?      @map("completed_at") @db.Timestamptz(3)
+
+  organization   Organization             @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  thread         AgentThread              @relation(fields: [organizationId, threadId], references: [organizationId, id], onDelete: Restrict)
+  aiJobs         AIJob[]
+  toolExecutions AgentToolExecution[]
+  spans          AgentTraceSpan[]
+  evidence       AgentEvidenceReference[]
+  artifacts      AgentRunArtifact[]
+  drafts         AgentDraft[]             @relation("AgentRunDrafts")
+  resultDraft    AgentDraft?              @relation("AgentRunResult", fields: [resultDraftId], references: [id], onDelete: Restrict)
+  reviews        AgentReview[]
+
+  @@unique([organizationId, id])
+  /// 한 대화에서 끝나지 않은 실행은 하나만(Checkpoint 충돌 방지)
+  @@unique([threadId], where: raw("status = ANY (ARRAY['CREATED'::agent_run_status, 'QUEUED'::agent_run_status, 'PLANNING'::agent_run_status, 'EXECUTING'::agent_run_status, 'AGGREGATING'::agent_run_status, 'GENERATING'::agent_run_status, 'VALIDATING'::agent_run_status, 'WAITING_FOR_REVIEW'::agent_run_status, 'APPROVED'::agent_run_status])"), map: "agent_runs_one_open_per_thread_key")
+  @@index([organizationId, status, createdAt])
+  @@index([threadId, createdAt])
+  @@index([status, reviewExpiresAt])
+  @@map("agent_runs")
+}
+
+/// Tool 호출 이력. 인자는 해시만, 결과는 건수만 남긴다.
+model AgentToolExecution {
+  id            String   @id @default(uuid(7)) @db.Uuid
+  runId         String   @map("run_id") @db.Uuid
+  /// 같은 계획의 같은 호출은 같은 ID(재실행 시 중복 기록 방지)
+  toolCallId    String   @map("tool_call_id") @db.VarChar(80)
+  toolName      String   @map("tool_name") @db.VarChar(60)
+  skill         String   @db.VarChar(24)
+  argumentsHash String   @map("arguments_hash") @db.Char(64)
+  /// SUCCEEDED · FAILED · DENIED
+  status        String   @db.VarChar(16)
+  resultCount   Int?     @map("result_count")
+  /// {evidenceIds, missing, excluded, limitations} — 본문 없음
+  resultSummary Json?    @map("result_summary")
+  durationMs    Int      @map("duration_ms")
+  attemptCount  Int      @default(1) @map("attempt_count")
+  errorCode     String?  @map("error_code") @db.VarChar(64)
+  startedAt     DateTime @map("started_at") @db.Timestamptz(3)
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  run AgentRun @relation(fields: [runId], references: [id], onDelete: Cascade)
+
+  @@unique([runId, toolCallId])
+  @@index([createdAt, toolName])
+  @@map("agent_tool_executions")
+}
+
+/// Graph Node·LLM 호출의 실제 실행 기록(화면 타임라인의 원본). 내용·추론 과정은 저장하지 않는다.
+model AgentTraceSpan {
+  id            String    @id @default(uuid(7)) @db.Uuid
+  runId         String    @map("run_id") @db.Uuid
+  spanKey       String    @map("span_key") @db.VarChar(120)
+  parentKey     String?   @map("parent_key") @db.VarChar(120)
+  /// NODE · LLM
+  kind          String    @db.VarChar(8)
+  name          String    @db.VarChar(60)
+  /// RUNNING · COMPLETED · FAILED · INTERRUPTED
+  status        String    @db.VarChar(16)
+  startedAt     DateTime  @map("started_at") @db.Timestamptz(3)
+  endedAt       DateTime? @map("ended_at") @db.Timestamptz(3)
+  durationMs    Int?      @map("duration_ms")
+  resultCount   Int?      @map("result_count")
+  errorCode     String?   @map("error_code") @db.VarChar(64)
+  modelId       String?   @map("model_id") @db.VarChar(80)
+  promptVersion String?   @map("prompt_version") @db.VarChar(40)
+  inputTokens   Int?      @map("input_tokens")
+  outputTokens  Int?      @map("output_tokens")
+  retryCount    Int       @default(0) @map("retry_count")
+
+  run AgentRun @relation(fields: [runId], references: [id], onDelete: Cascade)
+
+  @@unique([runId, spanKey])
+  @@map("agent_trace_spans")
+}
+
+/// 실행에 쓰인 근거. payload는 임상 기록과 같은 접근 제한을 받으며 보관 기간이 지나면 지운다.
+model AgentEvidenceReference {
+  id            String    @id @default(uuid(7)) @db.Uuid
+  runId         String    @map("run_id") @db.Uuid
+  /// 서버가 부여하는 E001…
+  evidenceId    String    @map("evidence_id") @db.VarChar(8)
+  evidenceType  String    @map("evidence_type") @db.VarChar(32)
+  sourceId      String    @map("source_id") @db.Uuid
+  sourceVersion String    @map("source_version") @db.VarChar(80)
+  /// 같은 원본의 같은 항목을 한 번만 등록하기 위한 키
+  dedupeKey     String    @map("dedupe_key") @db.Char(64)
+  contentHash   String    @map("content_hash") @db.Char(64)
+  /// 등록 당시 원본 상태의 지문. 지금 상태와 다르면 오래된 근거다.
+  sourceState   String    @map("source_state") @db.Char(64)
+  payload       Json?
+  recordedAt    DateTime? @map("recorded_at") @db.Timestamptz(3)
+  createdAt     DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  run AgentRun @relation(fields: [runId], references: [id], onDelete: Cascade)
+
+  @@unique([runId, evidenceId])
+  @@unique([runId, dedupeKey])
+  @@index([sourceId])
+  @@map("agent_evidence_references")
+}
+
+/// Graph 단계 사이의 보호된 중간 산출물(Checkpoint에는 key·해시만 남긴다). 실행이 끝나면 지운다.
+model AgentRunArtifact {
+  id        String   @id @default(uuid(7)) @db.Uuid
+  runId     String   @map("run_id") @db.Uuid
+  key       String   @db.VarChar(80)
+  sha256    String   @db.Char(64)
+  content   Json
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  run AgentRun @relation(fields: [runId], references: [id], onDelete: Cascade)
+
+  @@unique([runId, key])
+  @@map("agent_run_artifacts")
+}
+
+/// 검토 대상 초안. 버전마다 새 행이며 내용은 바꿀 수 없다(보관 만료 삭제만 허용).
+model AgentDraft {
+  id                   String    @id @default(uuid(7)) @db.Uuid
+  runId                String    @map("run_id") @db.Uuid
+  version              Int
+  schemaVersion        String    @map("schema_version") @db.VarChar(10)
+  outputType           String    @map("output_type") @db.VarChar(32)
+  content              Json?
+  contentSha256        String    @map("content_sha256") @db.Char(64)
+  evidenceSnapshotHash String    @map("evidence_snapshot_hash") @db.Char(64)
+  createdAt            DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  purgedAt             DateTime? @map("purged_at") @db.Timestamptz(3)
+
+  run       AgentRun      @relation("AgentRunDrafts", fields: [runId], references: [id], onDelete: Cascade)
+  resultFor AgentRun?     @relation("AgentRunResult")
+  reviews   AgentReview[]
+
+  @@unique([runId, version])
+  @@unique([id, runId])
+  @@map("agent_drafts")
+}
+
+/// 치료사 검토 이력(추가만 가능). 초안 버전마다 결정은 하나.
+model AgentReview {
+  id                   String              @id @default(uuid(7)) @db.Uuid
+  runId                String              @map("run_id") @db.Uuid
+  draftId              String              @unique @map("draft_id") @db.Uuid
+  draftVersion         Int                 @map("draft_version")
+  draftContentHash     String              @map("draft_content_hash") @db.Char(64)
+  evidenceSnapshotHash String              @map("evidence_snapshot_hash") @db.Char(64)
+  reviewerMembershipId String              @map("reviewer_membership_id") @db.Uuid
+  decision             AgentReviewDecision
+  comment              String?             @db.VarChar(500)
+  createdAt            DateTime            @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  run      AgentRun   @relation(fields: [runId], references: [id], onDelete: Cascade)
+  draft    AgentDraft @relation(fields: [draftId, runId], references: [id, runId], onDelete: Cascade)
+  reviewer Membership @relation(fields: [reviewerMembershipId], references: [id], onDelete: Restrict)
+
+  @@index([runId, createdAt])
+  @@map("agent_reviews")
 }
