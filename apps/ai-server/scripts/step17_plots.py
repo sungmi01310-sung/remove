@@ -26,6 +26,16 @@ base.OUT = OUT
 BACK, AI, DATA, ALERT = "#eaf2fd", "#fdf1ea", "#f3f6fb", "#fbeaea"
 
 
+class _Seconds(str):
+    """1초 미만은 "0.0초"가 되지 않게 유효숫자로 쓴다."""
+
+    def format(self, v: float) -> str:  # type: ignore[override]
+        return f"{v:.1f}초" if v >= 1 or v == 0 else f"{v:.1g}초"
+
+
+seconds = _Seconds()
+
+
 def p01() -> None:
     fig, ax = canvas(12.6, 7.2)
     box(ax, 0.2, 3.3, 1.9, 1.2, "Next.js", "대화·실행 단계\n근거·초안 검토")
@@ -384,7 +394,8 @@ def p09() -> None:
         "{:.2f}",
         [BLUE, ORANGE],
     )
-    hbars(axes[1], labels, [r["p50Ms"] / 1000 for r in rows], "{:.1f}초")
+    axes[0].set_xticks([0, 0.2, 0.4, 0.6, 0.8, 1.0])
+    hbars(axes[1], labels, [r["p50Ms"] / 1000 for r in rows], seconds)
     axes[1].set_yticklabels([])
     axes[1].set_xlabel("한 건 처리 시간(중앙값)")
     n = rows[0]["scenarios"]
@@ -495,7 +506,7 @@ def p13() -> None:
             ax,
             list(MODELS.values()),
             {"중앙값": [r["p50Ms"] / 1000 for r in rows], "p95": [r["p95Ms"] / 1000 for r in rows]},
-            "{:.1f}초",
+            seconds,
             [BLUE, ORANGE],
         )
         ax.set_xlabel(title)
@@ -519,6 +530,7 @@ def p14() -> None:
     )
     for i, (ax, (title, values, fmt)) in enumerate(zip(axes, panels, strict=True)):
         hbars(ax, labels, values, fmt, right=1.25)
+        ax.set_xticks([0, 0.5, 1.0])
         ax.set_xlabel(title)
         if i:
             ax.set_yticklabels([])
@@ -548,6 +560,7 @@ def p15() -> None:
         "{:.0%}",
         [BLUE, ORANGE],
     )
+    ax.set_xticks([0, 0.2, 0.4, 0.6, 0.8, 1.0], ["0%", "20%", "40%", "60%", "80%", "100%"])
     total = sum(v["total"] for v in first.values())
     finish(
         fig,
