@@ -1,11 +1,11 @@
 import { ModeSwitch } from "@/components/layout/shell-mode";
-import { PendingFeature } from "@/features/rehab/pending-feature";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PageHeader } from "@/components/layout/page-header";
 import { DemoBadge } from "@/components/ui/demo-notice";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { DEMO_PATIENT } from "@/mocks/patients";
+import { MyReports } from "@/features/reports/report-screens";
 import { repositories } from "@/repositories";
 import { formatDate } from "@/utils/format";
 
@@ -31,7 +31,7 @@ async function DemoPatientReportsPage() {
   );
 }
 
-/** 시연 모드: STEP 04 가상 화면 · 실제 인증 모드: 개발 예정 안내(가상 결과 미표시) */
+/** 시연 모드: STEP 04 가상 화면 · 실제 인증 모드: STEP 19 리포트 */
 export default function PatientReportsPage() {
-  return <ModeSwitch demo={<DemoPatientReportsPage />} auth={<><PageHeader title="AI 분석 리포트" /><PendingFeature title="AI 분석 리포트" step="STEP 19" description="분석 리포트·PDF는 아직 구현되지 않았습니다." links={[{"href":"/patient/progress","label":"재활 활동 기록"}]} /></>} />;
+  return <ModeSwitch demo={<DemoPatientReportsPage />} auth={<><PageHeader title="분석 리포트" description="치료사가 확인하고 공개한 리포트입니다." /><MyReports /></>} />;
 }

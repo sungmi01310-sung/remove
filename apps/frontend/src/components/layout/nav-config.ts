@@ -127,6 +127,7 @@ export const navConfig: Record<AppRole, NavGroup[]> = {
       items: [
         { href: "/admin/ai-jobs", label: "AI 작업 모니터링", icon: Cpu, matchPrefix: true },
         { href: "/admin/analytics", label: "AI 운영 통계", icon: TrendingUp, matchPrefix: true },
+        { href: "/admin/reports", label: "리포트 운영", icon: FileText, matchPrefix: true },
         { href: "/admin/knowledge", label: "지식 검색 운영", icon: BookOpenText, matchPrefix: true },
         { href: "/admin/copilot", label: "Copilot 운영", icon: Workflow, matchPrefix: true },
         { href: "/admin/models", label: "모델 버전 관리", icon: PersonStanding, matchPrefix: true },

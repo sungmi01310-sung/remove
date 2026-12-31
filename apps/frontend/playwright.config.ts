@@ -39,11 +39,13 @@ export default defineConfig({
   globalSetup: "./e2e/global-setup.ts",
   use: { baseURL: WEB, trace: "retain-on-failure", locale: "ko-KR", timezoneId: "Asia/Seoul" },
   projects: [
-    { name: "desktop", use: { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 }, channel }, testIgnore: /(mobile|auth|rehab|ai-pipeline|pose|pose-nopose|live|consultation|therapy-note|knowledge|copilot|analytics)\.spec\.ts/ },
+    { name: "desktop", use: { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 }, channel }, testIgnore: /(mobile|auth|rehab|ai-pipeline|pose|pose-nopose|live|consultation|therapy-note|knowledge|copilot|analytics|reports)\.spec\.ts/ },
     { name: "mobile", use: { ...devices["Desktop Chrome"], viewport: { width: 390, height: 844 }, hasTouch: true, channel }, testMatch: /mobile\.spec\.ts/ },
     { name: "auth", use: { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 }, channel }, testMatch: /(auth|rehab|ai-pipeline)\.spec\.ts/ },
     // STEP 18: 기록 통계(API와 DB만 필요)
     { name: "analytics", use: { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 }, channel }, testMatch: /analytics\.spec\.ts$/ },
+    // STEP 19: 리포트 전체 경로(API → BullMQ → Worker의 Chromium → 저장소 → 내려받기). Worker와 저장소가 필요하다
+    { name: "reports", use: { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 }, channel }, testMatch: /reports\.spec\.ts$/, timeout: 120_000 },
     // STEP 08: 실제 MediaPipe 모델 + 가짜 카메라(공식 테스트 이미지 / 사람 없는 화면)
     { name: "pose", use: { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 }, channel, launchOptions: { args: fakeCamera(POSE_CAMERA_FILE) } }, testMatch: /(^|[\\/])pose\.spec\.ts$/, timeout: 180_000 },
     // STEP 13: 실시간 분석(실제 모델 + 가짜 카메라 → WebSocket → 서버 잠정 분석 → 치료사 모니터 → 확정 분석)
