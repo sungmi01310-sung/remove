@@ -4,7 +4,11 @@
 
 | 모델 | 용도 | 차원 | 최대 토큰 | 크기 | 라이선스 | 상태 |
 |---|---|---:|---:|---:|---|---|
-@@TABLE@@
+| [multilingual-e5-small](https://huggingface.co/intfloat/multilingual-e5-small) | 임베딩 | 384 | 512 | 488 MB | MIT | 기본 |
+| [multilingual-e5-base](https://huggingface.co/intfloat/multilingual-e5-base) | 임베딩 | 768 | 512 | 1,129 MB | MIT | 비교용 |
+| [bge-m3](https://huggingface.co/BAAI/bge-m3) | 임베딩 | 1024 | 8192 | 2,288 MB | MIT | 비교용 |
+| [mmarco-mminilmv2-l12](https://huggingface.co/cross-encoder/mmarco-mMiniLMv2-L12-H384-v1) | 재정렬 | - | 512 | 488 MB | Apache-2.0 | 기본 |
+| [bge-reranker-v2-m3](https://huggingface.co/BAAI/bge-reranker-v2-m3) | 재정렬 | - | 8192 | 2,288 MB | Apache-2.0 | 비교용 |
 
 파일마다 SHA-256과 크기를 `apps/ai-server/app/rag/model_manifest.json`에 고정했다. 모델 파일은 Git에 넣지 않는다.
 
@@ -28,7 +32,7 @@
 
 ```bash
 python -m pip install -r requirements-rag.txt        # apps/ai-server
-node scripts/setup-rag-models.mjs                    # 기본 두 모델, 약 930 MB
+node scripts/setup-rag-models.mjs                    # 기본 두 모델, 약 980 MB
 node scripts/setup-rag-models.mjs --models bge-m3    # 비교용
 node scripts/setup-rag-models.mjs --check            # 내려받지 않고 체크섬만 확인
 ```

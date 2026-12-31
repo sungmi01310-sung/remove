@@ -76,9 +76,8 @@ flowchart TB
     end
 
     subgraph Data["Data Layer"]
-        PG[("PostgreSQL")]
+        PG[("PostgreSQL + pgvector")]
         RD[("Redis")]
-        QD[("Qdrant")]
         OBJ[("S3 호환 저장소<br/>(로컬 RustFS / AWS S3)")]
     end
 
@@ -88,7 +87,6 @@ flowchart TB
     API --> PG
     API --> RD
     API --> OBJ
-    AI --> QD
     AI -->|read-only, presigned| OBJ
 ```
 
@@ -107,8 +105,8 @@ flowchart TB
 | Frontend | Next.js, React, TypeScript, Tailwind CSS, Zustand, TanStack Query, Recharts, Socket.IO Client, Canvas API, MediaDevices API, MediaRecorder API, MediaPipe Tasks Vision, Web Worker |
 | Backend | Node.js, NestJS, TypeScript, Prisma ORM, Passport, JWT, bcrypt, Swagger, Socket.IO, BullMQ, Redis, class-validator |
 | AI Server | Python 3.11 (초기 기준), FastAPI, Uvicorn, Pydantic, MediaPipe, OpenCV, NumPy, SciPy, Pandas, Scikit-learn, PyTorch |
-| Generative AI | LLM API, Whisper, LangChain, LangGraph, Hugging Face (Embedding/Reranker), Qdrant, Langfuse |
-| Database | PostgreSQL, Redis, Qdrant |
+| Generative AI | Ollama(Qwen3 4B, 로컬), faster-whisper, LangChain Core, sentence-transformers(E5 임베딩, Cross-Encoder 재정렬) · 예정: LangGraph(STEP 17) |
+| Database | PostgreSQL(pgvector, pg_trgm), Redis |
 | Storage | S3 호환 Object Storage — 로컬: RustFS (MinIO 커뮤니티 배포 중단으로 대체, docs/12), 클라우드: AWS S3 |
 | DevOps | Docker, Docker Compose, GitHub Actions, AWS EC2, Nginx |
 | Testing | Vitest (frontend·backend — NestJS 12 ESM 전용으로 Jest 대신), Pytest, Playwright |
@@ -128,7 +126,7 @@ flowchart TB
 | CORE AI 03 | 딥러닝 동작 분류 모델 | 2차 | ⬜ |
 | CORE AI 04 | AI 보행 분석 | 2차 | 🟨 (STEP 12, 서버 보행 기하·Signal 엔진 — Synthetic·수학 Fixture 검증, 실제 사람 보행 미검증) |
 | CORE AI 05 | AI 치료 상담 기록 자동화 (STT + SOAP 초안) | MVP | 🟨 (STEP 14, 상담 녹음·faster-whisper 한국어 전사 초안·치료사 검토·확정 — 생성 음성(TTS)으로 평가, 실제 사람 음성 미검증. STEP 15, 로컬 LLM SOAP 초안·근거 검증·치료사 확정 — 합성 상담으로만 평가, 임상 검증 아님) |
-| CORE AI 06 | RAG 기반 재활 정보 어시스턴트 | 2차 | 🖥 |
+| CORE AI 06 | RAG 기반 재활 지식 검색·답변 | 2차 | 🟨 (STEP 16, 문서 검토·공개, E5 임베딩·pgvector·재정렬, 로컬 LLM 답변·인용 검증 — 직접 쓴 합성 문서로만 평가, 전문가 검증 아님. 치료사 전용) |
 | CORE AI 07 | LangGraph AI Workflow | 2차 | ⬜ |
 | SERVICE 00 | 회원 인증·권한 관리 | MVP | ✅ (STEP 05, 실제 DB·API 연동 + 테스트) |
 | SERVICE 01 | 환자 관리 | MVP | ✅ (STEP 06, 실제 DB·API·화면 + 통합·E2E 테스트) |
@@ -194,7 +192,7 @@ STEP 02 기준 실제 구조와 버전은 [docs/12-development-environment.md](d
 | Next.js / React / NestJS | 16.5.3 / 19.3.1 / 12.7.3 |
 | Python / FastAPI | 3.11 / 0.168.4 |
 | Prisma (CLI·Client·adapter-pg) | 7.10.1 |
-| PostgreSQL / Redis / Qdrant / Object Storage | 17 / 7.4 / 1.21.0 / RustFS 1.1.0 (S3 호환) |
+| PostgreSQL / pgvector / Redis / Object Storage | 17 / 1.0.0 / 7.4 / RustFS 1.1.0 (S3 호환) |
 
 ```powershell
 # 1. 의존성·환경변수 (Windows PowerShell)
@@ -214,7 +212,6 @@ yarn dev:all
 
 # 3-b. 전체 Docker 실행
 docker compose up -d --build
-docker compose --profile ai-infra up -d qdrant object-storage   # 선택
 ```
 
 ### 데이터베이스 (Prisma 7)

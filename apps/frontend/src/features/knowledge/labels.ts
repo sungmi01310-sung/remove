@@ -41,7 +41,7 @@ export const ANSWER_STATUS: Record<KnowledgeAnswerStatus, { label: string; tone:
 };
 
 export const ANSWER_EXPLANATION: Partial<Record<KnowledgeAnswerStatus, string>> = {
-  PARTIAL_ANSWER: "문서에서 확인한 내용만 표시합니다. 질문의 나머지 부분은 확인하지 못했습니다.",
+  PARTIAL_ANSWER: "문서에서 확인한 내용만 표시합니다. 빠진 내용이 있을 수 있으니 원문을 확인해 주세요.",
   INSUFFICIENT_EVIDENCE: "등록 문서에서 답할 근거를 찾지 못했습니다. 아래 검색 결과를 직접 확인하거나 질문을 바꿔 보세요.",
   CONFLICTING_EVIDENCE: "문서마다 수치나 내용이 다릅니다. 어느 쪽이 맞는지 정하지 않고 함께 표시합니다.",
   UNSUPPORTED_QUESTION: "진단, 치료 결정, 특정 환자에 관한 판단에는 답하지 않습니다.",

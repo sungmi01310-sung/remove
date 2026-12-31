@@ -213,6 +213,7 @@ services:
     networks: [remove-net]
 
   # ── Optional AI infrastructure (profile: ai-infra) ─────
+  # STEP 16은 pgvector를 쓴다. Qdrant에 연결하는 코드는 없으며, 기존 볼륨 보존을 위해 정의만 남겨 둔다.
   qdrant:
     container_name: remove-qdrant
     image: qdrant/qdrant:v1.21.0

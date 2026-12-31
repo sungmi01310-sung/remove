@@ -17,7 +17,7 @@ export function RetrievalDebugPanel({ debug, titles, citations }: { debug: Knowl
     ["DB 검색", ms(t.databaseMs)],
     ["순위 결합", ms(t.fusionMs)],
     ["재정렬", ms(t.rerankMs)],
-    ["검색 전체", ms(t.totalMs)],
+    ["전체", ms(t.totalMs)],
     ["답변 생성", ms(t.generationMs)],
     ["문맥 토큰(추정)", debug.contextTokenEstimate.toLocaleString()],
     ...(citations ? ([["인용 검증", `확인 ${citations.verified} · 위치 모호 ${citations.ambiguous} · 제외된 문장 ${citations.rejectedClaims}`]] as [string, string][]) : []),
