@@ -2,6 +2,8 @@
 
 작성 시점: 2026-12-31 · 브랜치 `step15`(main `3723a37`에서 분기, main 미반영)
 
+> **갱신(2026-12-31, 다른 PC)**: 아래 남은 작업을 진행했다. 최신 상태와 결과는 [문서 124](124-step15-development-result.md)를 본다. 이 아래는 인수인계 당시 기록이다.
+
 ## 현재 상태
 
 - 구현 완료: AI 서버 LLM 엔진(Ollama Provider, Registry, Prompt, 검증, SOAP 조립, Mock), 계약, Backend(NOTE_GENERATION 작업, API, DB 마이그레이션 3개), Frontend(SOAP·근거 패널), 문서 115~121, 모델 카드, CI 설정.

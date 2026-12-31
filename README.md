@@ -12,7 +12,7 @@
 
 | 항목 | 상태 |
 |---|---|
-| 진행 단계 | **STEP 14 — Whisper 음성 인식 & 치료 상담 전사** (STEP 01~13: 기획·개발 환경·DB·UI·인증·환자 CRM·비동기 AI 파이프라인·실시간 Pose 추정·자세 측정·운동 동작 분석·운동 분류 모델·보행 분석·실시간 운동 분석) |
+| 진행 단계 | **STEP 15 — LLM 기반 AI 치료 일지 초안** (STEP 01~14: 기획·개발 환경·DB·UI·인증·환자 CRM·비동기 AI 파이프라인·실시간 Pose 추정·자세 측정·운동 동작 분석·운동 분류 모델·보행 분석·실시간 운동 분석·상담 음성 전사) |
 | 구현 코드 | 개발 환경 + DB(Prisma 46 모델·마이그레이션 4개·Seed) + 프론트엔드 UI + 실제 인증(STEP 05) + **실제 환자 관리·재활: 환자 CRM·등록 초대·담당 배정, 치료사 평가·목표, 재활 프로그램(상태 전환·버전·낙관적 잠금)·템플릿, 운동 라이브러리(콘텐츠 버전), 날짜 단위 일정, 수동 운동 기록(멱등)·자기보고·피드백, 운동 이행률·대시보드, 동의 관리, AI 연동 계약.** + **STEP 07 비동기 AI 파이프라인: FastAPI 내부 API(내부 서비스 인증·엔진 레지스트리·동시 실행 제한·지표), Transactional Outbox → Redis/BullMQ → 독립 Worker → FastAPI → PostgreSQL, Idempotency·재시도·timeout·취소·fencing·장애 복구, S3 호환 파일 업로드 검증·서버 경유 다운로드, 작업 상태 폴링 화면.** 실행 엔진은 개발용 PIPELINE_CHECK(NumPy 수치 연산)뿐이며 실제 AI 모델 추론·상담 기록은 미구현(시연 데이터) |
 | 배포 | 없음 |
 | AI 성능 수치 | **아직 측정하지 않음** — 모든 수치는 실제 실험 후 [docs/09-ai-evaluation.md](docs/09-ai-evaluation.md)에 기록 |
@@ -127,7 +127,7 @@ flowchart TB
 | CORE AI 02 | 실시간 AI 재활 운동 분석 | MVP (제한된 동작 유형) | 🟨 (STEP 13, Socket.IO 실시간 잠정 분석·치료사 확인·확정 분석 연결 — 합성 동작·실제 모델 정지 이미지로 검증, 실제 사람 동작 정확도 미검증) |
 | CORE AI 03 | 딥러닝 동작 분류 모델 | 2차 | ⬜ |
 | CORE AI 04 | AI 보행 분석 | 2차 | 🟨 (STEP 12, 서버 보행 기하·Signal 엔진 — Synthetic·수학 Fixture 검증, 실제 사람 보행 미검증) |
-| CORE AI 05 | AI 치료 상담 기록 자동화 (STT + SOAP 초안) | MVP | 🟨 (STEP 14, 상담 녹음·faster-whisper 한국어 전사 초안·치료사 검토·확정 — 생성 음성(TTS)으로 평가, 실제 사람 음성 미검증. SOAP 초안은 STEP 15) |
+| CORE AI 05 | AI 치료 상담 기록 자동화 (STT + SOAP 초안) | MVP | 🟨 (STEP 14, 상담 녹음·faster-whisper 한국어 전사 초안·치료사 검토·확정 — 생성 음성(TTS)으로 평가, 실제 사람 음성 미검증. STEP 15, 로컬 LLM SOAP 초안·근거 검증·치료사 확정 — 합성 상담으로만 평가, 임상 검증 아님) |
 | CORE AI 06 | RAG 기반 재활 정보 어시스턴트 | 2차 | 🖥 |
 | CORE AI 07 | LangGraph AI Workflow | 2차 | ⬜ |
 | SERVICE 00 | 회원 인증·권한 관리 | MVP | ✅ (STEP 05, 실제 DB·API 연동 + 테스트) |
@@ -511,6 +511,8 @@ cd apps/ai-server && python scripts/stt_evaluate.py --configs default,novad,prom
 | 104 | [STEP 13 결과](docs/104-step13-development-result.md) | 최종 보고(45개 항목) |
 | 105~113 | [개요](docs/105-step14-overview.md) · [아키텍처](docs/106-speech-to-text-architecture.md) · [녹음·동의](docs/107-audio-recording-and-consent.md) · [모델 Registry](docs/108-whisper-model-registry.md) · [전처리·VAD](docs/109-audio-preprocessing-and-vad.md) · [전사 워크플로](docs/110-transcription-workflow.md) · [API·데이터](docs/111-stt-api-and-data-model.md) · [평가](docs/112-stt-evaluation.md) · [성능](docs/113-stt-performance-benchmark.md) | STEP 14 상담 음성 전사 |
 | 114 | [STEP 14 결과](docs/114-step14-development-result.md) | 최종 보고(45개 항목) |
+| 115~123 | [개요](docs/115-step15-overview.md) · [아키텍처](docs/116-llm-generation-architecture.md) · [Provider·모델](docs/117-llm-provider-and-model-registry.md) · [Prompt](docs/118-prompt-engineering.md) · [출력·SOAP](docs/119-structured-output-and-soap-schema.md) · [근거 검증](docs/120-evidence-validation.md) · [안전·검토](docs/121-llm-safety-and-human-review.md) · [평가](docs/122-llm-evaluation.md) · [성능](docs/123-llm-performance-benchmark.md) | STEP 15 AI 치료 일지 초안 |
+| 124 | [STEP 15 결과](docs/124-step15-development-result.md) | 최종 보고(49개 항목) |
 
 ---
 
