@@ -51,7 +51,7 @@ export class KnowledgeSearchRepository {
    * - hnsw: 모델별 부분 색인을 쓴다. 권한 조건으로 결과가 모자라면 더 탐색한다(iterative_scan).
    * modelKey·차원은 코드의 허용 목록에서만 가져와 SQL에 넣는다(부분 색인은 상수여야 쓰인다).
    */
-  async dense(scope: SearchScope, model: EmbeddingModel, query: readonly number[], limit: number, mode: 'exact' | 'hnsw' = 'exact'): Promise<ScoredChunk[]> {
+  async dense(scope: SearchScope, model: EmbeddingModel, query: readonly number[], limit: number, mode: 'exact' | 'hnsw' = 'exact', efSearch = HNSW_EF_SEARCH): Promise<ScoredChunk[]> {
     const known = embeddingModelByKey(model.modelKey);
     if (!known || query.length !== known.dimension || !query.every(Number.isFinite)) throw new Error('INVALID_QUERY_VECTOR');
     const vec = vectorLiteral(query);
@@ -65,7 +65,7 @@ export class KnowledgeSearchRepository {
     }
     const typed = Prisma.raw(`vector(${known.dimension})`);
     return this.prisma.$transaction(async (tx) => {
-      await tx.$executeRaw`SELECT set_config('hnsw.iterative_scan', 'strict_order', true), set_config('hnsw.ef_search', ${String(HNSW_EF_SEARCH)}, true)`;
+      await tx.$executeRaw`SELECT set_config('hnsw.iterative_scan', 'strict_order', true), set_config('hnsw.ef_search', ${String(efSearch)}, true)`;
       return tx.$queryRaw<ScoredChunk[]>`
         SELECT c.id AS "chunkId", (1 - ((e.embedding::${typed}) <=> ${vec}::${typed}))::float8 AS score
         FROM knowledge_embeddings e JOIN knowledge_chunks c ON c.id = e.chunk_id ${JOIN}

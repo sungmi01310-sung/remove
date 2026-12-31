@@ -1,0 +1,300 @@
+{
+ "synthetic": true,
+ "dimension": 384,
+ "top": 20,
+ "queries": 100,
+ "efSearch": 100,
+ "postgres": "PostgreSQL 17.12 on x86_64-pc-linux-musl, compiled by gcc (Alpine 15.2.0) 15.2.0, 64-bit",
+ "pgvector": "1.0.0",
+ "results": [
+  {
+   "vectors": 1000,
+   "indexBuildMs": 224,
+   "embeddingTableBytes": 2080768,
+   "hnswIndexBytes": 2056192,
+   "broadScope": {
+    "visibleVectors": 980,
+    "exact": {
+     "p50Ms": 3.09,
+     "p95Ms": 4.32
+    },
+    "hnsw": {
+     "p50Ms": 5.27,
+     "p95Ms": 6.4,
+     "recallAt20": 1,
+     "minRecallAt20": 1,
+     "fewerThan20": 0,
+     "indexScans": 0,
+     "expectedScans": 105
+    },
+    "efSweep": [
+     {
+      "ef": 20,
+      "p50Ms": 4.91,
+      "p95Ms": 6.32,
+      "recallAt20": 1
+     },
+     {
+      "ef": 40,
+      "p50Ms": 4.76,
+      "p95Ms": 6.21,
+      "recallAt20": 1
+     },
+     {
+      "ef": 100,
+      "p50Ms": 4.9,
+      "p95Ms": 6.22,
+      "recallAt20": 1
+     },
+     {
+      "ef": 200,
+      "p50Ms": 5.75,
+      "p95Ms": 7.71,
+      "recallAt20": 1
+     },
+     {
+      "ef": 400,
+      "p50Ms": 5.9,
+      "p95Ms": 7.57,
+      "recallAt20": 1
+     }
+    ]
+   },
+   "narrowScope": {
+    "visibleVectors": 20,
+    "exact": {
+     "p50Ms": 2.43,
+     "p95Ms": 3.58
+    },
+    "hnsw": {
+     "p50Ms": 4.89,
+     "p95Ms": 5.98,
+     "recallAt20": 1,
+     "minRecallAt20": 1,
+     "fewerThan20": 0,
+     "indexScans": 0,
+     "expectedScans": 105
+    }
+   }
+  },
+  {
+   "vectors": 10000,
+   "indexBuildMs": 3136,
+   "embeddingTableBytes": 20512768,
+   "hnswIndexBytes": 20488192,
+   "broadScope": {
+    "visibleVectors": 9800,
+    "exact": {
+     "p50Ms": 9.32,
+     "p95Ms": 10.7
+    },
+    "hnsw": {
+     "p50Ms": 5.56,
+     "p95Ms": 7.47,
+     "recallAt20": 1,
+     "minRecallAt20": 1,
+     "fewerThan20": 0,
+     "indexScans": 105,
+     "expectedScans": 105
+    },
+    "efSweep": [
+     {
+      "ef": 20,
+      "p50Ms": 4.28,
+      "p95Ms": 5.16,
+      "recallAt20": 1
+     },
+     {
+      "ef": 40,
+      "p50Ms": 4.34,
+      "p95Ms": 5.55,
+      "recallAt20": 1
+     },
+     {
+      "ef": 100,
+      "p50Ms": 5.13,
+      "p95Ms": 6.55,
+      "recallAt20": 1
+     },
+     {
+      "ef": 200,
+      "p50Ms": 5.8,
+      "p95Ms": 7.28,
+      "recallAt20": 1
+     },
+     {
+      "ef": 400,
+      "p50Ms": 11.39,
+      "p95Ms": 13.99,
+      "recallAt20": 1
+     }
+    ]
+   },
+   "narrowScope": {
+    "visibleVectors": 200,
+    "exact": {
+     "p50Ms": 5.18,
+     "p95Ms": 7.14
+    },
+    "hnsw": {
+     "p50Ms": 12.42,
+     "p95Ms": 15.41,
+     "recallAt20": 0.847,
+     "minRecallAt20": 0.6,
+     "fewerThan20": 0,
+     "indexScans": 105,
+     "expectedScans": 105
+    }
+   }
+  },
+  {
+   "vectors": 50000,
+   "indexBuildMs": 14836,
+   "embeddingTableBytes": 102457344,
+   "hnswIndexBytes": 102408192,
+   "broadScope": {
+    "visibleVectors": 49000,
+    "exact": {
+     "p50Ms": 56.1,
+     "p95Ms": 67.13
+    },
+    "hnsw": {
+     "p50Ms": 5.43,
+     "p95Ms": 8.15,
+     "recallAt20": 0.9995,
+     "minRecallAt20": 0.95,
+     "fewerThan20": 0,
+     "indexScans": 105,
+     "expectedScans": 105
+    },
+    "efSweep": [
+     {
+      "ef": 20,
+      "p50Ms": 4.61,
+      "p95Ms": 6.46,
+      "recallAt20": 0.971
+     },
+     {
+      "ef": 40,
+      "p50Ms": 5,
+      "p95Ms": 6.64,
+      "recallAt20": 0.9955
+     },
+     {
+      "ef": 100,
+      "p50Ms": 4.79,
+      "p95Ms": 6.41,
+      "recallAt20": 0.9995
+     },
+     {
+      "ef": 200,
+      "p50Ms": 4.87,
+      "p95Ms": 6.44,
+      "recallAt20": 1
+     },
+     {
+      "ef": 400,
+      "p50Ms": 6.42,
+      "p95Ms": 7.85,
+      "recallAt20": 1
+     }
+    ]
+   },
+   "narrowScope": {
+    "visibleVectors": 1000,
+    "exact": {
+     "p50Ms": 10.69,
+     "p95Ms": 12.42
+    },
+    "hnsw": {
+     "p50Ms": 17,
+     "p95Ms": 23.12,
+     "recallAt20": 0.7105,
+     "minRecallAt20": 0.45,
+     "fewerThan20": 0,
+     "indexScans": 105,
+     "expectedScans": 105
+    }
+   }
+  }
+ ],
+ "plans": [
+  "-- exact",
+  "Limit  (cost=16284.46..16286.80 rows=20 width=24) (actual time=29.158..32.644 rows=20 loops=1)",
+  "  Buffers: shared hit=5826 read=8182",
+  "  ->  Gather Merge  (cost=16284.46..18715.27 rows=20834 width=24) (actual time=29.157..32.640 rows=20 loops=1)",
+  "        Workers Planned: 2",
+  "        Workers Launched: 2",
+  "        Buffers: shared hit=5826 read=8182",
+  "        ->  Sort  (cost=15284.44..15310.48 rows=10417 width=24) (actual time=25.555..25.561 rows=14 loops=3)",
+  "              Sort Key: ((e.embedding <=> '[…]'::vector)), c.id",
+  "              Sort Method: top-N heapsort  Memory: 27kB",
+  "              Buffers: shared hit=5826 read=8182",
+  "              Worker 0:  Sort Method: top-N heapsort  Memory: 27kB",
+  "              Worker 1:  Sort Method: top-N heapsort  Memory: 27kB",
+  "              ->  Parallel Hash Join  (cost=2081.40..15007.25 rows=10417 width=24) (actual time=9.594..23.743 rows=16667 loops=3)",
+  "                    Hash Cond: (e.chunk_id = c.id)",
+  "                    Buffers: shared hit=5747 read=8171",
+  "                    ->  Parallel Seq Scan on knowledge_embeddings e  (cost=0.00..12760.42 rows=20833 width=1560) (actual time=0.017..8.569 rows=16667 loops=3)",
+  "                          Filter: ((model_key)::text = 'multilingual-e5-small@614241f622f5'::text)",
+  "                          Buffers: shared hit=4340 read=8160",
+  "                    ->  Parallel Hash  (cost=1897.57..1897.57 rows=14706 width=16) (actual time=9.210..9.214 rows=16667 loops=3)",
+  "                          Buckets: 65536 (originally 32768)  Batches: 1 (originally 1)  Memory Usage: 3136kB",
+  "                          Buffers: shared hit=1349 read=1",
+  "                          ->  Hash Join  (cost=2.10..1897.57 rows=14706 width=16) (actual time=0.075..5.463 rows=16667 loops=3)",
+  "                                Hash Cond: (c.document_version_id = v.id)",
+  "                                Buffers: shared hit=1349 read=1",
+  "                                ->  Parallel Seq Scan on knowledge_chunks c  (cost=0.00..1638.12 rows=29412 width=32) (actual time=0.011..2.989 rows=16667 loops=3)",
+  "                                      Buffers: shared hit=1343 read=1",
+  "                                ->  Hash  (cost=2.09..2.09 rows=1 width=32) (actual time=0.048..0.050 rows=2 loops=3)",
+  "                                      Buckets: 1024  Batches: 1  Memory Usage: 9kB",
+  "                                      Buffers: shared hit=6",
+  "                                      ->  Hash Join  (cost=1.05..2.09 rows=1 width=32) (actual time=0.042..0.045 rows=2 loops=3)",
+  "                                            Hash Cond: ((v.id = d.active_version_id) AND (v.document_id = d.id))",
+  "                                            Buffers: shared hit=6",
+  "                                            ->  Seq Scan on knowledge_document_versions v  (cost=0.00..1.02 rows=2 width=32) (actual time=0.014..0.015 rows=2 loops=3)",
+  "                                                  Filter: (status = 'PUBLISHED'::knowledge_version_status)",
+  "                                                  Buffers: shared hit=3",
+  "                                            ->  Hash  (cost=1.02..1.02 rows=2 width=32) (actual time=0.014..0.015 rows=2 loops=3)",
+  "                                                  Buckets: 1024  Batches: 1  Memory Usage: 9kB",
+  "                                                  Buffers: shared hit=3",
+  "                                                  ->  Seq Scan on knowledge_documents d  (cost=0.00..1.02 rows=2 width=32) (actual time=0.005..0.006 rows=2 loops=3)",
+  "                                                        Buffers: shared hit=3",
+  "Planning:",
+  "  Buffers: shared hit=62",
+  "Planning Time: 0.692 ms",
+  "Execution Time: 32.742 ms",
+  "-- hnsw",
+  "Limit  (cost=1284.33..1382.15 rows=20 width=24) (actual time=1.169..1.255 rows=20 loops=1)",
+  "  Buffers: shared hit=942 read=139",
+  "  ->  Nested Loop  (cost=1284.33..123550.94 rows=25000 width=24) (actual time=1.168..1.253 rows=20 loops=1)",
+  "        Join Filter: (c.document_version_id = v.id)",
+  "        Rows Removed by Join Filter: 19",
+  "        Buffers: shared hit=942 read=139",
+  "        ->  Nested Loop  (cost=1283.28..122673.85 rows=50000 width=1576) (actual time=1.138..1.213 rows=20 loops=1)",
+  "              Buffers: shared hit=940 read=139",
+  "              ->  Index Scan using knowledge_embeddings_hnsw_e5_small_idx on knowledge_embeddings e  (cost=1282.99..100879.00 rows=50000 width=1560) (actual time=1.122..1.154 rows=20 loops=1)",
+  "                    Order By: ((embedding)::vector(384) <=> '[…]'::vector(384))",
+  "                    Buffers: shared hit=880 read=139",
+  "              ->  Index Scan using knowledge_chunks_pkey on knowledge_chunks c  (cost=0.29..0.44 rows=1 width=32) (actual time=0.003..0.003 rows=1 loops=20)",
+  "                    Index Cond: (id = e.chunk_id)",
+  "                    Buffers: shared hit=60",
+  "        ->  Materialize  (cost=1.05..2.09 rows=1 width=32) (actual time=0.001..0.002 rows=2 loops=20)",
+  "              Buffers: shared hit=2",
+  "              ->  Hash Join  (cost=1.05..2.09 rows=1 width=32) (actual time=0.022..0.023 rows=2 loops=1)",
+  "                    Hash Cond: ((v.id = d.active_version_id) AND (v.document_id = d.id))",
+  "                    Buffers: shared hit=2",
+  "                    ->  Seq Scan on knowledge_document_versions v  (cost=0.00..1.02 rows=2 width=32) (actual time=0.005..0.005 rows=2 loops=1)",
+  "                          Filter: (status = 'PUBLISHED'::knowledge_version_status)",
+  "                          Buffers: shared hit=1",
+  "                    ->  Hash  (cost=1.02..1.02 rows=2 width=32) (actual time=0.008..0.008 rows=2 loops=1)",
+  "                          Buckets: 1024  Batches: 1  Memory Usage: 9kB",
+  "                          Buffers: shared hit=1",
+  "                          ->  Seq Scan on knowledge_documents d  (cost=0.00..1.02 rows=2 width=32) (actual time=0.002..0.003 rows=2 loops=1)",
+  "                                Buffers: shared hit=1",
+  "Planning:",
+  "  Buffers: shared hit=63",
+  "Planning Time: 0.729 ms",
+  "Execution Time: 1.339 ms"
+ ]
+}

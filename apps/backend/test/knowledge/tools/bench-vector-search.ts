@@ -22,12 +22,13 @@ const out = process.argv[2];
 if (!out) throw new Error('사용법: bench:knowledge-vectors <out.json> [sizes]');
 const SIZES = (process.argv[3] ?? '1000,10000,50000').split(',').map(Number);
 const QUERIES = 100;
+const EF_SWEEP = [20, 40, 100, 200, 400];
 const INDEX = 'knowledge_embeddings_hnsw_e5_small_idx';
 
 const queries: string[] = [];
 const prisma = new PrismaClient({ adapter: new PrismaPg({ connectionString: url, max: 1 }) });
 const repo = new KnowledgeSearchRepository(prisma as unknown as PrismaService);
-const modelKey = (await prisma.$queryRaw<{ def: string }[]>`SELECT indexdef AS def FROM pg_indexes WHERE indexname = ${INDEX}`)[0]!.def.match(/'([^']+)'/)![1]!;
+const modelKey = (await prisma.$queryRaw<{ def: string }[]>`SELECT indexdef AS def FROM pg_indexes WHERE indexname = ${INDEX}`)[0]!.def.match(/model_key[^']*'([^']+)'/)![1]!;
 const model = embeddingModelByKey(modelKey)!;
 
 // 고정 Seed 난수(mulberry32) + Box–Muller
@@ -65,14 +66,14 @@ async function version(organizationId: string, userId: string, count: number): P
   return v.id;
 }
 
-async function measure(organizationId: string, qs: number[][]) {
-  const run = async (mode: 'exact' | 'hnsw') => {
+async function measure(organizationId: string, qs: number[][], sweep: boolean) {
+  const run = async (mode: 'exact' | 'hnsw', ef = HNSW_EF_SEARCH) => {
     const ms: number[] = [];
     const ids: string[][] = [];
-    for (const q of qs.slice(0, 5)) await repo.dense({ organizationId }, model, q, DENSE_TOP, mode); // 예열
+    for (const q of qs.slice(0, 5)) await repo.dense({ organizationId }, model, q, DENSE_TOP, mode, ef); // 예열
     for (const q of qs) {
       const t = performance.now();
-      const r = await repo.dense({ organizationId }, model, q, DENSE_TOP, mode);
+      const r = await repo.dense({ organizationId }, model, q, DENSE_TOP, mode, ef);
       ms.push(performance.now() - t);
       ids.push(r.map((x) => x.chunkId));
     }
@@ -82,10 +83,18 @@ async function measure(organizationId: string, qs: number[][]) {
   const before = await scans();
   const hnsw = await run('hnsw');
   const indexScans = (await scans()) - before;
-  const recall = exact.ids.map((e, i) => e.filter((x) => hnsw.ids[i]!.includes(x)).length / Math.max(1, e.length));
+  const recalls = (ids: string[][]) => exact.ids.map((e, i) => e.filter((x) => ids[i]!.includes(x)).length / Math.max(1, e.length));
+  const avg = (xs: number[]) => Number((xs.reduce((a, b) => a + b, 0) / xs.length).toFixed(4));
+  const recall = recalls(hnsw.ids);
+  const efSweep = [];
+  for (const ef of sweep ? EF_SWEEP : []) {
+    const r = await run('hnsw', ef);
+    efSweep.push({ ef, p50Ms: pct(r.ms, 50), p95Ms: pct(r.ms, 95), recallAt20: avg(recalls(r.ids)) });
+  }
   return {
     exact: { p50Ms: pct(exact.ms, 50), p95Ms: pct(exact.ms, 95) },
-    hnsw: { p50Ms: pct(hnsw.ms, 50), p95Ms: pct(hnsw.ms, 95), recallAt20: Number((recall.reduce((a, b) => a + b, 0) / recall.length).toFixed(4)), minRecallAt20: Math.min(...recall), fewerThan20: hnsw.ids.filter((x, i) => x.length < exact.ids[i]!.length).length, indexScans, expectedScans: qs.length + 5 },
+    hnsw: { p50Ms: pct(hnsw.ms, 50), p95Ms: pct(hnsw.ms, 95), recallAt20: avg(recall), minRecallAt20: Math.min(...recall), fewerThan20: hnsw.ids.filter((x, i) => x.length < exact.ids[i]!.length).length, indexScans, expectedScans: qs.length + 5 },
+    ...(sweep ? { efSweep } : {}),
   };
 }
 /** 색인이 실제로 쓰였는지 PostgreSQL 통계로 확인한다 */
@@ -96,6 +105,9 @@ async function scans(): Promise<number> {
 }
 const size = async (rel: string) => Number((await prisma.$queryRawUnsafe<{ n: bigint }[]>(`SELECT pg_relation_size('${rel}') AS n`))[0]!.n);
 
+// Docker 기본 공유 메모리(64 MB)에서는 병렬 색인 생성이 실패한다(docs/130). 측정은 단일 작업으로 만든다
+await prisma.$executeRawUnsafe('SET max_parallel_maintenance_workers = 0');
+await prisma.$executeRawUnsafe("SET maintenance_work_mem = '256MB'");
 const indexDef = (await prisma.$queryRaw<{ def: string }[]>`SELECT indexdef AS def FROM pg_indexes WHERE indexname = ${INDEX}`)[0]!.def;
 const results: unknown[] = [];
 try {
@@ -126,8 +138,8 @@ try {
       indexBuildMs: buildMs,
       embeddingTableBytes: Number((await prisma.$queryRaw<{ n: bigint }[]>`SELECT pg_table_size('knowledge_embeddings') AS n`)[0]!.n),
       hnswIndexBytes: await size(INDEX),
-      broadScope: { visibleVectors: n - nb, ...(await measure(a, qs)) },
-      narrowScope: { visibleVectors: nb, ...(await measure(b, qs)) },
+      broadScope: { visibleVectors: n - nb, ...(await measure(a, qs, true)) },
+      narrowScope: { visibleVectors: nb, ...(await measure(b, qs, false)) },
     };
     results.push(row);
     console.log(JSON.stringify(row));

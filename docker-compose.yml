@@ -49,6 +49,8 @@ services:
     container_name: remove-postgres
     # STEP 16: 기존과 같은 Alpine 이미지에 pgvector 1.0.0만 추가(데이터 볼륨 그대로 사용, docs/130)
     image: remove-postgres:17-pgvector1.0.0
+    # 기본 64 MB로는 벡터 색인(HNSW) 병렬 생성이 실패한다
+    shm_size: 256mb
     build:
       context: ./infrastructure/postgres
     <<: *restart
