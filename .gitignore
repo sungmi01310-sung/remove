@@ -102,3 +102,6 @@ apps/ai-server/evaluation/stt/audio/*.wav
 apps/ai-server/evaluation/stt/derived/
 # STEP 14 브라우저 E2E 가짜 마이크 입력(Windows TTS 생성 음성 2문장, 약 288KB — 실제 사람·환자 음성 아님)
 !apps/frontend/e2e/assets/consultation-ko-tts.wav
+
+# STEP 16: 임베딩·리랭커 모델은 scripts/setup-rag-models.mjs 로 내려받는다(고정 Revision·SHA-256 검증, 커밋 금지)
+apps/ai-server/models/rag/
