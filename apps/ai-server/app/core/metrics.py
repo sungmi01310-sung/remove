@@ -53,6 +53,18 @@ class AiMetrics:
     llm_schema_retries_total: Counter
     llm_fact_rejections_total: Counter
     llm_active_generations: Gauge
+    # STEP 16 Knowledge AI(라벨: 단계·상태·사유 코드·모델 ID·전략만 — 질문·문서·기관·사용자 정보 없음)
+    rag_operations_total: Counter
+    rag_operation_duration_seconds: Histogram
+    rag_errors_total: Counter
+    rag_chunks_created_total: Counter
+    rag_embeddings_total: Counter
+    rag_retrieval_total: Counter
+    rag_rerank_duration_seconds: Histogram
+    rag_generation_duration_seconds: Histogram
+    rag_answers_total: Counter
+    rag_claim_rejections_total: Counter
+    rag_citations_total: Counter
 
 
 def build_metrics() -> AiMetrics:
@@ -187,4 +199,41 @@ def build_metrics() -> AiMetrics:
             "ai_llm_fact_rejections_total", "검증에서 거절된 사실 후보 수", ["reason"], registry=registry
         ),
         llm_active_generations=Gauge("ai_llm_active_generations", "진행 중 LLM 생성 수", registry=registry),
+        rag_operations_total=Counter(
+            "rag_operations_total", "Knowledge AI 단계별 실행 수", ["operation", "outcome"], registry=registry
+        ),
+        rag_operation_duration_seconds=Histogram(
+            "rag_operation_duration_seconds",
+            "Knowledge AI 단계별 실행 시간(초)",
+            ["operation"],
+            buckets=(0.01, 0.05, 0.1, 0.25, 0.5, 1, 2.5, 5, 10, 30, 60, 120, 300, 600),
+            registry=registry,
+        ),
+        rag_errors_total=Counter(
+            "rag_errors_total", "Knowledge AI 오류 수", ["operation", "error_code"], registry=registry
+        ),
+        rag_chunks_created_total=Counter("rag_chunks_created_total", "생성한 Chunk 수", registry=registry),
+        rag_embeddings_total=Counter(
+            "rag_embeddings_total", "계산한 임베딩 수", ["model_id", "purpose"], registry=registry
+        ),
+        rag_retrieval_total=Counter(
+            "rag_retrieval_total", "순위 결합 실행 수(실제 실행한 전략)", ["strategy"], registry=registry
+        ),
+        rag_rerank_duration_seconds=Histogram(
+            "rag_rerank_duration_seconds",
+            "리랭킹 시간(초)",
+            buckets=(0.05, 0.1, 0.25, 0.5, 1, 2.5, 5, 10, 30, 60),
+            registry=registry,
+        ),
+        rag_generation_duration_seconds=Histogram(
+            "rag_generation_duration_seconds",
+            "답변 LLM 호출 시간(초)",
+            buckets=(1, 5, 15, 30, 60, 120, 300, 600, 1200),
+            registry=registry,
+        ),
+        rag_answers_total=Counter("rag_answers_total", "답변 결과 상태 수", ["status"], registry=registry),
+        rag_claim_rejections_total=Counter(
+            "rag_claim_rejections_total", "근거 검증에서 제외한 주장 수", ["reason"], registry=registry
+        ),
+        rag_citations_total=Counter("rag_citations_total", "인용 검증 결과 수", ["result"], registry=registry),
     )

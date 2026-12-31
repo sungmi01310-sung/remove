@@ -108,6 +108,28 @@ class Settings(BaseSettings):
     llm_temperature: float = Field(default=0.0, ge=0.0, le=1.0, alias="AI_LLM_TEMPERATURE")
     llm_seed: int = Field(default=42, ge=0, alias="AI_LLM_SEED")
     llm_keep_alive: str = Field(default="10m", pattern=r"^\d+[smh]$", alias="AI_LLM_KEEP_ALIVE")
+    # ── STEP 16 Knowledge AI(RAG, 로컬 임베딩·리랭커) ─ 기본 비활성, 외부 임베딩 API 없음
+    rag_enabled: bool = Field(default=False, alias="AI_RAG_ENABLED")
+    rag_models_dir: str = Field(default="models/rag", alias="AI_RAG_MODELS_DIR")
+    rag_embedding_model_id: str = Field(default="multilingual-e5-small", alias="AI_RAG_EMBEDDING_MODEL_ID")
+    rag_reranker_enabled: bool = Field(default=True, alias="AI_RAG_RERANKER_ENABLED")
+    rag_reranker_model_id: str = Field(default="mmarco-mminilmv2-l12", alias="AI_RAG_RERANKER_MODEL_ID")
+    rag_threads: int = Field(default=2, ge=1, le=16, alias="AI_RAG_THREADS")
+    rag_embedding_batch_size: int = Field(default=8, ge=1, le=32, alias="AI_RAG_EMBEDDING_BATCH_SIZE")
+    rag_model_timeout_seconds: float = Field(default=120.0, gt=0, le=600, alias="AI_RAG_MODEL_TIMEOUT_SECONDS")
+    rag_query_wait_seconds: float = Field(default=10.0, ge=0, le=60, alias="AI_RAG_QUERY_WAIT_SECONDS")
+    rag_process_timeout_seconds: float = Field(default=120.0, gt=0, le=600, alias="AI_RAG_PROCESS_TIMEOUT_SECONDS")
+    rag_parser_timeout_seconds: float = Field(default=60.0, gt=0, le=600, alias="AI_RAG_PARSER_TIMEOUT_SECONDS")
+    rag_parser_max_memory_bytes: int = Field(
+        default=768 * 1024 * 1024, ge=64 * 1024 * 1024, alias="AI_RAG_PARSER_MAX_MEMORY_BYTES"
+    )
+    rag_max_document_bytes: int = Field(default=20 * 1024 * 1024, ge=1024, alias="AI_RAG_MAX_DOCUMENT_BYTES")
+    rag_max_pages: int = Field(default=200, ge=1, le=2000, alias="AI_RAG_MAX_PAGES")
+    rag_max_characters: int = Field(default=1_000_000, ge=1000, alias="AI_RAG_MAX_CHARACTERS")
+    rag_max_sources: int = Field(default=5, ge=1, le=10, alias="AI_RAG_MAX_SOURCES")
+    rag_num_ctx: int = Field(default=4096, ge=2048, le=32768, alias="AI_RAG_NUM_CTX")
+    rag_max_output_tokens: int = Field(default=768, ge=128, le=4096, alias="AI_RAG_MAX_OUTPUT_TOKENS")
+    rag_max_schema_retries: int = Field(default=1, ge=0, le=2, alias="AI_RAG_MAX_SCHEMA_RETRIES")
     max_pose_image_pixels: int = Field(default=4096 * 4096, ge=64 * 64, alias="AI_POSE_MAX_IMAGE_PIXELS")
 
     # ── Object Storage (S3 호환: MinIO/RustFS) ─

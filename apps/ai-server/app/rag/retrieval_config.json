@@ -1,0 +1,12 @@
+{
+  "version": "retrieval-dev-0",
+  "description": "검색 기본 설정. 값은 dev split에서만 고른다(docs/135). 점수 하한은 확률이 아니며 모델마다 다르다.",
+  "chunking": { "strategy": "SECTION", "size": 256, "overlap": 32 },
+  "strategy": "HYBRID_RRF_RERANK",
+  "rrfK": 60,
+  "fusedTop": 15,
+  "rerankTop": 15,
+  "finalTop": 5,
+  "minDenseScore": {},
+  "minRerankScore": {}
+}
