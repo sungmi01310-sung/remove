@@ -15,7 +15,7 @@ import numpy as np
 import pytest
 
 from app.rag.errors import RagInputInvalid
-from app.rag.model_registry import load_rag_manifest, resolve
+from app.rag.model_registry import installed, resolve
 
 ROOT = Path(__file__).resolve().parents[2]
 MODELS = ROOT / "models" / "rag"
@@ -28,8 +28,7 @@ def _missing() -> str | None:
     except ImportError:
         return "requirements-rag.txt not installed"
     for mid in (EMBEDDING, RERANKER):
-        spec = load_rag_manifest()[mid]
-        if not (spec.directory(MODELS) / "model.safetensors").is_file():
+        if not installed(MODELS, resolve(mid, "EMBEDDING" if mid == EMBEDDING else "RERANKER")):
             return f"model not installed: {mid} (node scripts/setup-rag-models.mjs)"
     return None
 
@@ -99,7 +98,7 @@ def test_related_passage_ranks_first(emb, rr, question: str, expected: int) -> N
 def test_input_limits(emb) -> None:  # type: ignore[no-untyped-def]
     with pytest.raises(RagInputInvalid):
         emb.embed(["  "], "QUERY", 1)
-    limit = emb.max_body_tokens()
+    limit = emb.max_body_tokens
     word = "가"
     n = limit
     while emb.token_count(" ".join([word] * n)) > limit:

@@ -17,6 +17,7 @@ import time
 from collections.abc import Callable
 from pathlib import Path
 
+import httpx
 import numpy as np
 
 sys.path[:0] = [str(Path(__file__).resolve().parents[1]), str(Path(__file__).resolve().parent)]
@@ -128,9 +129,7 @@ def answer_role() -> Callable[[], object]:
     from app.rag.retrieval.ranking import Candidate, RankingConfig
 
     provider = OllamaProvider(LLM_URL, load_manifest()[LLM_ID], timeout_s=600)
-    # 매번 다른 문서 순서로 접두부 캐시 효과를 피한다
-    ps = passages(12)
-    ps = ps[int(time.time()) % 7 :][:5]
+    ps = passages(5)  # 시나리오끼리 비교할 수 있도록 항상 같은 Prompt. 캐시는 reset_llm이 비운다
     cs = [
         Candidate(f"c{i}", f"d{i}", f"v{i}", f"문서 {i}", (), p, 0, len(p), dense_rank=i + 1) for i, p in enumerate(ps)
     ]
@@ -157,7 +156,14 @@ ROLES = {
 }
 
 
-def child(role: str, d: Path) -> None:
+def reset_llm(num_ctx: int) -> None:
+    """모델을 내렸다가 다시 올려 이전 시나리오의 Prompt 캐시를 비운다(적재 시간은 측정에서 뺀다)."""
+    for keep in (0, "10m"):
+        body = {"model": "qwen3:4b-instruct", "keep_alive": keep, "options": {"num_ctx": num_ctx}}
+        httpx.post(f"{LLM_URL}/api/generate", json=body, timeout=300).raise_for_status()
+
+
+def child(role: str, d: Path, delay: float) -> None:
     once = ROLES[role]()
     if role not in LONG:
         for _ in range(3):
@@ -165,6 +171,7 @@ def child(role: str, d: Path) -> None:
     (d / f"{role}.ready").touch()
     while not (d / "go").exists():
         time.sleep(0.01)
+    time.sleep(delay)
     samples = []
     while not (d / "stop").exists():
         t0 = time.time()
@@ -176,10 +183,16 @@ def child(role: str, d: Path) -> None:
 
 
 def scenario(roles: list[str], seconds: float) -> dict:
+    if {"soap", "answer"} & set(roles):
+        reset_llm(8192 if "soap" in roles else 4096)  # 첫 요청이 쓰는 설정. 설정이 다르면 Ollama가 모델을 다시 올린다
+
+    def delay(r: str) -> str:
+        return "3" if r == "answer" and "soap" in roles else "0"  # SOAP이 이미 도는 중에 답변을 요청한다
+
     with tempfile.TemporaryDirectory() as tmp:
         d = Path(tmp)
         procs = {
-            r: subprocess.Popen([sys.executable, __file__, "--role", r, "--dir", tmp])  # noqa: S603 - 자기 자신만 실행
+            r: subprocess.Popen([sys.executable, __file__, "--role", r, "--dir", tmp, "--delay", delay(r)])  # noqa: S603 - 자기 자신만 실행
             for r in roles
         }
 
@@ -240,15 +253,18 @@ def main() -> None:
     p = argparse.ArgumentParser()
     p.add_argument("--role")
     p.add_argument("--dir", type=Path)
+    p.add_argument("--delay", type=float, default=0)
     p.add_argument("--out", type=Path)
     p.add_argument("--seconds", type=float, default=12.0)
     p.add_argument("--only", default=",".join(SCENARIOS))
     a = p.parse_args()
     if a.role:
-        child(a.role, a.dir)
+        child(a.role, a.dir, a.delay)
         return
     res = json.loads(a.out.read_text(encoding="utf-8")) if a.out.exists() else {"scenarios": {}}
-    res["note"] = "시나리오마다 1회. 역할별 별도 프로세스, 모델당 2스레드, 합성 문서·합성 좌표·생성 음성."
+    res["note"] = (
+        "시나리오마다 1회. 역할별 별도 프로세스, 모델당 2스레드, 합성 문서·합성 좌표·생성 음성. soap+answer는 SOAP 시작 3초 뒤 답변 요청."
+    )
     for s in a.only.split(","):
         res["scenarios"][s] = scenario(SCENARIOS[s], a.seconds)
         a.out.parent.mkdir(parents=True, exist_ok=True)
