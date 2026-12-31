@@ -1,0 +1,33 @@
+{
+ "environment": "Windows 11 · Intel i3-14100F(8 논리 코어) · RAM 15.8GB · Docker(WSL2) 메모리 7.67GiB · ollama 컨테이너 한도 6GiB · CPU 추론",
+ "source": "Ollama 0.40.26 런타임 로그(print_timing) · docker stats 약 4초 간격",
+ "numCtx": 8192,
+ "models": {
+  "qwen3-4b-instruct-q4km": {
+   "cases": 8,
+   "totalSeconds": 549,
+   "latencyMedianS": 72.7,
+   "latencyMinS": 38.3,
+   "latencyMaxS": 100.2,
+   "promptTokensReported": 7179,
+   "promptTokensProcessed": 937,
+   "completionTokens": 4461,
+   "promptTokPerSec": 66.05,
+   "evalTokPerSec": 8.38,
+   "peakMemoryGiB": 5.534
+  },
+  "qwen3-1.7b-q4km": {
+   "cases": 8,
+   "totalSeconds": 206,
+   "latencyMedianS": 23.7,
+   "latencyMinS": 13,
+   "latencyMaxS": 44.5,
+   "promptTokensReported": 7243,
+   "promptTokensProcessed": 1773,
+   "completionTokens": 3383,
+   "promptTokPerSec": 171.21,
+   "evalTokPerSec": 17.92,
+   "peakMemoryGiB": 4.225
+  }
+ }
+}

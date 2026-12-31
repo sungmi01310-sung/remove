@@ -124,6 +124,11 @@ def _pred_from_fact(f: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+def _reported(values: list[int | None]) -> int | None:
+    """런타임이 보고한 Token만 합산한다. 하나라도 보고가 없으면 null(0으로 바꾸지 않음)."""
+    return sum(v for v in values if v is not None) if values and all(v is not None for v in values) else None
+
+
 def run_case(case: dict[str, Any], provider: LlmProvider, model_id: str) -> dict[str, Any]:
     segs = [NoteSegmentIn(segment_index=i, speaker_label=s, text=t) for i, s, t in case["segments"]]
     inp = NoteGenerationInput(
@@ -180,8 +185,8 @@ def run_case(case: dict[str, Any], provider: LlmProvider, model_id: str) -> dict
         "seconds": round(elapsed, 1),
         "llmCalls": len(rec.responses),
         "firstAttemptSchemaValid": bool(parsed and parsed[0] is not None),
-        "promptTokens": sum(r.prompt_tokens or 0 for r in rec.responses) if rec.responses else None,
-        "completionTokens": sum(r.completion_tokens or 0 for r in rec.responses) if rec.responses else None,
+        "promptTokens": _reported([r.prompt_tokens for r in rec.responses]),
+        "completionTokens": _reported([r.completion_tokens for r in rec.responses]),
         "raw": {**match(raw_preds, case["gold"]), "unsupported": raw_unsupported, "leak": leak(raw_preds)},
         "validated": {
             **match(val_preds, case["gold"]),
@@ -259,7 +264,7 @@ def main() -> int:
             "errors": sum(1 for r in results if r["error"]),
             "firstAttemptSchemaValid": f"{sum(r['firstAttemptSchemaValid'] for r in results)}/{len(results)}",
             "totalSeconds": round(sum(r["seconds"] for r in results), 1),
-            "completionTokens": sum(r["completionTokens"] or 0 for r in results),
+            "completionTokens": _reported([r["completionTokens"] for r in results]),
         },
         "results": results,
     }

@@ -137,7 +137,7 @@ describe('AI 치료 일지 초안(STEP 15)', () => {
       inputHash: inp.inputHash,
       provider: { ...NOTE.provider, modelId: inp.modelId },
       facts: NOTE.facts.map((f) => ({ ...f, evidence: ev(f.evidence) })),
-      soap: Object.fromEntries(Object.entries(NOTE.soap).map(([k, s]) => [k, { ...s, items: s.items.map((i) => ({ ...i, evidence: ev(i.evidence) })) }])) as TherapyNoteGenerationOutput['soap'],
+      soap: Object.fromEntries((Object.entries(NOTE.soap) as [string, TherapyNoteGenerationOutput['soap']['subjective']][]).map(([k, s]) => [k, { ...s, items: s.items.map((i) => ({ ...i, evidence: ev(i.evidence) })) }])) as unknown as TherapyNoteGenerationOutput['soap'],
       inputFlags: NOTE.inputFlags.map((f) => ({ ...f, segmentIndex: fit(f.segmentIndex) })),
       ...over,
     };
@@ -275,7 +275,7 @@ describe('AI 치료 일지 초안(STEP 15)', () => {
     const r = await t1.post(`/therapy-notes/${w.noteId}/approve`, { baseRevision: 0, evidenceReviewed: true });
     expect(r.status).toBe(409);
     expect(r.body.error.code).toBe('NOTE_MOCK_NOT_APPROVABLE');
-    await expect(t.prisma.therapyNote.update({ where: { id: w.noteId }, data: { status: 'APPROVED', approvedAt: new Date(), approvedByUserId: w.m.userId ?? undefined } })).rejects.toThrow();
+    await expect(t.prisma.therapyNote.update({ where: { id: w.noteId }, data: { status: 'APPROVED', approvedAt: new Date(), approvedByUserId: w.m.user.id } })).rejects.toThrow();
   });
 
   it('09 확정(비 Mock): 검토 기록·이전 확정본 SUPERSEDED·확정 후 변경 불가(API·DB)', async () => {

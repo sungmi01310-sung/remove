@@ -7,7 +7,7 @@ on:
   pull_request:
   push:
     # step11: 작업 브랜치에서 PR 없이 전체 CI 실행(로컬 Windows에서 PyTorch 실행 불가 — 스마트 앱 컨트롤)
-    branches: [main, develop, step11, step12, step13, step14]
+    branches: [main, develop, step11, step12, step13, step14, step15]
   workflow_dispatch:
 
 permissions:
