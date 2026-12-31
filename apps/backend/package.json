@@ -30,6 +30,7 @@
     "db:migrate:status": "prisma migrate status",
     "db:drift": "prisma migrate diff --from-config-datasource --to-schema prisma/schema.prisma --exit-code",
     "db:seed": "prisma db seed",
+    "eval:knowledge-candidates": "tsx test/knowledge/tools/eval-candidates.ts",
     "ops:global-knowledge": "tsx prisma/ops-global-knowledge.ts",
     "db:studio": "prisma studio --port 5555",
     "test:database": "vitest run --config ./vitest.config.db.ts",
