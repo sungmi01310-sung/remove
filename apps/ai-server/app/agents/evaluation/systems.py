@@ -128,8 +128,10 @@ def plain(provider: LlmProvider, g: RecordGateway, m: Meter) -> dict[str, Any]:
     for d in g.documents:
         rows[d["evidenceId"]] = AgentEvidence.model_validate(to_evidence(d))
     items = [rows[k] for k in sorted(rows)]
+    # B와 같은 정보(오늘 날짜·환자 선택 여부)를 준다. 빠지면 "최근 6개월" 같은 요청에서 A만 불리하다
+    known = f"오늘은 {g.context().today}입니다. 환자 선택 여부: {'선택함' if g.has_patient else '선택하지 않음'}"
     messages = [
-        {"role": "system", "content": f"{POLICY}\n{ANSWER}"},
+        {"role": "system", "content": f"{POLICY}\n{ANSWER}\n{known}"},
         {"role": "user", "content": f"기록\n{lines(items)}\n\n요청: {g.request}"},
     ]
     status, claims = _final(provider, messages, list(rows), m)
