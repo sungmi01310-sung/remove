@@ -211,6 +211,7 @@ describe("표시 문구", () => {
   it("반올림한 -0은 0으로, 소수는 둘째 자리까지 적는다", () => {
     expect(valueText(-0.0004, "ratio")).toBe("0");
     expect(valueText(1.23456, "deg")).toBe("1.23°");
+    expect([valueText(1.8, "percent"), valueText(3, "times"), valueText(4, "score"), valueText(20, "minutes")]).toEqual(["1.8%", "3회", "4점", "20분"]);
     expect(valueText(null, "deg")).toBe("–");
   });
   it("코드를 그대로 보여 주지 않는다", () => {

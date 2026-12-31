@@ -218,7 +218,7 @@ export const toolLabel = (name: string) => TOOL_LABEL[name as AgentToolName] ?? 
 
 export const DECISION_LABEL: Record<AgentReviewDecision, string> = { APPROVE: "승인", REQUEST_CHANGES: "수정 요청", REJECT: "반려" };
 
-const UNIT: Record<string, string> = { deg: "°", ratio: "", normalized_coordinate: "", count: "회", ms: " ms", steps_per_min: "걸음/분", records: "건", seconds: "초" };
+const UNIT: Record<string, string> = { deg: "°", percent: "%", ratio: "", normalized_coordinate: "", count: "회", ms: " ms", steps_per_min: "걸음/분", records: "건", seconds: "초", minutes: "분", times: "회", score: "점" };
 /** 서버가 만드는 문장과 같은 소수 둘째 자리까지 표시한다. 반올림한 -0은 0으로 적는다. */
 export const roundValue = (v: number) => Math.round(v * 100) / 100 || 0;
 export const valueText = (v: number | null, unit: string | null) => (v === null ? "–" : `${roundValue(v).toLocaleString("ko-KR", { maximumFractionDigits: 2 })}${unit ? (UNIT[unit] ?? ` ${unit}`) : ""}`);
