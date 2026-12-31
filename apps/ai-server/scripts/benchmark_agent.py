@@ -60,7 +60,9 @@ def ts(value: str) -> float:
 class Client:
     def __init__(self, base: str, origin: str, email: str, password: str) -> None:
         self.http = httpx.Client(base_url=f"{base}/api/v1", headers={"origin": origin}, timeout=60)
-        self.http.post("/auth/login", json={"email": email, "password": password}).raise_for_status()
+        csrf = self.get("/auth/csrf")["csrfToken"]
+        body = {"email": email, "password": password}
+        self.http.post("/auth/login", json=body, headers={"x-csrf-token": csrf}).raise_for_status()
 
     def get(self, path: str) -> Any:
         r = self.http.get(path)

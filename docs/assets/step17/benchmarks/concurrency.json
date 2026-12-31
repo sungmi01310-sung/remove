@@ -1,0 +1,105 @@
+{
+ "scenarios": {
+  "agent": {
+   "agent": {
+    "seconds": 33.6
+   }
+  },
+  "posture": {
+   "posture": {
+    "calls": 1478,
+    "p50Ms": 7.6,
+    "p95Ms": 10.6
+   }
+  },
+  "classifier": {
+   "classifier": {
+    "calls": 6750,
+    "p50Ms": 2.0,
+    "p95Ms": 2.7
+   }
+  },
+  "embed": {
+   "embed": {
+    "calls": 39,
+    "p50Ms": 310.5,
+    "p95Ms": 331.4
+   }
+  },
+  "rerank": {
+   "rerank": {
+    "calls": 25,
+    "p50Ms": 490.2,
+    "p95Ms": 508.0
+   }
+  },
+  "stt": {
+   "stt": {
+    "seconds": 3.5
+   }
+  },
+  "soap": {
+   "soap": {
+    "seconds": 66.9
+   }
+  },
+  "agent+stt": {
+   "agent": {
+    "seconds": 33.6
+   },
+   "stt": {
+    "seconds": 4.0
+   }
+  },
+  "agent+posture": {
+   "agent": {
+    "seconds": 34.9
+   },
+   "posture": {
+    "calls": 3166,
+    "p50Ms": 11.0,
+    "p95Ms": 13.8
+   }
+  },
+  "agent+classifier": {
+   "agent": {
+    "seconds": 37.9
+   },
+   "classifier": {
+    "calls": 14296,
+    "p50Ms": 2.5,
+    "p95Ms": 3.5
+   }
+  },
+  "agent+embed": {
+   "agent": {
+    "seconds": 44.5
+   },
+   "embed": {
+    "calls": 111,
+    "p50Ms": 391.9,
+    "p95Ms": 419.9
+   }
+  },
+  "agent+rerank": {
+   "agent": {
+    "seconds": 46.6
+   },
+   "rerank": {
+    "calls": 74,
+    "p50Ms": 610.0,
+    "p95Ms": 678.4
+   }
+  },
+  "soap+agent": {
+   "soap": {
+    "seconds": 65.5
+   },
+   "agent": {
+    "seconds": 94.6
+   }
+  }
+ },
+ "measuredAt": "2027-01-01T02:03:32+0900",
+ "note": "시나리오마다 1회. 역할별 별도 프로세스, 모델당 2스레드, 합성 데이터. soap+agent는 치료 일지 생성 3초 뒤 Copilot 시작"
+}

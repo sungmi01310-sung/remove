@@ -367,12 +367,12 @@ def p05() -> None:
         [BLUE, ORANGE],
     )
     ax.set_xlabel("전문 Agent 구간 시간(중앙값)")
-    n = par["scenarios"][names[0]]["summary"]["totalMs"]["n"]
+    n = ", ".join(f"{x[0]} {par['scenarios'][x]['summary']['totalMs']['n']}회" for x in names)
     finish(
         fig,
         "benchmarks/05-parallel-timing.png",
         "전문 Agent를 동시에 실행했을 때",
-        f"실제 NestJS·PostgreSQL, Mock LLM. 첫 시나리오 {n}회. {PC_NOTE}",
+        f"실제 NestJS·PostgreSQL, Mock LLM. {n}. B는 담당 Agent가 하나라 차이가 없다. {PC_NOTE}",
     )
 
 
@@ -573,7 +573,7 @@ def p15() -> None:
 def p16() -> None:
     d = load(HERE.parent / "evaluation" / "agent" / "results" / "recovery.json")
     rows = d["groups"]
-    fig, ax = canvas(12, 1.9 + 0.62 * len(rows))
+    fig, ax = canvas(12, 0.5 + 0.62 * len(rows))
     for i, r in enumerate(rows):
         y = 0.35 + (len(rows) - 1 - i) * 0.62
         ok = r["passed"] == r["total"]

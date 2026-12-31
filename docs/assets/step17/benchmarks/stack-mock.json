@@ -1,0 +1,3487 @@
+{
+ "measuredAt": "2027-01-01T01:50:12+0900",
+ "llm": "mock",
+ "maxParallel": 3,
+ "machine": "Intel64 Family 6 Model 191 Stepping 5, GenuineIntel · 8 threads · RAM 15.8 GB",
+ "note": "합성 환자 1명. 요청을 하나씩 순서대로 실행. 검토 시간은 제외. D는 문서를 등록한 뒤 따로 측정했다(문서가 없으면 검색이 비어 의미가 없다)",
+ "scenarios": {
+  "A 단일 조회(자세 이력)": {
+   "request": "자세 측정값 이력을 보여 줘.",
+   "usesLlm": false,
+   "summary": {
+    "totalMs": {
+     "n": 20,
+     "p50": 1394.1,
+     "p95": 1470.8,
+     "max": 1498.8
+    },
+    "acceptMs": {
+     "n": 20,
+     "p50": 34.9,
+     "p95": 41.9,
+     "max": 47.6
+    },
+    "queueMs": {
+     "n": 20,
+     "p50": 556.8,
+     "p95": 629.4,
+     "max": 646.9
+    },
+    "graphMs": {
+     "n": 20,
+     "p50": 725.0,
+     "p95": 847.0,
+     "max": 850.0
+    },
+    "llmMs": {
+     "n": 20,
+     "p50": 0,
+     "p95": 0,
+     "max": 0
+    },
+    "specialistWallMs": {
+     "n": 20,
+     "p50": 60.0,
+     "p95": 86.0,
+     "max": 87.0
+    },
+    "specialistSumMs": {
+     "n": 20,
+     "p50": 62,
+     "p95": 78,
+     "max": 94
+    },
+    "resumeMs": {
+     "n": 0,
+     "p50": null,
+     "p95": null,
+     "max": null
+    },
+    "nodeMs": {
+     "aggregate_evidence": {
+      "n": 20,
+      "p50": 47,
+      "p95": 63,
+      "max": 78
+     },
+     "authorize_request": {
+      "n": 20,
+      "p50": 31,
+      "p95": 47,
+      "max": 47
+     },
+     "classify_intent": {
+      "n": 20,
+      "p50": 31,
+      "p95": 47,
+      "max": 47
+     },
+     "finalize": {
+      "n": 20,
+      "p50": 16,
+      "p95": 31,
+      "max": 31
+     },
+     "motion_analysis_agent": {
+      "n": 20,
+      "p50": 62,
+      "p95": 78,
+      "max": 94
+     },
+     "persist_draft": {
+      "n": 20,
+      "p50": 62,
+      "p95": 78,
+      "max": 79
+     },
+     "supervisor_plan": {
+      "n": 20,
+      "p50": 31,
+      "p95": 47,
+      "max": 47
+     },
+     "synthesize_response": {
+      "n": 20,
+      "p50": 63,
+      "p95": 94,
+      "max": 110
+     },
+     "validate_plan": {
+      "n": 20,
+      "p50": 31,
+      "p95": 47,
+      "max": 47
+     },
+     "verify_response": {
+      "n": 20,
+      "p50": 63,
+      "p95": 79,
+      "max": 94
+     }
+    },
+    "toolMs": {
+     "get_posture_results": {
+      "n": 20,
+      "p50": 19,
+      "p95": 33,
+      "max": 33
+     }
+    },
+    "llmCalls": 0.0,
+    "graphSteps": 10,
+    "statuses": [
+     "COMPLETED/ANSWERED"
+    ]
+   },
+   "runs": [
+    {
+     "status": "COMPLETED",
+     "outcome": "ANSWERED",
+     "totalMs": 1433.6,
+     "acceptMs": 40.0,
+     "queueMs": 522.5,
+     "graphMs": 775.0,
+     "nodeMs": {
+      "authorize_request": 47,
+      "classify_intent": 31,
+      "supervisor_plan": 15,
+      "validate_plan": 47,
+      "motion_analysis_agent": 78,
+      "aggregate_evidence": 62,
+      "synthesize_response": 78,
+      "verify_response": 63,
+      "persist_draft": 63,
+      "finalize": 16
+     },
+     "toolMs": {
+      "get_posture_results": 33
+     },
+     "specialistWallMs": 87.0,
+     "specialistSumMs": 78,
+     "llmCalls": 0,
+     "llmMs": 0,
+     "tokens": [
+      0,
+      0
+     ],
+     "graphSteps": 10
+    },
+    {
+     "status": "COMPLETED",
+     "outcome": "ANSWERED",
+     "totalMs": 1417.5,
+     "acceptMs": 38.3,
+     "queueMs": 477.0,
+     "graphMs": 847.0,
+     "nodeMs": {
+      "authorize_request": 32,
+      "classify_intent": 31,
+      "supervisor_plan": 47,
+      "validate_plan": 47,
+      "motion_analysis_agent": 94,
+      "aggregate_evidence": 46,
+      "synthesize_response": 78,
+      "verify_response": 79,
+      "persist_draft": 62,
+      "finalize": 15
+     },
+     "toolMs": {
+      "get_posture_results": 33
+     },
+     "specialistWallMs": 86.0,
+     "specialistSumMs": 94,
+     "llmCalls": 0,
+     "llmMs": 0,
+     "tokens": [
+      0,
+      0
+     ],
+     "graphSteps": 10
+    },
+    {
+     "status": "COMPLETED",
+     "outcome": "ANSWERED",
+     "totalMs": 1250.7,
+     "acceptMs": 41.8,
+     "queueMs": 436.1,
+     "graphMs": 696.0,
+     "nodeMs": {
+      "authorize_request": 31,
+      "classify_intent": 32,
+      "supervisor_plan": 31,
+      "validate_plan": 32,
+      "motion_analysis_agent": 47,
+      "aggregate_evidence": 47,
+      "synthesize_response": 63,
+      "verify_response": 62,
+      "persist_draft": 62,
+      "finalize": 16
+     },
+     "toolMs": {
+      "get_posture_results": 18
+     },
+     "specialistWallMs": 55.0,
+     "specialistSumMs": 47,
+     "llmCalls": 0,
+     "llmMs": 0,
+     "tokens": [
+      0,
+      0
+     ],
+     "graphSteps": 10
+    },
+    {
+     "status": "COMPLETED",
+     "outcome": "ANSWERED",
+     "totalMs": 1470.8,
+     "acceptMs": 47.6,
+     "queueMs": 626.4,
+     "graphMs": 730.0,
+     "nodeMs": {
+      "authorize_request": 31,
+      "classify_intent": 47,
+      "supervisor_plan": 46,
+      "validate_plan": 31,
+      "motion_analysis_agent": 47,
+      "aggregate_evidence": 63,
+      "synthesize_response": 79,
+      "verify_response": 78,
+      "persist_draft": 62,
+      "finalize": 15
+     },
+     "toolMs": {
+      "get_posture_results": 21
+     },
+     "specialistWallMs": 60.0,
+     "specialistSumMs": 47,
+     "llmCalls": 0,
+     "llmMs": 0,
+     "tokens": [
+      0,
+      0
+     ],
+     "graphSteps": 10
+    },
+    {
+     "status": "COMPLETED",
+     "outcome": "ANSWERED",
+     "totalMs": 1460.0,
+     "acceptMs": 31.3,
+     "queueMs": 646.9,
+     "graphMs": 738.0,
+     "nodeMs": {
+      "authorize_request": 31,
+      "classify_intent": 32,
+      "supervisor_plan": 31,
+      "validate_plan": 32,
+      "motion_analysis_agent": 62,
+      "aggregate_evidence": 46,
+      "synthesize_response": 62,
+      "verify_response": 63,
+      "persist_draft": 78,
+      "finalize": 31
+     },
+     "toolMs": {
+      "get_posture_results": 24
+     },
+     "specialistWallMs": 61.0,
+     "specialistSumMs": 62,
+     "llmCalls": 0,
+     "llmMs": 0,
+     "tokens": [
+      0,
+      0
+     ],
+     "graphSteps": 10
+    },
+    {
+     "status": "COMPLETED",
+     "outcome": "ANSWERED",
+     "totalMs": 1498.8,
+     "acceptMs": 39.3,
+     "queueMs": 556.8,
+     "graphMs": 850.0,
+     "nodeMs": {
+      "authorize_request": 31,
+      "classify_intent": 31,
+      "supervisor_plan": 31,
+      "validate_plan": 31,
+      "motion_analysis_agent": 62,
+      "aggregate_evidence": 78,
+      "synthesize_response": 94,
+      "verify_response": 78,
+      "persist_draft": 63,
+      "finalize": 16
+     },
+     "toolMs": {
+      "get_posture_results": 26
+     },
+     "specialistWallMs": 75.0,
+     "specialistSumMs": 62,
+     "llmCalls": 0,
+     "llmMs": 0,
+     "tokens": [
+      0,
+      0
+     ],
+     "graphSteps": 10
+    },
+    {
+     "status": "COMPLETED",
+     "outcome": "ANSWERED",
+     "totalMs": 1337.0,
+     "acceptMs": 34.9,
+     "queueMs": 522.7,
+     "graphMs": 685.0,
+     "nodeMs": {
+      "authorize_request": 31,
+      "classify_intent": 31,
+      "supervisor_plan": 31,
+      "validate_plan": 16,
+      "motion_analysis_agent": 47,
+      "aggregate_evidence": 47,
+      "synthesize_response": 63,
+      "verify_response": 78,
+      "persist_draft": 62,
+      "finalize": 15
+     },
+     "toolMs": {
+      "get_posture_results": 19
+     },
+     "specialistWallMs": 58.0,
+     "specialistSumMs": 47,
+     "llmCalls": 0,
+     "llmMs": 0,
+     "tokens": [
+      0,
+      0
+     ],
+     "graphSteps": 10
+    },
+    {
+     "status": "COMPLETED",
+     "outcome": "ANSWERED",
+     "totalMs": 1459.9,
+     "acceptMs": 32.7,
+     "queueMs": 567.3,
+     "graphMs": 769.0,
+     "nodeMs": {
+      "authorize_request": 31,
+      "classify_intent": 31,
+      "supervisor_plan": 31,
+      "validate_plan": 47,
+      "motion_analysis_agent": 78,
+      "aggregate_evidence": 62,
+      "synthesize_response": 110,
+      "verify_response": 78,
+      "persist_draft": 62,
+      "finalize": 15
+     },
+     "toolMs": {
+      "get_posture_results": 19
+     },
+     "specialistWallMs": 67.0,
+     "specialistSumMs": 78,
+     "llmCalls": 0,
+     "llmMs": 0,
+     "tokens": [
+      0,
+      0
+     ],
+     "graphSteps": 10
+    },
+    {
+     "status": "COMPLETED",
+     "outcome": "ANSWERED",
+     "totalMs": 1421.8,
+     "acceptMs": 32.7,
+     "queueMs": 619.1,
+     "graphMs": 686.0,
+     "nodeMs": {
+      "authorize_request": 31,
+      "classify_intent": 31,
+      "supervisor_plan": 31,
+      "validate_plan": 31,
+      "motion_analysis_agent": 63,
+      "aggregate_evidence": 47,
+      "synthesize_response": 63,
+      "verify_response": 63,
+      "persist_draft": 63,
+      "finalize": 16
+     },
+     "toolMs": {
+      "get_posture_results": 20
+     },
+     "specialistWallMs": 56.0,
+     "specialistSumMs": 63,
+     "llmCalls": 0,
+     "llmMs": 0,
+     "tokens": [
+      0,
+      0
+     ],
+     "graphSteps": 10
+    },
+    {
+     "status": "COMPLETED",
+     "outcome": "ANSWERED",
+     "totalMs": 1378.9,
+     "acceptMs": 41.9,
+     "queueMs": 573.5,
+     "graphMs": 719.0,
+     "nodeMs": {
+      "authorize_request": 31,
+      "classify_intent": 32,
+      "supervisor_plan": 32,
+      "validate_plan": 31,
+      "motion_analysis_agent": 63,
+      "aggregate_evidence": 47,
+      "synthesize_response": 78,
+      "verify_response": 63,
+      "persist_draft": 47,
+      "finalize": 16
+     },
+     "toolMs": {
+      "get_posture_results": 23
+     },
+     "specialistWallMs": 63.0,
+     "specialistSumMs": 63,
+     "llmCalls": 0,
+     "llmMs": 0,
+     "tokens": [
+      0,
+      0
+     ],
+     "graphSteps": 10
+    },
+    {
+     "status": "COMPLETED",
+     "outcome": "ANSWERED",
+     "totalMs": 1466.2,
+     "acceptMs": 31.9,
+     "queueMs": 629.4,
+     "graphMs": 725.0,
+     "nodeMs": {
+      "authorize_request": 47,
+      "classify_intent": 31,
+      "supervisor_plan": 31,
+      "validate_plan": 31,
+      "motion_analysis_agent": 62,
+      "aggregate_evidence": 47,
+      "synthesize_response": 63,
+      "verify_response": 63,
+      "persist_draft": 63,
+      "finalize": 16
+     },
+     "toolMs": {
+      "get_posture_results": 21
+     },
+     "specialistWallMs": 65.0,
+     "specialistSumMs": 62,
+     "llmCalls": 0,
+     "llmMs": 0,
+     "tokens": [
+      0,
+      0
+     ],
+     "graphSteps": 10
+    },
+    {
+     "status": "COMPLETED",
+     "outcome": "ANSWERED",
+     "totalMs": 1393.6,
+     "acceptMs": 39.7,
+     "queueMs": 567.7,
+     "graphMs": 734.0,
+     "nodeMs": {
+      "authorize_request": 31,
+      "classify_intent": 31,
+      "supervisor_plan": 32,
+      "validate_plan": 31,
+      "motion_analysis_agent": 63,
+      "aggregate_evidence": 46,
+      "synthesize_response": 62,
+      "verify_response": 94,
+      "persist_draft": 79,
+      "finalize": 15
+     },
+     "toolMs": {
+      "get_posture_results": 18
+     },
+     "specialistWallMs": 62.0,
+     "specialistSumMs": 63,
+     "llmCalls": 0,
+     "llmMs": 0,
+     "tokens": [
+      0,
+      0
+     ],
+     "graphSteps": 10
+    },
+    {
+     "status": "COMPLETED",
+     "outcome": "ANSWERED",
+     "totalMs": 1200.1,
+     "acceptMs": 31.5,
+     "queueMs": 420.5,
+     "graphMs": 705.0,
+     "nodeMs": {
+      "authorize_request": 47,
+      "classify_intent": 47,
+      "supervisor_plan": 31,
+      "validate_plan": 31,
+      "motion_analysis_agent": 63,
+      "aggregate_evidence": 47,
+      "synthesize_response": 63,
+      "verify_response": 63,
+      "persist_draft": 63,
+      "finalize": 31
+     },
+     "toolMs": {
+      "get_posture_results": 18
+     },
+     "specialistWallMs": 57.0,
+     "specialistSumMs": 63,
+     "llmCalls": 0,
+     "llmMs": 0,
+     "tokens": [
+      0,
+      0
+     ],
+     "graphSteps": 10
+    },
+    {
+     "status": "COMPLETED",
+     "outcome": "ANSWERED",
+     "totalMs": 1247.5,
+     "acceptMs": 32.4,
+     "queueMs": 437.0,
+     "graphMs": 729.0,
+     "nodeMs": {
+      "authorize_request": 46,
+      "classify_intent": 31,
+      "supervisor_plan": 31,
+      "validate_plan": 32,
+      "motion_analysis_agent": 62,
+      "aggregate_evidence": 31,
+      "synthesize_response": 78,
+      "verify_response": 62,
+      "persist_draft": 62,
+      "finalize": 31
+     },
+     "toolMs": {
+      "get_posture_results": 20
+     },
+     "specialistWallMs": 61.0,
+     "specialistSumMs": 62,
+     "llmCalls": 0,
+     "llmMs": 0,
+     "tokens": [
+      0,
+      0
+     ],
+     "graphSteps": 10
+    },
+    {
+     "status": "COMPLETED",
+     "outcome": "ANSWERED",
+     "totalMs": 1417.4,
+     "acceptMs": 34.6,
+     "queueMs": 588.7,
+     "graphMs": 749.0,
+     "nodeMs": {
+      "authorize_request": 47,
+      "classify_intent": 31,
+      "supervisor_plan": 31,
+      "validate_plan": 31,
+      "motion_analysis_agent": 63,
+      "aggregate_evidence": 47,
+      "synthesize_response": 78,
+      "verify_response": 78,
+      "persist_draft": 78,
+      "finalize": 16
+     },
+     "toolMs": {
+      "get_posture_results": 17
+     },
+     "specialistWallMs": 54.0,
+     "specialistSumMs": 63,
+     "llmCalls": 0,
+     "llmMs": 0,
+     "tokens": [
+      0,
+      0
+     ],
+     "graphSteps": 10
+    },
+    {
+     "status": "COMPLETED",
+     "outcome": "ANSWERED",
+     "totalMs": 1409.5,
+     "acceptMs": 37.3,
+     "queueMs": 625.2,
+     "graphMs": 667.0,
+     "nodeMs": {
+      "authorize_request": 31,
+      "classify_intent": 31,
+      "supervisor_plan": 32,
+      "validate_plan": 31,
+      "motion_analysis_agent": 62,
+      "aggregate_evidence": 46,
+      "synthesize_response": 62,
+      "verify_response": 62,
+      "persist_draft": 62,
+      "finalize": 16
+     },
+     "toolMs": {
+      "get_posture_results": 16
+     },
+     "specialistWallMs": 55.0,
+     "specialistSumMs": 62,
+     "llmCalls": 0,
+     "llmMs": 0,
+     "tokens": [
+      0,
+      0
+     ],
+     "graphSteps": 10
+    },
+    {
+     "status": "COMPLETED",
+     "outcome": "ANSWERED",
+     "totalMs": 1212.7,
+     "acceptMs": 41.0,
+     "queueMs": 447.3,
+     "graphMs": 666.0,
+     "nodeMs": {
+      "authorize_request": 32,
+      "classify_intent": 15,
+      "supervisor_plan": 31,
+      "validate_plan": 31,
+      "motion_analysis_agent": 47,
+      "aggregate_evidence": 47,
+      "synthesize_response": 62,
+      "verify_response": 63,
+      "persist_draft": 47,
+      "finalize": 16
+     },
+     "toolMs": {
+      "get_posture_results": 18
+     },
+     "specialistWallMs": 57.0,
+     "specialistSumMs": 47,
+     "llmCalls": 0,
+     "llmMs": 0,
+     "tokens": [
+      0,
+      0
+     ],
+     "graphSteps": 10
+    },
+    {
+     "status": "COMPLETED",
+     "outcome": "ANSWERED",
+     "totalMs": 1283.9,
+     "acceptMs": 31.0,
+     "queueMs": 441.2,
+     "graphMs": 756.0,
+     "nodeMs": {
+      "authorize_request": 32,
+      "classify_intent": 31,
+      "supervisor_plan": 47,
+      "validate_plan": 47,
+      "motion_analysis_agent": 78,
+      "aggregate_evidence": 47,
+      "synthesize_response": 94,
+      "verify_response": 78,
+      "persist_draft": 78,
+      "finalize": 15
+     },
+     "toolMs": {
+      "get_posture_results": 19
+     },
+     "specialistWallMs": 72.0,
+     "specialistSumMs": 78,
+     "llmCalls": 0,
+     "llmMs": 0,
+     "tokens": [
+      0,
+      0
+     ],
+     "graphSteps": 10
+    },
+    {
+     "status": "COMPLETED",
+     "outcome": "ANSWERED",
+     "totalMs": 1394.1,
+     "acceptMs": 33.4,
+     "queueMs": 583.2,
+     "graphMs": 687.0,
+     "nodeMs": {
+      "authorize_request": 31,
+      "classify_intent": 31,
+      "supervisor_plan": 31,
+      "validate_plan": 31,
+      "motion_analysis_agent": 63,
+      "aggregate_evidence": 47,
+      "synthesize_response": 63,
+      "verify_response": 47,
+      "persist_draft": 63,
+      "finalize": 16
+     },
+     "toolMs": {
+      "get_posture_results": 19
+     },
+     "specialistWallMs": 60.0,
+     "specialistSumMs": 63,
+     "llmCalls": 0,
+     "llmMs": 0,
+     "tokens": [
+      0,
+      0
+     ],
+     "graphSteps": 10
+    },
+    {
+     "status": "COMPLETED",
+     "outcome": "ANSWERED",
+     "totalMs": 1188.6,
+     "acceptMs": 36.8,
+     "queueMs": 421.1,
+     "graphMs": 691.0,
+     "nodeMs": {
+      "authorize_request": 47,
+      "classify_intent": 31,
+      "supervisor_plan": 31,
+      "validate_plan": 31,
+      "motion_analysis_agent": 47,
+      "aggregate_evidence": 47,
+      "synthesize_response": 62,
+      "verify_response": 47,
+      "persist_draft": 62,
+      "finalize": 31
+     },
+     "toolMs": {
+      "get_posture_results": 18
+     },
+     "specialistWallMs": 55.0,
+     "specialistSumMs": 47,
+     "llmCalls": 0,
+     "llmMs": 0,
+     "tokens": [
+      0,
+      0
+     ],
+     "graphSteps": 10
+    }
+   ]
+  },
+  "B 자세·보행 비교": {
+   "request": "자세하고 보행 측정 변화를 같이 비교해 줘.",
+   "usesLlm": false,
+   "summary": {
+    "totalMs": {
+     "n": 20,
+     "p50": 1264.2,
+     "p95": 1424.5,
+     "max": 1425.3
+    },
+    "acceptMs": {
+     "n": 20,
+     "p50": 31.7,
+     "p95": 41.3,
+     "max": 86.6
+    },
+    "queueMs": {
+     "n": 20,
+     "p50": 458.3,
+     "p95": 607.3,
+     "max": 648.2
+    },
+    "graphMs": {
+     "n": 20,
+     "p50": 662.0,
+     "p95": 719.0,
+     "max": 720.0
+    },
+    "llmMs": {
+     "n": 20,
+     "p50": 0,
+     "p95": 0,
+     "max": 0
+    },
+    "specialistWallMs": {
+     "n": 20,
+     "p50": 93.0,
+     "p95": 100.0,
+     "max": 104.0
+    },
+    "specialistSumMs": {
+     "n": 20,
+     "p50": 94,
+     "p95": 109,
+     "max": 109
+    },
+    "resumeMs": {
+     "n": 20,
+     "p50": 648.6,
+     "p95": 828.2,
+     "max": 843.2
+    },
+    "nodeMs": {
+     "aggregate_evidence": {
+      "n": 20,
+      "p50": 47,
+      "p95": 47,
+      "max": 63
+     },
+     "authorize_request": {
+      "n": 20,
+      "p50": 31,
+      "p95": 47,
+      "max": 63
+     },
+     "classify_intent": {
+      "n": 20,
+      "p50": 31,
+      "p95": 47,
+      "max": 47
+     },
+     "human_review": {
+      "n": 20,
+      "p50": 16,
+      "p95": 31,
+      "max": 47
+     },
+     "motion_analysis_agent": {
+      "n": 20,
+      "p50": 94,
+      "p95": 109,
+      "max": 109
+     },
+     "persist_draft": {
+      "n": 20,
+      "p50": 62,
+      "p95": 78,
+      "max": 78
+     },
+     "supervisor_plan": {
+      "n": 20,
+      "p50": 31,
+      "p95": 32,
+      "max": 32
+     },
+     "synthesize_response": {
+      "n": 20,
+      "p50": 63,
+      "p95": 78,
+      "max": 78
+     },
+     "validate_plan": {
+      "n": 20,
+      "p50": 31,
+      "p95": 46,
+      "max": 47
+     },
+     "verify_response": {
+      "n": 20,
+      "p50": 63,
+      "p95": 78,
+      "max": 109
+     }
+    },
+    "toolMs": {
+     "compare_gait_results": {
+      "n": 20,
+      "p50": 19,
+      "p95": 23,
+      "max": 25
+     },
+     "compare_posture_results": {
+      "n": 20,
+      "p50": 17,
+      "p95": 19,
+      "max": 20
+     }
+    },
+    "llmCalls": 0.0,
+    "graphSteps": 9,
+    "statuses": [
+     "WAITING_FOR_REVIEW/ANSWERED"
+    ]
+   },
+   "runs": [
+    {
+     "status": "WAITING_FOR_REVIEW",
+     "outcome": "ANSWERED",
+     "totalMs": 1364.6,
+     "acceptMs": 31.0,
+     "queueMs": 584.3,
+     "graphMs": 650.0,
+     "nodeMs": {
+      "authorize_request": 32,
+      "classify_intent": 31,
+      "supervisor_plan": 31,
+      "validate_plan": 31,
+      "motion_analysis_agent": 94,
+      "aggregate_evidence": 47,
+      "synthesize_response": 78,
+      "verify_response": 63,
+      "persist_draft": 47,
+      "human_review": 16
+     },
+     "toolMs": {
+      "compare_posture_results": 16,
+      "compare_gait_results": 19
+     },
+     "specialistWallMs": 91.0,
+     "specialistSumMs": 94,
+     "llmCalls": 0,
+     "llmMs": 0,
+     "tokens": [
+      0,
+      0
+     ],
+     "graphSteps": 9,
+     "resumeMs": 630.2,
+     "finalStatus": "COMPLETED"
+    },
+    {
+     "status": "WAITING_FOR_REVIEW",
+     "outcome": "ANSWERED",
+     "totalMs": 1264.2,
+     "acceptMs": 31.8,
+     "queueMs": 438.9,
+     "graphMs": 693.0,
+     "nodeMs": {
+      "authorize_request": 46,
+      "classify_intent": 47,
+      "supervisor_plan": 31,
+      "validate_plan": 31,
+      "motion_analysis_agent": 94,
+      "aggregate_evidence": 47,
+      "synthesize_response": 62,
+      "verify_response": 63,
+      "persist_draft": 63,
+      "human_review": 16
+     },
+     "toolMs": {
+      "compare_posture_results": 17,
+      "compare_gait_results": 19
+     },
+     "specialistWallMs": 95.0,
+     "specialistSumMs": 94,
+     "llmCalls": 0,
+     "llmMs": 0,
+     "tokens": [
+      0,
+      0
+     ],
+     "graphSteps": 9,
+     "resumeMs": 769.2,
+     "finalStatus": "COMPLETED"
+    },
+    {
+     "status": "WAITING_FOR_REVIEW",
+     "outcome": "ANSWERED",
+     "totalMs": 1299.0,
+     "acceptMs": 31.7,
+     "queueMs": 458.3,
+     "graphMs": 697.0,
+     "nodeMs": {
+      "authorize_request": 31,
+      "classify_intent": 31,
+      "supervisor_plan": 31,
+      "validate_plan": 31,
+      "motion_analysis_agent": 93,
+      "aggregate_evidence": 47,
+      "synthesize_response": 78,
+      "verify_response": 63,
+      "persist_draft": 78,
+      "human_review": 16
+     },
+     "toolMs": {
+      "compare_posture_results": 14,
+      "compare_gait_results": 19
+     },
+     "specialistWallMs": 91.0,
+     "specialistSumMs": 93,
+     "llmCalls": 0,
+     "llmMs": 0,
+     "tokens": [
+      0,
+      0
+     ],
+     "graphSteps": 9,
+     "resumeMs": 816.0,
+     "finalStatus": "COMPLETED"
+    },
+    {
+     "status": "WAITING_FOR_REVIEW",
+     "outcome": "ANSWERED",
+     "totalMs": 1409.9,
+     "acceptMs": 86.6,
+     "queueMs": 648.2,
+     "graphMs": 652.0,
+     "nodeMs": {
+      "authorize_request": 31,
+      "classify_intent": 32,
+      "supervisor_plan": 31,
+      "validate_plan": 32,
+      "motion_analysis_agent": 94,
+      "aggregate_evidence": 47,
+      "synthesize_response": 63,
+      "verify_response": 62,
+      "persist_draft": 63,
+      "human_review": 16
+     },
+     "toolMs": {
+      "compare_posture_results": 15,
+      "compare_gait_results": 20
+     },
+     "specialistWallMs": 94.0,
+     "specialistSumMs": 94,
+     "llmCalls": 0,
+     "llmMs": 0,
+     "tokens": [
+      0,
+      0
+     ],
+     "graphSteps": 9,
+     "resumeMs": 843.2,
+     "finalStatus": "COMPLETED"
+    },
+    {
+     "status": "WAITING_FOR_REVIEW",
+     "outcome": "ANSWERED",
+     "totalMs": 1391.7,
+     "acceptMs": 32.2,
+     "queueMs": 589.9,
+     "graphMs": 662.0,
+     "nodeMs": {
+      "authorize_request": 31,
+      "classify_intent": 31,
+      "supervisor_plan": 31,
+      "validate_plan": 31,
+      "motion_analysis_agent": 93,
+      "aggregate_evidence": 47,
+      "synthesize_response": 63,
+      "verify_response": 78,
+      "persist_draft": 62,
+      "human_review": 16
+     },
+     "toolMs": {
+      "compare_posture_results": 17,
+      "compare_gait_results": 20
+     },
+     "specialistWallMs": 93.0,
+     "specialistSumMs": 93,
+     "llmCalls": 0,
+     "llmMs": 0,
+     "tokens": [
+      0,
+      0
+     ],
+     "graphSteps": 9,
+     "resumeMs": 576.7,
+     "finalStatus": "COMPLETED"
+    },
+    {
+     "status": "WAITING_FOR_REVIEW",
+     "outcome": "ANSWERED",
+     "totalMs": 1314.6,
+     "acceptMs": 31.9,
+     "queueMs": 458.6,
+     "graphMs": 720.0,
+     "nodeMs": {
+      "authorize_request": 32,
+      "classify_intent": 47,
+      "supervisor_plan": 32,
+      "validate_plan": 31,
+      "motion_analysis_agent": 94,
+      "aggregate_evidence": 63,
+      "synthesize_response": 78,
+      "verify_response": 78,
+      "persist_draft": 47,
+      "human_review": 47
+     },
+     "toolMs": {
+      "compare_posture_results": 18,
+      "compare_gait_results": 19
+     },
+     "specialistWallMs": 96.0,
+     "specialistSumMs": 94,
+     "llmCalls": 0,
+     "llmMs": 0,
+     "tokens": [
+      0,
+      0
+     ],
+     "graphSteps": 9,
+     "resumeMs": 828.2,
+     "finalStatus": "COMPLETED"
+    },
+    {
+     "status": "WAITING_FOR_REVIEW",
+     "outcome": "ANSWERED",
+     "totalMs": 1424.5,
+     "acceptMs": 30.3,
+     "queueMs": 573.4,
+     "graphMs": 701.0,
+     "nodeMs": {
+      "authorize_request": 31,
+      "classify_intent": 31,
+      "supervisor_plan": 31,
+      "validate_plan": 16,
+      "motion_analysis_agent": 94,
+      "aggregate_evidence": 47,
+      "synthesize_response": 47,
+      "verify_response": 109,
+      "persist_draft": 78,
+      "human_review": 16
+     },
+     "toolMs": {
+      "compare_posture_results": 16,
+      "compare_gait_results": 23
+     },
+     "specialistWallMs": 99.0,
+     "specialistSumMs": 94,
+     "llmCalls": 0,
+     "llmMs": 0,
+     "tokens": [
+      0,
+      0
+     ],
+     "graphSteps": 9,
+     "resumeMs": 775.6,
+     "finalStatus": "COMPLETED"
+    },
+    {
+     "status": "WAITING_FOR_REVIEW",
+     "outcome": "ANSWERED",
+     "totalMs": 1179.5,
+     "acceptMs": 30.1,
+     "queueMs": 419.8,
+     "graphMs": 652.0,
+     "nodeMs": {
+      "authorize_request": 31,
+      "classify_intent": 32,
+      "supervisor_plan": 32,
+      "validate_plan": 31,
+      "motion_analysis_agent": 94,
+      "aggregate_evidence": 32,
+      "synthesize_response": 62,
+      "verify_response": 78,
+      "persist_draft": 62,
+      "human_review": 16
+     },
+     "toolMs": {
+      "compare_posture_results": 17,
+      "compare_gait_results": 19
+     },
+     "specialistWallMs": 88.0,
+     "specialistSumMs": 94,
+     "llmCalls": 0,
+     "llmMs": 0,
+     "tokens": [
+      0,
+      0
+     ],
+     "graphSteps": 9,
+     "resumeMs": 647.8,
+     "finalStatus": "COMPLETED"
+    },
+    {
+     "status": "WAITING_FOR_REVIEW",
+     "outcome": "ANSWERED",
+     "totalMs": 1269.4,
+     "acceptMs": 37.0,
+     "queueMs": 457.7,
+     "graphMs": 692.0,
+     "nodeMs": {
+      "authorize_request": 63,
+      "classify_intent": 31,
+      "supervisor_plan": 31,
+      "validate_plan": 31,
+      "motion_analysis_agent": 94,
+      "aggregate_evidence": 47,
+      "synthesize_response": 62,
+      "verify_response": 63,
+      "persist_draft": 63,
+      "human_review": 16
+     },
+     "toolMs": {
+      "compare_posture_results": 15,
+      "compare_gait_results": 19
+     },
+     "specialistWallMs": 90.0,
+     "specialistSumMs": 94,
+     "llmCalls": 0,
+     "llmMs": 0,
+     "tokens": [
+      0,
+      0
+     ],
+     "graphSteps": 9,
+     "resumeMs": 769.3,
+     "finalStatus": "COMPLETED"
+    },
+    {
+     "status": "WAITING_FOR_REVIEW",
+     "outcome": "ANSWERED",
+     "totalMs": 1250.7,
+     "acceptMs": 32.3,
+     "queueMs": 465.8,
+     "graphMs": 678.0,
+     "nodeMs": {
+      "authorize_request": 47,
+      "classify_intent": 32,
+      "supervisor_plan": 31,
+      "validate_plan": 32,
+      "motion_analysis_agent": 94,
+      "aggregate_evidence": 47,
+      "synthesize_response": 63,
+      "verify_response": 63,
+      "persist_draft": 62,
+      "human_review": 16
+     },
+     "toolMs": {
+      "compare_posture_results": 18,
+      "compare_gait_results": 19
+     },
+     "specialistWallMs": 93.0,
+     "specialistSumMs": 94,
+     "llmCalls": 0,
+     "llmMs": 0,
+     "tokens": [
+      0,
+      0
+     ],
+     "graphSteps": 9,
+     "resumeMs": 794.0,
+     "finalStatus": "COMPLETED"
+    },
+    {
+     "status": "WAITING_FOR_REVIEW",
+     "outcome": "ANSWERED",
+     "totalMs": 1247.2,
+     "acceptMs": 32.6,
+     "queueMs": 419.6,
+     "graphMs": 670.0,
+     "nodeMs": {
+      "authorize_request": 31,
+      "classify_intent": 32,
+      "supervisor_plan": 31,
+      "validate_plan": 47,
+      "motion_analysis_agent": 94,
+      "aggregate_evidence": 47,
+      "synthesize_response": 63,
+      "verify_response": 78,
+      "persist_draft": 63,
+      "human_review": 16
+     },
+     "toolMs": {
+      "compare_posture_results": 17,
+      "compare_gait_results": 20
+     },
+     "specialistWallMs": 95.0,
+     "specialistSumMs": 94,
+     "llmCalls": 0,
+     "llmMs": 0,
+     "tokens": [
+      0,
+      0
+     ],
+     "graphSteps": 9,
+     "resumeMs": 569.2,
+     "finalStatus": "COMPLETED"
+    },
+    {
+     "status": "WAITING_FOR_REVIEW",
+     "outcome": "ANSWERED",
+     "totalMs": 1261.6,
+     "acceptMs": 31.2,
+     "queueMs": 492.9,
+     "graphMs": 659.0,
+     "nodeMs": {
+      "authorize_request": 31,
+      "classify_intent": 15,
+      "supervisor_plan": 32,
+      "validate_plan": 31,
+      "motion_analysis_agent": 94,
+      "aggregate_evidence": 47,
+      "synthesize_response": 78,
+      "verify_response": 63,
+      "persist_draft": 62,
+      "human_review": 15
+     },
+     "toolMs": {
+      "compare_posture_results": 15,
+      "compare_gait_results": 19
+     },
+     "specialistWallMs": 90.0,
+     "specialistSumMs": 94,
+     "llmCalls": 0,
+     "llmMs": 0,
+     "tokens": [
+      0,
+      0
+     ],
+     "graphSteps": 9,
+     "resumeMs": 572.6,
+     "finalStatus": "COMPLETED"
+    },
+    {
+     "status": "WAITING_FOR_REVIEW",
+     "outcome": "ANSWERED",
+     "totalMs": 1247.6,
+     "acceptMs": 41.3,
+     "queueMs": 446.2,
+     "graphMs": 654.0,
+     "nodeMs": {
+      "authorize_request": 32,
+      "classify_intent": 31,
+      "supervisor_plan": 32,
+      "validate_plan": 32,
+      "motion_analysis_agent": 94,
+      "aggregate_evidence": 47,
+      "synthesize_response": 63,
+      "verify_response": 63,
+      "persist_draft": 63,
+      "human_review": 16
+     },
+     "toolMs": {
+      "compare_posture_results": 19,
+      "compare_gait_results": 18
+     },
+     "specialistWallMs": 97.0,
+     "specialistSumMs": 94,
+     "llmCalls": 0,
+     "llmMs": 0,
+     "tokens": [
+      0,
+      0
+     ],
+     "graphSteps": 9,
+     "resumeMs": 648.6,
+     "finalStatus": "COMPLETED"
+    },
+    {
+     "status": "WAITING_FOR_REVIEW",
+     "outcome": "ANSWERED",
+     "totalMs": 1395.2,
+     "acceptMs": 31.2,
+     "queueMs": 585.0,
+     "graphMs": 651.0,
+     "nodeMs": {
+      "authorize_request": 31,
+      "classify_intent": 32,
+      "supervisor_plan": 31,
+      "validate_plan": 31,
+      "motion_analysis_agent": 78,
+      "aggregate_evidence": 31,
+      "synthesize_response": 63,
+      "verify_response": 62,
+      "persist_draft": 62,
+      "human_review": 31
+     },
+     "toolMs": {
+      "compare_posture_results": 15,
+      "compare_gait_results": 18
+     },
+     "specialistWallMs": 86.0,
+     "specialistSumMs": 78,
+     "llmCalls": 0,
+     "llmMs": 0,
+     "tokens": [
+      0,
+      0
+     ],
+     "graphSteps": 9,
+     "resumeMs": 616.1,
+     "finalStatus": "COMPLETED"
+    },
+    {
+     "status": "WAITING_FOR_REVIEW",
+     "outcome": "ANSWERED",
+     "totalMs": 1190.4,
+     "acceptMs": 28.7,
+     "queueMs": 408.6,
+     "graphMs": 679.0,
+     "nodeMs": {
+      "authorize_request": 31,
+      "classify_intent": 31,
+      "supervisor_plan": 32,
+      "validate_plan": 32,
+      "motion_analysis_agent": 109,
+      "aggregate_evidence": 47,
+      "synthesize_response": 62,
+      "verify_response": 63,
+      "persist_draft": 63,
+      "human_review": 16
+     },
+     "toolMs": {
+      "compare_posture_results": 19,
+      "compare_gait_results": 25
+     },
+     "specialistWallMs": 104.0,
+     "specialistSumMs": 109,
+     "llmCalls": 0,
+     "llmMs": 0,
+     "tokens": [
+      0,
+      0
+     ],
+     "graphSteps": 9,
+     "resumeMs": 634.5,
+     "finalStatus": "COMPLETED"
+    },
+    {
+     "status": "WAITING_FOR_REVIEW",
+     "outcome": "ANSWERED",
+     "totalMs": 1258.7,
+     "acceptMs": 31.5,
+     "queueMs": 420.7,
+     "graphMs": 671.0,
+     "nodeMs": {
+      "authorize_request": 31,
+      "classify_intent": 31,
+      "supervisor_plan": 31,
+      "validate_plan": 31,
+      "motion_analysis_agent": 94,
+      "aggregate_evidence": 47,
+      "synthesize_response": 63,
+      "verify_response": 62,
+      "persist_draft": 47,
+      "human_review": 15
+     },
+     "toolMs": {
+      "compare_posture_results": 18,
+      "compare_gait_results": 21
+     },
+     "specialistWallMs": 100.0,
+     "specialistSumMs": 94,
+     "llmCalls": 0,
+     "llmMs": 0,
+     "tokens": [
+      0,
+      0
+     ],
+     "graphSteps": 9,
+     "resumeMs": 773.8,
+     "finalStatus": "COMPLETED"
+    },
+    {
+     "status": "WAITING_FOR_REVIEW",
+     "outcome": "ANSWERED",
+     "totalMs": 1200.8,
+     "acceptMs": 34.2,
+     "queueMs": 422.2,
+     "graphMs": 662.0,
+     "nodeMs": {
+      "authorize_request": 31,
+      "classify_intent": 31,
+      "supervisor_plan": 15,
+      "validate_plan": 31,
+      "motion_analysis_agent": 109,
+      "aggregate_evidence": 47,
+      "synthesize_response": 63,
+      "verify_response": 63,
+      "persist_draft": 63,
+      "human_review": 31
+     },
+     "toolMs": {
+      "compare_posture_results": 20,
+      "compare_gait_results": 18
+     },
+     "specialistWallMs": 100.0,
+     "specialistSumMs": 109,
+     "llmCalls": 0,
+     "llmMs": 0,
+     "tokens": [
+      0,
+      0
+     ],
+     "graphSteps": 9,
+     "resumeMs": 591.6,
+     "finalStatus": "COMPLETED"
+    },
+    {
+     "status": "WAITING_FOR_REVIEW",
+     "outcome": "ANSWERED",
+     "totalMs": 1289.3,
+     "acceptMs": 29.6,
+     "queueMs": 509.5,
+     "graphMs": 652.0,
+     "nodeMs": {
+      "authorize_request": 31,
+      "classify_intent": 47,
+      "supervisor_plan": 31,
+      "validate_plan": 15,
+      "motion_analysis_agent": 93,
+      "aggregate_evidence": 46,
+      "synthesize_response": 63,
+      "verify_response": 62,
+      "persist_draft": 46,
+      "human_review": 31
+     },
+     "toolMs": {
+      "compare_posture_results": 17,
+      "compare_gait_results": 22
+     },
+     "specialistWallMs": 91.0,
+     "specialistSumMs": 93,
+     "llmCalls": 0,
+     "llmMs": 0,
+     "tokens": [
+      0,
+      0
+     ],
+     "graphSteps": 9,
+     "resumeMs": 824.3,
+     "finalStatus": "COMPLETED"
+    },
+    {
+     "status": "WAITING_FOR_REVIEW",
+     "outcome": "ANSWERED",
+     "totalMs": 1425.3,
+     "acceptMs": 33.5,
+     "queueMs": 607.3,
+     "graphMs": 719.0,
+     "nodeMs": {
+      "authorize_request": 47,
+      "classify_intent": 47,
+      "supervisor_plan": 31,
+      "validate_plan": 31,
+      "motion_analysis_agent": 94,
+      "aggregate_evidence": 31,
+      "synthesize_response": 63,
+      "verify_response": 63,
+      "persist_draft": 47,
+      "human_review": 16
+     },
+     "toolMs": {
+      "compare_posture_results": 15,
+      "compare_gait_results": 20
+     },
+     "specialistWallMs": 87.0,
+     "specialistSumMs": 94,
+     "llmCalls": 0,
+     "llmMs": 0,
+     "tokens": [
+      0,
+      0
+     ],
+     "graphSteps": 9,
+     "resumeMs": 590.6,
+     "finalStatus": "COMPLETED"
+    },
+    {
+     "status": "WAITING_FOR_REVIEW",
+     "outcome": "ANSWERED",
+     "totalMs": 1199.9,
+     "acceptMs": 29.9,
+     "queueMs": 427.8,
+     "graphMs": 646.0,
+     "nodeMs": {
+      "authorize_request": 32,
+      "classify_intent": 31,
+      "supervisor_plan": 15,
+      "validate_plan": 46,
+      "motion_analysis_agent": 94,
+      "aggregate_evidence": 31,
+      "synthesize_response": 62,
+      "verify_response": 63,
+      "persist_draft": 63,
+      "human_review": 16
+     },
+     "toolMs": {
+      "compare_posture_results": 16,
+      "compare_gait_results": 20
+     },
+     "specialistWallMs": 90.0,
+     "specialistSumMs": 94,
+     "llmCalls": 0,
+     "llmMs": 0,
+     "tokens": [
+      0,
+      0
+     ],
+     "graphSteps": 9,
+     "resumeMs": 649.0,
+     "finalStatus": "COMPLETED"
+    }
+   ]
+  },
+  "C 상담 요약": {
+   "request": "이전 상담 기록을 요약해 줘.",
+   "usesLlm": true,
+   "summary": {
+    "totalMs": {
+     "n": 10,
+     "p50": 1260.8,
+     "p95": 1456.8,
+     "max": 1456.8
+    },
+    "acceptMs": {
+     "n": 10,
+     "p50": 32.6,
+     "p95": 38.8,
+     "max": 38.8
+    },
+    "queueMs": {
+     "n": 10,
+     "p50": 461.7,
+     "p95": 623.7,
+     "max": 623.7
+    },
+    "graphMs": {
+     "n": 10,
+     "p50": 675.0,
+     "p95": 723.0,
+     "max": 723.0
+    },
+    "llmMs": {
+     "n": 10,
+     "p50": 16,
+     "p95": 16,
+     "max": 16
+    },
+    "specialistWallMs": {
+     "n": 10,
+     "p50": 86.0,
+     "p95": 113.0,
+     "max": 113.0
+    },
+    "specialistSumMs": {
+     "n": 10,
+     "p50": 94,
+     "p95": 110,
+     "max": 110
+    },
+    "resumeMs": {
+     "n": 10,
+     "p50": 619.0,
+     "p95": 817.3,
+     "max": 817.3
+    },
+    "nodeMs": {
+     "aggregate_evidence": {
+      "n": 10,
+      "p50": 47,
+      "p95": 47,
+      "max": 47
+     },
+     "authorize_request": {
+      "n": 10,
+      "p50": 32,
+      "p95": 47,
+      "max": 47
+     },
+     "classify_intent": {
+      "n": 10,
+      "p50": 31,
+      "p95": 32,
+      "max": 32
+     },
+     "consultation_agent": {
+      "n": 10,
+      "p50": 94,
+      "p95": 110,
+      "max": 110
+     },
+     "human_review": {
+      "n": 10,
+      "p50": 16,
+      "p95": 32,
+      "max": 32
+     },
+     "persist_draft": {
+      "n": 10,
+      "p50": 63,
+      "p95": 93,
+      "max": 93
+     },
+     "supervisor_plan": {
+      "n": 10,
+      "p50": 31,
+      "p95": 32,
+      "max": 32
+     },
+     "synthesize_response": {
+      "n": 10,
+      "p50": 94,
+      "p95": 110,
+      "max": 110
+     },
+     "validate_plan": {
+      "n": 10,
+      "p50": 31,
+      "p95": 46,
+      "max": 46
+     },
+     "verify_response": {
+      "n": 10,
+      "p50": 62,
+      "p95": 78,
+      "max": 78
+     }
+    },
+    "toolMs": {
+     "get_consultation_history": {
+      "n": 10,
+      "p50": 10,
+      "p95": 20,
+      "max": 20
+     },
+     "get_reviewed_transcript": {
+      "n": 10,
+      "p50": 20,
+      "p95": 32,
+      "max": 32
+     }
+    },
+    "llmCalls": 1.0,
+    "graphSteps": 9,
+    "statuses": [
+     "WAITING_FOR_REVIEW/ANSWERED"
+    ]
+   },
+   "runs": [
+    {
+     "status": "WAITING_FOR_REVIEW",
+     "outcome": "ANSWERED",
+     "totalMs": 1249.5,
+     "acceptMs": 31.4,
+     "queueMs": 411.8,
+     "graphMs": 713.0,
+     "nodeMs": {
+      "authorize_request": 47,
+      "classify_intent": 32,
+      "supervisor_plan": 16,
+      "validate_plan": 31,
+      "consultation_agent": 110,
+      "aggregate_evidence": 47,
+      "synthesize_response": 110,
+      "verify_response": 47,
+      "persist_draft": 63,
+      "human_review": 16
+     },
+     "toolMs": {
+      "get_consultation_history": 20,
+      "get_reviewed_transcript": 32
+     },
+     "specialistWallMs": 113.0,
+     "specialistSumMs": 110,
+     "llmCalls": 1,
+     "llmMs": 16,
+     "tokens": [
+      0,
+      0
+     ],
+     "graphSteps": 9,
+     "resumeMs": 817.3,
+     "finalStatus": "COMPLETED"
+    },
+    {
+     "status": "WAITING_FOR_REVIEW",
+     "outcome": "ANSWERED",
+     "totalMs": 1456.8,
+     "acceptMs": 33.1,
+     "queueMs": 605.6,
+     "graphMs": 706.0,
+     "nodeMs": {
+      "authorize_request": 31,
+      "classify_intent": 31,
+      "supervisor_plan": 31,
+      "validate_plan": 31,
+      "consultation_agent": 94,
+      "aggregate_evidence": 47,
+      "synthesize_response": 94,
+      "verify_response": 63,
+      "persist_draft": 63,
+      "human_review": 31
+     },
+     "toolMs": {
+      "get_consultation_history": 11,
+      "get_reviewed_transcript": 26
+     },
+     "specialistWallMs": 95.0,
+     "specialistSumMs": 94,
+     "llmCalls": 1,
+     "llmMs": 16,
+     "tokens": [
+      0,
+      0
+     ],
+     "graphSteps": 9,
+     "resumeMs": 770.1,
+     "finalStatus": "COMPLETED"
+    },
+    {
+     "status": "WAITING_FOR_REVIEW",
+     "outcome": "ANSWERED",
+     "totalMs": 1260.8,
+     "acceptMs": 38.8,
+     "queueMs": 435.2,
+     "graphMs": 700.0,
+     "nodeMs": {
+      "authorize_request": 32,
+      "classify_intent": 31,
+      "supervisor_plan": 31,
+      "validate_plan": 46,
+      "consultation_agent": 94,
+      "aggregate_evidence": 47,
+      "synthesize_response": 93,
+      "verify_response": 62,
+      "persist_draft": 93,
+      "human_review": 15
+     },
+     "toolMs": {
+      "get_consultation_history": 9,
+      "get_reviewed_transcript": 26
+     },
+     "specialistWallMs": 88.0,
+     "specialistSumMs": 94,
+     "llmCalls": 1,
+     "llmMs": 16,
+     "tokens": [
+      0,
+      0
+     ],
+     "graphSteps": 9,
+     "resumeMs": 735.3,
+     "finalStatus": "COMPLETED"
+    },
+    {
+     "status": "WAITING_FOR_REVIEW",
+     "outcome": "ANSWERED",
+     "totalMs": 1239.7,
+     "acceptMs": 38.0,
+     "queueMs": 426.6,
+     "graphMs": 716.0,
+     "nodeMs": {
+      "authorize_request": 47,
+      "classify_intent": 15,
+      "supervisor_plan": 32,
+      "validate_plan": 32,
+      "consultation_agent": 78,
+      "aggregate_evidence": 47,
+      "synthesize_response": 109,
+      "verify_response": 78,
+      "persist_draft": 78,
+      "human_review": 31
+     },
+     "toolMs": {
+      "get_consultation_history": 10,
+      "get_reviewed_transcript": 20
+     },
+     "specialistWallMs": 86.0,
+     "specialistSumMs": 78,
+     "llmCalls": 1,
+     "llmMs": 16,
+     "tokens": [
+      0,
+      0
+     ],
+     "graphSteps": 9,
+     "resumeMs": 564.5,
+     "finalStatus": "COMPLETED"
+    },
+    {
+     "status": "WAITING_FOR_REVIEW",
+     "outcome": "ANSWERED",
+     "totalMs": 1340.6,
+     "acceptMs": 32.6,
+     "queueMs": 491.4,
+     "graphMs": 723.0,
+     "nodeMs": {
+      "authorize_request": 32,
+      "classify_intent": 31,
+      "supervisor_plan": 32,
+      "validate_plan": 31,
+      "consultation_agent": 94,
+      "aggregate_evidence": 47,
+      "synthesize_response": 94,
+      "verify_response": 63,
+      "persist_draft": 63,
+      "human_review": 32
+     },
+     "toolMs": {
+      "get_consultation_history": 12,
+      "get_reviewed_transcript": 18
+     },
+     "specialistWallMs": 93.0,
+     "specialistSumMs": 94,
+     "llmCalls": 1,
+     "llmMs": 16,
+     "tokens": [
+      0,
+      0
+     ],
+     "graphSteps": 9,
+     "resumeMs": 737.9,
+     "finalStatus": "COMPLETED"
+    },
+    {
+     "status": "WAITING_FOR_REVIEW",
+     "outcome": "ANSWERED",
+     "totalMs": 1218.4,
+     "acceptMs": 33.6,
+     "queueMs": 421.2,
+     "graphMs": 664.0,
+     "nodeMs": {
+      "authorize_request": 47,
+      "classify_intent": 31,
+      "supervisor_plan": 32,
+      "validate_plan": 32,
+      "consultation_agent": 78,
+      "aggregate_evidence": 47,
+      "synthesize_response": 93,
+      "verify_response": 62,
+      "persist_draft": 62,
+      "human_review": 15
+     },
+     "toolMs": {
+      "get_consultation_history": 9,
+      "get_reviewed_transcript": 22
+     },
+     "specialistWallMs": 86.0,
+     "specialistSumMs": 78,
+     "llmCalls": 1,
+     "llmMs": 15,
+     "tokens": [
+      0,
+      0
+     ],
+     "graphSteps": 9,
+     "resumeMs": 570.8,
+     "finalStatus": "COMPLETED"
+    },
+    {
+     "status": "WAITING_FOR_REVIEW",
+     "outcome": "ANSWERED",
+     "totalMs": 1267.8,
+     "acceptMs": 30.5,
+     "queueMs": 485.1,
+     "graphMs": 673.0,
+     "nodeMs": {
+      "authorize_request": 32,
+      "classify_intent": 31,
+      "supervisor_plan": 31,
+      "validate_plan": 31,
+      "consultation_agent": 78,
+      "aggregate_evidence": 47,
+      "synthesize_response": 93,
+      "verify_response": 62,
+      "persist_draft": 62,
+      "human_review": 16
+     },
+     "toolMs": {
+      "get_consultation_history": 8,
+      "get_reviewed_transcript": 18
+     },
+     "specialistWallMs": 82.0,
+     "specialistSumMs": 78,
+     "llmCalls": 1,
+     "llmMs": 16,
+     "tokens": [
+      0,
+      0
+     ],
+     "graphSteps": 9,
+     "resumeMs": 656.5,
+     "finalStatus": "COMPLETED"
+    },
+    {
+     "status": "WAITING_FOR_REVIEW",
+     "outcome": "ANSWERED",
+     "totalMs": 1405.2,
+     "acceptMs": 29.5,
+     "queueMs": 592.7,
+     "graphMs": 675.0,
+     "nodeMs": {
+      "authorize_request": 31,
+      "classify_intent": 31,
+      "supervisor_plan": 31,
+      "validate_plan": 31,
+      "consultation_agent": 94,
+      "aggregate_evidence": 47,
+      "synthesize_response": 94,
+      "verify_response": 62,
+      "persist_draft": 47,
+      "human_review": 31
+     },
+     "toolMs": {
+      "get_consultation_history": 10,
+      "get_reviewed_transcript": 22
+     },
+     "specialistWallMs": 86.0,
+     "specialistSumMs": 94,
+     "llmCalls": 1,
+     "llmMs": 15,
+     "tokens": [
+      0,
+      0
+     ],
+     "graphSteps": 9,
+     "resumeMs": 618.7,
+     "finalStatus": "COMPLETED"
+    },
+    {
+     "status": "WAITING_FOR_REVIEW",
+     "outcome": "ANSWERED",
+     "totalMs": 1414.5,
+     "acceptMs": 34.7,
+     "queueMs": 623.7,
+     "graphMs": 672.0,
+     "nodeMs": {
+      "authorize_request": 31,
+      "classify_intent": 31,
+      "supervisor_plan": 15,
+      "validate_plan": 31,
+      "consultation_agent": 94,
+      "aggregate_evidence": 47,
+      "synthesize_response": 94,
+      "verify_response": 63,
+      "persist_draft": 63,
+      "human_review": 15
+     },
+     "toolMs": {
+      "get_consultation_history": 12,
+      "get_reviewed_transcript": 19
+     },
+     "specialistWallMs": 86.0,
+     "specialistSumMs": 94,
+     "llmCalls": 1,
+     "llmMs": 15,
+     "tokens": [
+      0,
+      0
+     ],
+     "graphSteps": 9,
+     "resumeMs": 563.2,
+     "finalStatus": "COMPLETED"
+    },
+    {
+     "status": "WAITING_FOR_REVIEW",
+     "outcome": "ANSWERED",
+     "totalMs": 1239.7,
+     "acceptMs": 30.3,
+     "queueMs": 461.7,
+     "graphMs": 667.0,
+     "nodeMs": {
+      "authorize_request": 31,
+      "classify_intent": 16,
+      "supervisor_plan": 31,
+      "validate_plan": 31,
+      "consultation_agent": 79,
+      "aggregate_evidence": 47,
+      "synthesize_response": 94,
+      "verify_response": 62,
+      "persist_draft": 63,
+      "human_review": 31
+     },
+     "toolMs": {
+      "get_consultation_history": 13,
+      "get_reviewed_transcript": 20
+     },
+     "specialistWallMs": 85.0,
+     "specialistSumMs": 79,
+     "llmCalls": 1,
+     "llmMs": 15,
+     "tokens": [
+      0,
+      0
+     ],
+     "graphSteps": 9,
+     "resumeMs": 619.0,
+     "finalStatus": "COMPLETED"
+    }
+   ]
+  },
+  "D 문서 검색": {
+   "request": "정면 자세 촬영 방법을 문서에서 찾아 줘.",
+   "usesLlm": false,
+   "summary": {
+    "totalMs": {
+     "n": 20,
+     "p50": 1656.9,
+     "p95": 1797.9,
+     "max": 1883.4
+    },
+    "acceptMs": {
+     "n": 20,
+     "p50": 33.4,
+     "p95": 41.8,
+     "max": 43.5
+    },
+    "queueMs": {
+     "n": 20,
+     "p50": 575.1,
+     "p95": 600.0,
+     "max": 627.6
+    },
+    "graphMs": {
+     "n": 20,
+     "p50": 964.0,
+     "p95": 1138.0,
+     "max": 1195.0
+    },
+    "llmMs": {
+     "n": 20,
+     "p50": 0,
+     "p95": 0,
+     "max": 0
+    },
+    "specialistWallMs": {
+     "n": 20,
+     "p50": 401.0,
+     "p95": 505.0,
+     "max": 505.0
+    },
+    "specialistSumMs": {
+     "n": 20,
+     "p50": 406,
+     "p95": 500,
+     "max": 516
+    },
+    "resumeMs": {
+     "n": 0,
+     "p50": null,
+     "p95": null,
+     "max": null
+    },
+    "nodeMs": {
+     "aggregate_evidence": {
+      "n": 20,
+      "p50": 32,
+      "p95": 62,
+      "max": 63
+     },
+     "authorize_request": {
+      "n": 20,
+      "p50": 31,
+      "p95": 32,
+      "max": 46
+     },
+     "classify_intent": {
+      "n": 20,
+      "p50": 31,
+      "p95": 32,
+      "max": 47
+     },
+     "finalize": {
+      "n": 20,
+      "p50": 16,
+      "p95": 31,
+      "max": 31
+     },
+     "knowledge_rag_agent": {
+      "n": 20,
+      "p50": 406,
+      "p95": 500,
+      "max": 516
+     },
+     "persist_draft": {
+      "n": 20,
+      "p50": 47,
+      "p95": 63,
+      "max": 63
+     },
+     "supervisor_plan": {
+      "n": 20,
+      "p50": 31,
+      "p95": 32,
+      "max": 47
+     },
+     "synthesize_response": {
+      "n": 20,
+      "p50": 47,
+      "p95": 78,
+      "max": 78
+     },
+     "validate_plan": {
+      "n": 20,
+      "p50": 31,
+      "p95": 32,
+      "max": 47
+     },
+     "verify_response": {
+      "n": 20,
+      "p50": 62,
+      "p95": 94,
+      "max": 94
+     }
+    },
+    "toolMs": {
+     "search_knowledge": {
+      "n": 20,
+      "p50": 361,
+      "p95": 448,
+      "max": 455
+     }
+    },
+    "llmCalls": 0.0,
+    "graphSteps": 10,
+    "statuses": [
+     "COMPLETED/ANSWERED"
+    ]
+   },
+   "runs": [
+    {
+     "status": "COMPLETED",
+     "outcome": "ANSWERED",
+     "totalMs": 1883.4,
+     "acceptMs": 34.4,
+     "queueMs": 581.1,
+     "graphMs": 1195.0,
+     "nodeMs": {
+      "authorize_request": 31,
+      "classify_intent": 16,
+      "supervisor_plan": 31,
+      "validate_plan": 31,
+      "knowledge_rag_agent": 500,
+      "aggregate_evidence": 62,
+      "synthesize_response": 78,
+      "verify_response": 63,
+      "persist_draft": 62,
+      "finalize": 31
+     },
+     "toolMs": {
+      "search_knowledge": 455
+     },
+     "specialistWallMs": 505.0,
+     "specialistSumMs": 500,
+     "llmCalls": 0,
+     "llmMs": 0,
+     "tokens": [
+      0,
+      0
+     ],
+     "graphSteps": 10
+    },
+    {
+     "status": "COMPLETED",
+     "outcome": "ANSWERED",
+     "totalMs": 1707.8,
+     "acceptMs": 38.4,
+     "queueMs": 504.1,
+     "graphMs": 1138.0,
+     "nodeMs": {
+      "authorize_request": 31,
+      "classify_intent": 15,
+      "supervisor_plan": 32,
+      "validate_plan": 32,
+      "knowledge_rag_agent": 484,
+      "aggregate_evidence": 63,
+      "synthesize_response": 78,
+      "verify_response": 94,
+      "persist_draft": 47,
+      "finalize": 16
+     },
+     "toolMs": {
+      "search_knowledge": 439
+     },
+     "specialistWallMs": 486.0,
+     "specialistSumMs": 484,
+     "llmCalls": 0,
+     "llmMs": 0,
+     "tokens": [
+      0,
+      0
+     ],
+     "graphSteps": 10
+    },
+    {
+     "status": "COMPLETED",
+     "outcome": "ANSWERED",
+     "totalMs": 1542.0,
+     "acceptMs": 35.7,
+     "queueMs": 456.7,
+     "graphMs": 964.0,
+     "nodeMs": {
+      "authorize_request": 31,
+      "classify_intent": 31,
+      "supervisor_plan": 16,
+      "validate_plan": 16,
+      "knowledge_rag_agent": 375,
+      "aggregate_evidence": 47,
+      "synthesize_response": 47,
+      "verify_response": 47,
+      "persist_draft": 62,
+      "finalize": 31
+     },
+     "toolMs": {
+      "search_knowledge": 341
+     },
+     "specialistWallMs": 384.0,
+     "specialistSumMs": 375,
+     "llmCalls": 0,
+     "llmMs": 0,
+     "tokens": [
+      0,
+      0
+     ],
+     "graphSteps": 10
+    },
+    {
+     "status": "COMPLETED",
+     "outcome": "ANSWERED",
+     "totalMs": 1664.0,
+     "acceptMs": 39.5,
+     "queueMs": 590.8,
+     "graphMs": 961.0,
+     "nodeMs": {
+      "authorize_request": 31,
+      "classify_intent": 16,
+      "supervisor_plan": 16,
+      "validate_plan": 31,
+      "knowledge_rag_agent": 390,
+      "aggregate_evidence": 31,
+      "synthesize_response": 47,
+      "verify_response": 47,
+      "persist_draft": 63,
+      "finalize": 16
+     },
+     "toolMs": {
+      "search_knowledge": 351
+     },
+     "specialistWallMs": 396.0,
+     "specialistSumMs": 390,
+     "llmCalls": 0,
+     "llmMs": 0,
+     "tokens": [
+      0,
+      0
+     ],
+     "graphSteps": 10
+    },
+    {
+     "status": "COMPLETED",
+     "outcome": "ANSWERED",
+     "totalMs": 1610.4,
+     "acceptMs": 31.2,
+     "queueMs": 547.2,
+     "graphMs": 968.0,
+     "nodeMs": {
+      "authorize_request": 15,
+      "classify_intent": 15,
+      "supervisor_plan": 31,
+      "validate_plan": 16,
+      "knowledge_rag_agent": 422,
+      "aggregate_evidence": 47,
+      "synthesize_response": 62,
+      "verify_response": 63,
+      "persist_draft": 63,
+      "finalize": 16
+     },
+     "toolMs": {
+      "search_knowledge": 369
+     },
+     "specialistWallMs": 417.0,
+     "specialistSumMs": 422,
+     "llmCalls": 0,
+     "llmMs": 0,
+     "tokens": [
+      0,
+      0
+     ],
+     "graphSteps": 10
+    },
+    {
+     "status": "COMPLETED",
+     "outcome": "ANSWERED",
+     "totalMs": 1686.7,
+     "acceptMs": 29.5,
+     "queueMs": 598.2,
+     "graphMs": 975.0,
+     "nodeMs": {
+      "authorize_request": 16,
+      "classify_intent": 15,
+      "supervisor_plan": 31,
+      "validate_plan": 31,
+      "knowledge_rag_agent": 391,
+      "aggregate_evidence": 47,
+      "synthesize_response": 62,
+      "verify_response": 63,
+      "persist_draft": 63,
+      "finalize": 16
+     },
+     "toolMs": {
+      "search_knowledge": 343
+     },
+     "specialistWallMs": 389.0,
+     "specialistSumMs": 391,
+     "llmCalls": 0,
+     "llmMs": 0,
+     "tokens": [
+      0,
+      0
+     ],
+     "graphSteps": 10
+    },
+    {
+     "status": "COMPLETED",
+     "outcome": "ANSWERED",
+     "totalMs": 1621.9,
+     "acceptMs": 41.8,
+     "queueMs": 551.0,
+     "graphMs": 996.0,
+     "nodeMs": {
+      "authorize_request": 16,
+      "classify_intent": 32,
+      "supervisor_plan": 47,
+      "validate_plan": 47,
+      "knowledge_rag_agent": 422,
+      "aggregate_evidence": 32,
+      "synthesize_response": 47,
+      "verify_response": 63,
+      "persist_draft": 63,
+      "finalize": 31
+     },
+     "toolMs": {
+      "search_knowledge": 369
+     },
+     "specialistWallMs": 411.0,
+     "specialistSumMs": 422,
+     "llmCalls": 0,
+     "llmMs": 0,
+     "tokens": [
+      0,
+      0
+     ],
+     "graphSteps": 10
+    },
+    {
+     "status": "COMPLETED",
+     "outcome": "ANSWERED",
+     "totalMs": 1696.1,
+     "acceptMs": 43.5,
+     "queueMs": 587.1,
+     "graphMs": 1020.0,
+     "nodeMs": {
+      "authorize_request": 31,
+      "classify_intent": 32,
+      "supervisor_plan": 32,
+      "validate_plan": 31,
+      "knowledge_rag_agent": 422,
+      "aggregate_evidence": 32,
+      "synthesize_response": 62,
+      "verify_response": 62,
+      "persist_draft": 47,
+      "finalize": 15
+     },
+     "toolMs": {
+      "search_knowledge": 389
+     },
+     "specialistWallMs": 434.0,
+     "specialistSumMs": 422,
+     "llmCalls": 0,
+     "llmMs": 0,
+     "tokens": [
+      0,
+      0
+     ],
+     "graphSteps": 10
+    },
+    {
+     "status": "COMPLETED",
+     "outcome": "ANSWERED",
+     "totalMs": 1648.7,
+     "acceptMs": 33.7,
+     "queueMs": 544.6,
+     "graphMs": 930.0,
+     "nodeMs": {
+      "authorize_request": 31,
+      "classify_intent": 31,
+      "supervisor_plan": 32,
+      "validate_plan": 32,
+      "knowledge_rag_agent": 422,
+      "aggregate_evidence": 31,
+      "synthesize_response": 47,
+      "verify_response": 47,
+      "persist_draft": 62,
+      "finalize": 16
+     },
+     "toolMs": {
+      "search_knowledge": 362
+     },
+     "specialistWallMs": 408.0,
+     "specialistSumMs": 422,
+     "llmCalls": 0,
+     "llmMs": 0,
+     "tokens": [
+      0,
+      0
+     ],
+     "graphSteps": 10
+    },
+    {
+     "status": "COMPLETED",
+     "outcome": "ANSWERED",
+     "totalMs": 1797.9,
+     "acceptMs": 40.8,
+     "queueMs": 627.6,
+     "graphMs": 1016.0,
+     "nodeMs": {
+      "authorize_request": 31,
+      "classify_intent": 47,
+      "supervisor_plan": 16,
+      "validate_plan": 31,
+      "knowledge_rag_agent": 453,
+      "aggregate_evidence": 47,
+      "synthesize_response": 46,
+      "verify_response": 47,
+      "persist_draft": 47,
+      "finalize": 16
+     },
+     "toolMs": {
+      "search_knowledge": 391
+     },
+     "specialistWallMs": 453.0,
+     "specialistSumMs": 453,
+     "llmCalls": 0,
+     "llmMs": 0,
+     "tokens": [
+      0,
+      0
+     ],
+     "graphSteps": 10
+    },
+    {
+     "status": "COMPLETED",
+     "outcome": "ANSWERED",
+     "totalMs": 1730.5,
+     "acceptMs": 36.3,
+     "queueMs": 575.2,
+     "graphMs": 1074.0,
+     "nodeMs": {
+      "authorize_request": 31,
+      "classify_intent": 31,
+      "supervisor_plan": 15,
+      "validate_plan": 16,
+      "knowledge_rag_agent": 516,
+      "aggregate_evidence": 46,
+      "synthesize_response": 47,
+      "verify_response": 62,
+      "persist_draft": 46,
+      "finalize": 15
+     },
+     "toolMs": {
+      "search_knowledge": 448
+     },
+     "specialistWallMs": 505.0,
+     "specialistSumMs": 516,
+     "llmCalls": 0,
+     "llmMs": 0,
+     "tokens": [
+      0,
+      0
+     ],
+     "graphSteps": 10
+    },
+    {
+     "status": "COMPLETED",
+     "outcome": "ANSWERED",
+     "totalMs": 1550.4,
+     "acceptMs": 37.1,
+     "queueMs": 480.3,
+     "graphMs": 949.0,
+     "nodeMs": {
+      "authorize_request": 31,
+      "classify_intent": 31,
+      "supervisor_plan": 31,
+      "validate_plan": 15,
+      "knowledge_rag_agent": 407,
+      "aggregate_evidence": 32,
+      "synthesize_response": 47,
+      "verify_response": 47,
+      "persist_draft": 47,
+      "finalize": 16
+     },
+     "toolMs": {
+      "search_knowledge": 350
+     },
+     "specialistWallMs": 396.0,
+     "specialistSumMs": 407,
+     "llmCalls": 0,
+     "llmMs": 0,
+     "tokens": [
+      0,
+      0
+     ],
+     "graphSteps": 10
+    },
+    {
+     "status": "COMPLETED",
+     "outcome": "ANSWERED",
+     "totalMs": 1654.3,
+     "acceptMs": 33.4,
+     "queueMs": 582.0,
+     "graphMs": 950.0,
+     "nodeMs": {
+      "authorize_request": 31,
+      "classify_intent": 31,
+      "supervisor_plan": 31,
+      "validate_plan": 16,
+      "knowledge_rag_agent": 391,
+      "aggregate_evidence": 47,
+      "synthesize_response": 47,
+      "verify_response": 63,
+      "persist_draft": 47,
+      "finalize": 16
+     },
+     "toolMs": {
+      "search_knowledge": 343
+     },
+     "specialistWallMs": 385.0,
+     "specialistSumMs": 391,
+     "llmCalls": 0,
+     "llmMs": 0,
+     "tokens": [
+      0,
+      0
+     ],
+     "graphSteps": 10
+    },
+    {
+     "status": "COMPLETED",
+     "outcome": "ANSWERED",
+     "totalMs": 1730.1,
+     "acceptMs": 30.9,
+     "queueMs": 600.0,
+     "graphMs": 987.0,
+     "nodeMs": {
+      "authorize_request": 46,
+      "classify_intent": 31,
+      "supervisor_plan": 31,
+      "validate_plan": 16,
+      "knowledge_rag_agent": 406,
+      "aggregate_evidence": 32,
+      "synthesize_response": 63,
+      "verify_response": 63,
+      "persist_draft": 63,
+      "finalize": 16
+     },
+     "toolMs": {
+      "search_knowledge": 366
+     },
+     "specialistWallMs": 411.0,
+     "specialistSumMs": 406,
+     "llmCalls": 0,
+     "llmMs": 0,
+     "tokens": [
+      0,
+      0
+     ],
+     "graphSteps": 10
+    },
+    {
+     "status": "COMPLETED",
+     "outcome": "ANSWERED",
+     "totalMs": 1550.8,
+     "acceptMs": 28.6,
+     "queueMs": 479.1,
+     "graphMs": 910.0,
+     "nodeMs": {
+      "authorize_request": 31,
+      "classify_intent": 31,
+      "supervisor_plan": 31,
+      "validate_plan": 32,
+      "knowledge_rag_agent": 375,
+      "aggregate_evidence": 31,
+      "synthesize_response": 63,
+      "verify_response": 63,
+      "persist_draft": 47,
+      "finalize": 16
+     },
+     "toolMs": {
+      "search_knowledge": 337
+     },
+     "specialistWallMs": 378.0,
+     "specialistSumMs": 375,
+     "llmCalls": 0,
+     "llmMs": 0,
+     "tokens": [
+      0,
+      0
+     ],
+     "graphSteps": 10
+    },
+    {
+     "status": "COMPLETED",
+     "outcome": "ANSWERED",
+     "totalMs": 1662.4,
+     "acceptMs": 31.3,
+     "queueMs": 584.4,
+     "graphMs": 938.0,
+     "nodeMs": {
+      "authorize_request": 16,
+      "classify_intent": 31,
+      "supervisor_plan": 31,
+      "validate_plan": 31,
+      "knowledge_rag_agent": 406,
+      "aggregate_evidence": 47,
+      "synthesize_response": 47,
+      "verify_response": 46,
+      "persist_draft": 47,
+      "finalize": 15
+     },
+     "toolMs": {
+      "search_knowledge": 354
+     },
+     "specialistWallMs": 397.0,
+     "specialistSumMs": 406,
+     "llmCalls": 0,
+     "llmMs": 0,
+     "tokens": [
+      0,
+      0
+     ],
+     "graphSteps": 10
+    },
+    {
+     "status": "COMPLETED",
+     "outcome": "ANSWERED",
+     "totalMs": 1593.7,
+     "acceptMs": 25.0,
+     "queueMs": 561.3,
+     "graphMs": 945.0,
+     "nodeMs": {
+      "authorize_request": 16,
+      "classify_intent": 32,
+      "supervisor_plan": 31,
+      "validate_plan": 31,
+      "knowledge_rag_agent": 390,
+      "aggregate_evidence": 32,
+      "synthesize_response": 47,
+      "verify_response": 79,
+      "persist_draft": 47,
+      "finalize": 16
+     },
+     "toolMs": {
+      "search_knowledge": 356
+     },
+     "specialistWallMs": 398.0,
+     "specialistSumMs": 390,
+     "llmCalls": 0,
+     "llmMs": 0,
+     "tokens": [
+      0,
+      0
+     ],
+     "graphSteps": 10
+    },
+    {
+     "status": "COMPLETED",
+     "outcome": "ANSWERED",
+     "totalMs": 1471.9,
+     "acceptMs": 32.7,
+     "queueMs": 411.2,
+     "graphMs": 932.0,
+     "nodeMs": {
+      "authorize_request": 31,
+      "classify_intent": 31,
+      "supervisor_plan": 31,
+      "validate_plan": 32,
+      "knowledge_rag_agent": 406,
+      "aggregate_evidence": 32,
+      "synthesize_response": 63,
+      "verify_response": 47,
+      "persist_draft": 46,
+      "finalize": 15
+     },
+     "toolMs": {
+      "search_knowledge": 371
+     },
+     "specialistWallMs": 417.0,
+     "specialistSumMs": 406,
+     "llmCalls": 0,
+     "llmMs": 0,
+     "tokens": [
+      0,
+      0
+     ],
+     "graphSteps": 10
+    },
+    {
+     "status": "COMPLETED",
+     "outcome": "ANSWERED",
+     "totalMs": 1662.3,
+     "acceptMs": 29.1,
+     "queueMs": 592.2,
+     "graphMs": 1003.0,
+     "nodeMs": {
+      "authorize_request": 16,
+      "classify_intent": 31,
+      "supervisor_plan": 31,
+      "validate_plan": 31,
+      "knowledge_rag_agent": 391,
+      "aggregate_evidence": 47,
+      "synthesize_response": 63,
+      "verify_response": 94,
+      "persist_draft": 62,
+      "finalize": 16
+     },
+     "toolMs": {
+      "search_knowledge": 354
+     },
+     "specialistWallMs": 400.0,
+     "specialistSumMs": 391,
+     "llmCalls": 0,
+     "llmMs": 0,
+     "tokens": [
+      0,
+      0
+     ],
+     "graphSteps": 10
+    },
+    {
+     "status": "COMPLETED",
+     "outcome": "ANSWERED",
+     "totalMs": 1656.9,
+     "acceptMs": 33.2,
+     "queueMs": 575.1,
+     "graphMs": 928.0,
+     "nodeMs": {
+      "authorize_request": 32,
+      "classify_intent": 32,
+      "supervisor_plan": 15,
+      "validate_plan": 15,
+      "knowledge_rag_agent": 406,
+      "aggregate_evidence": 32,
+      "synthesize_response": 47,
+      "verify_response": 47,
+      "persist_draft": 62,
+      "finalize": 15
+     },
+     "toolMs": {
+      "search_knowledge": 361
+     },
+     "specialistWallMs": 401.0,
+     "specialistSumMs": 406,
+     "llmCalls": 0,
+     "llmMs": 0,
+     "tokens": [
+      0,
+      0
+     ],
+     "graphSteps": 10
+    }
+   ]
+  },
+  "E 상담 준비(여러 기록)": {
+   "request": "최근 기록을 바탕으로 다음 상담에 필요한 내용을 정리해 줘.",
+   "usesLlm": true,
+   "summary": {
+    "totalMs": {
+     "n": 10,
+     "p50": 1480.5,
+     "p95": 1596.0,
+     "max": 1596.0
+    },
+    "acceptMs": {
+     "n": 10,
+     "p50": 33.6,
+     "p95": 38.1,
+     "max": 38.1
+    },
+    "queueMs": {
+     "n": 10,
+     "p50": 504.0,
+     "p95": 613.8,
+     "max": 613.8
+    },
+    "graphMs": {
+     "n": 10,
+     "p50": 818.0,
+     "p95": 892.0,
+     "max": 892.0
+    },
+    "llmMs": {
+     "n": 10,
+     "p50": 15,
+     "p95": 32,
+     "max": 32
+    },
+    "specialistWallMs": {
+     "n": 10,
+     "p50": 160.0,
+     "p95": 234.0,
+     "max": 234.0
+    },
+    "specialistSumMs": {
+     "n": 10,
+     "p50": 436,
+     "p95": 626,
+     "max": 626
+    },
+    "resumeMs": {
+     "n": 10,
+     "p50": 639.3,
+     "p95": 804.3,
+     "max": 804.3
+    },
+    "nodeMs": {
+     "aggregate_evidence": {
+      "n": 10,
+      "p50": 47,
+      "p95": 63,
+      "max": 63
+     },
+     "authorize_request": {
+      "n": 10,
+      "p50": 31,
+      "p95": 47,
+      "max": 47
+     },
+     "classify_intent": {
+      "n": 10,
+      "p50": 31,
+      "p95": 47,
+      "max": 47
+     },
+     "consultation_agent": {
+      "n": 10,
+      "p50": 171,
+      "p95": 235,
+      "max": 235
+     },
+     "human_review": {
+      "n": 10,
+      "p50": 16,
+      "p95": 32,
+      "max": 32
+     },
+     "motion_analysis_agent": {
+      "n": 10,
+      "p50": 125,
+      "p95": 203,
+      "max": 203
+     },
+     "patient_record_agent": {
+      "n": 10,
+      "p50": 140,
+      "p95": 188,
+      "max": 188
+     },
+     "persist_draft": {
+      "n": 10,
+      "p50": 63,
+      "p95": 79,
+      "max": 79
+     },
+     "supervisor_plan": {
+      "n": 10,
+      "p50": 31,
+      "p95": 47,
+      "max": 47
+     },
+     "synthesize_response": {
+      "n": 10,
+      "p50": 125,
+      "p95": 156,
+      "max": 156
+     },
+     "validate_plan": {
+      "n": 10,
+      "p50": 31,
+      "p95": 32,
+      "max": 32
+     },
+     "verify_response": {
+      "n": 10,
+      "p50": 78,
+      "p95": 78,
+      "max": 78
+     }
+    },
+    "toolMs": {
+     "compare_gait_results": {
+      "n": 10,
+      "p50": 25,
+      "p95": 36,
+      "max": 36
+     },
+     "compare_posture_results": {
+      "n": 10,
+      "p50": 28,
+      "p95": 37,
+      "max": 37
+     },
+     "get_confirmed_soap_notes": {
+      "n": 10,
+      "p50": 18,
+      "p95": 44,
+      "max": 44
+     },
+     "get_exercise_session_history": {
+      "n": 10,
+      "p50": 31,
+      "p95": 38,
+      "max": 38
+     },
+     "get_record_coverage": {
+      "n": 10,
+      "p50": 29,
+      "p95": 40,
+      "max": 40
+     },
+     "get_reviewed_transcript": {
+      "n": 10,
+      "p50": 24,
+      "p95": 35,
+      "max": 35
+     },
+     "get_unresolved_review_items": {
+      "n": 10,
+      "p50": 25,
+      "p95": 45,
+      "max": 45
+     }
+    },
+    "llmCalls": 1.0,
+    "graphSteps": 11,
+    "statuses": [
+     "WAITING_FOR_REVIEW/ANSWERED"
+    ]
+   },
+   "runs": [
+    {
+     "status": "WAITING_FOR_REVIEW",
+     "outcome": "ANSWERED",
+     "totalMs": 1541.7,
+     "acceptMs": 33.6,
+     "queueMs": 550.0,
+     "graphMs": 892.0,
+     "nodeMs": {
+      "authorize_request": 31,
+      "classify_intent": 47,
+      "supervisor_plan": 31,
+      "validate_plan": 31,
+      "patient_record_agent": 188,
+      "motion_analysis_agent": 203,
+      "consultation_agent": 235,
+      "aggregate_evidence": 47,
+      "synthesize_response": 109,
+      "verify_response": 78,
+      "persist_draft": 79,
+      "human_review": 31
+     },
+     "toolMs": {
+      "get_record_coverage": 40,
+      "get_exercise_session_history": 38,
+      "compare_posture_results": 37,
+      "compare_gait_results": 36,
+      "get_reviewed_transcript": 28,
+      "get_confirmed_soap_notes": 44,
+      "get_unresolved_review_items": 45
+     },
+     "specialistWallMs": 234.0,
+     "specialistSumMs": 626,
+     "llmCalls": 1,
+     "llmMs": 15,
+     "tokens": [
+      0,
+      0
+     ],
+     "graphSteps": 11,
+     "resumeMs": 653.1,
+     "finalStatus": "COMPLETED"
+    },
+    {
+     "status": "WAITING_FOR_REVIEW",
+     "outcome": "ANSWERED",
+     "totalMs": 1596.0,
+     "acceptMs": 35.6,
+     "queueMs": 613.8,
+     "graphMs": 800.0,
+     "nodeMs": {
+      "authorize_request": 31,
+      "classify_intent": 31,
+      "supervisor_plan": 32,
+      "validate_plan": 32,
+      "patient_record_agent": 140,
+      "motion_analysis_agent": 125,
+      "consultation_agent": 156,
+      "aggregate_evidence": 63,
+      "synthesize_response": 125,
+      "verify_response": 78,
+      "persist_draft": 78,
+      "human_review": 16
+     },
+     "toolMs": {
+      "get_record_coverage": 29,
+      "get_exercise_session_history": 35,
+      "compare_posture_results": 28,
+      "compare_gait_results": 25,
+      "get_reviewed_transcript": 21,
+      "get_confirmed_soap_notes": 15,
+      "get_unresolved_review_items": 24
+     },
+     "specialistWallMs": 152.0,
+     "specialistSumMs": 421,
+     "llmCalls": 1,
+     "llmMs": 16,
+     "tokens": [
+      0,
+      0
+     ],
+     "graphSteps": 11,
+     "resumeMs": 639.3,
+     "finalStatus": "COMPLETED"
+    },
+    {
+     "status": "WAITING_FOR_REVIEW",
+     "outcome": "ANSWERED",
+     "totalMs": 1513.1,
+     "acceptMs": 28.3,
+     "queueMs": 591.1,
+     "graphMs": 818.0,
+     "nodeMs": {
+      "authorize_request": 32,
+      "classify_intent": 31,
+      "supervisor_plan": 31,
+      "validate_plan": 31,
+      "patient_record_agent": 125,
+      "motion_analysis_agent": 109,
+      "consultation_agent": 156,
+      "aggregate_evidence": 46,
+      "synthesize_response": 125,
+      "verify_response": 78,
+      "persist_draft": 63,
+      "human_review": 16
+     },
+     "toolMs": {
+      "get_record_coverage": 37,
+      "get_exercise_session_history": 34,
+      "compare_posture_results": 25,
+      "compare_gait_results": 25,
+      "get_reviewed_transcript": 24,
+      "get_confirmed_soap_notes": 16,
+      "get_unresolved_review_items": 29
+     },
+     "specialistWallMs": 152.0,
+     "specialistSumMs": 390,
+     "llmCalls": 1,
+     "llmMs": 31,
+     "tokens": [
+      0,
+      0
+     ],
+     "graphSteps": 11,
+     "resumeMs": 804.3,
+     "finalStatus": "COMPLETED"
+    },
+    {
+     "status": "WAITING_FOR_REVIEW",
+     "outcome": "ANSWERED",
+     "totalMs": 1418.1,
+     "acceptMs": 36.3,
+     "queueMs": 504.0,
+     "graphMs": 799.0,
+     "nodeMs": {
+      "authorize_request": 15,
+      "classify_intent": 31,
+      "supervisor_plan": 16,
+      "validate_plan": 31,
+      "patient_record_agent": 140,
+      "motion_analysis_agent": 125,
+      "consultation_agent": 171,
+      "aggregate_evidence": 47,
+      "synthesize_response": 109,
+      "verify_response": 78,
+      "persist_draft": 78,
+      "human_review": 32
+     },
+     "toolMs": {
+      "get_record_coverage": 30,
+      "get_exercise_session_history": 35,
+      "compare_posture_results": 29,
+      "compare_gait_results": 21,
+      "get_reviewed_transcript": 22,
+      "get_confirmed_soap_notes": 24,
+      "get_unresolved_review_items": 36
+     },
+     "specialistWallMs": 166.0,
+     "specialistSumMs": 436,
+     "llmCalls": 1,
+     "llmMs": 15,
+     "tokens": [
+      0,
+      0
+     ],
+     "graphSteps": 11,
+     "resumeMs": 768.6,
+     "finalStatus": "COMPLETED"
+    },
+    {
+     "status": "WAITING_FOR_REVIEW",
+     "outcome": "ANSWERED",
+     "totalMs": 1563.4,
+     "acceptMs": 38.1,
+     "queueMs": 572.8,
+     "graphMs": 826.0,
+     "nodeMs": {
+      "authorize_request": 16,
+      "classify_intent": 31,
+      "supervisor_plan": 16,
+      "validate_plan": 31,
+      "patient_record_agent": 156,
+      "motion_analysis_agent": 141,
+      "consultation_agent": 188,
+      "aggregate_evidence": 47,
+      "synthesize_response": 125,
+      "verify_response": 78,
+      "persist_draft": 62,
+      "human_review": 15
+     },
+     "toolMs": {
+      "get_record_coverage": 24,
+      "get_exercise_session_history": 33,
+      "compare_posture_results": 28,
+      "compare_gait_results": 28,
+      "get_reviewed_transcript": 24,
+      "get_confirmed_soap_notes": 18,
+      "get_unresolved_review_items": 39
+     },
+     "specialistWallMs": 176.0,
+     "specialistSumMs": 485,
+     "llmCalls": 1,
+     "llmMs": 32,
+     "tokens": [
+      0,
+      0
+     ],
+     "graphSteps": 11,
+     "resumeMs": 625.5,
+     "finalStatus": "COMPLETED"
+    },
+    {
+     "status": "WAITING_FOR_REVIEW",
+     "outcome": "ANSWERED",
+     "totalMs": 1326.9,
+     "acceptMs": 33.0,
+     "queueMs": 422.0,
+     "graphMs": 784.0,
+     "nodeMs": {
+      "authorize_request": 32,
+      "classify_intent": 31,
+      "supervisor_plan": 31,
+      "validate_plan": 16,
+      "patient_record_agent": 141,
+      "motion_analysis_agent": 125,
+      "consultation_agent": 156,
+      "aggregate_evidence": 46,
+      "synthesize_response": 109,
+      "verify_response": 78,
+      "persist_draft": 79,
+      "human_review": 15
+     },
+     "toolMs": {
+      "get_record_coverage": 34,
+      "get_exercise_session_history": 29,
+      "compare_posture_results": 21,
+      "compare_gait_results": 22,
+      "get_reviewed_transcript": 24,
+      "get_confirmed_soap_notes": 18,
+      "get_unresolved_review_items": 24
+     },
+     "specialistWallMs": 148.0,
+     "specialistSumMs": 422,
+     "llmCalls": 1,
+     "llmMs": 15,
+     "tokens": [
+      0,
+      0
+     ],
+     "graphSteps": 11,
+     "resumeMs": 680.7,
+     "finalStatus": "COMPLETED"
+    },
+    {
+     "status": "WAITING_FOR_REVIEW",
+     "outcome": "ANSWERED",
+     "totalMs": 1404.7,
+     "acceptMs": 35.2,
+     "queueMs": 422.6,
+     "graphMs": 804.0,
+     "nodeMs": {
+      "authorize_request": 31,
+      "classify_intent": 31,
+      "supervisor_plan": 31,
+      "validate_plan": 31,
+      "patient_record_agent": 125,
+      "motion_analysis_agent": 141,
+      "consultation_agent": 172,
+      "aggregate_evidence": 62,
+      "synthesize_response": 125,
+      "verify_response": 78,
+      "persist_draft": 62,
+      "human_review": 31
+     },
+     "toolMs": {
+      "get_record_coverage": 22,
+      "get_exercise_session_history": 28,
+      "compare_posture_results": 28,
+      "compare_gait_results": 26,
+      "get_reviewed_transcript": 22,
+      "get_confirmed_soap_notes": 19,
+      "get_unresolved_review_items": 26
+     },
+     "specialistWallMs": 160.0,
+     "specialistSumMs": 438,
+     "llmCalls": 1,
+     "llmMs": 31,
+     "tokens": [
+      0,
+      0
+     ],
+     "graphSteps": 11,
+     "resumeMs": 569.7,
+     "finalStatus": "COMPLETED"
+    },
+    {
+     "status": "WAITING_FOR_REVIEW",
+     "outcome": "ANSWERED",
+     "totalMs": 1480.5,
+     "acceptMs": 37.5,
+     "queueMs": 471.5,
+     "graphMs": 856.0,
+     "nodeMs": {
+      "authorize_request": 47,
+      "classify_intent": 31,
+      "supervisor_plan": 32,
+      "validate_plan": 31,
+      "patient_record_agent": 141,
+      "motion_analysis_agent": 125,
+      "consultation_agent": 157,
+      "aggregate_evidence": 47,
+      "synthesize_response": 156,
+      "verify_response": 78,
+      "persist_draft": 63,
+      "human_review": 16
+     },
+     "toolMs": {
+      "get_record_coverage": 27,
+      "get_exercise_session_history": 31,
+      "compare_posture_results": 29,
+      "compare_gait_results": 23,
+      "get_reviewed_transcript": 24,
+      "get_confirmed_soap_notes": 23,
+      "get_unresolved_review_items": 25
+     },
+     "specialistWallMs": 162.0,
+     "specialistSumMs": 423,
+     "llmCalls": 1,
+     "llmMs": 31,
+     "tokens": [
+      0,
+      0
+     ],
+     "graphSteps": 11,
+     "resumeMs": 638.5,
+     "finalStatus": "COMPLETED"
+    },
+    {
+     "status": "WAITING_FOR_REVIEW",
+     "outcome": "ANSWERED",
+     "totalMs": 1517.8,
+     "acceptMs": 32.8,
+     "queueMs": 582.9,
+     "graphMs": 838.0,
+     "nodeMs": {
+      "authorize_request": 31,
+      "classify_intent": 47,
+      "supervisor_plan": 31,
+      "validate_plan": 32,
+      "patient_record_agent": 156,
+      "motion_analysis_agent": 125,
+      "consultation_agent": 187,
+      "aggregate_evidence": 47,
+      "synthesize_response": 109,
+      "verify_response": 78,
+      "persist_draft": 63,
+      "human_review": 16
+     },
+     "toolMs": {
+      "get_record_coverage": 33,
+      "get_exercise_session_history": 28,
+      "compare_posture_results": 30,
+      "compare_gait_results": 20,
+      "get_reviewed_transcript": 35,
+      "get_confirmed_soap_notes": 24,
+      "get_unresolved_review_items": 22
+     },
+     "specialistWallMs": 184.0,
+     "specialistSumMs": 468,
+     "llmCalls": 1,
+     "llmMs": 15,
+     "tokens": [
+      0,
+      0
+     ],
+     "graphSteps": 11,
+     "resumeMs": 696.8,
+     "finalStatus": "COMPLETED"
+    },
+    {
+     "status": "WAITING_FOR_REVIEW",
+     "outcome": "ANSWERED",
+     "totalMs": 1419.2,
+     "acceptMs": 31.5,
+     "queueMs": 420.5,
+     "graphMs": 843.0,
+     "nodeMs": {
+      "authorize_request": 31,
+      "classify_intent": 32,
+      "supervisor_plan": 47,
+      "validate_plan": 31,
+      "patient_record_agent": 125,
+      "motion_analysis_agent": 141,
+      "consultation_agent": 172,
+      "aggregate_evidence": 47,
+      "synthesize_response": 141,
+      "verify_response": 78,
+      "persist_draft": 63,
+      "human_review": 16
+     },
+     "toolMs": {
+      "get_record_coverage": 14,
+      "get_exercise_session_history": 29,
+      "compare_posture_results": 35,
+      "compare_gait_results": 31,
+      "get_reviewed_transcript": 26,
+      "get_confirmed_soap_notes": 18,
+      "get_unresolved_review_items": 24
+     },
+     "specialistWallMs": 158.0,
+     "specialistSumMs": 438,
+     "llmCalls": 1,
+     "llmMs": 15,
+     "tokens": [
+      0,
+      0
+     ],
+     "graphSteps": 11,
+     "resumeMs": 619.7,
+     "finalStatus": "COMPLETED"
+    }
+   ]
+  }
+ },
+ "peakMb": {
+  "ai": 1490.3,
+  "api": 517.4,
+  "worker": 240.4,
+  "ollama": 5042.2,
+  "ai (문서 검색 포함)": 2057.7
+ },
+ "systemCpuPercent": {
+  "n": 292,
+  "p50": 35.2,
+  "p95": 50.9,
+  "max": 60.7
+ }
+}

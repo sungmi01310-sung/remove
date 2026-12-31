@@ -105,7 +105,7 @@ flowchart TB
 | Frontend | Next.js, React, TypeScript, Tailwind CSS, Zustand, TanStack Query, Recharts, Socket.IO Client, Canvas API, MediaDevices API, MediaRecorder API, MediaPipe Tasks Vision, Web Worker |
 | Backend | Node.js, NestJS, TypeScript, Prisma ORM, Passport, JWT, bcrypt, Swagger, Socket.IO, BullMQ, Redis, class-validator |
 | AI Server | Python 3.11 (초기 기준), FastAPI, Uvicorn, Pydantic, MediaPipe, OpenCV, NumPy, SciPy, Pandas, Scikit-learn, PyTorch |
-| Generative AI | Ollama(Qwen3 4B, 로컬), faster-whisper, LangChain Core, sentence-transformers(E5 임베딩, Cross-Encoder 재정렬) · 예정: LangGraph(STEP 17) |
+| Generative AI | Ollama(Qwen3 4B, 로컬), faster-whisper, LangChain Core, sentence-transformers(E5 임베딩, Cross-Encoder 재정렬), LangGraph |
 | Database | PostgreSQL(pgvector, pg_trgm), Redis |
 | Storage | S3 호환 Object Storage — 로컬: RustFS (MinIO 커뮤니티 배포 중단으로 대체, docs/12), 클라우드: AWS S3 |
 | DevOps | Docker, Docker Compose, GitHub Actions, AWS EC2, Nginx |
@@ -485,7 +485,19 @@ apps/ai-server/.venv/Scripts/python.exe apps/ai-server/scripts/setup_agent_check
 - 중단과 복구: 진행 상태를 PostgreSQL에 저장한다. 서버가 죽거나 검토가 오래 걸려도 멈춘 곳에서 이어 간다.
 - 하지 않는 것: 진단, 처방, 운동 추천, 기록 수정, 환자에게 공개, 외부 LLM API 호출.
 
-<!-- STEP17-RESULTS -->
+최종 평가(실제 로컬 Qwen3 4B, 합성 요청 21건, 한 번 실행):
+
+| 구조 | 업무 성공률 | 사실 F1 | 한 건 시간(중앙값) |
+|---|---:|---:|---:|
+| LLM 한 번 호출 | 42.9% | 0.710 | 19.9초 |
+| 단일 Agent(Native Tool Calling) | 52.4% | 0.682 | 72.9초 |
+| 고정 Workflow(LLM 없음) | **95.2%** | **0.978** | 0.001초 |
+| Multi-Agent(채택) | 90.5% | 0.930 | 0.04초(LLM을 쓰면 7.7~37.6초) |
+
+- **고정 Workflow가 한 건 더 맞고 더 빨랐다.** 그래서 할 일이 정해진 요청은 LLM 없이 처리하고, 규칙이 모르는 요청과 상담·일지 문장 정리에만 LLM을 쓴다.
+- 규칙이 모르는 요청만 LLM에 물으면 의도 분류 정확도가 92.9%에서 96.4%로 올랐다(56건).
+- 시간은 메모리 위에서 Graph만 돌린 값이다. 전체 서버를 거치면 LLM 없는 요청은 1.3~1.7초, 상담 준비는 36.4초 걸린다.
+- 규칙과 평가 요청을 같은 도구로 만들어 규칙을 쓰는 구조에 유리하다. 전문가 검증은 받지 않았다.
 
 | 구조 | 실제 LangGraph Graph |
 |---|---|
