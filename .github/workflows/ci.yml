@@ -321,7 +321,13 @@ jobs:
       # STEP 15: 규칙 기반 Baseline 평가 재현(결정적, LLM 미사용)
       - run: python scripts/evaluate_therapy_note.py --system rule --split all > /dev/null
       - name: pytest (실제 MediaPipe 모델 테스트 포함 — skip 금지)
-        run: python -m pytest -rs
+        shell: bash
+        # 실패한 테스트 이름을 실행 요약의 주석으로 남긴다(테스트 입력은 모두 합성 데이터)
+        run: |
+          python -m pytest -rsfE 2>&1 | tee "$RUNNER_TEMP/pytest.log" || {
+            grep -E '^(FAILED|ERROR) ' "$RUNNER_TEMP/pytest.log" | head -9 | cut -c1-400 | sed 's/^/::error::/'
+            exit 1
+          }
         env:
           POSE_REAL_MODEL_REQUIRED: "1"
           # STEP 14: 실제 Whisper 추론 테스트 — 모델이 없으면 skip이 아니라 실패
