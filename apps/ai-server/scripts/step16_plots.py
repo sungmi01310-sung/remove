@@ -324,7 +324,7 @@ def p10() -> None:
         1.15,
     )
     n = d[ks[0]]
-    note = f"같은 test 질문 {n['questions']}개(답이 있는 질문 {n['answerable']}개), Qwen3 4B. 합성 문서, 규칙 기반 채점"
+    note = f"같은 test 질문 {n['questions']}개(답이 있는 질문 {n['answerable']}개), Qwen3 4B. 합성 문서, 규칙 기반 채점, 검증 규칙은 수정 전"
     finish(fig, "evaluation/10-fact-f1.png", "조건별 Fact F1", note)
 
 
@@ -341,7 +341,8 @@ def p11() -> None:
     series: dict[str, list[float | None]] = {"검증 전": [a[k] for k in keys], "검증 후": [b[k] for k in keys]}
     grouped(ax, list(keys.values()), series, "{:.0f}", [ORANGE, BLUE])
     ax.set_xlabel("개수")
-    note = f"test 질문 {a['questions']}개, 모델이 만든 문장 {a['claims']}개, 정답 사실 {a['facts']}개. 합성 문서"
+    ax.xaxis.get_major_locator().set_params(integer=True)
+    note = f"test 질문 {a['questions']}개, 모델이 만든 문장 {a['claims']}개, 정답 사실 {a['facts']}개. 합성 문서, 검증 규칙은 수정 전"
     finish(fig, "evaluation/11-validation-effect.png", "근거 검증 전후의 오류 수", note)
 
 
@@ -358,6 +359,7 @@ def p12() -> None:
         [BLUE],
     )
     ax.set_xlim(0, n * 1.2)
+    ax.xaxis.get_major_locator().set_params(integer=True)
     ax.set_xlabel(f"답이 없는 질문 {n}개 중 답하지 않은 수")
     note = f"합성 문서, 답이 없는 test 질문 {n}개뿐이라 조건 간 차이는 참고용"
     finish(fig, "evaluation/12-abstention.png", "문서에 답이 없을 때 답하지 않은 질문 수", note)

@@ -42,6 +42,16 @@ def validate_b(cand: Any, seg_map: Any, injected: Any) -> FactVerdict:
     return fixed
 
 
+def plan(cases: list[dict[str, Any]], rows: list[dict[str, Any]]) -> dict[str, int]:
+    """P 섹션(지시·일정) 사실만 따로 센다."""
+    got = gold = pred = 0
+    for c, r in zip(cases, rows, strict=True):
+        preds = [ev._pred_from_fact(f) for f in (r["output"] or {})["facts"]]
+        m = ev.match([x for x in preds if x["section"] == "P"], [g for g in c["gold"] if g["section"] == "P"])
+        got, gold, pred = got + m["loose"], gold + m["gold"], pred + m["pred"]
+    return {"found": got, "gold": gold, "pred": pred}
+
+
 def main() -> None:
     p = argparse.ArgumentParser()
     p.add_argument("cmd", choices=["run", "score"])
@@ -74,6 +84,7 @@ def main() -> None:
         facts = [(c["caseId"], f) for c, r in zip(cases, rows, strict=True) for f in (r["output"] or {})["facts"]]
         out[name] = {
             **ev.summarize(rows, "validated"),
+            "planFacts": plan(cases, rows),
             "errors": sum(1 for r in rows if r["error"]),
             "removedBodyPart": [
                 {"caseId": i, "statement": f["statement"], "category": f["category"]}

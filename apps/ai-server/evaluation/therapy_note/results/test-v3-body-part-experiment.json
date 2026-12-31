@@ -1,0 +1,73 @@
+{
+ "datasetId": "therapy-note-synthetic-ko-v3-body-part",
+ "split": "test",
+ "model": "qwen3-4b-instruct-q4km",
+ "cases": 8,
+ "A": {
+  "cases": 8,
+  "pred": 13,
+  "gold": 26,
+  "loose": {
+   "precision": 0.6923,
+   "recall": 0.3462,
+   "f1": 0.4615
+  },
+  "strict": {
+   "precision": 0.6923,
+   "recall": 0.3462,
+   "f1": 0.4615
+  },
+  "latErr": 0,
+  "negErr": 0,
+  "painErr": 0,
+  "leak": 0,
+  "instructionAsPerformed": 1,
+  "emptyCasesCorrect": "0/0",
+  "planFacts": {
+   "found": 1,
+   "gold": 11,
+   "pred": 1
+  },
+  "errors": 0,
+  "removedBodyPart": []
+ },
+ "B": {
+  "cases": 8,
+  "pred": 15,
+  "gold": 26,
+  "loose": {
+   "precision": 0.6667,
+   "recall": 0.3846,
+   "f1": 0.4878
+  },
+  "strict": {
+   "precision": 0.6667,
+   "recall": 0.3846,
+   "f1": 0.4878
+  },
+  "latErr": 0,
+  "negErr": 0,
+  "painErr": 0,
+  "leak": 0,
+  "instructionAsPerformed": 1,
+  "emptyCasesCorrect": "0/0",
+  "planFacts": {
+   "found": 1,
+   "gold": 11,
+   "pred": 1
+  },
+  "errors": 0,
+  "removedBodyPart": [
+   {
+    "caseId": "B02",
+    "statement": "치료사가 자전거를 15분 타는 일상 활동을 언급했습니다.",
+    "category": "DAILY_ACTIVITY"
+   },
+   {
+    "caseId": "B02",
+    "statement": "치료사가 미니 스쿼트를 두 세트 수행했다고 말했습니다.",
+    "category": "EXERCISE_PERFORMED"
+   }
+  ]
+ }
+}

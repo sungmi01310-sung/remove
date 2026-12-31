@@ -1,0 +1,100 @@
+{
+ "scenarios": {
+  "embed": {
+   "embed": {
+    "calls": 32,
+    "p50Ms": 379.0,
+    "p95Ms": 412.6
+   }
+  },
+  "search": {
+   "search": {
+    "calls": 27,
+    "p50Ms": 452.0,
+    "p95Ms": 488.1
+   }
+  },
+  "posture": {
+   "posture": {
+    "calls": 1241,
+    "p50Ms": 9.0,
+    "p95Ms": 14.2
+   }
+  },
+  "classifier": {
+   "classifier": {
+    "calls": 6026,
+    "p50Ms": 2.0,
+    "p95Ms": 3.0
+   }
+  },
+  "stt": {
+   "stt": {
+    "seconds": 3.5
+   }
+  },
+  "answer": {
+   "answer": {
+    "seconds": 16.8
+   }
+  },
+  "soap": {
+   "soap": {
+    "seconds": 64.8
+   }
+  },
+  "stt+embed": {
+   "stt": {
+    "seconds": 4.6
+   },
+   "embed": {
+    "calls": 11,
+    "p50Ms": 390.1,
+    "p95Ms": 423.4
+   }
+  },
+  "posture+search": {
+   "posture": {
+    "calls": 1154,
+    "p50Ms": 10.0,
+    "p95Ms": 13.6
+   },
+   "search": {
+    "calls": 25,
+    "p50Ms": 499.0,
+    "p95Ms": 535.6
+   }
+  },
+  "classifier+search": {
+   "classifier": {
+    "calls": 4893,
+    "p50Ms": 2.0,
+    "p95Ms": 3.5
+   },
+   "search": {
+    "calls": 23,
+    "p50Ms": 535.4,
+    "p95Ms": 553.8
+   }
+  },
+  "answer+search": {
+   "answer": {
+    "seconds": 21.3
+   },
+   "search": {
+    "calls": 35,
+    "p50Ms": 600.0,
+    "p95Ms": 692.5
+   }
+  },
+  "soap+answer": {
+   "soap": {
+    "seconds": 66.2
+   },
+   "answer": {
+    "seconds": 83.0
+   }
+  }
+ },
+ "note": "시나리오마다 1회. 역할별 별도 프로세스, 모델당 2스레드, 합성 문서·합성 좌표·생성 음성. soap+answer는 SOAP 시작 3초 뒤 답변 요청."
+}

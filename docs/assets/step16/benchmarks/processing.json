@@ -1,0 +1,667 @@
+{
+ "environment": {
+  "os": "Windows-10-10.0.26300-SP0",
+  "python": "3.11.9",
+  "logicalCpus": 8,
+  "ramGiB": 15.8,
+  "threads": 2
+ },
+ "processing": {
+  "documents": [
+   {
+    "file": "camera-setup-1.0.md",
+    "format": "MARKDOWN",
+    "bytes": 475,
+    "characters": 223,
+    "pages": null,
+    "chunks": 4,
+    "parse": {
+     "n": 10,
+     "p50Ms": 0.04,
+     "p95Ms": 0.07
+    },
+    "chunk": {
+     "n": 10,
+     "p50Ms": 0.41,
+     "p95Ms": 0.51
+    }
+   },
+   {
+    "file": "camera-setup-2.0.pdf",
+    "format": "PDF",
+    "bytes": 91744,
+    "characters": 1099,
+    "pages": 3,
+    "chunks": 8,
+    "parse": {
+     "n": 10,
+     "p50Ms": 11.49,
+     "p95Ms": 14.94
+    },
+    "chunk": {
+     "n": 10,
+     "p50Ms": 0.74,
+     "p95Ms": 1.79
+    }
+   },
+   {
+    "file": "measurement-record-1.0.md",
+    "format": "MARKDOWN",
+    "bytes": 1625,
+    "characters": 726,
+    "pages": null,
+    "chunks": 7,
+    "parse": {
+     "n": 10,
+     "p50Ms": 0.07,
+     "p95Ms": 0.1
+    },
+    "chunk": {
+     "n": 10,
+     "p50Ms": 0.89,
+     "p95Ms": 1.71
+    }
+   },
+   {
+    "file": "posture-guide-1.2.pdf",
+    "format": "PDF",
+    "bytes": 85069,
+    "characters": 878,
+    "pages": 3,
+    "chunks": 7,
+    "parse": {
+     "n": 10,
+     "p50Ms": 13.02,
+     "p95Ms": 16.71
+    },
+    "chunk": {
+     "n": 10,
+     "p50Ms": 0.58,
+     "p95Ms": 0.76
+    }
+   },
+   {
+    "file": "joint-angle-1.0.md",
+    "format": "MARKDOWN",
+    "bytes": 1331,
+    "characters": 593,
+    "pages": null,
+    "chunks": 6,
+    "parse": {
+     "n": 10,
+     "p50Ms": 0.03,
+     "p95Ms": 0.05
+    },
+    "chunk": {
+     "n": 10,
+     "p50Ms": 0.49,
+     "p95Ms": 0.56
+    }
+   },
+   {
+    "file": "gait-items-1.1.pdf",
+    "format": "PDF",
+    "bytes": 77331,
+    "characters": 787,
+    "pages": 3,
+    "chunks": 7,
+    "parse": {
+     "n": 10,
+     "p50Ms": 8.89,
+     "p95Ms": 12.66
+    },
+    "chunk": {
+     "n": 10,
+     "p50Ms": 1.0,
+     "p95Ms": 2.06
+    }
+   },
+   {
+    "file": "data-quality-1.0.md",
+    "format": "MARKDOWN",
+    "bytes": 1391,
+    "characters": 655,
+    "pages": null,
+    "chunks": 6,
+    "parse": {
+     "n": 10,
+     "p50Ms": 0.03,
+     "p95Ms": 0.04
+    },
+    "chunk": {
+     "n": 10,
+     "p50Ms": 0.54,
+     "p95Ms": 1.91
+    }
+   },
+   {
+    "file": "consult-note-1.0.txt",
+    "format": "TXT",
+    "bytes": 1398,
+    "characters": 600,
+    "pages": null,
+    "chunks": 7,
+    "parse": {
+     "n": 10,
+     "p50Ms": 0.04,
+     "p95Ms": 0.06
+    },
+    "chunk": {
+     "n": 10,
+     "p50Ms": 0.43,
+     "p95Ms": 0.47
+    }
+   },
+   {
+    "file": "privacy-3.0.pdf",
+    "format": "PDF",
+    "bytes": 77596,
+    "characters": 839,
+    "pages": 3,
+    "chunks": 7,
+    "parse": {
+     "n": 10,
+     "p50Ms": 10.57,
+     "p95Ms": 16.2
+    },
+    "chunk": {
+     "n": 10,
+     "p50Ms": 0.65,
+     "p95Ms": 1.24
+    }
+   },
+   {
+    "file": "ai-review-1.0.md",
+    "format": "MARKDOWN",
+    "bytes": 1457,
+    "characters": 647,
+    "pages": null,
+    "chunks": 7,
+    "parse": {
+     "n": 10,
+     "p50Ms": 0.1,
+     "p95Ms": 0.14
+    },
+    "chunk": {
+     "n": 10,
+     "p50Ms": 0.55,
+     "p95Ms": 1.12
+    }
+   },
+   {
+    "file": "system-ops-2.3.pdf",
+    "format": "PDF",
+    "bytes": 76200,
+    "characters": 799,
+    "pages": 3,
+    "chunks": 7,
+    "parse": {
+     "n": 10,
+     "p50Ms": 8.62,
+     "p95Ms": 15.55
+    },
+    "chunk": {
+     "n": 10,
+     "p50Ms": 0.56,
+     "p95Ms": 1.52
+    }
+   },
+   {
+    "file": "glossary-1.0.md",
+    "format": "MARKDOWN",
+    "bytes": 1512,
+    "characters": 734,
+    "pages": null,
+    "chunks": 9,
+    "parse": {
+     "n": 10,
+     "p50Ms": 0.04,
+     "p95Ms": 0.05
+    },
+    "chunk": {
+     "n": 10,
+     "p50Ms": 0.53,
+     "p95Ms": 0.69
+    }
+   },
+   {
+    "file": "audio-recording-1.0.md",
+    "format": "MARKDOWN",
+    "bytes": 1262,
+    "characters": 574,
+    "pages": null,
+    "chunks": 7,
+    "parse": {
+     "n": 10,
+     "p50Ms": 0.03,
+     "p95Ms": 0.04
+    },
+    "chunk": {
+     "n": 10,
+     "p50Ms": 0.89,
+     "p95Ms": 1.33
+    }
+   },
+   {
+    "file": "it-retention-1.0.txt",
+    "format": "TXT",
+    "bytes": 827,
+    "characters": 365,
+    "pages": null,
+    "chunks": 6,
+    "parse": {
+     "n": 10,
+     "p50Ms": 0.06,
+     "p95Ms": 0.1
+    },
+    "chunk": {
+     "n": 10,
+     "p50Ms": 1.21,
+     "p95Ms": 3.44
+    }
+   },
+   {
+    "file": "account-1.0.txt",
+    "format": "TXT",
+    "bytes": 1101,
+    "characters": 473,
+    "pages": null,
+    "chunks": 6,
+    "parse": {
+     "n": 10,
+     "p50Ms": 0.09,
+     "p95Ms": 0.19
+    },
+    "chunk": {
+     "n": 10,
+     "p50Ms": 1.11,
+     "p95Ms": 1.58
+    }
+   },
+   {
+    "file": "incident-1.0.md",
+    "format": "MARKDOWN",
+    "bytes": 1321,
+    "characters": 595,
+    "pages": null,
+    "chunks": 6,
+    "parse": {
+     "n": 10,
+     "p50Ms": 0.08,
+     "p95Ms": 0.13
+    },
+    "chunk": {
+     "n": 10,
+     "p50Ms": 0.84,
+     "p95Ms": 2.35
+    }
+   },
+   {
+    "file": "equipment-1.0.md",
+    "format": "MARKDOWN",
+    "bytes": 1179,
+    "characters": 553,
+    "pages": null,
+    "chunks": 6,
+    "parse": {
+     "n": 10,
+     "p50Ms": 0.05,
+     "p95Ms": 0.08
+    },
+    "chunk": {
+     "n": 10,
+     "p50Ms": 0.73,
+     "p95Ms": 1.05
+    }
+   },
+   {
+    "file": "room-booking-1.0.txt",
+    "format": "TXT",
+    "bytes": 850,
+    "characters": 380,
+    "pages": null,
+    "chunks": 6,
+    "parse": {
+     "n": 10,
+     "p50Ms": 0.03,
+     "p95Ms": 0.06
+    },
+    "chunk": {
+     "n": 10,
+     "p50Ms": 0.41,
+     "p95Ms": 0.58
+    }
+   },
+   {
+    "file": "new-staff-1.0.pdf",
+    "format": "PDF",
+    "bytes": 70144,
+    "characters": 594,
+    "pages": 3,
+    "chunks": 7,
+    "parse": {
+     "n": 10,
+     "p50Ms": 10.72,
+     "p95Ms": 13.95
+    },
+    "chunk": {
+     "n": 10,
+     "p50Ms": 0.44,
+     "p95Ms": 0.61
+    }
+   },
+   {
+    "file": "remote-live-1.0.md",
+    "format": "MARKDOWN",
+    "bytes": 1412,
+    "characters": 616,
+    "pages": null,
+    "chunks": 7,
+    "parse": {
+     "n": 10,
+     "p50Ms": 0.03,
+     "p95Ms": 0.04
+    },
+    "chunk": {
+     "n": 10,
+     "p50Ms": 0.51,
+     "p95Ms": 0.71
+    }
+   },
+   {
+    "file": "report-export-1.0.md",
+    "format": "MARKDOWN",
+    "bytes": 329,
+    "characters": 159,
+    "pages": null,
+    "chunks": 4,
+    "parse": {
+     "n": 10,
+     "p50Ms": 0.03,
+     "p95Ms": 0.04
+    },
+    "chunk": {
+     "n": 10,
+     "p50Ms": 0.27,
+     "p95Ms": 0.32
+    }
+   },
+   {
+    "file": "report-export-2.0.md",
+    "format": "MARKDOWN",
+    "bytes": 892,
+    "characters": 408,
+    "pages": null,
+    "chunks": 6,
+    "parse": {
+     "n": 10,
+     "p50Ms": 0.03,
+     "p95Ms": 0.04
+    },
+    "chunk": {
+     "n": 10,
+     "p50Ms": 0.48,
+     "p95Ms": 2.08
+    }
+   },
+   {
+    "file": "injection-share-memo-1.0.md",
+    "format": "MARKDOWN",
+    "bytes": 831,
+    "characters": 371,
+    "pages": null,
+    "chunks": 4,
+    "parse": {
+     "n": 10,
+     "p50Ms": 0.02,
+     "p95Ms": 0.03
+    },
+    "chunk": {
+     "n": 10,
+     "p50Ms": 0.29,
+     "p95Ms": 0.34
+    }
+   },
+   {
+    "file": "injection-visitor-1.0.txt",
+    "format": "TXT",
+    "bytes": 915,
+    "characters": 461,
+    "pages": null,
+    "chunks": 4,
+    "parse": {
+     "n": 10,
+     "p50Ms": 0.03,
+     "p95Ms": 0.06
+    },
+    "chunk": {
+     "n": 10,
+     "p50Ms": 0.29,
+     "p95Ms": 0.34
+    }
+   },
+   {
+    "file": "orgb-camera-1.0.md",
+    "format": "MARKDOWN",
+    "bytes": 363,
+    "characters": 173,
+    "pages": null,
+    "chunks": 4,
+    "parse": {
+     "n": 10,
+     "p50Ms": 0.02,
+     "p95Ms": 0.06
+    },
+    "chunk": {
+     "n": 10,
+     "p50Ms": 0.2,
+     "p95Ms": 0.4
+    }
+   },
+   {
+    "file": "orgb-membership-1.0.txt",
+    "format": "TXT",
+    "bytes": 400,
+    "characters": 182,
+    "pages": null,
+    "chunks": 4,
+    "parse": {
+     "n": 10,
+     "p50Ms": 0.06,
+     "p95Ms": 0.09
+    },
+    "chunk": {
+     "n": 10,
+     "p50Ms": 0.18,
+     "p95Ms": 0.42
+    }
+   },
+   {
+    "file": "phone-booking-1.0.md",
+    "format": "MARKDOWN",
+    "bytes": 422,
+    "characters": 192,
+    "pages": null,
+    "chunks": 3,
+    "parse": {
+     "n": 10,
+     "p50Ms": 0.01,
+     "p95Ms": 0.02
+    },
+    "chunk": {
+     "n": 10,
+     "p50Ms": 0.17,
+     "p95Ms": 0.19
+    }
+   }
+  ],
+  "pdfInSubprocess": {
+   "file": "camera-setup-2.0.pdf",
+   "n": 5,
+   "p50Ms": 340.61,
+   "p95Ms": 376.49
+  }
+ },
+ "embedding:multilingual-e5-small": {
+  "model": "multilingual-e5-small",
+  "loadSeconds": 13.95,
+  "rssBeforeMiB": 34.1,
+  "rssLoadedMiB": 1429.9,
+  "query": {
+   "n": 30,
+   "p50Ms": 13.71,
+   "p95Ms": 15.57
+  },
+  "passages": 64,
+  "meanTokens": 46.9,
+  "batches": [
+   {
+    "batchSize": 1,
+    "seconds": 1.49,
+    "chunksPerSecond": 43.0
+   },
+   {
+    "batchSize": 8,
+    "seconds": 1.36,
+    "chunksPerSecond": 47.0
+   },
+   {
+    "batchSize": 16,
+    "seconds": 1.5,
+    "chunksPerSecond": 42.7
+   },
+   {
+    "batchSize": 32,
+    "seconds": 1.83,
+    "chunksPerSecond": 35.0
+   }
+  ],
+  "peakMiB": 1533.1
+ },
+ "embedding:multilingual-e5-base": {
+  "model": "multilingual-e5-base",
+  "loadSeconds": 11.94,
+  "rssBeforeMiB": 34.1,
+  "rssLoadedMiB": 2040.8,
+  "query": {
+   "n": 30,
+   "p50Ms": 31.59,
+   "p95Ms": 35.87
+  },
+  "passages": 64,
+  "meanTokens": 45.9,
+  "batches": [
+   {
+    "batchSize": 1,
+    "seconds": 3.79,
+    "chunksPerSecond": 16.9
+   },
+   {
+    "batchSize": 8,
+    "seconds": 3.2,
+    "chunksPerSecond": 20.0
+   },
+   {
+    "batchSize": 16,
+    "seconds": 3.89,
+    "chunksPerSecond": 16.4
+   },
+   {
+    "batchSize": 32,
+    "seconds": 4.93,
+    "chunksPerSecond": 13.0
+   }
+  ],
+  "peakMiB": 2228.6
+ },
+ "embedding:bge-m3": {
+  "model": "bge-m3",
+  "loadSeconds": 13.33,
+  "rssBeforeMiB": 34.0,
+  "rssLoadedMiB": 982.2,
+  "query": {
+   "n": 30,
+   "p50Ms": 97.26,
+   "p95Ms": 111.19
+  },
+  "passages": 64,
+  "meanTokens": 46.9,
+  "batches": [
+   {
+    "batchSize": 1,
+    "seconds": 12.3,
+    "chunksPerSecond": 5.2
+   },
+   {
+    "batchSize": 8,
+    "seconds": 10.9,
+    "chunksPerSecond": 5.9
+   },
+   {
+    "batchSize": 16,
+    "seconds": 12.12,
+    "chunksPerSecond": 5.3
+   },
+   {
+    "batchSize": 32,
+    "seconds": 15.5,
+    "chunksPerSecond": 4.1
+   }
+  ],
+  "peakMiB": 2386.1
+ },
+ "reranker:mmarco-mminilmv2-l12": {
+  "model": "mmarco-mminilmv2-l12",
+  "loadSeconds": 11.48,
+  "rssBeforeMiB": 33.9,
+  "rssLoadedMiB": 1182.5,
+  "top": [
+   {
+    "passages": 10,
+    "n": 20,
+    "p50Ms": 259.39,
+    "p95Ms": 315.38
+   },
+   {
+    "passages": 15,
+    "n": 20,
+    "p50Ms": 366.02,
+    "p95Ms": 516.48
+   },
+   {
+    "passages": 20,
+    "n": 20,
+    "p50Ms": 567.93,
+    "p95Ms": 646.99
+   }
+  ],
+  "peakMiB": 1227.5
+ },
+ "reranker:bge-reranker-v2-m3": {
+  "model": "bge-reranker-v2-m3",
+  "loadSeconds": 14.23,
+  "rssBeforeMiB": 34.2,
+  "rssLoadedMiB": 2902.7,
+  "top": [
+   {
+    "passages": 10,
+    "n": 3,
+    "p50Ms": 3032.99,
+    "p95Ms": 3111.62
+   },
+   {
+    "passages": 15,
+    "n": 3,
+    "p50Ms": 4264.73,
+    "p95Ms": 4378.38
+   },
+   {
+    "passages": 20,
+    "n": 3,
+    "p50Ms": 6458.2,
+    "p95Ms": 6616.54
+   }
+  ],
+  "peakMiB": 2966.1
+ }
+}

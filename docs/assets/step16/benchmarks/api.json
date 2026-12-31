@@ -1,0 +1,178 @@
+{
+ "note": "합성 문서·dev 질문. 개발 PC 1대, 사용자 1명. 테스트 DB",
+ "documents": 21,
+ "chunks": 134,
+ "ingestRequestToReviewMs": {
+  "n": 21,
+  "p50": 768.2,
+  "p95": 955.5
+ },
+ "search": {
+  "DENSE_ONLY": {
+   "apiMs": {
+    "n": 30,
+    "p50": 36.5,
+    "p95": 44.9
+   },
+   "stageP50Ms": {
+    "databaseMs": 5.5,
+    "fusionMs": 0.0,
+    "queryEmbeddingMs": 15.0,
+    "rerankMs": 0.0,
+    "totalMs": 27.0
+   }
+  },
+  "LEXICAL_ONLY": {
+   "apiMs": {
+    "n": 30,
+    "p50": 26.5,
+    "p95": 35.8
+   },
+   "stageP50Ms": {
+    "databaseMs": 12.0,
+    "fusionMs": 0.0,
+    "queryEmbeddingMs": 0.0,
+    "rerankMs": 0.0,
+    "totalMs": 17.5
+   }
+  },
+  "HYBRID_RRF": {
+   "apiMs": {
+    "n": 30,
+    "p50": 45.5,
+    "p95": 48.8
+   },
+   "stageP50Ms": {
+    "databaseMs": 13.0,
+    "fusionMs": 0.0,
+    "queryEmbeddingMs": 15.0,
+    "rerankMs": 0.0,
+    "totalMs": 34.5
+   }
+  },
+  "HYBRID_RRF_RERANK": {
+   "apiMs": {
+    "n": 30,
+    "p50": 592.9,
+    "p95": 707.8
+   },
+   "stageP50Ms": {
+    "databaseMs": 13.0,
+    "fusionMs": 0.0,
+    "queryEmbeddingMs": 16.5,
+    "rerankMs": 542.5,
+    "totalMs": 582.5
+   }
+  }
+ },
+ "answersSequential": [
+  {
+   "answerStatus": "PARTIAL_ANSWER",
+   "isMock": false,
+   "apiMs": 29006,
+   "serverSeconds": 28.846,
+   "stages": {
+    "totalMs": 28463,
+    "fusionMs": 0.044,
+    "rerankMs": 610,
+    "databaseMs": 22,
+    "generationMs": 27517,
+    "queryEmbeddingMs": 16
+   },
+   "queueAndOverheadMs": 543
+  },
+  {
+   "answerStatus": "PARTIAL_ANSWER",
+   "isMock": false,
+   "apiMs": 23439,
+   "serverSeconds": 23.358,
+   "stages": {
+    "totalMs": 23167,
+    "fusionMs": 0.043,
+    "rerankMs": 580.5,
+    "databaseMs": 16,
+    "generationMs": 22330,
+    "queryEmbeddingMs": 23
+   },
+   "queueAndOverheadMs": 272
+  },
+  {
+   "answerStatus": "ANSWERED",
+   "isMock": false,
+   "apiMs": 21669,
+   "serverSeconds": 21.562,
+   "stages": {
+    "totalMs": 21267,
+    "fusionMs": 0.982,
+    "rerankMs": 520.9,
+    "databaseMs": 18,
+    "generationMs": 20493,
+    "queryEmbeddingMs": 15
+   },
+   "queueAndOverheadMs": 402
+  },
+  {
+   "answerStatus": "PARTIAL_ANSWER",
+   "isMock": false,
+   "apiMs": 23756,
+   "serverSeconds": 23.586,
+   "stages": {
+    "totalMs": 23255,
+    "fusionMs": 0.046,
+    "rerankMs": 567.7,
+    "databaseMs": 11,
+    "generationMs": 22446,
+    "queryEmbeddingMs": 20
+   },
+   "queueAndOverheadMs": 501
+  }
+ ],
+ "answersBurst": [
+  {
+   "answerStatus": "PARTIAL_ANSWER",
+   "isMock": false,
+   "apiMs": 21855,
+   "serverSeconds": 21.744,
+   "stages": {
+    "totalMs": 21546,
+    "fusionMs": 0.049,
+    "rerankMs": 592.3,
+    "databaseMs": 14,
+    "generationMs": 20694,
+    "queryEmbeddingMs": 26
+   },
+   "queueAndOverheadMs": 309
+  },
+  {
+   "answerStatus": "PARTIAL_ANSWER",
+   "isMock": false,
+   "apiMs": 70903,
+   "serverSeconds": 70.846,
+   "stages": {
+    "totalMs": 49096,
+    "fusionMs": 0.046,
+    "rerankMs": 626.1,
+    "databaseMs": 14,
+    "generationMs": 48203,
+    "queryEmbeddingMs": 21
+   },
+   "queueAndOverheadMs": 21807
+  },
+  {
+   "answerStatus": "PARTIAL_ANSWER",
+   "isMock": false,
+   "apiMs": 93961,
+   "serverSeconds": 93.724,
+   "stages": {
+    "totalMs": 22869,
+    "fusionMs": 0.064,
+    "rerankMs": 574.5,
+    "databaseMs": 23,
+    "generationMs": 22022,
+    "queryEmbeddingMs": 22
+   },
+   "queueAndOverheadMs": 71092
+  }
+ ],
+ "errors": {}
+}

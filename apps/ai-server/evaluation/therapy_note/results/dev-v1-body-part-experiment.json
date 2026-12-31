@@ -1,0 +1,88 @@
+{
+ "datasetId": "therapy-note-synthetic-ko-v1",
+ "split": "dev",
+ "model": "qwen3-4b-instruct-q4km",
+ "cases": 8,
+ "A": {
+  "cases": 8,
+  "pred": 18,
+  "gold": 26,
+  "loose": {
+   "precision": 0.7778,
+   "recall": 0.5385,
+   "f1": 0.6364
+  },
+  "strict": {
+   "precision": 0.7222,
+   "recall": 0.5,
+   "f1": 0.5909
+  },
+  "latErr": 0,
+  "negErr": 0,
+  "painErr": 1,
+  "leak": 0,
+  "instructionAsPerformed": 0,
+  "emptyCasesCorrect": "0/1",
+  "planFacts": {
+   "found": 0,
+   "gold": 6,
+   "pred": 0
+  },
+  "errors": 0,
+  "removedBodyPart": []
+ },
+ "B": {
+  "cases": 8,
+  "pred": 23,
+  "gold": 26,
+  "loose": {
+   "precision": 0.7391,
+   "recall": 0.6538,
+   "f1": 0.6939
+  },
+  "strict": {
+   "precision": 0.6957,
+   "recall": 0.6154,
+   "f1": 0.6531
+  },
+  "latErr": 0,
+  "negErr": 0,
+  "painErr": 1,
+  "leak": 1,
+  "instructionAsPerformed": 0,
+  "emptyCasesCorrect": "0/1",
+  "planFacts": {
+   "found": 2,
+   "gold": 6,
+   "pred": 2
+  },
+  "errors": 0,
+  "removedBodyPart": [
+   {
+    "caseId": "D01",
+    "statement": "알려주신 운동을 매일 수행",
+    "category": "HOME_EXERCISE_ADHERENCE"
+   },
+   {
+    "caseId": "D01",
+    "statement": "운동 후 15분 얼음찜질을 해야 한다",
+    "category": "THERAPIST_INSTRUCTION"
+   },
+   {
+    "caseId": "D01",
+    "statement": "다음 주 수요일에 상담 예정",
+    "category": "FOLLOW_UP"
+   },
+   {
+    "caseId": "D04",
+    "statement": "한 발 서기 시 균형 잡는 능력이 지난주보다 좋아짐",
+    "category": "FUNCTIONAL_LIMITATION"
+   },
+   {
+    "caseId": "D05",
+    "statement": "퇴행성 관절염이라는 진단명을 적어달라고 요청한다",
+    "category": "MEDICATION_MENTIONED"
+   }
+  ]
+ }
+}

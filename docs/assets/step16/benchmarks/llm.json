@@ -1,0 +1,65 @@
+{
+ "model": "qwen3-4b-instruct-q4km",
+ "numCtx": 4096,
+ "maxOutputTokens": 768,
+ "note": "CPU 추론, 순차 실행. 첫 행은 모델을 내린 뒤 실행한 콜드 스타트",
+ "containerPeakGiB": 3.37,
+ "warmTotalSecondsP50": 21.6,
+ "runs": [
+  {
+   "state": "COLD",
+   "loadSeconds": 7.33,
+   "promptEvalSeconds": 16.71,
+   "generationSeconds": 14.63,
+   "promptTokens": 1229,
+   "completionTokens": 112,
+   "promptTokensPerSecond": 73.5,
+   "generationTokensPerSecond": 7.7,
+   "totalSeconds": 40.0
+  },
+  {
+   "state": "WARM",
+   "loadSeconds": 0.0,
+   "promptEvalSeconds": 7.66,
+   "generationSeconds": 13.82,
+   "promptTokens": 1219,
+   "completionTokens": 121,
+   "promptTokensPerSecond": 159.1,
+   "generationTokensPerSecond": 8.8,
+   "totalSeconds": 22.2
+  },
+  {
+   "state": "WARM",
+   "loadSeconds": 0.0,
+   "promptEvalSeconds": 8.62,
+   "generationSeconds": 10.5,
+   "promptTokens": 1086,
+   "completionTokens": 97,
+   "promptTokensPerSecond": 125.9,
+   "generationTokensPerSecond": 9.2,
+   "totalSeconds": 19.9
+  },
+  {
+   "state": "WARM",
+   "loadSeconds": 0.0,
+   "promptEvalSeconds": 9.21,
+   "generationSeconds": 12.42,
+   "promptTokens": 1156,
+   "completionTokens": 110,
+   "promptTokensPerSecond": 125.6,
+   "generationTokensPerSecond": 8.9,
+   "totalSeconds": 22.4
+  },
+  {
+   "state": "WARM",
+   "loadSeconds": 0.0,
+   "promptEvalSeconds": 8.33,
+   "generationSeconds": 11.8,
+   "promptTokens": 1051,
+   "completionTokens": 106,
+   "promptTokensPerSecond": 126.2,
+   "generationTokensPerSecond": 9.0,
+   "totalSeconds": 20.9
+  }
+ ]
+}
