@@ -11,7 +11,7 @@ import {
   type ExerciseType,
   type ReferenceMotionSnapshot,
 } from '@remove/shared-types';
-import { GAIT_ALGORITHM_VERSION, type GaitAnalysisInput, POSTURE_ALGORITHM_VERSION, type AnalysisExecuteRequest, type AnalysisExecuteResponse, type ConsentType, type FacingDirection, type PoseInferenceSource, type PoseModelVariant, type PostureCaptureView } from '@remove/shared-types';
+import { GAIT_ALGORITHM_VERSION, NOTE_SECTION_OF, type GaitAnalysisInput, POSTURE_ALGORITHM_VERSION, type AnalysisExecuteRequest, type AnalysisExecuteResponse, type ConsentType, type FacingDirection, type PoseInferenceSource, type PoseModelVariant, type PostureCaptureView } from '@remove/shared-types';
 import { logAnalysisEvent } from '../common/logging/analysis-events.js';
 import { AppConfigService } from '../config/app-config.service.js';
 import { ConsentPolicy } from '../consents/consent.policy.js';
@@ -25,7 +25,6 @@ import { MetricsService } from '../metrics/metrics.service.js';
 import type { AnalysisQueuePayload } from '../queue/queue.constants.js';
 import { StorageService } from '../storage/storage.service.js';
 import { loadFinalizedNoteInput } from '../therapy-notes/note-input.js';
-import { NOTE_SECTION_OF } from '../integrations/ai/therapy-note.validator.js';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 const OPERATION = 'analysis.execute';

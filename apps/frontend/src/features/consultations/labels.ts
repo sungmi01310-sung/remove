@@ -108,6 +108,7 @@ export const NOTE_REJECT_REASON_LABEL: Record<string, string> = {
   PAIN_SCORE_NOT_IN_EVIDENCE: "원문에 없는 통증 점수",
   BODY_PART_NOT_IN_EVIDENCE: "근거에 없는 신체 부위",
   MEDICAL_CLAIM_NOT_IN_SOURCE: "원문에 없는 진단·의학적 판단",
+  INSTRUCTION_AS_PERFORMED: "앞으로 하라는 지시를 이미 한 것으로 기록",
 };
 
 export const NOTE_VALIDATION_FLAG_LABEL: Record<string, string> = {
@@ -122,4 +123,7 @@ export const NOTE_VALIDATION_FLAG_LABEL: Record<string, string> = {
   INJECTION_SEGMENT_CITED: "지시문처럼 보이는 문장을 근거로 사용",
   CONTRADICTION_NEGATION: "다른 진술과 상충(부정)",
   PAIN_SCORE_CONFLICT: "다른 통증 점수 진술과 상충",
+  INSTRUCTION_MIXED: "지시와 수행이 섞인 발화",
+  INSTRUCTION_STATED_AS_PERFORMED: "지시를 이미 한 것처럼 서술",
+  INSTRUCTION_CATEGORY_MISMATCH: "지시문이 다른 항목으로 분류됨",
 };

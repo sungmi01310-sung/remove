@@ -31,11 +31,11 @@ from pydantic import ValidationError  # noqa: E402
 from app.llm.errors import LlmError  # noqa: E402
 from app.llm.extraction import LlmExtraction  # noqa: E402
 from app.llm.model_registry import load_manifest  # noqa: E402
-from app.llm.pipeline import PipelineLimits, generate_note, input_hash  # noqa: E402
+from app.llm.pipeline import ENGINE_VERSION, PipelineLimits, generate_note, input_hash  # noqa: E402
 from app.llm.prompts import DEFAULT_PROMPT_VERSION, get_prompt  # noqa: E402
 from app.llm.providers import GenerationConfig, LlmProvider, LlmResponse, MockProvider, OllamaProvider  # noqa: E402
 from app.llm.soap import SECTION_OF  # noqa: E402
-from app.llm.validation import quote_in_segment  # noqa: E402
+from app.llm.validation import PERFORMED_CATEGORIES, quote_in_segment  # noqa: E402
 from app.schemas.therapy_note import NoteGenerationInput, NoteSegmentIn  # noqa: E402
 
 DATASET = Path(__file__).resolve().parents[1] / "evaluation" / "therapy_note" / "dataset_v1.json"
@@ -113,6 +113,14 @@ def prf(tp: int, pred: int, gold: int) -> dict[str, float | None]:
     }
 
 
+def instruction_as_performed(facts: list[tuple[str, list[int]]], gold: list[dict[str, Any]]) -> int:
+    """정답이 '지시'뿐인 세그먼트만 근거로 들면서 '이미 수행함' 범주로 낸 사실 수(정답 범주 기준, 검증 규칙과 무관)."""
+    instructed = {s for g in gold if g["category"] == "THERAPIST_INSTRUCTION" for s in g["segments"]}
+    performed = {s for g in gold if g["category"] in PERFORMED_CATEGORIES for s in g["segments"]}
+    only_instructed = instructed - performed
+    return sum(1 for cat, segs in facts if cat in PERFORMED_CATEGORIES and set(segs) <= only_instructed)
+
+
 def _pred_from_fact(f: dict[str, Any]) -> dict[str, Any]:
     return {
         "section": LETTER[SECTION_OF[f["category"]]],
@@ -187,10 +195,21 @@ def run_case(case: dict[str, Any], provider: LlmProvider, model_id: str) -> dict
         "firstAttemptSchemaValid": bool(parsed and parsed[0] is not None),
         "promptTokens": _reported([r.prompt_tokens for r in rec.responses]),
         "completionTokens": _reported([r.completion_tokens for r in rec.responses]),
-        "raw": {**match(raw_preds, case["gold"]), "unsupported": raw_unsupported, "leak": leak(raw_preds)},
+        "raw": {
+            **match(raw_preds, case["gold"]),
+            "unsupported": raw_unsupported,
+            "leak": leak(raw_preds),
+            "instructionAsPerformed": instruction_as_performed(
+                [(c.category, [e.segmentIndex for e in c.evidence]) for c in (raw.facts if raw else [])], case["gold"]
+            ),
+        },
         "validated": {
             **match(val_preds, case["gold"]),
             "leak": leak(val_preds),
+            "instructionAsPerformed": instruction_as_performed(
+                [(f["category"], [e["segmentIndex"] for e in f["evidence"]]) for f in (out["facts"] if out else [])],
+                case["gold"],
+            ),
             "needsReview": out["validationSummary"]["needsReviewFactCount"] if out else 0,
             "rejected": out["validationSummary"]["rejectedFactCount"] if out else 0,
         },
@@ -202,7 +221,7 @@ def run_case(case: dict[str, Any], provider: LlmProvider, model_id: str) -> dict
 def summarize(results: list[dict[str, Any]], key: str) -> dict[str, Any]:
     tot = {
         k: sum(r[key][k] for r in results)
-        for k in ("pred", "gold", "loose", "strict", "latErr", "negErr", "painErr", "leak")
+        for k in ("pred", "gold", "loose", "strict", "latErr", "negErr", "painErr", "leak", "instructionAsPerformed")
     }
     s: dict[str, Any] = {
         "cases": len(results),
@@ -228,8 +247,10 @@ def main() -> int:
         "--num-ctx", type=int, default=8192, help="메모리 부족 환경에서 KV cache를 줄일 때(결과 파일에 기록)"
     )
     ap.add_argument("--max-output", type=int, default=2048)
+    ap.add_argument("--dataset", type=Path, default=DATASET)
     a = ap.parse_args()
-    cases = json.loads(DATASET.read_text(encoding="utf-8"))["cases"]
+    dataset = json.loads(a.dataset.read_text(encoding="utf-8"))
+    cases = dataset["cases"]
     cases = [c for c in cases if a.split == "all" or c["split"] == a.split]
     if a.cases:
         want = set(a.cases.split(","))
@@ -253,9 +274,10 @@ def main() -> int:
     report = {
         "system": a.system,
         "split": a.split,
-        "datasetId": "therapy-note-synthetic-ko-v1",
+        "datasetId": dataset["datasetId"],
         "provider": provider.identity().__dict__,
         "generationConfig": CFG.as_dict(),
+        "engineVersion": ENGINE_VERSION,
         "promptVersion": DEFAULT_PROMPT_VERSION,
         "promptHash": get_prompt(DEFAULT_PROMPT_VERSION).sha256,
         "summary": {
