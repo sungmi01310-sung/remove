@@ -158,8 +158,10 @@ def verify_free_text(claim: dict[str, Any], by_id: dict[str, AgentEvidence]) -> 
                 return {**out, "flags": [], "verification": "SUPPORTED_BY_REFERENCE"}
         return out
     out = verify_claim(claim, by_id, {})
-    if kinds == {"KNOWLEDGE_DOCUMENT"} and out["flags"] == ["KNOWLEDGE_AS_PATIENT_FACT"]:
-        return {**out, "flags": [], "verification": "SUPPORTED_BY_REFERENCE"}
+    if kinds == {"KNOWLEDGE_DOCUMENT"}:
+        # 전사 전용 규칙(말한 사람)과 제품 전용 규칙(문서 문장은 서버만 씀)은 뺀다. 숫자·부정·원문 일치 검사는 남긴다
+        flags = [f for f in out["flags"] if f not in ("KNOWLEDGE_AS_PATIENT_FACT", "SPEAKER_UNKNOWN")]
+        return {**out, "flags": flags, **({} if flags else {"verification": "SUPPORTED_BY_REFERENCE"})}
     return out
 
 

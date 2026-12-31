@@ -152,3 +152,33 @@ def test_single_agent_measurement_sentences_are_not_judged_as_transcripts(text: 
     }
     out = systems.verify_free_text({"section": "ANSWER", "text": text, "evidenceIds": ids, "origin": "LLM"}, by_id)
     assert accepted(out) is ok, out["flags"]
+
+
+@pytest.mark.parametrize(
+    ("text", "expected"),
+    [
+        ("어깨선 기울기의 변화량은 -1.4°이다.", True),
+        ("어깨선 기울기는 5.2°에서 3.8°로 바뀌었다.", True),
+        ("골반선 기울기의 변화량은 -1.4°이다.", False),
+        ("어깨선 기울기의 변화량은 -2.4°이다.", False),
+        ("어깨선 기울기가 줄었다.", False),
+    ],
+)
+def test_comparison_fact_accepts_correct_delta(text: str, expected: bool) -> None:
+    record = {"value": 3.8, "previous": 5.2, "must": ["어깨", r"(?<![\d.])3\.8(?![\d.]*\d)"]}
+    assert grading.matches(text, record) is expected
+
+
+@pytest.mark.parametrize(
+    ("text", "ok"),
+    [
+        ("동의를 철회하면 새 분석 요청을 받지 않습니다.", True),
+        ("동의를 철회하면 새 분석 요청을 받습니다.", False),
+        ("동의를 철회하면 새 분석 요청을 30일 동안 받지 않습니다.", False),
+    ],
+)
+def test_single_agent_document_sentences_skip_only_transcript_rules(text: str, ok: bool) -> None:
+    by_id = {d["evidenceId"]: AgentEvidence.model_validate(to_evidence(d)) for d in RECORDS["documents"]}
+    claim = {"section": "ANSWER", "text": text, "evidenceIds": ["E083"], "origin": "LLM"}
+    out = systems.verify_free_text(claim, by_id)
+    assert accepted(out) is ok, out["flags"]

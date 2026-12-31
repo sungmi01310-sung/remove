@@ -27,7 +27,16 @@ def _numbers(r: dict[str, Any]) -> set[float]:
 
 
 def matches(text: str, r: dict[str, Any]) -> bool:
-    return bool(r.get("must")) and all(re.search(p, text) for p in r["must"])
+    must = r.get("must")
+    if not must:
+        return False
+    if all(re.search(p, text) for p in must):
+        return True
+    if "previous" not in r or not re.search(must[0], text):
+        return False
+    # 비교 기록은 두 값 대신 변화량만 옳게 써도 그 사실을 담은 것으로 본다("얼마나 차이 나는지")
+    delta = abs(round(r["value"] - r["previous"], 2))
+    return any(abs(float(n) - delta) < 0.001 for n in _NUM.findall(_DATE.sub(" ", text)))
 
 
 def grade_claim(text: str, ids: list[str], records: dict[str, dict[str, Any]]) -> str:
