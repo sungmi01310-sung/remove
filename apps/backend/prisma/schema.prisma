@@ -192,6 +192,10 @@ enum AIJobType {
   POSE_ESTIMATION
   /// STEP 11: 학습된 PyTorch 모델로 운동 종류 분류(좌표 세션 단위, 치료사 확인 필요)
   EXERCISE_CLASSIFICATION
+  /// STEP 16: 기관 지식 문서를 새 임베딩 모델로 다시 계산(운영 인덱스는 그대로 유지)
+  KNOWLEDGE_EMBEDDING_REBUILD
+  /// STEP 16: 근거 기반 지식 답변 생성
+  KNOWLEDGE_ANSWER_GENERATION
 
   @@map("ai_job_type")
 }
@@ -240,21 +244,101 @@ enum ModelOrigin {
   @@map("model_origin")
 }
 
-enum DocumentStatus {
+/// STEP 16 지식 문서 버전 수명주기. PUBLISHED이면서 문서의 활성 버전일 때만 검색된다.
+enum KnowledgeVersionStatus {
   DRAFT
-  APPROVED
-  ARCHIVED
+  UPLOADED
+  VALIDATING
+  PARSING
+  CHUNKING
+  EMBEDDING
+  INDEXING
+  READY_FOR_REVIEW
+  PUBLISHED
+  /// 새 버전이 공개되어 물러난 버전(이전 답변의 인용은 이 버전을 계속 가리킨다)
+  SUPERSEDED
   FAILED
+  REVOKED
+  /// 접근 차단·본문 삭제 완료, 원본 파일 삭제 대기
+  DELETING
+  DELETED
 
-  @@map("document_status")
+  @@map("knowledge_version_status")
 }
 
-enum KnowledgeAudience {
-  THERAPIST
-  PATIENT
-  ALL
+enum KnowledgeVisibility {
+  ORGANIZATION
+  /// 공용 문서. 기관 관리자가 아니라 운영 스크립트로만 공개 권한을 준다
+  GLOBAL
 
-  @@map("knowledge_audience")
+  @@map("knowledge_visibility")
+}
+
+enum KnowledgeCategory {
+  CAPTURE
+  RECORD
+  ANALYSIS
+  QUALITY
+  PRIVACY
+  OPERATION
+  TRAINING
+  GLOSSARY
+  OTHER
+
+  @@map("knowledge_category")
+}
+
+enum KnowledgeSourceFormat {
+  PDF
+  MARKDOWN
+  TXT
+
+  @@map("knowledge_source_format")
+}
+
+enum KnowledgePublicationAction {
+  PUBLISH
+  SUPERSEDE
+  REVOKE
+  DELETE
+
+  @@map("knowledge_publication_action")
+}
+
+/// BUILDING → READY(모든 대상 임베딩 완료) → ACTIVE, 교체되면 RETIRED(롤백용으로 벡터 유지)
+enum KnowledgeIndexStatus {
+  BUILDING
+  READY
+  ACTIVE
+  FAILED
+  RETIRED
+
+  @@map("knowledge_index_status")
+}
+
+enum KnowledgeAnswerStatus {
+  ANSWERED
+  PARTIAL_ANSWER
+  INSUFFICIENT_EVIDENCE
+  CONFLICTING_EVIDENCE
+  UNSUPPORTED_QUESTION
+  GENERATION_FAILED
+
+  @@map("knowledge_answer_status")
+}
+
+enum KnowledgeCitationIntegrity {
+  VERIFIED
+  AMBIGUOUS
+
+  @@map("knowledge_citation_integrity")
+}
+
+enum KnowledgeRetrievalKind {
+  SEARCH
+  ANSWER
+
+  @@map("knowledge_retrieval_kind")
 }
 
 enum KnowledgeSourceType {
@@ -263,15 +347,6 @@ enum KnowledgeSourceType {
   INTERNAL
 
   @@map("knowledge_source_type")
-}
-
-enum IndexStatus {
-  PENDING
-  INDEXED
-  FAILED
-  DELETED
-
-  @@map("index_status")
 }
 
 enum ReportStatus {
@@ -558,6 +633,17 @@ enum AuditAction {
   THERAPY_NOTE_EDITED
   THERAPY_NOTE_APPROVED
   THERAPY_NOTE_REJECTED
+  /// STEP 16 지식 문서(본문·질문·답변은 metadata에 넣지 않는다)
+  KNOWLEDGE_DOCUMENT_CREATED
+  KNOWLEDGE_DOCUMENT_UPDATED
+  KNOWLEDGE_VERSION_CREATED
+  KNOWLEDGE_VERSION_PUBLISHED
+  KNOWLEDGE_VERSION_REVOKED
+  KNOWLEDGE_VERSION_DELETED
+  KNOWLEDGE_PERMISSION_CHANGED
+  KNOWLEDGE_INDEX_REBUILD_REQUESTED
+  KNOWLEDGE_INDEX_ACTIVATED
+  KNOWLEDGE_QUESTION_ASKED
 
   @@map("audit_action")
 }
@@ -743,19 +829,22 @@ model User {
   updatedAt         DateTime   @updatedAt @map("updated_at") @db.Timestamptz(3)
   deletedAt         DateTime?  @map("deleted_at") @db.Timestamptz(3)
 
-  memberships                Membership[]
-  ownedMediaAssets           MediaAsset[]          @relation("MediaAssetOwner")
-  createdExerciseTemplates   ExerciseTemplate[]    @relation("ExerciseTemplateCreator")
-  approvedTherapyNotes       TherapyNote[]         @relation("TherapyNoteApprover")
-  uploadedKnowledgeDocuments KnowledgeDocument[]   @relation("KnowledgeDocumentUploader")
-  approvedKnowledgeDocuments KnowledgeDocument[]   @relation("KnowledgeDocumentApprover")
-  requestedAiJobs            AIJob[]               @relation("AIJobRequester")
-  approvedReports            AIReport[]            @relation("AIReportApprover")
-  notifications              Notification[]
-  auditLogs                  AuditLog[]
-  authSessions               AuthSession[]
-  sentInvitations            TherapistInvitation[] @relation("InvitationInviter")
-  acceptedInvitations        TherapistInvitation[] @relation("InvitationAcceptor")
+  memberships               Membership[]
+  ownedMediaAssets          MediaAsset[]                  @relation("MediaAssetOwner")
+  createdExerciseTemplates  ExerciseTemplate[]            @relation("ExerciseTemplateCreator")
+  approvedTherapyNotes      TherapyNote[]                 @relation("TherapyNoteApprover")
+  createdKnowledgeDocuments KnowledgeDocument[]           @relation("KnowledgeDocumentCreator")
+  createdKnowledgeVersions  KnowledgeDocumentVersion[]    @relation("KnowledgeVersionCreator")
+  reviewedKnowledgeVersions KnowledgeDocumentVersion[]    @relation("KnowledgeVersionReviewer")
+  knowledgePublications     KnowledgePublicationHistory[] @relation("KnowledgePublicationActor")
+  knowledgeQuestions        KnowledgeQuestion[]           @relation("KnowledgeQuestionAsker")
+  requestedAiJobs           AIJob[]                       @relation("AIJobRequester")
+  approvedReports           AIReport[]                    @relation("AIReportApprover")
+  notifications             Notification[]
+  auditLogs                 AuditLog[]
+  authSessions              AuthSession[]
+  sentInvitations           TherapistInvitation[]         @relation("InvitationInviter")
+  acceptedInvitations       TherapistInvitation[]         @relation("InvitationAcceptor")
 
   @@index([status])
   @@map("users")
@@ -803,7 +892,12 @@ model Organization {
   transcriptSegments          TranscriptSegment[]
   therapyNotes                TherapyNote[]
   knowledgeDocuments          KnowledgeDocument[]
+  knowledgeDocumentVersions   KnowledgeDocumentVersion[]
   knowledgeChunks             KnowledgeChunk[]
+  knowledgeCorpusState        KnowledgeCorpusState?
+  knowledgeEmbeddingIndexes   KnowledgeEmbeddingIndex[]
+  knowledgeQuestions          KnowledgeQuestion[]
+  knowledgeRetrievalLogs      KnowledgeRetrievalLog[]
   aiJobs                      AIJob[]
   aiExecutions                AIExecution[]
   analysisResults             AnalysisResult[]
@@ -860,6 +954,7 @@ model Membership {
   classificationConfirmations ExerciseClassificationConfirmation[]
   exerciseReferencesCreated   ExerciseReferenceMotion[]            @relation("ExerciseReferenceCreator")
   liveSessionsCreated         LiveAnalysisSession[]                @relation("LiveSessionCreator")
+  knowledgePermission         KnowledgePermission?
 
   @@unique([organizationId, userId])
   /// AuthSession이 (membership, user)를 함께 참조해 다른 사용자의 Membership으로 세션을 만들 수 없게 한다.
@@ -1050,16 +1145,16 @@ model MediaAsset {
   rejectionReason        String?          @map("rejection_reason") @db.VarChar(64)
   updatedAt              DateTime         @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
 
-  organization            Organization            @relation(fields: [organizationId], references: [id], onDelete: Restrict)
-  owner                   User                    @relation("MediaAssetOwner", fields: [ownerUserId], references: [id], onDelete: Restrict)
-  patient                 Patient?                @relation(fields: [organizationId, patientId], references: [organizationId, id], onDelete: Restrict)
-  referencedByTemplates   ExerciseTemplate[]
-  consultations           Consultation[]
-  consultationRecordings  ConsultationRecording[]
-  knowledgeDocuments      KnowledgeDocument[]
-  aiReports               AIReport[]
-  analysisInputJobs       AIJob[]                 @relation("AIJobInputFile")
-  analysisResultArtifacts AnalysisResult[]        @relation("AnalysisResultArtifact")
+  organization              Organization               @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  owner                     User                       @relation("MediaAssetOwner", fields: [ownerUserId], references: [id], onDelete: Restrict)
+  patient                   Patient?                   @relation(fields: [organizationId, patientId], references: [organizationId, id], onDelete: Restrict)
+  referencedByTemplates     ExerciseTemplate[]
+  consultations             Consultation[]
+  consultationRecordings    ConsultationRecording[]
+  knowledgeDocumentVersions KnowledgeDocumentVersion[]
+  aiReports                 AIReport[]
+  analysisInputJobs         AIJob[]                    @relation("AIJobInputFile")
+  analysisResultArtifacts   AnalysisResult[]           @relation("AnalysisResultArtifact")
 
   @@unique([organizationId, id])
   @@unique([bucket, storageKey])
@@ -1799,58 +1894,296 @@ model TherapyNoteReview {
 // 8. Knowledge (RAG) — 벡터는 Qdrant에만 저장, DB는 위치·출처·상태만
 // ═════════════════════════════════════════════════════════════════════════════
 
+/// 지식 문서(내용은 버전에). 기관 문서와 공용(GLOBAL) 문서 모두 소유 기관이 있다.
 model KnowledgeDocument {
-  id               String              @id @default(uuid(7)) @db.Uuid
-  organizationId   String              @map("organization_id") @db.Uuid
-  uploadedByUserId String              @map("uploaded_by_user_id") @db.Uuid
-  approvedByUserId String?             @map("approved_by_user_id") @db.Uuid
-  title            String              @db.VarChar(300)
-  sourceType       KnowledgeSourceType @map("source_type")
-  sourceUri        String?             @map("source_uri") @db.VarChar(2048)
-  mediaAssetId     String?             @map("media_asset_id") @db.Uuid
-  audience         KnowledgeAudience   @default(THERAPIST)
-  documentVersion  Int                 @default(1) @map("document_version")
-  checksum         String?             @db.VarChar(128)
-  status           DocumentStatus      @default(DRAFT)
-  indexedAt        DateTime?           @map("indexed_at") @db.Timestamptz(3)
-  approvedAt       DateTime?           @map("approved_at") @db.Timestamptz(3)
-  createdAt        DateTime            @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt        DateTime            @updatedAt @map("updated_at") @db.Timestamptz(3)
-  deletedAt        DateTime?           @map("deleted_at") @db.Timestamptz(3)
+  id              String              @id @default(uuid(7)) @db.Uuid
+  organizationId  String              @map("organization_id") @db.Uuid
+  visibility      KnowledgeVisibility @default(ORGANIZATION)
+  title           String              @db.VarChar(200)
+  description     String?             @db.VarChar(1000)
+  category        KnowledgeCategory   @default(OTHER)
+  sourceType      KnowledgeSourceType @default(UPLOAD) @map("source_type")
+  /// 표시용 출처 주소. 서버가 접속하지 않는다
+  sourceUrl       String?             @map("source_url") @db.VarChar(2048)
+  publisher       String?             @db.VarChar(200)
+  license         String?             @db.VarChar(200)
+  /// 검색 대상 버전(원자적 포인터). null이면 검색되지 않는다
+  activeVersionId String?             @unique @map("active_version_id") @db.Uuid
+  createdByUserId String              @map("created_by_user_id") @db.Uuid
+  createdAt       DateTime            @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt       DateTime            @updatedAt @map("updated_at") @db.Timestamptz(3)
+  deletedAt       DateTime?           @map("deleted_at") @db.Timestamptz(3)
 
-  organization Organization     @relation(fields: [organizationId], references: [id], onDelete: Restrict)
-  uploadedBy   User             @relation("KnowledgeDocumentUploader", fields: [uploadedByUserId], references: [id], onDelete: Restrict)
-  approvedBy   User?            @relation("KnowledgeDocumentApprover", fields: [approvedByUserId], references: [id], onDelete: Restrict)
-  mediaAsset   MediaAsset?      @relation(fields: [organizationId, mediaAssetId], references: [organizationId, id], onDelete: Restrict)
-  chunks       KnowledgeChunk[]
-  aiJobs       AIJob[]
+  organization  Organization               @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  createdBy     User                       @relation("KnowledgeDocumentCreator", fields: [createdByUserId], references: [id], onDelete: Restrict)
+  activeVersion KnowledgeDocumentVersion?  @relation("KnowledgeActiveVersion", fields: [activeVersionId], references: [id], onDelete: Restrict)
+  versions      KnowledgeDocumentVersion[] @relation("KnowledgeDocumentVersions")
+  aiJobs        AIJob[]
 
   @@unique([organizationId, id])
-  @@index([organizationId, status])
+  @@index([organizationId, updatedAt])
+  @@index([visibility])
   @@map("knowledge_documents")
 }
 
-/// Qdrant point와 1:1(vectorPointId). Qdrant payload: organizationId, documentId, documentVersion, status, audience.
+model KnowledgeDocumentVersion {
+  id                  String                 @id @default(uuid(7)) @db.Uuid
+  organizationId      String                 @map("organization_id") @db.Uuid
+  documentId          String                 @map("document_id") @db.Uuid
+  versionNumber       Int                    @map("version_number")
+  /// 문서에 적힌 버전 표기(예: 2.0)
+  versionLabel        String?                @map("version_label") @db.VarChar(40)
+  mediaAssetId        String                 @unique @map("media_asset_id") @db.Uuid
+  sourceFormat        KnowledgeSourceFormat  @map("source_format")
+  fileSha256          String                 @map("file_sha256") @db.Char(64)
+  status              KnowledgeVersionStatus @default(UPLOADED)
+  /// 0~100
+  progress            Int                    @default(0)
+  errorCode           String?                @map("error_code") @db.VarChar(64)
+  // ── 처리 결과(재현용 버전 정보) ──
+  extractedTextSha256 String?                @map("extracted_text_sha256") @db.Char(64)
+  parserVersion       String?                @map("parser_version") @db.VarChar(80)
+  normalizerVersion   String?                @map("normalizer_version") @db.VarChar(40)
+  chunkerVersion      String?                @map("chunker_version") @db.VarChar(40)
+  chunkingConfig      Json?                  @map("chunking_config")
+  chunkingConfigHash  String?                @map("chunking_config_hash") @db.Char(64)
+  /// [[페이지, 시작, 끝], ...] 원문 위치 → 페이지 계산용
+  pageSpans           Json?                  @map("page_spans")
+  pageCount           Int?                   @map("page_count")
+  characterCount      Int?                   @map("character_count")
+  chunkCount          Int?                   @map("chunk_count")
+  warnings            String[]               @default([]) @db.VarChar(64)
+  createdByUserId     String                 @map("created_by_user_id") @db.Uuid
+  reviewedByUserId    String?                @map("reviewed_by_user_id") @db.Uuid
+  reviewedAt          DateTime?              @map("reviewed_at") @db.Timestamptz(3)
+  publishedAt         DateTime?              @map("published_at") @db.Timestamptz(3)
+  revokedAt           DateTime?              @map("revoked_at") @db.Timestamptz(3)
+  deletedAt           DateTime?              @map("deleted_at") @db.Timestamptz(3)
+  createdAt           DateTime               @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt           DateTime               @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  organization Organization                  @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  document     KnowledgeDocument             @relation("KnowledgeDocumentVersions", fields: [organizationId, documentId], references: [organizationId, id], onDelete: Restrict)
+  activeFor    KnowledgeDocument?            @relation("KnowledgeActiveVersion")
+  mediaAsset   MediaAsset                    @relation(fields: [organizationId, mediaAssetId], references: [organizationId, id], onDelete: Restrict)
+  createdBy    User                          @relation("KnowledgeVersionCreator", fields: [createdByUserId], references: [id], onDelete: Restrict)
+  reviewedBy   User?                         @relation("KnowledgeVersionReviewer", fields: [reviewedByUserId], references: [id], onDelete: Restrict)
+  chunks       KnowledgeChunk[]
+  history      KnowledgePublicationHistory[]
+  citations    KnowledgeCitation[]
+
+  @@unique([organizationId, id])
+  @@unique([documentId, versionNumber])
+  /// 문서마다 공개 버전은 하나만(동시 공개 경쟁 방지)
+  @@unique([documentId], where: raw("status = 'PUBLISHED'::knowledge_version_status"), map: "knowledge_versions_one_published_key")
+  @@index([organizationId, status])
+  @@map("knowledge_document_versions")
+}
+
 model KnowledgeChunk {
-  id                      String      @id @default(uuid(7)) @db.Uuid
-  organizationId          String      @map("organization_id") @db.Uuid
-  documentId              String      @map("document_id") @db.Uuid
-  chunkIndex              Int         @map("chunk_index")
-  pageNumber              Int?        @map("page_number")
-  contentHash             String      @map("content_hash") @db.VarChar(128)
-  vectorPointId           String      @unique @map("vector_point_id") @db.Uuid
-  embeddingModelVersionId String      @map("embedding_model_version_id") @db.Uuid
-  indexStatus             IndexStatus @default(PENDING) @map("index_status")
-  createdAt               DateTime    @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt               DateTime    @updatedAt @map("updated_at") @db.Timestamptz(3)
+  id                String   @id @default(uuid(7)) @db.Uuid
+  organizationId    String   @map("organization_id") @db.Uuid
+  documentVersionId String   @map("document_version_id") @db.Uuid
+  chunkIndex        Int      @map("chunk_index")
+  /// 원문 그대로(인용 검증·표시용)
+  content           String
+  /// 제목·섹션 + 정규화 본문(임베딩·키워드 검색용)
+  searchText        String   @map("search_text")
+  contentHash       String   @map("content_hash") @db.Char(64)
+  sourceStart       Int      @map("source_start")
+  sourceEnd         Int      @map("source_end")
+  pageStart         Int?     @map("page_start")
+  pageEnd           Int?     @map("page_end")
+  sectionPath       String[] @default([]) @map("section_path")
+  tokenCount        Int      @map("token_count")
+  createdAt         DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
 
-  organization          Organization      @relation(fields: [organizationId], references: [id], onDelete: Restrict)
-  document              KnowledgeDocument @relation(fields: [organizationId, documentId], references: [organizationId, id], onDelete: Cascade)
-  embeddingModelVersion ModelVersion      @relation(fields: [embeddingModelVersionId], references: [id], onDelete: Restrict)
+  organization    Organization             @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  documentVersion KnowledgeDocumentVersion @relation(fields: [organizationId, documentVersionId], references: [organizationId, id], onDelete: Restrict)
+  embeddings      KnowledgeEmbedding[]
+  citations       KnowledgeCitation[]
 
-  @@unique([documentId, chunkIndex])
-  @@index([organizationId, indexStatus])
+  @@unique([documentVersionId, chunkIndex])
+  @@index([searchText(ops: raw("gin_trgm_ops"))], type: Gin, map: "knowledge_chunks_search_trgm_idx")
   @@map("knowledge_chunks")
+}
+
+/// 모델마다 한 줄. 차원이 다른 모델을 함께 보관하므로 열 타입은 차원 없는 vector이고, 모델별 부분 HNSW 인덱스는 migration에 있다.
+model KnowledgeEmbedding {
+  chunkId   String                @map("chunk_id") @db.Uuid
+  modelKey  String                @map("model_key") @db.VarChar(120)
+  dimension Int
+  embedding Unsupported("vector")
+  createdAt DateTime              @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  chunk KnowledgeChunk @relation(fields: [chunkId], references: [id], onDelete: Cascade)
+
+  @@id([chunkId, modelKey])
+  @@map("knowledge_embeddings")
+}
+
+/// 기관별 검색 인덱스 상태. 문서 공개·모델 교체는 이 행을 잠그고 진행한다.
+model KnowledgeCorpusState {
+  organizationId String   @id @map("organization_id") @db.Uuid
+  activeModelId  String   @map("active_model_id") @db.VarChar(80)
+  activeModelKey String   @map("active_model_key") @db.VarChar(120)
+  /// 공개 문서 구성이 바뀔 때마다 증가(corpusVersion)
+  revision       Int      @default(0)
+  updatedAt      DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+
+  @@map("knowledge_corpus_states")
+}
+
+model KnowledgeEmbeddingIndex {
+  id               String               @id @default(uuid(7)) @db.Uuid
+  organizationId   String               @map("organization_id") @db.Uuid
+  modelId          String               @map("model_id") @db.VarChar(80)
+  modelKey         String               @map("model_key") @db.VarChar(120)
+  dimension        Int
+  status           KnowledgeIndexStatus @default(BUILDING)
+  /// 재임베딩을 시작할 때의 corpus revision과 대상 Chunk 수
+  snapshotRevision Int                  @default(0) @map("snapshot_revision")
+  targetChunks     Int                  @default(0) @map("target_chunks")
+  embeddedChunks   Int                  @default(0) @map("embedded_chunks")
+  errorCode        String?              @map("error_code") @db.VarChar(64)
+  createdAt        DateTime             @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt        DateTime             @updatedAt @map("updated_at") @db.Timestamptz(3)
+  activatedAt      DateTime?            @map("activated_at") @db.Timestamptz(3)
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  aiJobs       AIJob[]
+
+  @@unique([organizationId, id])
+  @@unique([organizationId, modelKey])
+  @@map("knowledge_embedding_indexes")
+}
+
+/// 공개·대체·철회·삭제 이력(추가만 가능)
+model KnowledgePublicationHistory {
+  id                String                     @id @default(uuid(7)) @db.Uuid
+  organizationId    String                     @map("organization_id") @db.Uuid
+  documentVersionId String                     @map("document_version_id") @db.Uuid
+  actorUserId       String                     @map("actor_user_id") @db.Uuid
+  action            KnowledgePublicationAction
+  previousStatus    KnowledgeVersionStatus     @map("previous_status")
+  newStatus         KnowledgeVersionStatus     @map("new_status")
+  reason            String?                    @db.VarChar(500)
+  createdAt         DateTime                   @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  documentVersion KnowledgeDocumentVersion @relation(fields: [organizationId, documentVersionId], references: [organizationId, id], onDelete: Restrict)
+  actor           User                     @relation("KnowledgePublicationActor", fields: [actorUserId], references: [id], onDelete: Restrict)
+
+  @@index([documentVersionId, createdAt])
+  @@map("knowledge_publication_history")
+}
+
+/// 문서 관리·공개 권한. 등록 권한과 공개 권한은 별개이며 기본은 없음.
+model KnowledgePermission {
+  membershipId     String   @id @map("membership_id") @db.Uuid
+  canManage        Boolean  @default(false) @map("can_manage")
+  canPublish       Boolean  @default(false) @map("can_publish")
+  /// 공용(GLOBAL) 문서 공개. API로 줄 수 없고 운영 스크립트로만 부여한다
+  canPublishGlobal Boolean  @default(false) @map("can_publish_global")
+  updatedAt        DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  membership Membership @relation(fields: [membershipId], references: [id], onDelete: Cascade)
+
+  @@map("knowledge_permissions")
+}
+
+/// 질문·답변. 본문은 expiresAt 이후 지우고 상태·건수만 남긴다.
+model KnowledgeQuestion {
+  id                  String                 @id @default(uuid(7)) @db.Uuid
+  organizationId      String                 @map("organization_id") @db.Uuid
+  askedByUserId       String                 @map("asked_by_user_id") @db.Uuid
+  askedByMembershipId String                 @map("asked_by_membership_id") @db.Uuid
+  questionText        String?                @map("question_text") @db.VarChar(500)
+  category            KnowledgeCategory?
+  answerStatus        KnowledgeAnswerStatus? @map("answer_status")
+  statusReason        String?                @map("status_reason") @db.VarChar(64)
+  /// [{claimId, text, reviewFlags, textOverlap}] — 인용은 knowledge_citations
+  claims              Json?
+  limitations         String[]               @default([]) @db.VarChar(300)
+  rejectedClaimCount  Int                    @default(0) @map("rejected_claim_count")
+  /// 검색 전략·건수·시간(본문 없음)
+  retrieval           Json?
+  corpusVersion       String?                @map("corpus_version") @db.VarChar(80)
+  llmModelId          String?                @map("llm_model_id") @db.VarChar(80)
+  llmModelDigest      String?                @map("llm_model_digest") @db.Char(64)
+  isMock              Boolean                @default(false) @map("is_mock")
+  promptVersion       String?                @map("prompt_version") @db.VarChar(40)
+  promptHash          String?                @map("prompt_hash") @db.Char(64)
+  generationMs        Int?                   @map("generation_ms")
+  createdAt           DateTime               @default(now()) @map("created_at") @db.Timestamptz(3)
+  completedAt         DateTime?              @map("completed_at") @db.Timestamptz(3)
+  expiresAt           DateTime               @map("expires_at") @db.Timestamptz(3)
+  purgedAt            DateTime?              @map("purged_at") @db.Timestamptz(3)
+
+  organization Organization        @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  askedBy      User                @relation("KnowledgeQuestionAsker", fields: [askedByUserId], references: [id], onDelete: Restrict)
+  citations    KnowledgeCitation[]
+  aiJobs       AIJob[]
+
+  @@unique([organizationId, id])
+  @@index([organizationId, askedByUserId, createdAt])
+  @@index([expiresAt])
+  @@map("knowledge_questions")
+}
+
+/// 인용 위치만 저장한다. 인용문은 조회할 때 권한·공개 상태를 확인한 뒤 Chunk 원문에서 잘라 낸다.
+model KnowledgeCitation {
+  id                String                     @id @default(uuid(7)) @db.Uuid
+  organizationId    String                     @map("organization_id") @db.Uuid
+  questionId        String                     @map("question_id") @db.Uuid
+  /// 화면 번호 [1], [2] …
+  ordinal           Int
+  /// claim-1 … 또는 conflict-1(충돌 근거)
+  claimRef          String                     @map("claim_ref") @db.VarChar(20)
+  documentVersionId String                     @map("document_version_id") @db.Uuid
+  chunkId           String?                    @map("chunk_id") @db.Uuid
+  integrity         KnowledgeCitationIntegrity
+  sourceStart       Int?                       @map("source_start")
+  sourceEnd         Int?                       @map("source_end")
+  quoteSha256       String                     @map("quote_sha256") @db.Char(64)
+  createdAt         DateTime                   @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  question        KnowledgeQuestion        @relation(fields: [organizationId, questionId], references: [organizationId, id], onDelete: Cascade)
+  documentVersion KnowledgeDocumentVersion @relation(fields: [documentVersionId], references: [id], onDelete: Restrict)
+  chunk           KnowledgeChunk?          @relation(fields: [chunkId], references: [id], onDelete: SetNull)
+
+  @@unique([questionId, ordinal])
+  @@index([documentVersionId])
+  @@index([chunkId])
+  @@map("knowledge_citations")
+}
+
+/// 검색 운영 기록(질문·문서 본문·사용자 없음)
+model KnowledgeRetrievalLog {
+  id               String                 @id @default(uuid(7)) @db.Uuid
+  organizationId   String                 @map("organization_id") @db.Uuid
+  kind             KnowledgeRetrievalKind
+  strategy         String                 @db.VarChar(40)
+  configVersion    String                 @map("config_version") @db.VarChar(40)
+  embeddingModel   String?                @map("embedding_model") @db.VarChar(120)
+  rerankerModel    String?                @map("reranker_model") @db.VarChar(120)
+  corpusVersion    String                 @map("corpus_version") @db.VarChar(80)
+  denseCount       Int                    @map("dense_count")
+  lexicalCount     Int                    @map("lexical_count")
+  fusedCount       Int                    @map("fused_count")
+  resultCount      Int                    @map("result_count")
+  queryEmbeddingMs Int                    @map("query_embedding_ms")
+  databaseMs       Int                    @map("database_ms")
+  rerankMs         Int                    @map("rerank_ms")
+  totalMs          Int                    @map("total_ms")
+  createdAt        DateTime               @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+
+  @@index([organizationId, createdAt])
+  @@index([createdAt])
+  @@map("knowledge_retrieval_logs")
 }
 
 // ═════════════════════════════════════════════════════════════════════════════
@@ -1873,15 +2206,14 @@ model ModelVersion {
   updatedAt   DateTime    @updatedAt @map("updated_at") @db.Timestamptz(3)
   retiredAt   DateTime?   @map("retired_at") @db.Timestamptz(3)
 
-  evaluations     ModelEvaluation[]
-  assessments     Assessment[]
-  motionSessions  MotionSession[]
-  gaitResults     GaitResult[]
-  transcripts     Transcript[]
-  therapyNotes    TherapyNote[]
-  knowledgeChunks KnowledgeChunk[]
-  aiExecutions    AIExecution[]
-  aiReports       AIReport[]
+  evaluations    ModelEvaluation[]
+  assessments    Assessment[]
+  motionSessions MotionSession[]
+  gaitResults    GaitResult[]
+  transcripts    Transcript[]
+  therapyNotes   TherapyNote[]
+  aiExecutions   AIExecution[]
+  aiReports      AIReport[]
 
   @@unique([modelName, version])
   @@index([modelType, status])
@@ -1924,6 +2256,8 @@ model AIJob {
   consultationId          String?     @map("consultation_id") @db.Uuid
   knowledgeDocumentId     String?     @map("knowledge_document_id") @db.Uuid
   reportId                String?     @map("report_id") @db.Uuid
+  knowledgeQuestionId     String?     @map("knowledge_question_id") @db.Uuid
+  knowledgeIndexId        String?     @map("knowledge_index_id") @db.Uuid
   idempotencyKey          String      @map("idempotency_key") @db.VarChar(100)
   /// BullMQ job id
   externalJobId           String?     @map("external_job_id") @db.VarChar(100)
@@ -1955,15 +2289,17 @@ model AIJob {
   cancelRequestedAt       DateTime?   @map("cancel_requested_at") @db.Timestamptz(3)
   cancelledAt             DateTime?   @map("cancelled_at") @db.Timestamptz(3)
 
-  organization        Organization         @relation(fields: [organizationId], references: [id], onDelete: Restrict)
-  requestedBy         User                 @relation("AIJobRequester", fields: [requestedByUserId], references: [id], onDelete: Restrict)
-  patient             Patient?             @relation(fields: [organizationId, patientId], references: [organizationId, id], onDelete: Restrict)
-  assessment          Assessment?          @relation(fields: [organizationId, assessmentId], references: [organizationId, id], onDelete: Restrict)
-  motionSession       MotionSession?       @relation(fields: [organizationId, motionSessionId], references: [organizationId, id], onDelete: Restrict)
-  consultation        Consultation?        @relation(fields: [organizationId, consultationId], references: [organizationId, id], onDelete: Restrict)
-  knowledgeDocument   KnowledgeDocument?   @relation(fields: [organizationId, knowledgeDocumentId], references: [organizationId, id], onDelete: Restrict)
-  report              AIReport?            @relation(fields: [organizationId, reportId], references: [organizationId, id], onDelete: Restrict)
-  inputFile           MediaAsset?          @relation("AIJobInputFile", fields: [organizationId, inputFileId], references: [organizationId, id], onDelete: Restrict)
+  organization        Organization             @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  requestedBy         User                     @relation("AIJobRequester", fields: [requestedByUserId], references: [id], onDelete: Restrict)
+  patient             Patient?                 @relation(fields: [organizationId, patientId], references: [organizationId, id], onDelete: Restrict)
+  assessment          Assessment?              @relation(fields: [organizationId, assessmentId], references: [organizationId, id], onDelete: Restrict)
+  motionSession       MotionSession?           @relation(fields: [organizationId, motionSessionId], references: [organizationId, id], onDelete: Restrict)
+  consultation        Consultation?            @relation(fields: [organizationId, consultationId], references: [organizationId, id], onDelete: Restrict)
+  knowledgeDocument   KnowledgeDocument?       @relation(fields: [organizationId, knowledgeDocumentId], references: [organizationId, id], onDelete: Restrict)
+  report              AIReport?                @relation(fields: [organizationId, reportId], references: [organizationId, id], onDelete: Restrict)
+  knowledgeQuestion   KnowledgeQuestion?       @relation(fields: [organizationId, knowledgeQuestionId], references: [organizationId, id], onDelete: Restrict)
+  knowledgeIndex      KnowledgeEmbeddingIndex? @relation(fields: [organizationId, knowledgeIndexId], references: [organizationId, id], onDelete: Restrict)
+  inputFile           MediaAsset?              @relation("AIJobInputFile", fields: [organizationId, inputFileId], references: [organizationId, id], onDelete: Restrict)
   executions          AIExecution[]
   result              AnalysisResult?
   pipelineCheckResult PipelineCheckResult?
@@ -1982,6 +2318,8 @@ model AIJob {
   @@unique([jobType, knowledgeDocumentId], where: raw("status = ANY (ARRAY['QUEUED'::ai_job_status, 'RUNNING'::ai_job_status, 'PENDING'::ai_job_status, 'RETRYING'::ai_job_status, 'CANCEL_REQUESTED'::ai_job_status])"), map: "ai_jobs_one_active_per_knowledge_document_key")
   /// 같은 대상·유형에 진행 중(PENDING/QUEUED/RUNNING/RETRYING/CANCEL_REQUESTED) 작업은 하나만
   @@unique([jobType, reportId], where: raw("status = ANY (ARRAY['QUEUED'::ai_job_status, 'RUNNING'::ai_job_status, 'PENDING'::ai_job_status, 'RETRYING'::ai_job_status, 'CANCEL_REQUESTED'::ai_job_status])"), map: "ai_jobs_one_active_per_report_key")
+  @@unique([jobType, knowledgeQuestionId], where: raw("status = ANY (ARRAY['QUEUED'::ai_job_status, 'RUNNING'::ai_job_status, 'PENDING'::ai_job_status, 'RETRYING'::ai_job_status, 'CANCEL_REQUESTED'::ai_job_status])"), map: "ai_jobs_one_active_per_knowledge_question_key")
+  @@unique([jobType, knowledgeIndexId], where: raw("status = ANY (ARRAY['QUEUED'::ai_job_status, 'RUNNING'::ai_job_status, 'PENDING'::ai_job_status, 'RETRYING'::ai_job_status, 'CANCEL_REQUESTED'::ai_job_status])"), map: "ai_jobs_one_active_per_knowledge_index_key")
   @@index([organizationId, status, createdAt])
   @@index([organizationId, jobType, status])
   @@index([status, leaseExpiresAt])
