@@ -1,0 +1,190 @@
+{
+ "schemaVersion": "1",
+ "runId": "20270101T102723-speech-fleurs-dev-whisper-small-default-latency-4cc5948f",
+ "engine": "speech",
+ "name": "fleurs-dev-whisper-small-default-latency",
+ "status": "COMPLETED",
+ "reason": null,
+ "dataset": {
+  "datasetId": "fleurs-ko",
+  "version": "70bb2e84b976",
+  "hash": "64af81efd29d48c4b03dcb22266904c9fbf2204d6ab5f47cd0a9c3b2178b7637",
+  "split": "dev:first30",
+  "dataType": "PUBLIC_LICENSED"
+ },
+ "modelVersion": "whisper-small",
+ "modelHash": "bb0bb261d8cd6116edeb935cfa6275795739f24d7c30a8d689e4b189ba02a366",
+ "algorithmVersion": null,
+ "config": {
+  "decoding": {
+   "decodingConfigVersion": "1.0.0",
+   "modelId": "whisper-small",
+   "modelRevision": "536b0662742c02347bc0e980a01041f333bce120",
+   "task": "transcribe",
+   "language": "ko",
+   "beamSize": 5,
+   "temperature": [
+    0.0,
+    0.2,
+    0.4,
+    0.6,
+    0.8,
+    1.0
+   ],
+   "conditionOnPreviousText": false,
+   "vadFilter": true,
+   "vadParameters": {
+    "threshold": 0.5,
+    "minSpeechDurationMs": 0,
+    "maxSpeechDurationS": 30.0,
+    "minSilenceDurationMs": 1000,
+    "speechPadMs": 400
+   },
+   "wordTimestamps": true,
+   "initialPrompt": null,
+   "repetitionPenalty": 1.0,
+   "noRepeatNgramSize": 0,
+   "compressionRatioThreshold": 2.4,
+   "logProbThreshold": -1.0,
+   "noSpeechThreshold": 0.6,
+   "suppressBlank": true,
+   "randomSeed": 1234
+  },
+  "computeType": "int8",
+  "cpuThreads": 2,
+  "limit": 30
+ },
+ "configHash": "4cc5948fc2f6cef779aacca45f3fad6aeeaf14914af8c38784d5b7d99029b9fe",
+ "seed": 1234,
+ "gitCommit": "e155e92e33aee280a09b16e56d2638bac299f902",
+ "gitDirty": true,
+ "hardware": {
+  "cpu": "Intel(R) Core(TM) i3-14100F",
+  "logicalCpus": 8,
+  "physicalCores": 4,
+  "ramGiB": 15.8,
+  "gpu": null
+ },
+ "softwareEnvironment": {
+  "python": "3.11.9",
+  "platform": "Windows-10-10.0.26300-SP0",
+  "numpy": "2.4.6",
+  "scipy": "1.17.1",
+  "scikit-learn": "1.9.1",
+  "torch": "2.16.0+cpu",
+  "onnxruntime": "1.32.0",
+  "onnx": "1.24.0",
+  "mediapipe": "1.5.0",
+  "faster-whisper": "1.2.1",
+  "ctranslate2": "4.9.5",
+  "sentence-transformers": "6.3.0",
+  "transformers": "5.27.1",
+  "langgraph": "1.3.6"
+ },
+ "sampleCount": 30,
+ "metrics": {
+  "cerNormalized": {
+   "substitutions": 63,
+   "deletions": 54,
+   "insertions": 12,
+   "referenceLength": 1772,
+   "microRate": 0.0728,
+   "macroRate": 0.0715
+  },
+  "cerNoSpace": {
+   "substitutions": 61,
+   "deletions": 35,
+   "insertions": 2,
+   "referenceLength": 1363,
+   "microRate": 0.0719,
+   "macroRate": 0.0696
+  },
+  "cerNumeralNormalized": {
+   "substitutions": 61,
+   "deletions": 35,
+   "insertions": 2,
+   "referenceLength": 1363,
+   "microRate": 0.0719,
+   "macroRate": 0.0696
+  },
+  "wer": {
+   "substitutions": 62,
+   "deletions": 18,
+   "insertions": 9,
+   "referenceLength": 439,
+   "microRate": 0.2027,
+   "macroRate": 0.2066
+  },
+  "withoutLatinInReference": {
+   "utterances": 24,
+   "cerNoSpace": {
+    "substitutions": 41,
+    "deletions": 7,
+    "insertions": 2,
+    "referenceLength": 1009,
+    "microRate": 0.0496,
+    "macroRate": 0.0485
+   },
+   "wer": {
+    "substitutions": 46,
+    "deletions": 10,
+    "insertions": 8,
+    "referenceLength": 336,
+    "microRate": 0.1905,
+    "macroRate": 0.1904
+   }
+  },
+  "cerNoSpaceCi": {
+   "estimate": 0.0719,
+   "ci95": [
+    0.050601,
+    0.093777
+   ],
+   "groups": 30,
+   "nBoot": 1000,
+   "method": "GROUP_BOOTSTRAP_PERCENTILE"
+  },
+  "byGender": {
+   "FEMALE": 0.083,
+   "MALE": 0.0637
+  },
+  "critical": {
+   "digitsExpected": 22,
+   "digitsMissing": 3,
+   "digitsInserted": 5,
+   "lateralityExpected": 0,
+   "lateralityMissing": 0,
+   "lateralityInserted": 0,
+   "domainTermInserted": 0,
+   "negationSentences": 4,
+   "negationLost": 0
+  },
+  "emptyOutputs": 0,
+  "sentencesWithCerOver50": 0
+ },
+ "latency": {
+  "n": 29,
+  "meanMs": 2828.572,
+  "medianMs": 2822.9,
+  "p95Ms": 4143.9,
+  "p99Ms": null,
+  "minMs": 2304.7,
+  "maxMs": 4741.0,
+  "errorRate": 0.0,
+  "timeoutRate": 0.0,
+  "modelLoadMs": 1023.7,
+  "rtf": 0.2312
+ },
+ "memory": {
+  "rssBeforeMiB": 35.7,
+  "rssAfterMiB": 414.6,
+  "peakRssMiB": 714.5
+ },
+ "limitations": [
+  "일반 문장을 읽은 음성이다. 재활 상담, 대화체, 말 겹침, 원거리 마이크 성능이 아니다.",
+  "같은 문장을 여러 사람이 읽은 발화가 있어 신뢰구간은 문장 단위로 재표집했다.",
+  "화자 수는 배포 자료에서 확인하지 못했다."
+ ],
+ "startedAt": "2027-01-01T10:27:23+00:00",
+ "audioMinutes": 6.03
+}

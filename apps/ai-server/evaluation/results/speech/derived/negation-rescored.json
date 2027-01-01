@@ -1,0 +1,262 @@
+{
+ "reason": "NEGATION_RULE_FALSE_MATCH_FIXED",
+ "modelRerun": false,
+ "runs": [
+  {
+   "runId": "20270101T092311-speech-fleurs-dev-whisper-tiny-default-11142df0",
+   "utterances": 80,
+   "cerNoSpace": 0.1742,
+   "cerNoSpaceWithoutLatinReference": 0.1484,
+   "before": {
+    "negationSentences": 15,
+    "negationLost": 0,
+    "negationInserted": 0
+   },
+   "after": {
+    "negationSentences": 15,
+    "negationLost": 0,
+    "negationInserted": 0
+   }
+  },
+  {
+   "runId": "20270101T092511-speech-fleurs-dev-whisper-tiny-prompt-126d64bb",
+   "utterances": 80,
+   "cerNoSpace": 0.1761,
+   "cerNoSpaceWithoutLatinReference": 0.1524,
+   "before": {
+    "negationSentences": 15,
+    "negationLost": 0,
+    "negationInserted": 0
+   },
+   "after": {
+    "negationSentences": 15,
+    "negationLost": 0,
+    "negationInserted": 0
+   }
+  },
+  {
+   "runId": "20270101T092613-speech-fleurs-dev-whisper-tiny-beam1-ffe4c453",
+   "utterances": 80,
+   "cerNoSpace": 0.2018,
+   "cerNoSpaceWithoutLatinReference": 0.1753,
+   "before": {
+    "negationSentences": 15,
+    "negationLost": 1,
+    "negationInserted": 1
+   },
+   "after": {
+    "negationSentences": 15,
+    "negationLost": 1,
+    "negationInserted": 1
+   }
+  },
+  {
+   "runId": "20270101T092804-speech-fleurs-dev-whisper-small-default-bcad426e",
+   "utterances": 80,
+   "cerNoSpace": 0.0745,
+   "cerNoSpaceWithoutLatinReference": 0.0429,
+   "before": {
+    "negationSentences": 15,
+    "negationLost": 0,
+    "negationInserted": 0
+   },
+   "after": {
+    "negationSentences": 15,
+    "negationLost": 0,
+    "negationInserted": 0
+   }
+  },
+  {
+   "runId": "20270101T092808-speech-fleurs-dev-whisper-base-default-dd6c7d19",
+   "utterances": 80,
+   "cerNoSpace": 0.1151,
+   "cerNoSpaceWithoutLatinReference": 0.0844,
+   "before": {
+    "negationSentences": 15,
+    "negationLost": 0,
+    "negationInserted": 0
+   },
+   "after": {
+    "negationSentences": 15,
+    "negationLost": 0,
+    "negationInserted": 0
+   }
+  },
+  {
+   "runId": "20270101T093234-speech-fleurs-dev-whisper-base-prompt-7774b6e8",
+   "utterances": 80,
+   "cerNoSpace": 0.1242,
+   "cerNoSpaceWithoutLatinReference": 0.0964,
+   "before": {
+    "negationSentences": 15,
+    "negationLost": 0,
+    "negationInserted": 0
+   },
+   "after": {
+    "negationSentences": 15,
+    "negationLost": 0,
+    "negationInserted": 0
+   }
+  },
+  {
+   "runId": "20270101T093432-speech-fleurs-dev-whisper-base-beam1-572b2013",
+   "utterances": 80,
+   "cerNoSpace": 0.1278,
+   "cerNoSpaceWithoutLatinReference": 0.096,
+   "before": {
+    "negationSentences": 15,
+    "negationLost": 0,
+    "negationInserted": 0
+   },
+   "after": {
+    "negationSentences": 15,
+    "negationLost": 0,
+    "negationInserted": 0
+   }
+  },
+  {
+   "runId": "20270101T093528-speech-fleurs-dev-whisper-small-prompt-b42f07fe",
+   "utterances": 80,
+   "cerNoSpace": 0.0748,
+   "cerNoSpaceWithoutLatinReference": 0.0433,
+   "before": {
+    "negationSentences": 15,
+    "negationLost": 0,
+    "negationInserted": 0
+   },
+   "after": {
+    "negationSentences": 15,
+    "negationLost": 0,
+    "negationInserted": 0
+   }
+  },
+  {
+   "runId": "20270101T094138-speech-fleurs-dev-whisper-small-beam1-27e9710a",
+   "utterances": 80,
+   "cerNoSpace": 0.0792,
+   "cerNoSpaceWithoutLatinReference": 0.0473,
+   "before": {
+    "negationSentences": 15,
+    "negationLost": 0,
+    "negationInserted": 0
+   },
+   "after": {
+    "negationSentences": 15,
+    "negationLost": 0,
+    "negationInserted": 0
+   }
+  },
+  {
+   "runId": "20270101T094204-speech-fleurs-dev-whisper-small-novad-5ff432f8",
+   "utterances": 80,
+   "cerNoSpace": 0.0787,
+   "cerNoSpaceWithoutLatinReference": 0.0469,
+   "before": {
+    "negationSentences": 15,
+    "negationLost": 0,
+    "negationInserted": 0
+   },
+   "after": {
+    "negationSentences": 15,
+    "negationLost": 0,
+    "negationInserted": 0
+   }
+  },
+  {
+   "runId": "20270101T094913-speech-fleurs-dev-whisper-small-greedy-only-9faf7c25",
+   "utterances": 80,
+   "cerNoSpace": 0.0745,
+   "cerNoSpaceWithoutLatinReference": 0.0429,
+   "before": {
+    "negationSentences": 15,
+    "negationLost": 0,
+    "negationInserted": 0
+   },
+   "after": {
+    "negationSentences": 15,
+    "negationLost": 0,
+    "negationInserted": 0
+   }
+  },
+  {
+   "runId": "20270101T095156-speech-fleurs-dev-whisper-small-auto-language-6b13a955",
+   "utterances": 80,
+   "cerNoSpace": 0.0745,
+   "cerNoSpaceWithoutLatinReference": 0.0429,
+   "before": {
+    "negationSentences": 15,
+    "negationLost": 0,
+    "negationInserted": 0
+   },
+   "after": {
+    "negationSentences": 15,
+    "negationLost": 0,
+    "negationInserted": 0
+   }
+  },
+  {
+   "runId": "20270101T095733-speech-fleurs-dev-whisper-small-float32-54a7d6ea",
+   "utterances": 80,
+   "cerNoSpace": 0.0729,
+   "cerNoSpaceWithoutLatinReference": 0.0411,
+   "before": {
+    "negationSentences": 15,
+    "negationLost": 0,
+    "negationInserted": 0
+   },
+   "after": {
+    "negationSentences": 15,
+    "negationLost": 0,
+    "negationInserted": 0
+   }
+  },
+  {
+   "runId": "20270101T100448-speech-fleurs-test-whisper-tiny-default-75ac1b34",
+   "utterances": 382,
+   "cerNoSpace": 0.1627,
+   "cerNoSpaceWithoutLatinReference": 0.1318,
+   "before": {
+    "negationSentences": 83,
+    "negationLost": 9,
+    "negationInserted": 7
+   },
+   "after": {
+    "negationSentences": 80,
+    "negationLost": 4,
+    "negationInserted": 4
+   }
+  },
+  {
+   "runId": "20270101T101512-speech-fleurs-test-whisper-base-default-7c25359b",
+   "utterances": 382,
+   "cerNoSpace": 0.1161,
+   "cerNoSpaceWithoutLatinReference": 0.0892,
+   "before": {
+    "negationSentences": 83,
+    "negationLost": 8,
+    "negationInserted": 3
+   },
+   "after": {
+    "negationSentences": 80,
+    "negationLost": 1,
+    "negationInserted": 1
+   }
+  },
+  {
+   "runId": "20270101T102341-speech-fleurs-test-whisper-small-default-07c33de3",
+   "utterances": 382,
+   "cerNoSpace": 0.0734,
+   "cerNoSpaceWithoutLatinReference": 0.0463,
+   "before": {
+    "negationSentences": 83,
+    "negationLost": 6,
+    "negationInserted": 2
+   },
+   "after": {
+    "negationSentences": 80,
+    "negationLost": 0,
+    "negationInserted": 0
+   }
+  }
+ ]
+}

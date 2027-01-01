@@ -38,6 +38,10 @@ CONFIGS: dict[str, tuple[DecodingConfig, str]] = {
 }
 NUM_RE = ev.re.compile(r"\d+")
 LATIN_RE = ev.re.compile(r"[A-Za-z]")
+# "해안 ", "권고안 "의 "안"은 부정이 아니고, "안 된다"를 "안된다"로 붙여 써도 부정이 남은 것이다(test 전사를 읽고 찾은 채점 오류).
+NEG_RE = ev.re.compile(
+    r"않|없|못|아니|아닌|아닙|(?<![가-힣])안(?=\s|되|된|돼|됩|될|하|한|해|할|합|가|갔|나|났|보|봤|오|왔|먹|맞)"
+)
 LAT_RE = ev.re.compile(r"왼쪽|오른쪽|양쪽|좌측|우측")
 
 
@@ -64,10 +68,10 @@ def critical(rows: list[dict]) -> dict:
     out = Counter()
     for r in rows:
         ref, hyp = ev.normalized(r["reference"]), ev.normalized(r["hypothesis"])
-        if ev.NEG_RE.search(ref + " "):
+        if NEG_RE.search(ref + " "):
             out["negationSentences"] += 1
-            out["negationLost"] += not ev.NEG_RE.search(hyp + " ")
-        elif ev.NEG_RE.search(hyp + " "):
+            out["negationLost"] += not NEG_RE.search(hyp + " ")
+        elif NEG_RE.search(hyp + " "):
             out["negationInserted"] += 1
         for rx, name in ((NUM_RE, "digits"), (LAT_RE, "laterality")):
             a, b = Counter(rx.findall(ref)), Counter(rx.findall(hyp))

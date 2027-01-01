@@ -1,0 +1,6 @@
+metric,value
+metrics.aligned,12
+metrics.extraLossMs.max,5.0
+metrics.extraLossMs.median,-0.1
+metrics.extraLossMs.min,-6.4
+metrics.pauses,12

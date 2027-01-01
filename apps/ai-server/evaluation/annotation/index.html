@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; media-src blob:">
+<title>정답 표시 도구</title>
+<style>
+  body { font: 16px/1.5 system-ui, sans-serif; margin: 0 auto; max-width: 1000px; padding: 16px; color: #1c1c1a; background: #fcfcfb; }
+  fieldset { border: 1px solid #d6d5d0; border-radius: 8px; margin: 0 0 12px; display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; }
+  button, input, select { font: inherit; padding: 6px 10px; } canvas { width: 100%; height: 260px; border: 1px solid #d6d5d0; border-radius: 8px; cursor: crosshair; }
+  video { max-width: 100%; max-height: 320px; display: none; } table { border-collapse: collapse; width: 100%; } td, th { border-bottom: 1px solid #e4e3de; padding: 4px 8px; text-align: left; }
+  :focus-visible { outline: 3px solid #2a78d6; outline-offset: 2px; }
+</style>
+<h1>정답 표시 도구</h1>
+<p>파일은 이 브라우저 안에서만 열립니다. 어디로도 보내지 않습니다. AI가 낸 결과를 보고 따라 적지 마세요.</p>
+<fieldset><legend>자료</legend>
+  <label>영상 또는 곡선 CSV(timeMs,value) <input id="file" type="file" accept=".csv,.webm,.mp4"></label>
+  <label>자료 번호 <input id="rec" size="14"></label><label>표시한 사람 번호 <input id="who" size="8" placeholder="A1"></label>
+</fieldset>
+<video id="video" controls muted></video>
+<canvas id="plot" width="1000" height="260" tabindex="0" aria-label="곡선과 표시한 시각. 왼쪽·오른쪽 화살표로 위치를 옮깁니다."></canvas>
+<fieldset><legend>표시</legend>
+  <label>위치(ms) <input id="t" type="number" min="0" step="10" value="0"></label>
+  <label>끝(ms, 구간일 때) <input id="end" type="number" min="0" step="10"></label>
+  <label>종류 <select id="kind"><option value="REP_START">반복 시작</option><option value="REP_END">반복 끝</option><option value="INITIAL_CONTACT_LEFT">왼발 닿음</option><option value="INITIAL_CONTACT_RIGHT">오른발 닿음</option><option value="FOOT_OFF_LEFT">왼발 들림</option><option value="FOOT_OFF_RIGHT">오른발 들림</option><option value="ACTIVITY">동작 구간</option><option value="UNKNOWN_ACTIVITY">알 수 없는 동작 구간</option></select></label>
+  <label>동작 이름 <input id="label" size="18"></label>
+  <label>확신 <select id="conf"><option value="HIGH">높음</option><option value="LOW">낮음</option></select></label>
+  <label>메모 <input id="note" size="20"></label>
+  <button id="add">추가 (Enter)</button><button id="save">CSV 저장</button>
+</fieldset>
+<p id="msg" role="status"></p>
+<table><thead><tr><th>시각</th><th>끝</th><th>종류</th><th>이름</th><th>확신</th><th></th></tr></thead><tbody id="rows"></tbody></table>
+<script>
+const $ = (id) => document.getElementById(id), ev = [], cv = $("plot"), g = cv.getContext("2d");
+let curve = [], url = null;
+const SPAN = new Set(["ACTIVITY", "UNKNOWN_ACTIVITY"]);
+const max = () => Math.max(1000, curve.at(-1)?.[0] ?? 0, ($("video").duration || 0) * 1000);
+function draw() {
+  g.clearRect(0, 0, 1000, 260); const m = max(), ys = curve.map((p) => p[1]), lo = Math.min(...ys), hi = Math.max(...ys);
+  g.strokeStyle = "#2a78d6"; g.lineWidth = 2; g.beginPath();
+  curve.forEach(([t, v], i) => g[i ? "lineTo" : "moveTo"](t / m * 1000, 245 - (v - lo) / (hi - lo || 1) * 230)); g.stroke();
+  g.strokeStyle = "#52514e"; for (const e of ev) { g.beginPath(); g.moveTo(e.timeMs / m * 1000, 0); g.lineTo(e.timeMs / m * 1000, 260); g.stroke(); }
+  g.strokeStyle = "#e34948"; const x = $("t").value / m * 1000; g.beginPath(); g.moveTo(x, 0); g.lineTo(x, 260); g.stroke();
+}
+function seek(ms) { $("t").value = Math.max(0, Math.round(ms / 10) * 10); if (url) $("video").currentTime = $("t").value / 1000; draw(); }
+function list() {
+  const b = $("rows"); b.replaceChildren();
+  ev.sort((a, c) => a.timeMs - c.timeMs).forEach((e, i) => {
+    const r = b.insertRow(); for (const k of ["timeMs", "endMs", "eventType", "label", "confidence"]) r.insertCell().textContent = e[k];
+    const d = document.createElement("button"); d.textContent = "삭제"; d.onclick = () => { ev.splice(i, 1); list(); }; r.insertCell().append(d);
+  }); draw();
+}
+$("file").onchange = async (e) => {
+  const f = e.target.files[0]; if (!f) return; if (url) URL.revokeObjectURL(url); url = null; curve = [];
+  if (f.name.endsWith(".csv")) { curve = (await f.text()).trim().split(/\r?\n/).slice(1).map((l) => l.split(",").map(Number)).filter((p) => p.length > 1 && p.every(Number.isFinite)); $("video").style.display = "none"; }
+  else { url = URL.createObjectURL(f); $("video").src = url; $("video").style.display = "block"; }
+  draw();
+};
+$("video").ontimeupdate = () => { $("t").value = Math.round($("video").currentTime * 100) * 10; draw(); };
+cv.onclick = (e) => seek(e.offsetX / cv.clientWidth * max());
+cv.onkeydown = (e) => { const d = { ArrowLeft: -10, ArrowRight: 10 }[e.key]; if (d) { e.preventDefault(); seek(+$("t").value + d * (e.shiftKey ? 10 : 1)); } if (e.key === "Enter") $("add").click(); };
+$("t").oninput = draw;
+$("add").onclick = () => {
+  const kind = $("kind").value, t = +$("t").value, end = $("end").value;
+  if (SPAN.has(kind) && !(+end > t)) return void ($("msg").textContent = "구간은 끝 시각이 시작보다 뒤여야 합니다.");
+  ev.push({ timeMs: t, endMs: SPAN.has(kind) ? +end : "", eventType: kind, label: $("label").value.trim(), confidence: $("conf").value, note: $("note").value.trim() });
+  $("msg").textContent = `${ev.length}개 표시함`; list();
+};
+$("save").onclick = () => {
+  const rec = $("rec").value.trim(), who = $("who").value.trim(); if (!rec || !who || !ev.length) return void ($("msg").textContent = "자료 번호, 표시한 사람 번호, 표시가 모두 있어야 저장할 수 있습니다.");
+  const q = (v) => { let s = String(v); if (/^[=+\-@]/.test(s)) s = "'" + s; return /[",\n]/.test(s) ? `"${s.replaceAll('"', '""')}"` : s; };
+  const cols = ["recordingId", "annotatorId", "source", "eventType", "timeMs", "endMs", "label", "confidence", "note"];
+  const text = [cols.join(","), ...ev.map((e) => cols.map((c) => q({ recordingId: rec, annotatorId: who, source: "HUMAN", ...e }[c])).join(","))].join("\n") + "\n";
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text], { type: "text/csv" })); a.download = `${rec}__${who}.csv`.replace(/[^\w.-]/g, "_"); a.click(); URL.revokeObjectURL(a.href);
+};
+draw();
+</script>
+</html>
