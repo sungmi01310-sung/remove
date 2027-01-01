@@ -1,0 +1,155 @@
+{
+ "schemaVersion": "1",
+ "runId": "20270101T094913-speech-fleurs-dev-whisper-small-greedy-only-9faf7c25",
+ "engine": "speech",
+ "name": "fleurs-dev-whisper-small-greedy-only",
+ "status": "COMPLETED",
+ "reason": null,
+ "dataset": {
+  "datasetId": "fleurs-ko",
+  "version": "70bb2e84b976",
+  "hash": "64af81efd29d48c4b03dcb22266904c9fbf2204d6ab5f47cd0a9c3b2178b7637",
+  "split": "dev:first80",
+  "dataType": "PUBLIC_LICENSED"
+ },
+ "modelVersion": "whisper-small",
+ "modelHash": "bb0bb261d8cd6116edeb935cfa6275795739f24d7c30a8d689e4b189ba02a366",
+ "algorithmVersion": null,
+ "config": {
+  "decoding": {
+   "decodingConfigVersion": "1.0.0",
+   "modelId": "whisper-small",
+   "modelRevision": "536b0662742c02347bc0e980a01041f333bce120",
+   "task": "transcribe",
+   "language": "ko",
+   "beamSize": 5,
+   "temperature": [
+    0.0
+   ],
+   "conditionOnPreviousText": false,
+   "vadFilter": true,
+   "vadParameters": {
+    "threshold": 0.5,
+    "minSpeechDurationMs": 0,
+    "maxSpeechDurationS": 30.0,
+    "minSilenceDurationMs": 1000,
+    "speechPadMs": 400
+   },
+   "wordTimestamps": true,
+   "initialPrompt": null,
+   "repetitionPenalty": 1.0,
+   "noRepeatNgramSize": 0,
+   "compressionRatioThreshold": 2.4,
+   "logProbThreshold": -1.0,
+   "noSpeechThreshold": 0.6,
+   "suppressBlank": true,
+   "randomSeed": 1234
+  },
+  "computeType": "int8",
+  "cpuThreads": 2,
+  "limit": 80
+ },
+ "configHash": "9faf7c25f2e924709cf296ea5109cb0b1985de985e6cc107fa75e90a6e30c1f0",
+ "seed": 1234,
+ "gitCommit": "30aa63d7a15817502c23855e1f5756e495692923",
+ "gitDirty": true,
+ "hardware": {
+  "cpu": "Intel(R) Core(TM) i3-14100F",
+  "logicalCpus": 8,
+  "physicalCores": 4,
+  "ramGiB": 15.8,
+  "gpu": null
+ },
+ "softwareEnvironment": {
+  "python": "3.11.9",
+  "platform": "Windows-10-10.0.26300-SP0",
+  "numpy": "2.4.6",
+  "scipy": "1.17.1",
+  "scikit-learn": "1.9.1",
+  "torch": "2.16.0+cpu",
+  "onnxruntime": "1.32.0",
+  "onnx": null,
+  "mediapipe": "1.5.0",
+  "faster-whisper": "1.2.1",
+  "ctranslate2": "4.9.5",
+  "sentence-transformers": "6.3.0",
+  "transformers": "5.27.1",
+  "langgraph": "1.3.6"
+ },
+ "sampleCount": 80,
+ "metrics": {
+  "cerNormalized": {
+   "substitutions": 147,
+   "deletions": 177,
+   "insertions": 23,
+   "referenceLength": 4701,
+   "microRate": 0.0738,
+   "macroRate": 0.0677
+  },
+  "cerNoSpace": {
+   "substitutions": 143,
+   "deletions": 122,
+   "insertions": 5,
+   "referenceLength": 3622,
+   "microRate": 0.0745,
+   "macroRate": 0.0675
+  },
+  "cerNumeralNormalized": {
+   "substitutions": 143,
+   "deletions": 122,
+   "insertions": 5,
+   "referenceLength": 3622,
+   "microRate": 0.0745,
+   "macroRate": 0.0675
+  },
+  "wer": {
+   "substitutions": 152,
+   "deletions": 53,
+   "insertions": 16,
+   "referenceLength": 1159,
+   "microRate": 0.1907,
+   "macroRate": 0.1873
+  },
+  "cerNoSpaceCi": {
+   "estimate": 0.074544,
+   "ci95": [
+    0.054417,
+    0.096995
+   ],
+   "groups": 80,
+   "nBoot": 1000,
+   "method": "GROUP_BOOTSTRAP_PERCENTILE"
+  },
+  "byGender": {
+   "FEMALE": 0.0767,
+   "MALE": 0.073
+  },
+  "critical": {
+   "digitsExpected": 40,
+   "digitsMissing": 7,
+   "digitsInserted": 6,
+   "lateralityExpected": 0,
+   "lateralityMissing": 0,
+   "lateralityInserted": 0,
+   "domainTermInserted": 0,
+   "negationSentences": 15,
+   "negationLost": 0
+  },
+  "emptyOutputs": 0,
+  "sentencesWithCerOver50": 0
+ },
+ "latency": null,
+ "memory": {
+  "rssBeforeMiB": 35.7,
+  "rssAfterMiB": 335.2,
+  "peakRssMiB": 724.0
+ },
+ "limitations": [
+  "일반 문장을 읽은 음성이다. 재활 상담, 대화체, 말 겹침, 원거리 마이크 성능이 아니다.",
+  "같은 문장을 여러 사람이 읽은 발화가 있어 신뢰구간은 문장 단위로 재표집했다.",
+  "화자 수는 배포 자료에서 확인하지 못했다.",
+  "다른 작업과 함께 실행했으므로 처리 시간을 기록하지 않았다."
+ ],
+ "startedAt": "2027-01-01T09:49:13+00:00",
+ "audioMinutes": 16.01
+}

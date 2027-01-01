@@ -1,0 +1,252 @@
+{
+ "note": "저장된 dev 전사를 다시 채점한 파생 표(추론 없음). 정답에 영문이 없는 문장만.",
+ "runs": {
+  "20270101T092311-speech-fleurs-dev-whisper-tiny-default-11142df0": {
+   "utterances": 65,
+   "cerNoSpace": {
+    "substitutions": 363,
+    "deletions": 25,
+    "insertions": 20,
+    "referenceLength": 2749,
+    "microRate": 0.1484,
+    "macroRate": 0.1526
+   },
+   "wer": {
+    "substitutions": 247,
+    "deletions": 33,
+    "insertions": 33,
+    "referenceLength": 908,
+    "microRate": 0.3447,
+    "macroRate": 0.3574
+   }
+  },
+  "20270101T092511-speech-fleurs-dev-whisper-tiny-prompt-126d64bb": {
+   "utterances": 65,
+   "cerNoSpace": {
+    "substitutions": 369,
+    "deletions": 27,
+    "insertions": 23,
+    "referenceLength": 2749,
+    "microRate": 0.1524,
+    "macroRate": 0.1578
+   },
+   "wer": {
+    "substitutions": 252,
+    "deletions": 28,
+    "insertions": 27,
+    "referenceLength": 908,
+    "microRate": 0.3381,
+    "macroRate": 0.3503
+   }
+  },
+  "20270101T092613-speech-fleurs-dev-whisper-tiny-beam1-ffe4c453": {
+   "utterances": 65,
+   "cerNoSpace": {
+    "substitutions": 429,
+    "deletions": 30,
+    "insertions": 23,
+    "referenceLength": 2749,
+    "microRate": 0.1753,
+    "macroRate": 0.18
+   },
+   "wer": {
+    "substitutions": 287,
+    "deletions": 28,
+    "insertions": 44,
+    "referenceLength": 908,
+    "microRate": 0.3954,
+    "macroRate": 0.4126
+   }
+  },
+  "20270101T092804-speech-fleurs-dev-whisper-small-default-bcad426e": {
+   "utterances": 65,
+   "cerNoSpace": {
+    "substitutions": 101,
+    "deletions": 14,
+    "insertions": 3,
+    "referenceLength": 2749,
+    "microRate": 0.0429,
+    "macroRate": 0.0457
+   },
+   "wer": {
+    "substitutions": 113,
+    "deletions": 32,
+    "insertions": 13,
+    "referenceLength": 908,
+    "microRate": 0.174,
+    "macroRate": 0.1731
+   }
+  },
+  "20270101T092808-speech-fleurs-dev-whisper-base-default-dd6c7d19": {
+   "utterances": 65,
+   "cerNoSpace": {
+    "substitutions": 207,
+    "deletions": 19,
+    "insertions": 6,
+    "referenceLength": 2749,
+    "microRate": 0.0844,
+    "macroRate": 0.0885
+   },
+   "wer": {
+    "substitutions": 179,
+    "deletions": 34,
+    "insertions": 22,
+    "referenceLength": 908,
+    "microRate": 0.2588,
+    "macroRate": 0.266
+   }
+  },
+  "20270101T093234-speech-fleurs-dev-whisper-base-prompt-7774b6e8": {
+   "utterances": 65,
+   "cerNoSpace": {
+    "substitutions": 212,
+    "deletions": 15,
+    "insertions": 38,
+    "referenceLength": 2749,
+    "microRate": 0.0964,
+    "macroRate": 0.1073
+   },
+   "wer": {
+    "substitutions": 181,
+    "deletions": 29,
+    "insertions": 31,
+    "referenceLength": 908,
+    "microRate": 0.2654,
+    "macroRate": 0.2872
+   }
+  },
+  "20270101T093432-speech-fleurs-dev-whisper-base-beam1-572b2013": {
+   "utterances": 65,
+   "cerNoSpace": {
+    "substitutions": 238,
+    "deletions": 21,
+    "insertions": 5,
+    "referenceLength": 2749,
+    "microRate": 0.096,
+    "macroRate": 0.1044
+   },
+   "wer": {
+    "substitutions": 196,
+    "deletions": 31,
+    "insertions": 23,
+    "referenceLength": 908,
+    "microRate": 0.2753,
+    "macroRate": 0.2866
+   }
+  },
+  "20270101T093528-speech-fleurs-dev-whisper-small-prompt-b42f07fe": {
+   "utterances": 65,
+   "cerNoSpace": {
+    "substitutions": 102,
+    "deletions": 14,
+    "insertions": 3,
+    "referenceLength": 2749,
+    "microRate": 0.0433,
+    "macroRate": 0.047
+   },
+   "wer": {
+    "substitutions": 108,
+    "deletions": 29,
+    "insertions": 15,
+    "referenceLength": 908,
+    "microRate": 0.1674,
+    "macroRate": 0.1723
+   }
+  },
+  "20270101T094138-speech-fleurs-dev-whisper-small-beam1-27e9710a": {
+   "utterances": 65,
+   "cerNoSpace": {
+    "substitutions": 110,
+    "deletions": 14,
+    "insertions": 6,
+    "referenceLength": 2749,
+    "microRate": 0.0473,
+    "macroRate": 0.0484
+   },
+   "wer": {
+    "substitutions": 121,
+    "deletions": 33,
+    "insertions": 15,
+    "referenceLength": 908,
+    "microRate": 0.1861,
+    "macroRate": 0.188
+   }
+  },
+  "20270101T094204-speech-fleurs-dev-whisper-small-novad-5ff432f8": {
+   "utterances": 65,
+   "cerNoSpace": {
+    "substitutions": 111,
+    "deletions": 15,
+    "insertions": 3,
+    "referenceLength": 2749,
+    "microRate": 0.0469,
+    "macroRate": 0.0503
+   },
+   "wer": {
+    "substitutions": 119,
+    "deletions": 33,
+    "insertions": 14,
+    "referenceLength": 908,
+    "microRate": 0.1828,
+    "macroRate": 0.1846
+   }
+  },
+  "20270101T094913-speech-fleurs-dev-whisper-small-greedy-only-9faf7c25": {
+   "utterances": 65,
+   "cerNoSpace": {
+    "substitutions": 101,
+    "deletions": 14,
+    "insertions": 3,
+    "referenceLength": 2749,
+    "microRate": 0.0429,
+    "macroRate": 0.0457
+   },
+   "wer": {
+    "substitutions": 113,
+    "deletions": 32,
+    "insertions": 13,
+    "referenceLength": 908,
+    "microRate": 0.174,
+    "macroRate": 0.1731
+   }
+  },
+  "20270101T095156-speech-fleurs-dev-whisper-small-auto-language-6b13a955": {
+   "utterances": 65,
+   "cerNoSpace": {
+    "substitutions": 101,
+    "deletions": 14,
+    "insertions": 3,
+    "referenceLength": 2749,
+    "microRate": 0.0429,
+    "macroRate": 0.0457
+   },
+   "wer": {
+    "substitutions": 113,
+    "deletions": 32,
+    "insertions": 13,
+    "referenceLength": 908,
+    "microRate": 0.174,
+    "macroRate": 0.1731
+   }
+  },
+  "20270101T095733-speech-fleurs-dev-whisper-small-float32-54a7d6ea": {
+   "utterances": 65,
+   "cerNoSpace": {
+    "substitutions": 96,
+    "deletions": 14,
+    "insertions": 3,
+    "referenceLength": 2749,
+    "microRate": 0.0411,
+    "macroRate": 0.043
+   },
+   "wer": {
+    "substitutions": 109,
+    "deletions": 32,
+    "insertions": 14,
+    "referenceLength": 908,
+    "microRate": 0.1707,
+    "macroRate": 0.1688
+   }
+  }
+ }
+}

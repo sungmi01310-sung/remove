@@ -37,17 +37,25 @@ CONFIGS: dict[str, tuple[DecodingConfig, str]] = {
     "float32": (BASE, "float32"),
 }
 NUM_RE = ev.re.compile(r"\d+")
+LATIN_RE = ev.re.compile(r"[A-Za-z]")
 LAT_RE = ev.re.compile(r"왼쪽|오른쪽|양쪽|좌측|우측")
 
 
 def score(rows: list[dict]) -> dict:
     pairs = [(r["reference"], r["hypothesis"]) for r in rows]
-    agg = lambda f, g: ev.aggregate([f(g(a), g(b)) for a, b in pairs])  # noqa: E731
+    agg = lambda f, g, ps=pairs: ev.aggregate([f(g(a), g(b)) for a, b in ps])  # noqa: E731
+    # FLEURS 정답에는 읽지 않은 영문 병기("크레젤maciej krezel")가 섞여 있어 맞게 받아써도 누락으로 세어진다(dev에서 확인)
+    hangul = [(a, b) for a, b in pairs if not LATIN_RE.search(a)]
     return {
         "cerNormalized": agg(ev.char_counts, ev.normalized),
         "cerNoSpace": agg(ev.char_counts, ev.no_space),
         "cerNumeralNormalized": agg(ev.char_counts, lambda t: ev.numeral_normalized(t).replace(" ", "")),
         "wer": agg(ev.word_counts, ev.normalized),
+        "withoutLatinInReference": {
+            "utterances": len(hangul),
+            "cerNoSpace": agg(ev.char_counts, ev.no_space, hangul),
+            "wer": agg(ev.word_counts, ev.normalized, hangul),
+        },
     }
 
 
