@@ -40,6 +40,41 @@ def test_manifest_detects_silent_changes(use_root) -> None:  # type: ignore[no-u
     assert any("file checksum" in e for e in M.verify_manifest(bad3))
 
 
+def test_recompressed_file_is_accepted_only_when_content_is_identical(use_root) -> None:  # type: ignore[no-untyped-def]
+    import gzip
+
+    root = M.DATASETS_ROOT
+    s = json.loads(M.manifest_path("test-v0.0.1").read_text(encoding="utf-8"))["samples"][0]
+    p = root / s["file"]
+    original = p.read_bytes()
+    raw = gzip.decompress(original)
+    try:
+        p.write_bytes(gzip.compress(raw, 1))  # 다른 PC의 zlib처럼 압축 바이트만 다른 경우
+        assert M.load_manifest("test-v0.0.1")["datasetVersion"] == "test-v0.0.1"
+        rec = json.loads(raw)
+        rec["frames"][0]["relativeTimeMs"] += 0.5  # 좌표·시각이 바뀌면 거부
+        p.write_bytes(gzip.compress(json.dumps(rec).encode()))
+        with pytest.raises(M.ManifestError, match="file checksum"):
+            M.load_manifest("test-v0.0.1")
+    finally:
+        p.write_bytes(original)
+
+
+def test_v2_dataset_keeps_unknown_dev_and_test_apart(tmp_path) -> None:  # type: ignore[no-untyped-def]
+    from training.exercise_classification.data.split import check_leakage, participant_split
+
+    a = M.generate_synthetic_dataset_v2("v2-test", 5, 8, 1, tmp_path / "a", (6.0, 7.0), workers=1)
+    b = M.generate_synthetic_dataset_v2("v2-test", 5, 8, 1, tmp_path / "b", (6.0, 7.0), workers=2)
+    assert a["contentChecksum"] == b["contentChecksum"]  # 병렬 실행 수와 무관
+    sp = participant_split(a, 3, (0.5, 0.25, 0.25))
+    rep = check_leakage(a, sp)
+    by_id = {s["sampleId"]: s for s in a["samples"]}
+    dev = {by_id[i]["subtype"] for i in sp["unknownValidationSamples"]}
+    test = {by_id[i]["subtype"] for i in sp["unknownEvalSamples"]}
+    assert dev and test and not dev & test
+    assert rep["unknownValidation/unknownTest Subtype intersection"] == 0
+
+
 def test_existing_version_cannot_be_regenerated(tiny_root) -> None:  # type: ignore[no-untyped-def]
     with pytest.raises(M.ManifestError):
         M.generate_synthetic_dataset("test-v0.0.1", 11, 6, 1, tiny_root)

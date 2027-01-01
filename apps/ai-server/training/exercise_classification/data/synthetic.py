@@ -32,6 +32,15 @@ CLASS_SUBTYPES: dict[str, tuple[str, ...]] = {
 }
 # 학습에 넣지 않는 미지원 동작(Unknown 평가 전용)
 UNKNOWN_SUBTYPES: tuple[str, ...] = ("ARM_CIRCLES", "JUMPING_JACKS", "HIP_ABDUCTION", "WAVE")
+# STEP 20(syn-v0.2.0~): Unknown 판정 방법과 기준은 위 4종(개발용)으로만 정하고, 아래 6종은 마지막 평가에만 쓴다
+UNKNOWN_TEST_SUBTYPES: tuple[str, ...] = (
+    "OVERHEAD_PRESS",
+    "LUNGE",
+    "HEEL_RAISE",
+    "SHOULDER_SHRUG",
+    "ALTERNATING_PUNCH",
+    "HIP_EXTENSION",
+)
 VIEWS = ("FRONT", "LEFT_SIDE", "RIGHT_SIDE")
 SIZES = ((1280, 720), (1920, 1080), (640, 480), (720, 1280))
 
@@ -264,6 +273,26 @@ def _pose_at(
         s = sides[0]
         pose[f"{s}_abd"] = 120 * d2r * min(1.0, v * 3)
         pose[f"{s}_elbow"] = (40 + 30 * math.sin(2 * math.pi * t / 700.0)) * d2r * min(1.0, v * 3)
+    elif subtype == "OVERHEAD_PRESS":
+        for s in ("L", "R"):
+            pose[f"{s}_abd"] = (75 + 90 * v) * d2r
+            pose[f"{s}_elbow"] = (110 - 100 * v) * d2r
+    elif subtype == "LUNGE":
+        front, back = sides[0], "R" if sides[0] == "L" else "L"
+        pose[f"{front}_hip_flex"], pose[f"{front}_knee"] = 65 * v * d2r, 85 * v * d2r + 0.05
+        pose[f"{back}_hip_flex"], pose[f"{back}_knee"] = -20 * v * d2r, 70 * v * d2r + 0.05
+        pose["hip_drop"] = (1 - math.cos(65 * v * d2r)) * p.thigh
+    elif subtype == "HEEL_RAISE":
+        pose["hip_drop"] = -0.05 * p.height * v
+    elif subtype == "SHOULDER_SHRUG":
+        pose["shrug"] = 0.035 * p.height * v
+    elif subtype == "ALTERNATING_PUNCH":
+        alt = math.sin(2 * math.pi * t / amp["period"])
+        for s, e in (("L", max(0.0, alt)), ("R", max(0.0, -alt))):
+            pose[f"{s}_flex"] = (35 + 50 * e) * d2r
+            pose[f"{s}_elbow"] = (115 - 105 * e) * d2r
+    elif subtype == "HIP_EXTENSION":
+        pose[f"{sides[0]}_hip_flex"] = -30 * v * d2r
     return pose
 
 
@@ -314,7 +343,7 @@ def generate_recording(
         seated = False
     if subtype in ("ELBOW_FLEXION", "LATERAL_RAISE", "WAVE"):
         side = str(rng.choice(["LEFT", "RIGHT", "BOTH"])) if subtype != "WAVE" else str(rng.choice(["LEFT", "RIGHT"]))
-    elif subtype in ("SEATED_KNEE_EXTENSION", "HIP_ABDUCTION"):
+    elif subtype in ("SEATED_KNEE_EXTENSION", "HIP_ABDUCTION", "LUNGE", "HIP_EXTENSION"):
         side = str(rng.choice(["LEFT", "RIGHT"]))
     else:
         side = "BOTH"

@@ -34,7 +34,12 @@ def _print(obj: object) -> None:
 def cmd_generate(a: argparse.Namespace) -> dict:
     from training.exercise_classification.data.manifest import generate_synthetic_dataset
 
-    m = generate_synthetic_dataset(a.version, a.seed, a.participants, a.recordings_per_class)
+    if a.generator == "1.1.0":
+        from training.exercise_classification.data.manifest import generate_synthetic_dataset_v2
+
+        m = generate_synthetic_dataset_v2(a.version, a.seed, a.participants, a.recordings_per_class)
+    else:
+        m = generate_synthetic_dataset(a.version, a.seed, a.participants, a.recordings_per_class)
     return {
         k: m[k]
         for k in (
@@ -148,7 +153,7 @@ def cmd_split(a: argparse.Namespace) -> dict:
     from training.exercise_classification.data.split import check_leakage, participant_split
 
     m = load_manifest(a.version)
-    sp = participant_split(m, a.seed, allow_recording_level=a.allow_recording_level)
+    sp = participant_split(m, a.seed, tuple(a.ratios), allow_recording_level=a.allow_recording_level)
     report = check_leakage(m, sp)
     p = DATASETS_ROOT / "splits" / f"{a.version}-split.json"
     p.parent.mkdir(parents=True, exist_ok=True)
@@ -227,6 +232,7 @@ def main(argv: list[str] | None = None) -> int:
     g.add_argument("--seed", type=int, default=20270110)
     g.add_argument("--participants", type=int, default=40)
     g.add_argument("--recordings-per-class", type=int, default=2)
+    g.add_argument("--generator", choices=("1.0.0", "1.1.0"), default="1.0.0", help="syn-v0.2.0부터 1.1.0")
     g.set_defaults(fn=cmd_generate)
     v = sub.add_parser("dataset:import-video")
     for k in ("--video", "--participant", "--recording", "--label", "--side", "--view", "--source"):
@@ -249,6 +255,7 @@ def main(argv: list[str] | None = None) -> int:
     sp = sub.add_parser("dataset:split")
     sp.add_argument("--version", required=True)
     sp.add_argument("--seed", type=int, default=20270111)
+    sp.add_argument("--ratios", type=float, nargs=3, default=(0.7, 0.15, 0.15))
     sp.add_argument("--allow-recording-level", action="store_true")
     sp.set_defaults(fn=cmd_split)
     r = sub.add_parser("model:run-experiments")

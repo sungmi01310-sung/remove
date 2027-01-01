@@ -213,6 +213,91 @@ def generate_synthetic_dataset(
     return m
 
 
+def _participant_recordings(args: tuple) -> list[dict]:
+    """참여자 한 명의 녹화(별도 프로세스). 난수는 (seed, 참여자 번호)로 정해 병렬 실행 수와 결과가 무관하다."""
+    version, seed, p, per_class, root, duration_range = args
+    rng = np.random.default_rng([seed, p])
+    pid = f"SYN2-P{p:03d}"
+    prof = synthetic.make_profile(pid, rng)
+    plan = [
+        ("TRAINING", label, subs[(k + p) % len(subs)])
+        for label, subs in synthetic.CLASS_SUBTYPES.items()
+        for k in range(per_class)
+    ]
+    for subs in (synthetic.UNKNOWN_SUBTYPES, synthetic.UNKNOWN_TEST_SUBTYPES):
+        plan += [("UNKNOWN_EVAL", "UNKNOWN_EVAL", subs[(2 * p + k) % len(subs)]) for k in range(2)]
+    out = []
+    for j, (role, label, sub) in enumerate(plan):
+        idx = p * len(plan) + j
+        rid = f"SYN-{version}-R{idx:05d}"
+        view = synthetic.VIEWS[(j + p) % len(synthetic.VIEWS)]
+        raw = synthetic.generate_recording(
+            rng, prof, label, sub, rid, view=view, duration_s=float(rng.uniform(*duration_range))
+        )
+        rec = finish_recording(
+            raw,
+            pid,
+            "SYNTHETIC",
+            "STEP20_SYNTHETIC_2",
+            ("SYNTHETIC_GENERATOR", "1.1.0"),
+            None,
+            "SYNTHETIC_GENERATED",
+            idx,
+        )
+        errs = validate_recording(rec)
+        if errs:
+            raise ManifestError(f"{rid}: {errs}")
+        rel = f"local/{version}/recordings/{rid}.json.gz"
+        out.append(sample_entry(rec, rel, write_recording(rec, root / rel), role))
+    return out
+
+
+def generate_synthetic_dataset_v2(
+    version: str,
+    seed: int,
+    participants: int,
+    recordings_per_class: int = 2,
+    root: Path | None = None,
+    duration_range: tuple[float, float] = (8.0, 14.0),
+    workers: int = 4,
+) -> dict:
+    """STEP 20: 참여자마다 학습 클래스 + Unknown 개발용 2건 + Unknown 시험용 2건. 시험용 종류는 기준을 정할 때 쓰지 않는다."""
+    from concurrent.futures import ProcessPoolExecutor
+
+    root = root or DATASETS_ROOT
+    out_dir = root / "local" / version
+    if out_dir.exists() and any(out_dir.iterdir()):
+        raise ManifestError(f"dataset version already exists: {version} (새 버전을 발급하세요)")
+    jobs = [(version, seed, p, recordings_per_class, root, duration_range) for p in range(participants)]
+    if workers > 1:
+        with ProcessPoolExecutor(workers) as ex:
+            parts = list(ex.map(_participant_recordings, jobs))
+    else:
+        parts = [_participant_recordings(j) for j in jobs]
+    m = build_manifest(
+        version,
+        [s for part in parts for s in part],
+        [
+            {
+                "source": "SYNTHETIC",
+                "description": f"수학적 골격 운동 생성기 v1.1.0(seed {seed}) — 실제 사람 아님",
+                "license": "SYNTHETIC_GENERATED",
+            }
+        ],
+        {
+            "name": "synthetic",
+            "version": "1.1.0",
+            "seed": seed,
+            "participants": participants,
+            "recordingsPerClass": recordings_per_class,
+            "unknownValidationSubtypes": list(synthetic.UNKNOWN_SUBTYPES),
+            "unknownTestSubtypes": list(synthetic.UNKNOWN_TEST_SUBTYPES),
+        },
+    )
+    write_manifest(m, root)
+    return m
+
+
 def manifest_path(version: str, root: Path | None = None) -> Path:
     root = root or DATASETS_ROOT
     return root / "manifests" / f"{version}.json"
@@ -229,13 +314,15 @@ def write_manifest(m: dict, root: Path | None = None) -> Path:
 def load_manifest(version: str, root: Path | None = None, verify_files: bool = True) -> dict:
     root = root or DATASETS_ROOT
     m = json.loads(manifest_path(version, root).read_text(encoding="utf-8"))
-    errs = verify_manifest(m, root, verify_files)
+    errs = verify_manifest(m, root, verify_files, allow_recompressed=True)
     if errs:
         raise ManifestError("; ".join(errs[:10]))
     return m
 
 
-def verify_manifest(m: dict, root: Path | None = None, verify_files: bool = True) -> list[str]:
+def verify_manifest(
+    m: dict, root: Path | None = None, verify_files: bool = True, allow_recompressed: bool = False
+) -> list[str]:
     root = root or DATASETS_ROOT
     import hashlib
 
@@ -275,9 +362,22 @@ def verify_manifest(m: dict, root: Path | None = None, verify_files: bool = True
             p = root / s["file"]
             if not p.is_file():
                 errs.append(f"missing file:{s['file']}")
-            elif hashlib.sha256(p.read_bytes()).hexdigest() != s["fileSha256"]:
+            elif hashlib.sha256(p.read_bytes()).hexdigest() != s["fileSha256"] and not (
+                allow_recompressed and _same_content(p, s)
+            ):
                 errs.append(f"file checksum:{s['file']}")
     return errs
+
+
+def _same_content(path: Path, s: dict) -> bool:
+    """gzip 결과는 zlib 구현에 따라 PC마다 다르다. 압축을 푼 좌표의 체크섬을 다시 계산해 같으면 같은 데이터로 본다."""
+    try:
+        rec = read_recording(path)
+        return sample_entry(rec, s["file"], s["fileSha256"], s["role"]) == s and (
+            frames_checksum(rec["frames"], rec.get("frameSegments")) == s["artifactChecksum"]
+        )
+    except (OSError, ValueError, KeyError, EOFError):
+        return False
 
 
 def load_sample(m: dict, s: dict, root: Path | None = None) -> dict:

@@ -5,6 +5,8 @@
 - 참여자 수가 부족하면(< 3) 참여자 독립 평가가 불가능하다 — allow_recording_level=True일 때만 Recording 단위로 나누고
   participantIndependent=false로 기록한다(새로운 사람에 대한 일반화 주장 금지).
 - Unknown 평가용 미지원 동작은 Test 참여자의 것만 쓴다(학습·검증에 쓰지 않음).
+- STEP 20(syn-v0.2.0~): Unknown 판정 기준을 정할 개발용 미지원 동작을 Validation 참여자에게서 따로 뽑는다.
+  개발용과 시험용은 참여자뿐 아니라 동작 종류도 겹치지 않는다(check_leakage가 확인).
 """
 
 from __future__ import annotations
@@ -84,13 +86,18 @@ def _finish(
     lookup = {g: set(v) for g, v in groups.items()}
     rec: dict[str, list[str]] = {"train": [], "validation": [], "test": []}
     unknown: list[str] = []
+    gen = manifest.get("generator") or {}
+    dev_subtypes, test_subtypes = gen.get("unknownValidationSubtypes"), gen.get("unknownTestSubtypes")
+    unknown_dev: list[str] = []
     for s in sorted(manifest["samples"], key=lambda x: x["sampleId"]):
         g = next((k for k, v in lookup.items() if s[key] in v), None)
         if g is None:
             continue
         if s["role"] == "UNKNOWN_EVAL":
-            if g == "test":
+            if g == "test" and (test_subtypes is None or s["subtype"] in test_subtypes):
                 unknown.append(s["sampleId"])
+            elif g == "validation" and dev_subtypes and s["subtype"] in dev_subtypes:
+                unknown_dev.append(s["sampleId"])
             continue
         rec[g].append(s["sampleId"])
     by_id = {s["sampleId"]: s for s in manifest["samples"]}
@@ -114,6 +121,8 @@ def _finish(
             for k, v in rec.items()
         },
     }
+    if dev_subtypes:
+        body["unknownValidationSamples"] = sorted(unknown_dev)
     return {**body, "splitManifestHash": sha256_text(canonical_json(body))}
 
 
@@ -151,6 +160,17 @@ def check_leakage(manifest: dict, split: dict) -> dict:
         report["unknownEval/train+validation Participant intersection"] = len(inter)
         if inter:
             raise LeakageError("unknown-eval samples from train/validation participants")
+    if "unknownValidationSamples" in split:
+        dev = [by_id[i] for i in split["unknownValidationSamples"]]
+        for f, name in (("participantId", "Participant"), ("subtype", "Subtype"), ("artifactChecksum", "Checksum")):
+            inter = {s[f] for s in dev} & {s[f] for s in sets["test_unknown"]}
+            report[f"unknownValidation/unknownTest {name} intersection"] = len(inter)
+            if inter:
+                raise LeakageError(f"unknown validation/test share {name}: {sorted(inter)[:3]}")
+        inter = {s["participantId"] for s in dev} & {s["participantId"] for s in sets["train"]}
+        report["unknownValidation/train Participant intersection"] = len(inter)
+        if inter:
+            raise LeakageError("unknown-validation samples from train participants")
     all_ids = [i for v in split["samples"].values() for i in v]
     if len(all_ids) != len(set(all_ids)):
         raise LeakageError("sample assigned to multiple splits")

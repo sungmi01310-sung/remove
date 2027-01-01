@@ -35,6 +35,9 @@ FEATURE_SETS: dict[str, tuple[str, ...]] = {
     "COORDS": ("coords",),
     "ANGLES": ("angles",),
     "COORDS_ANGLES": ("coords", "angles"),
+    # STEP 20 Ablation: 속도와 Mask를 하나씩 뺀 조합
+    "COORDS_ANGLES_MASK": ("coords", "angles", "joint_mask", "angle_mask"),
+    "COORDS_ANGLES_VELOCITY": ("coords", "angles", "coord_velocity", "angular_velocity"),
     "FULL": ("coords", "angles", "coord_velocity", "angular_velocity", "joint_mask", "angle_mask"),
 }
 

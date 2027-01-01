@@ -1,0 +1,48 @@
+# STEP 20 분류 실험. 선택 규칙은 실행 전에 고정한다.
+# - 구조·Feature는 Validation Macro F1의 seed 3개 평균으로 고른다. 1등과 0.01 안이면 파라미터가 적은 쪽을 쓴다.
+# - 배포 후보의 가중치는 seed 42로 학습한 것(결과를 보고 seed를 고르지 않는다).
+# - Unknown 방법은 Validation의 미지원 동작 4종에서 AUROC가 가장 높은 것, 기준은 아는 동작의 10%가 거절되는 점수.
+# - Test와 시험용 미지원 동작 6종은 위 선택이 끝난 뒤 한 번만 쓴다.
+dataset: { version: syn-v0.2.0 }
+sequence:
+  targetFps: 10
+  windowSize: 40
+  strideSize: 20
+  maxInterpolationGapMs: 250
+  maxFrameGapMs: 500
+  minObservedRatio: 0.7
+  minReferenceValidRatio: 0.7
+augmentation:
+  enabled: true
+  seed: 7
+  copiesPerRecording: 1
+  transforms:
+    coordinateNoise: { enabled: true, probability: 0.7, stdPx: 2.0 }
+    timeScale: { enabled: true, probability: 0.5, maxRatio: 0.15 }
+    translation: { enabled: true, probability: 0.5, maxRatio: 0.05 }
+    scale: { enabled: true, probability: 0.5, maxRatio: 0.1 }
+    frameDropout: { enabled: true, probability: 0.3, maxConsecutive: 3 }
+    temporalShift: { enabled: true, probability: 0.3, maxMs: 1000 }
+    horizontalFlip: { enabled: true, probability: 0.5 }
+    rotation: { enabled: true, probability: 0.3, maxDegrees: 5 }
+selection:
+  tieMargin: 0.01
+  knownRejectionRate: 0.10
+  deploySeed: 42
+seeds: [42, 43, 44]
+training:
+  device: cpu
+  batchSize: 64
+  learningRate: 0.001
+  weightDecay: 0.0001
+  maxEpochs: 30
+  patience: 6
+  schedulerFactor: 0.5
+  schedulerPatience: 2
+  gradClipNorm: 1.0
+  classWeighting: train_inverse_frequency
+architectures:
+  lstm: { architecture: LSTM, projectionSize: 64, hiddenSize: 64, numLayers: 2, dropout: 0.2 }
+  cnn1d: { architecture: CNN1D, channels: [64, 128], kernelSize: 5, dropout: 0.2 }
+  dscnn: { architecture: DSCNN1D, channels: 48, kernelSize: 5, dilations: [1, 2, 4], dropout: 0.2 }
+randomForest: { nEstimators: 200, minSamplesLeaf: 2, classWeight: balanced }

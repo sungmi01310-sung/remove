@@ -1,0 +1,332 @@
+{
+ "registryVersion": "1",
+ "datasets": [
+  {
+   "datasetId": "fleurs-ko",
+   "version": "70bb2e84b976",
+   "dataType": "PUBLIC_LICENSED",
+   "engines": [
+    "speech"
+   ],
+   "source": "https://huggingface.co/datasets/google/fleurs (ko_kr, revision 70bb2e84b976b7e960aa89f1c648e09c59f894dd)",
+   "license": "CC BY 4.0",
+   "usagePermission": "출처를 밝히면 사용 가능. 이 프로젝트는 평가에만 쓰고 학습에는 쓰지 않는다.",
+   "publicationPermission": "출처를 밝히면 점수와 문장을 공개할 수 있다. 음성 파일은 저장소에 넣지 않는다.",
+   "collectionPurpose": "실제 사람의 한국어 음성으로 Whisper 오류율 확인",
+   "sampleCount": 608,
+   "participantCount": null,
+   "labelDefinition": "배포 자료의 정규화 전사",
+   "annotationMethod": "배포 기관이 만든 전사. 모델 출력이 아니다.",
+   "splitDefinition": "dev 226건(설정 선택), test 382건(마지막에 한 번). train은 받지 않았다.",
+   "localOnly": true,
+   "fileChecksums": {
+    "datasets/local/fleurs-ko/dev.tar.gz": "496edcb5323e75b4a2830f5b5623684a0baf86d3728101853fd4fe503372157c",
+    "datasets/local/fleurs-ko/dev.tsv": "6b236de107c6a1672233f6d710d26adfdb55570a3e6e35aca9dc4ff2be01cea4",
+    "datasets/local/fleurs-ko/test.tar.gz": "3489e529f2aad18d3357b746c5f955941d258b79dc60d8a102d5bced2a223184",
+    "datasets/local/fleurs-ko/test.tsv": "cf2f7c8765f6203e3c46ef620d5e936d3f331b6e8865455557777dd1347517f5"
+   },
+   "createdAt": "2027-01-01",
+   "limitations": [
+    "일반 문장 낭독이다. 상담, 대화체, 재활 용어가 아니다.",
+    "화자 수를 확인하지 못했다."
+   ]
+  },
+  {
+   "datasetId": "remove-stt-ko-tts",
+   "version": "v1",
+   "dataType": "TTS_GENERATED",
+   "engines": [
+    "speech"
+   ],
+   "source": "Windows 내장 음성 합성(Microsoft Heami)",
+   "license": "이 저장소(합성 자료)",
+   "usagePermission": "개발·평가 사용 가능. 실제 사람의 자료가 없다.",
+   "publicationPermission": "가능",
+   "collectionPurpose": "무음, 잡음, 좌우, 부정, 숫자 조건별 회귀 확인",
+   "sampleCount": 39,
+   "participantCount": 1,
+   "labelDefinition": "합성기에 넣은 문장",
+   "annotationMethod": "입력 문장 그대로",
+   "splitDefinition": "dev 11, test 28",
+   "localOnly": false,
+   "fileChecksums": {
+    "evaluation/stt/dataset.manifest.json": "fd474aa78ce0d032c3b8e76a1aaf661dece6c4db65f636f8c536675a7ac8960b"
+   },
+   "createdAt": "2026-12-30",
+   "limitations": [
+    "목소리가 하나뿐인 합성 음성이다."
+   ]
+  },
+  {
+   "datasetId": "synthetic-motion",
+   "version": "syn-v0.1.0",
+   "dataType": "SYNTHETIC",
+   "engines": [
+    "classification"
+   ],
+   "source": "골격 운동 생성기 1.0.0, seed 20270110",
+   "license": "이 저장소(합성 자료)",
+   "usagePermission": "개발·평가 사용 가능. 실제 사람의 자료가 없다.",
+   "publicationPermission": "가능",
+   "collectionPurpose": "운동 분류 모델 학습과 비교",
+   "sampleCount": 440,
+   "participantCount": 40,
+   "labelDefinition": "운동 3종, 정지, 기타 동작 + 미지원 동작(Unknown)",
+   "annotationMethod": "생성 조건이 곧 정답(사람이 라벨링하지 않음)",
+   "splitDefinition": "가상 참여자 단위 Train/Validation/Test. 미지원 동작은 Test에만 있다.",
+   "localOnly": false,
+   "fileChecksums": {
+    "datasets/manifests/syn-v0.1.0.json": "16bb38f784490aaafd5064303c42d0499940837303d7c551ccc4596061e5ad77",
+    "datasets/splits/syn-v0.1.0-split.json": "b84ceed3db1a7a968215fae5c119704dac5e1c0fef5add8e9a7bb7eb4d8d76c0"
+   },
+   "createdAt": "2026-12-30",
+   "limitations": [
+    "실제 사람이 아니다. 이 점수로 실제 사람 성능을 말할 수 없다."
+   ]
+  },
+  {
+   "datasetId": "therapy-note-ko",
+   "version": "v1",
+   "dataType": "SYNTHETIC",
+   "engines": [
+    "soap"
+   ],
+   "source": "직접 쓴 가상 상담 대화",
+   "license": "이 저장소(합성 자료)",
+   "usagePermission": "개발·평가 사용 가능. 실제 사람의 자료가 없다.",
+   "publicationPermission": "가능",
+   "collectionPurpose": "치료 일지 초안 추출 평가",
+   "sampleCount": 16,
+   "participantCount": null,
+   "labelDefinition": "사실 범주, 섹션, 좌우, 부정, 근거 문장, 넣으면 안 되는 내용",
+   "annotationMethod": "모델 실행 전에 작성자가 직접 정답을 적음. 재활 전문가 검토는 받지 않음",
+   "splitDefinition": "dev 8건, test 8건",
+   "localOnly": false,
+   "fileChecksums": {
+    "evaluation/therapy_note/dataset_v1.json": "fe411f7460f7808fa815fcb60dc2501aa04ced9aeabe893998aad532c68a95db"
+   },
+   "createdAt": "2026-12-31",
+   "limitations": [
+    "작성자 한 명의 정답이라 평가자 간 일치도가 없다.",
+    "실제 상담이 아니다."
+   ]
+  },
+  {
+   "datasetId": "therapy-note-ko",
+   "version": "v2-instruction",
+   "dataType": "SYNTHETIC",
+   "engines": [
+    "soap"
+   ],
+   "source": "직접 쓴 가상 상담 대화",
+   "license": "이 저장소(합성 자료)",
+   "usagePermission": "개발·평가 사용 가능. 실제 사람의 자료가 없다.",
+   "publicationPermission": "가능",
+   "collectionPurpose": "지시를 수행 기록으로 쓰는 오류 확인",
+   "sampleCount": 8,
+   "participantCount": null,
+   "labelDefinition": "사실 범주, 섹션, 좌우, 부정, 근거 문장, 넣으면 안 되는 내용",
+   "annotationMethod": "모델 실행 전에 작성자가 직접 정답을 적음. 재활 전문가 검토는 받지 않음",
+   "splitDefinition": "test 8건",
+   "localOnly": false,
+   "fileChecksums": {
+    "evaluation/therapy_note/dataset_v2_instruction.json": "d198e0cf5f6cba521f094cb3fc17933c758d50da68101eb4942bdf6df647777d"
+   },
+   "createdAt": "2026-12-31",
+   "limitations": [
+    "작성자 한 명의 정답이라 평가자 간 일치도가 없다.",
+    "실제 상담이 아니다."
+   ]
+  },
+  {
+   "datasetId": "therapy-note-ko",
+   "version": "v3-body-part",
+   "dataType": "SYNTHETIC",
+   "engines": [
+    "soap"
+   ],
+   "source": "직접 쓴 가상 상담 대화",
+   "license": "이 저장소(합성 자료)",
+   "usagePermission": "개발·평가 사용 가능. 실제 사람의 자료가 없다.",
+   "publicationPermission": "가능",
+   "collectionPurpose": "신체 부위 처리 실험",
+   "sampleCount": 8,
+   "participantCount": null,
+   "labelDefinition": "사실 범주, 섹션, 좌우, 부정, 근거 문장, 넣으면 안 되는 내용",
+   "annotationMethod": "모델 실행 전에 작성자가 직접 정답을 적음. 재활 전문가 검토는 받지 않음",
+   "splitDefinition": "test 8건",
+   "localOnly": false,
+   "fileChecksums": {
+    "evaluation/therapy_note/dataset_v3_body_part.json": "1c2f00c4516dc234031e262417a43ea520f6d05fcf52e44ff94331ad74efcb63"
+   },
+   "createdAt": "2026-12-31",
+   "limitations": [
+    "작성자 한 명의 정답이라 평가자 간 일치도가 없다.",
+    "실제 상담이 아니다."
+   ]
+  },
+  {
+   "datasetId": "pose-static-images",
+   "version": "v1",
+   "dataType": "MANUAL_FIXTURE",
+   "engines": [
+    "pose",
+    "posture"
+   ],
+   "source": "MediaPipe 공식 시험용 사진을 FULL 모델로 추론한 좌표",
+   "license": "Apache-2.0(MediaPipe 시험 자료)",
+   "usagePermission": "시험 사용 가능. 사진은 저장소에 넣지 않는다.",
+   "publicationPermission": "좌표만 공개",
+   "collectionPurpose": "실제 사람 사진에서 좌표 추론이 동작하는지 확인",
+   "sampleCount": 1,
+   "participantCount": null,
+   "labelDefinition": "없음(관절 각도 정답이 없다)",
+   "annotationMethod": "없음",
+   "splitDefinition": "시험 전용",
+   "localOnly": false,
+   "fileChecksums": {
+    "tests/fixtures/real_pose_landmarks_full.json": "e0a3915126b496bbb56f1cae112cbc753301bcf808f2734ad6d7d3917fffe007"
+   },
+   "createdAt": "2026-12-29",
+   "limitations": [
+    "정지 사진이라 움직임 정확도를 잴 수 없다.",
+    "정답 각도가 없어 정확도를 계산하지 않는다."
+   ]
+  },
+  {
+   "datasetId": "knowledge-qa-ko",
+   "version": "v1",
+   "dataType": "SYNTHETIC",
+   "engines": [
+    "rag"
+   ],
+   "source": "직접 쓴 사용 안내 문서 21개와 질문",
+   "license": "이 저장소(합성 자료)",
+   "usagePermission": "개발·평가 사용 가능. 실제 사람의 자료가 없다.",
+   "publicationPermission": "가능",
+   "collectionPurpose": "검색과 답변 평가",
+   "sampleCount": 96,
+   "participantCount": null,
+   "labelDefinition": "정답 문서 위치, 답할 수 없는 질문 여부",
+   "annotationMethod": "모델 실행 전에 작성자가 직접 적음",
+   "splitDefinition": "dev 32건, test 64건",
+   "localOnly": false,
+   "fileChecksums": {
+    "evaluation/knowledge/questions_v1.json": "8911a8eb2360d6be66a03fff88405c323ddd1fc63459a9d444749cae68733eae",
+    "evaluation/knowledge/corpus_manifest.json": "383531982580f51e010a0459ce42ca140c9a4a19ee8e366ad2cafd437efe0726"
+   },
+   "createdAt": "2026-12-31",
+   "limitations": [
+    "문서가 21개뿐이라 큰 자료실의 검색 품질을 뜻하지 않는다."
+   ]
+  },
+  {
+   "datasetId": "knowledge-qa-ko",
+   "version": "v2_test",
+   "dataType": "SYNTHETIC",
+   "engines": [
+    "rag"
+   ],
+   "source": "직접 쓴 사용 안내 문서 21개와 질문",
+   "license": "이 저장소(합성 자료)",
+   "usagePermission": "개발·평가 사용 가능. 실제 사람의 자료가 없다.",
+   "publicationPermission": "가능",
+   "collectionPurpose": "검색과 답변 평가",
+   "sampleCount": 28,
+   "participantCount": null,
+   "labelDefinition": "정답 문서 위치, 답할 수 없는 질문 여부",
+   "annotationMethod": "모델 실행 전에 작성자가 직접 적음",
+   "splitDefinition": "test2 28건",
+   "localOnly": false,
+   "fileChecksums": {
+    "evaluation/knowledge/questions_v2_test.json": "f613476957399a3fe189e69fa0cdf457babb258f91c30f02efea5b8a0bb408c2",
+    "evaluation/knowledge/corpus_manifest.json": "383531982580f51e010a0459ce42ca140c9a4a19ee8e366ad2cafd437efe0726"
+   },
+   "createdAt": "2026-12-31",
+   "limitations": [
+    "문서가 21개뿐이라 큰 자료실의 검색 품질을 뜻하지 않는다."
+   ]
+  },
+  {
+   "datasetId": "agent-tasks-ko",
+   "version": "v1",
+   "dataType": "SYNTHETIC",
+   "engines": [
+    "agent"
+   ],
+   "source": "직접 쓴 요청과 가상 환자 기록",
+   "license": "이 저장소(합성 자료)",
+   "usagePermission": "개발·평가 사용 가능. 실제 사람의 자료가 없다.",
+   "publicationPermission": "가능",
+   "collectionPurpose": "의도 분류, 도구 선택, 작업 성공률 평가",
+   "sampleCount": 86,
+   "participantCount": null,
+   "labelDefinition": "기대 의도, 필요한 도구, 성공 조건",
+   "annotationMethod": "모델 실행 전에 작성자가 직접 적음",
+   "splitDefinition": "dev 30건, test 56건",
+   "localOnly": false,
+   "fileChecksums": {
+    "evaluation/agent/tasks_v1.json": "eb2e02c4e3623b5efd104be978311d364a16583d2d25f005c32ac831d4c617a2",
+    "evaluation/agent/records_v1.json": "62b4001f42e3dd6645f7b47e0b94faf4341a3036e81586940a2fd4f53dce33a7"
+   },
+   "createdAt": "2026-12-31",
+   "limitations": [
+    "작성자 한 명의 정답이다."
+   ]
+  },
+  {
+   "datasetId": "synthetic-motion",
+   "version": "syn-v0.2.0",
+   "dataType": "SYNTHETIC",
+   "engines": [
+    "classification"
+   ],
+   "source": "골격 운동 생성기 1.1.0, seed 20270120",
+   "license": "이 저장소(합성 자료)",
+   "usagePermission": "개발·평가 사용 가능. 실제 사람의 자료가 없다.",
+   "publicationPermission": "가능",
+   "collectionPurpose": "운동 분류 모델 학습과 비교",
+   "sampleCount": 1540,
+   "participantCount": 110,
+   "labelDefinition": "운동 3종, 정지, 기타 동작 + 미지원 동작(Unknown)",
+   "annotationMethod": "생성 조건이 곧 정답(사람이 라벨링하지 않음)",
+   "splitDefinition": "가상 참여자 단위 Train/Validation/Test. 미지원 동작은 Validation용 4종과 Test용 6종이 서로 겹치지 않는다.",
+   "localOnly": false,
+   "fileChecksums": {
+    "datasets/manifests/syn-v0.2.0.json": "69ad52e2883433f24d797206b3251ec0514dd1dcc9edbeaa1fb2deca7c400079",
+    "datasets/splits/syn-v0.2.0-split.json": "d28afcfad8d5312721ca234a2df937a4aa10afae6df088a55f918ab925624f02"
+   },
+   "createdAt": "2027-01-01",
+   "limitations": [
+    "실제 사람이 아니다. 이 점수로 실제 사람 성능을 말할 수 없다."
+   ]
+  },
+  {
+   "datasetId": "therapy-note-ko",
+   "version": "v4-independent",
+   "dataType": "SYNTHETIC",
+   "engines": [
+    "soap"
+   ],
+   "source": "직접 쓴 가상 상담 대화",
+   "license": "이 저장소(합성 자료)",
+   "usagePermission": "개발·평가 사용 가능. 실제 사람의 자료가 없다.",
+   "publicationPermission": "가능",
+   "collectionPurpose": "STEP 20에서 고른 방법의 마지막 확인",
+   "sampleCount": 12,
+   "participantCount": null,
+   "labelDefinition": "사실 범주, 섹션, 좌우, 부정, 근거 문장, 넣으면 안 되는 내용",
+   "annotationMethod": "모델 실행 전에 작성자가 직접 정답을 적음. 재활 전문가 검토는 받지 않음",
+   "splitDefinition": "test 12건",
+   "localOnly": false,
+   "fileChecksums": {
+    "evaluation/therapy_note/dataset_v4_independent.json": "635c66f6645e987381d25fcee914da25faa3320f9d8e2fa686bb2ddb598d715d"
+   },
+   "createdAt": "2027-01-01",
+   "limitations": [
+    "작성자 한 명의 정답이라 평가자 간 일치도가 없다.",
+    "실제 상담이 아니다."
+   ]
+  }
+ ]
+}

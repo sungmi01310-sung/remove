@@ -8,6 +8,12 @@ ExerciseLSTMClassifier
 ExerciseCNN1DClassifier
     [B, T, F] → [B, F, T] → Conv1d(F→64,k) → ReLU → Conv1d(64→128,k) → ReLU
     → 유효 시점만 평균하는 Masked Temporal Pooling → Dropout → Linear(128→C)
+
+ExerciseDSCNN1DClassifier(STEP 20 경량 후보)
+    [B, F, T] → Conv1d(F→C,1) → (Depthwise Conv1d(dilation 1·2·4) → BatchNorm → Pointwise Conv1d → ReLU + 잔차) × 3
+    → 유효 시점의 평균과 최댓값을 이어 붙임 → Dropout → Linear(2C→클래스)
+
+모든 모델은 embed()로 마지막 선형층에 들어가는 벡터를 돌려준다(Unknown 판정의 거리 계산에 사용).
 """
 
 from __future__ import annotations
@@ -35,6 +41,11 @@ def _check_input(x: torch.Tensor, lengths: torch.Tensor | None, feature_dim: int
     if lengths.shape != (b,) or bool((lengths < 1).any()) or bool((lengths > t).any()):
         raise ValueError("invalid sequence lengths")
     return lengths
+
+
+def _length_mask(x: torch.Tensor, lengths: torch.Tensor) -> torch.Tensor:
+    """유효 시점 1, Padding 0인 [B, T]."""
+    return (torch.arange(x.shape[1])[None, :] < lengths[:, None]).to(x.dtype).to(x.device)
 
 
 class ExerciseLSTMClassifier(nn.Module):
@@ -73,11 +84,14 @@ class ExerciseLSTMClassifier(nn.Module):
         )
 
     def forward(self, x: torch.Tensor, lengths: torch.Tensor | None = None) -> torch.Tensor:
+        return self.head(self.embed(x, lengths))
+
+    def embed(self, x: torch.Tensor, lengths: torch.Tensor | None = None) -> torch.Tensor:
         lengths = _check_input(x, lengths, self.config["inputSize"])
         z = self.proj(x)
         packed = pack_padded_sequence(z, lengths, batch_first=True, enforce_sorted=False)
         _, (h_n, _) = self.lstm(packed)
-        return self.head(h_n[-1])  # 마지막 층의 '마지막 유효 시점' Hidden State
+        return h_n[-1]  # 마지막 층의 '마지막 유효 시점' Hidden State
 
 
 class ExerciseCNN1DClassifier(nn.Module):
@@ -110,13 +124,66 @@ class ExerciseCNN1DClassifier(nn.Module):
         self.head = nn.Linear(channels[1], num_classes)
 
     def forward(self, x: torch.Tensor, lengths: torch.Tensor | None = None) -> torch.Tensor:
-        lengths = _check_input(x, lengths, self.config["inputSize"])
-        t = x.shape[1]
-        mask = (torch.arange(t)[None, :] < lengths[:, None]).to(x.dtype).to(x.device)  # [B, T]
+        return self.head(self.drop(self.embed(x, lengths)))
+
+    def embed(self, x: torch.Tensor, lengths: torch.Tensor | None = None) -> torch.Tensor:
+        mask = _length_mask(x, _check_input(x, lengths, self.config["inputSize"]))
         x = x * mask[:, :, None]  # Padding 값을 0으로(경계 Conv 영향 최소화)
         h = self.conv(x.transpose(1, 2))  # [B, C, T]
-        pooled = (h * mask[:, None, :]).sum(dim=2) / mask.sum(dim=1, keepdim=True).clamp(min=1.0)
-        return self.head(self.drop(pooled))
+        return (h * mask[:, None, :]).sum(dim=2) / mask.sum(dim=1, keepdim=True).clamp(min=1.0)
+
+
+class _SeparableBlock(nn.Module):
+    def __init__(self, channels: int, kernel_size: int, dilation: int) -> None:
+        super().__init__()
+        pad = (kernel_size // 2) * dilation
+        self.depthwise = nn.Conv1d(
+            channels, channels, kernel_size, padding=pad, dilation=dilation, groups=channels, bias=False
+        )
+        self.norm = nn.BatchNorm1d(channels)
+        self.pointwise = nn.Conv1d(channels, channels, 1)
+
+    def forward(self, h: torch.Tensor) -> torch.Tensor:
+        return h + torch.relu(self.pointwise(self.norm(self.depthwise(h))))
+
+
+class ExerciseDSCNN1DClassifier(nn.Module):
+    def __init__(
+        self,
+        input_size: int,
+        num_classes: int,
+        channels: int = 48,
+        kernel_size: int = 5,
+        dilations: tuple[int, ...] = (1, 2, 4),
+        dropout: float = 0.2,
+    ) -> None:
+        super().__init__()
+        self.config = {
+            "architecture": "DSCNN1D",
+            "architectureVersion": ARCHITECTURE_VERSION,
+            "inputSize": input_size,
+            "numClasses": num_classes,
+            "channels": channels,
+            "kernelSize": kernel_size,
+            "dilations": list(dilations),
+            "dropout": dropout,
+        }
+        self.stem = nn.Conv1d(input_size, channels, 1)
+        self.blocks = nn.ModuleList(_SeparableBlock(channels, kernel_size, d) for d in dilations)
+        self.drop = nn.Dropout(dropout)
+        self.head = nn.Linear(2 * channels, num_classes)
+
+    def forward(self, x: torch.Tensor, lengths: torch.Tensor | None = None) -> torch.Tensor:
+        return self.head(self.drop(self.embed(x, lengths)))
+
+    def embed(self, x: torch.Tensor, lengths: torch.Tensor | None = None) -> torch.Tensor:
+        mask = _length_mask(x, _check_input(x, lengths, self.config["inputSize"]))[:, None, :]  # [B, 1, T]
+        h = torch.relu(self.stem(x.transpose(1, 2) * mask))
+        for block in self.blocks:
+            h = block(h) * mask
+        mean = h.sum(dim=2) / mask.sum(dim=2).clamp(min=1.0)
+        peak = (h - (1.0 - mask) * 1e4).amax(dim=2)  # Padding 시점은 최댓값 후보에서 뺀다
+        return torch.cat([mean, peak], dim=1)
 
 
 def build_model(config: dict[str, Any]) -> nn.Module:
@@ -138,6 +205,15 @@ def build_model(config: dict[str, Any]) -> nn.Module:
             config["kernelSize"],
             config["dropout"],
         )  # type: ignore[arg-type]
+    if arch == "DSCNN1D":
+        return ExerciseDSCNN1DClassifier(
+            config["inputSize"],
+            config["numClasses"],
+            config["channels"],
+            config["kernelSize"],
+            tuple(config["dilations"]),
+            config["dropout"],
+        )
     raise ValueError(f"unknown architecture: {arch}")
 
 
