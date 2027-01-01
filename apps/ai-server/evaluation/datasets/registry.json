@@ -328,5 +328,44 @@
     "실제 상담이 아니다."
    ]
   }
+ ],
+ "generators": [
+  {
+   "generatorId": "synthetic-gait-generator",
+   "version": "step12-generator",
+   "code": "tests/gait_fixtures.py",
+   "seeds": {
+    "dev": "1000-1019",
+    "reference_step12": "2000-2039",
+    "fresh": "4000-4039",
+    "fresh_stress": "5000-5029"
+   },
+   "dataType": "SYNTHETIC",
+   "note": "실행할 때마다 seed로 다시 만든다. 파일로 저장하지 않는다."
+  },
+  {
+   "generatorId": "synthetic-repetition-generator",
+   "version": "step20-v1",
+   "code": "evaluation/motion/run.py",
+   "seeds": "evaluation/motion/run.py의 SEEDS",
+   "dataType": "SYNTHETIC",
+   "note": "완전·부분·중간 멈춤 반복을 섞은 각도 신호와 좌표 잡음."
+  },
+  {
+   "generatorId": "synthetic-static-posture",
+   "version": "step20-v1",
+   "code": "evaluation/posture/run.py",
+   "seeds": "결과 파일의 seed",
+   "dataType": "SYNTHETIC",
+   "note": "기울기를 정해 놓고 만든 정지 자세 좌표."
+  },
+  {
+   "generatorId": "synthetic-load",
+   "version": "1",
+   "code": "apps/backend/test/bench",
+   "seeds": "없음(무작위 ID)",
+   "dataType": "SYNTHETIC",
+   "note": "부하 측정용 합성 환자·기록·좌표. 정확도 평가에 쓰지 않는다."
+  }
  ]
 }

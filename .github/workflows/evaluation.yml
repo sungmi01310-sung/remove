@@ -1,0 +1,50 @@
+# STEP 20 전체 평가(수동 실행 전용). PR마다 도는 가벼운 점검은 ci.yml의 `python -m evaluation.smoke`다.
+# 합성 데이터와 공식 시험 사진으로 잴 수 있는 것만 다시 잰다. LLM·실제 음성 평가는 모델과 자료가 커서 로컬에서만 실행한다.
+# GitHub 실행기와 개발 PC의 시간은 서로 비교하지 않는다(결과 파일에 CPU 이름이 남는다).
+name: AI Evaluation
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  evaluate:
+    name: ${{ matrix.name }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: posture, command: python -m evaluation.posture.run }
+          - { name: motion, command: python -m evaluation.motion.run --split test }
+          - { name: gait, command: python -m evaluation.gait.run }
+          - { name: agent-rules, command: python -m evaluation.agents.run recorded }
+          - { name: classifier-latency, command: python -m evaluation.classification.export latency }
+    defaults:
+      run:
+        working-directory: apps/ai-server
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version-file: .python-version
+          cache: pip
+          cache-dependency-path: |
+            apps/ai-server/requirements.txt
+            apps/ai-server/requirements-train.txt
+      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libegl1 libgles2 libgl1
+      - run: python -m pip install -r requirements.txt -r requirements-train.txt -r requirements-agent.txt
+      - run: python -m evaluation.smoke
+      - run: ${{ matrix.command }}
+      - name: 새로 만든 결과만 모으기
+        run: |
+          mkdir -p "$RUNNER_TEMP/out"
+          git ls-files --others --exclude-standard evaluation/results | xargs -r cp --parents -t "$RUNNER_TEMP/out"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: evaluation-${{ matrix.name }}
+          path: ${{ runner.temp }}/out
+          retention-days: 30

@@ -342,6 +342,8 @@ jobs:
       # STEP 17: Agent 평가셋이 정의·SHA-256과 같은지, 규칙 기반 구조(C)가 끝까지 도는지(결정적, LLM 미사용)
       - run: python scripts/build_agent_dataset.py --check
       - run: python scripts/evaluate_agent.py run --system C --split test
+      # STEP 20: 데이터셋 체크섬, 평가 결과 파일 형식, 배포 기준 모델의 승격 기준(추론 없음, 몇 초)
+      - run: python -m evaluation.smoke
       - name: pytest (실제 MediaPipe 모델 테스트 포함 — skip 금지)
         shell: bash
         # 실패한 테스트 이름을 실행 요약의 주석으로 남긴다(테스트 입력은 모두 합성 데이터)
@@ -367,6 +369,7 @@ jobs:
           python -m training.exercise_classification.cli dataset:split --version smoke-v0.0.1 --seed 1
           python -m training.exercise_classification.cli model:run-experiments --config training/exercise_classification/configs/smoke.yaml --smoke
           python -m training.exercise_classification.cli model:verify --model-id exercise-classifier-syn-v0.1.0
+          python -m training.exercise_classification.cli model:verify --model-id exercise-classifier-syn-v0.2.0
 
   # STEP 08: 실제 브라우저(Chromium) + 가짜 카메라(공식 테스트 이미지) + 실제 MediaPipe 모델 + S3 호환 저장소
   pose-e2e:
