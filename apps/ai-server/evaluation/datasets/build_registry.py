@@ -1,7 +1,7 @@
 """registry.json을 만든다. 표본 수·체크섬은 파일에서 다시 계산하고 설명만 여기에 적는다.
 
-  python -m evaluation.datasets.build_registry          # 만들기
-  python -m evaluation.datasets.build_registry --check   # 대조만(CI)
+python -m evaluation.datasets.build_registry          # 만들기
+python -m evaluation.datasets.build_registry --check   # 대조만(CI)
 """
 
 from __future__ import annotations

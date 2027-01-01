@@ -44,7 +44,9 @@ def risk_coverage(known_score: np.ndarray, correct: np.ndarray) -> dict:
     order = np.argsort(known_score, kind="stable")
     err = 1 - correct[order].astype(float)
     risk = np.cumsum(err) / np.arange(1, err.size + 1)
-    pts = [{"coverage": c, "risk": round(float(risk[max(0, int(c * err.size) - 1)]), 6)} for c in (0.5, 0.7, 0.8, 0.9, 1)]
+    pts = [
+        {"coverage": c, "risk": round(float(risk[max(0, int(c * err.size) - 1)]), 6)} for c in (0.5, 0.7, 0.8, 0.9, 1)
+    ]
     return {"aurc": round(float(risk.mean()), 6), "points": pts}
 
 

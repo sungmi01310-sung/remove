@@ -1,6 +1,6 @@
 """Validation 비교용 학습. Test는 읽지 않는다.
 
-  python -m evaluation.classification.train --arch dscnn --features FULL        # seed 3개
+python -m evaluation.classification.train --arch dscnn --features FULL        # seed 3개
 """
 
 from __future__ import annotations
@@ -68,7 +68,13 @@ def train_one(cfg: dict, arch: str, features: str, seed: int) -> Path:
         engine="classification",
         name=f"dev-{arch}-{features}-s{seed}",
         dataset=dataset_ref("synthetic-motion", cfg["dataset"]["version"], "validation"),
-        config={"arch": arch, "features": features, "seed": seed, "model": res.model_config, "training": cfg["training"]},
+        config={
+            "arch": arch,
+            "features": features,
+            "seed": seed,
+            "model": res.model_config,
+            "training": cfg["training"],
+        },
         metrics={
             "macroF1": rep["macroF1"],
             "accuracy": rep["accuracy"],
@@ -104,7 +110,18 @@ def main() -> None:
             t = time.perf_counter()
             r = json.loads(train_one(cfg, a.arch, f, seed).read_text(encoding="utf-8"))["metrics"]
             best = max(r["unknownDetection"].items(), key=lambda kv: kv[1]["auroc"])
-            print(a.arch, f, seed, "F1", r["macroF1"], "epoch", r["bestEpoch"], best, f"{time.perf_counter() - t:.0f}s", flush=True)
+            print(
+                a.arch,
+                f,
+                seed,
+                "F1",
+                r["macroF1"],
+                "epoch",
+                r["bestEpoch"],
+                best,
+                f"{time.perf_counter() - t:.0f}s",
+                flush=True,
+            )
 
 
 if __name__ == "__main__":

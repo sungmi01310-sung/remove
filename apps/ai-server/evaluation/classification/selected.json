@@ -1,0 +1,274 @@
+{
+ "rule": "Validation Macro F1 seed 평균 1등, 0.01 안이면 파라미터가 적은 쪽. 배포 가중치는 seed 42.",
+ "arch": "dscnn",
+ "features": "COORDS_ANGLES_VELOCITY",
+ "seed": 42,
+ "unknownMethod": "MAHALANOBIS",
+ "bestFeaturesByArch": {
+  "cnn1d": "COORDS_ANGLES_VELOCITY",
+  "dscnn": "COORDS_ANGLES_VELOCITY",
+  "lstm": "FULL"
+ },
+ "candidates": [
+  {
+   "arch": "cnn1d",
+   "features": "COORDS_ANGLES_VELOCITY",
+   "macroF1Mean": 0.930671,
+   "macroF1Std": 0.000926,
+   "macroF1BySeed": [
+    0.93165,
+    0.930555,
+    0.929808
+   ],
+   "parameterCount": 60997,
+   "unknownAuroc": {
+    "MAX_SCORE": 0.389111,
+    "MARGIN": 0.392113,
+    "ENTROPY": 0.385855,
+    "ENERGY": 0.252525,
+    "PROTOTYPE": 0.806548,
+    "MAHALANOBIS": 0.822557
+   }
+  },
+  {
+   "arch": "dscnn",
+   "features": "COORDS_ANGLES_VELOCITY",
+   "macroF1Mean": 0.925934,
+   "macroF1Std": 0.008903,
+   "macroF1BySeed": [
+    0.92857,
+    0.933222,
+    0.916011
+   ],
+   "parameterCount": 11477,
+   "unknownAuroc": {
+    "MAX_SCORE": 0.397378,
+    "MARGIN": 0.401761,
+    "ENTROPY": 0.391541,
+    "ENERGY": 0.303602,
+    "PROTOTYPE": 0.782423,
+    "MAHALANOBIS": 0.813147
+   }
+  },
+  {
+   "arch": "cnn1d",
+   "features": "FULL",
+   "macroF1Mean": 0.917072,
+   "macroF1Std": 0.008436,
+   "macroF1BySeed": [
+    0.918985,
+    0.924387,
+    0.907844
+   ],
+   "parameterCount": 66757,
+   "unknownAuroc": {
+    "MAX_SCORE": 0.347183,
+    "MARGIN": 0.350184,
+    "ENTROPY": 0.344165,
+    "ENERGY": 0.228877,
+    "PROTOTYPE": 0.796519,
+    "MAHALANOBIS": 0.804602
+   }
+  },
+  {
+   "arch": "dscnn",
+   "features": "FULL",
+   "macroF1Mean": 0.915437,
+   "macroF1Std": 0.02579,
+   "macroF1BySeed": [
+    0.885668,
+    0.931019,
+    0.929625
+   ],
+   "parameterCount": 12341,
+   "unknownAuroc": {
+    "MAX_SCORE": 0.381186,
+    "MARGIN": 0.385538,
+    "ENTROPY": 0.374047,
+    "ENERGY": 0.283074,
+    "PROTOTYPE": 0.79092,
+    "MAHALANOBIS": 0.798813
+   }
+  },
+  {
+   "arch": "lstm",
+   "features": "FULL",
+   "macroF1Mean": 0.900344,
+   "macroF1Std": 0.019432,
+   "macroF1BySeed": [
+    0.90133,
+    0.919265,
+    0.880438
+   ],
+   "parameterCount": 76101,
+   "unknownAuroc": {
+    "MAX_SCORE": 0.297329,
+    "MARGIN": 0.31198,
+    "ENTROPY": 0.288474,
+    "ENERGY": 0.383585,
+    "PROTOTYPE": 0.415912,
+    "MAHALANOBIS": 0.423933
+   }
+  },
+  {
+   "arch": "dscnn",
+   "features": "COORDS_ANGLES",
+   "macroF1Mean": 0.898666,
+   "macroF1Std": 0.013469,
+   "macroF1BySeed": [
+    0.908559,
+    0.883326,
+    0.904112
+   ],
+   "parameterCount": 10037,
+   "unknownAuroc": {
+    "MAX_SCORE": 0.323844,
+    "MARGIN": 0.329283,
+    "ENTROPY": 0.317332,
+    "ENERGY": 0.242289,
+    "PROTOTYPE": 0.771568,
+    "MAHALANOBIS": 0.800878
+   }
+  },
+  {
+   "arch": "dscnn",
+   "features": "COORDS",
+   "macroF1Mean": 0.898079,
+   "macroF1Std": 0.028902,
+   "macroF1BySeed": [
+    0.897865,
+    0.927088,
+    0.869285
+   ],
+   "parameterCount": 9749,
+   "unknownAuroc": {
+    "MAX_SCORE": 0.335803,
+    "MARGIN": 0.3416,
+    "ENTROPY": 0.327631,
+    "ENERGY": 0.22906,
+    "PROTOTYPE": 0.802847,
+    "MAHALANOBIS": 0.813933
+   }
+  },
+  {
+   "arch": "dscnn",
+   "features": "COORDS_ANGLES_MASK",
+   "macroF1Mean": 0.894278,
+   "macroF1Std": 0.017291,
+   "macroF1BySeed": [
+    0.87529,
+    0.909118,
+    0.898427
+   ],
+   "parameterCount": 10901,
+   "unknownAuroc": {
+    "MAX_SCORE": 0.297329,
+    "MARGIN": 0.300958,
+    "ENTROPY": 0.291421,
+    "ENERGY": 0.242853,
+    "PROTOTYPE": 0.796074,
+    "MAHALANOBIS": 0.812615
+   }
+  },
+  {
+   "arch": "cnn1d",
+   "features": "COORDS_ANGLES",
+   "macroF1Mean": 0.868499,
+   "macroF1Std": 0.008288,
+   "macroF1BySeed": [
+    0.864804,
+    0.877992,
+    0.862701
+   ],
+   "parameterCount": 51397,
+   "unknownAuroc": {
+    "MAX_SCORE": 0.259458,
+    "MARGIN": 0.26045,
+    "ENTROPY": 0.258949,
+    "ENERGY": 0.200758,
+    "PROTOTYPE": 0.804055,
+    "MAHALANOBIS": 0.831896
+   }
+  },
+  {
+   "arch": "cnn1d",
+   "features": "COORDS_ANGLES_MASK",
+   "macroF1Mean": 0.862161,
+   "macroF1Std": 0.016095,
+   "macroF1BySeed": [
+    0.880363,
+    0.856313,
+    0.849808
+   ],
+   "parameterCount": 57157,
+   "unknownAuroc": {
+    "MAX_SCORE": 0.25185,
+    "MARGIN": 0.252303,
+    "ENTROPY": 0.253312,
+    "ENERGY": 0.197756,
+    "PROTOTYPE": 0.804349,
+    "MAHALANOBIS": 0.819889
+   }
+  },
+  {
+   "arch": "cnn1d",
+   "features": "COORDS",
+   "macroF1Mean": 0.858686,
+   "macroF1Std": 0.023363,
+   "macroF1BySeed": [
+    0.859205,
+    0.881785,
+    0.835068
+   ],
+   "parameterCount": 49477,
+   "unknownAuroc": {
+    "MAX_SCORE": 0.242241,
+    "MARGIN": 0.238978,
+    "ENTROPY": 0.24302,
+    "ENERGY": 0.197542,
+    "PROTOTYPE": 0.84079,
+    "MAHALANOBIS": 0.839067
+   }
+  },
+  {
+   "arch": "dscnn",
+   "features": "ANGLES",
+   "macroF1Mean": 0.834351,
+   "macroF1Std": 0.011688,
+   "macroF1BySeed": [
+    0.847842,
+    0.827921,
+    0.827291
+   ],
+   "parameterCount": 8885,
+   "unknownAuroc": {
+    "MAX_SCORE": 0.299187,
+    "MARGIN": 0.29154,
+    "ENTROPY": 0.309161,
+    "ENERGY": 0.275443,
+    "PROTOTYPE": 0.795121,
+    "MAHALANOBIS": 0.758878
+   }
+  },
+  {
+   "arch": "cnn1d",
+   "features": "ANGLES",
+   "macroF1Mean": 0.782212,
+   "macroF1Std": 0.003975,
+   "macroF1BySeed": [
+    0.782137,
+    0.786224,
+    0.778276
+   ],
+   "parameterCount": 43717,
+   "unknownAuroc": {
+    "MAX_SCORE": 0.334977,
+    "MARGIN": 0.323089,
+    "ENTROPY": 0.334381,
+    "ENERGY": 0.2176,
+    "PROTOTYPE": 0.810884,
+    "MAHALANOBIS": 0.787529
+   }
+  }
+ ]
+}

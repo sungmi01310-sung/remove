@@ -1,0 +1,139 @@
+{
+ "schemaVersion": "1",
+ "runId": "20270101T093727-classification-dev-cnn1d-ANGLES-s43-5ed999cf",
+ "engine": "classification",
+ "name": "dev-cnn1d-ANGLES-s43",
+ "status": "COMPLETED",
+ "reason": null,
+ "dataset": {
+  "datasetId": "synthetic-motion",
+  "version": "syn-v0.2.0",
+  "hash": "dd8be64eb28339abcc189e623eef5a0def66a511cdf27558a5dd3fb78d798cdb",
+  "split": "validation",
+  "dataType": "SYNTHETIC"
+ },
+ "modelVersion": "cnn1d-ANGLES-s43",
+ "modelHash": "860d393dbb6080a1b4b8c3be30706d550e75e73a775b0eaf958908659de00d09",
+ "algorithmVersion": null,
+ "config": {
+  "arch": "cnn1d",
+  "features": "ANGLES",
+  "seed": 43,
+  "model": {
+   "architecture": "CNN1D",
+   "architectureVersion": "1.0.0",
+   "inputSize": 6,
+   "numClasses": 5,
+   "channels": [
+    64,
+    128
+   ],
+   "kernelSize": 5,
+   "dropout": 0.2
+  },
+  "training": {
+   "device": "cpu",
+   "batchSize": 64,
+   "learningRate": 0.001,
+   "weightDecay": 0.0001,
+   "maxEpochs": 30,
+   "patience": 6,
+   "schedulerFactor": 0.5,
+   "schedulerPatience": 2,
+   "gradClipNorm": 1.0,
+   "classWeighting": "train_inverse_frequency"
+  }
+ },
+ "configHash": "5ed999cf4c255c7713419178a1d064851114682ea9f186b5534cfe2a8dae9fb9",
+ "seed": 43,
+ "gitCommit": "30aa63d7a15817502c23855e1f5756e495692923",
+ "gitDirty": false,
+ "hardware": {
+  "cpu": "Intel(R) Core(TM) i3-14100F",
+  "logicalCpus": 8,
+  "physicalCores": 4,
+  "ramGiB": 15.8,
+  "gpu": null
+ },
+ "softwareEnvironment": {
+  "python": "3.11.9",
+  "platform": "Windows-10-10.0.26300-SP0",
+  "numpy": "2.4.6",
+  "scipy": "1.17.1",
+  "scikit-learn": "1.9.1",
+  "torch": "2.16.0+cpu",
+  "onnxruntime": "1.32.0",
+  "onnx": null,
+  "mediapipe": "1.5.0",
+  "faster-whisper": "1.2.1",
+  "ctranslate2": "4.9.5",
+  "sentence-transformers": "6.3.0",
+  "transformers": "5.27.1",
+  "langgraph": "1.3.6"
+ },
+ "sampleCount": 477,
+ "metrics": {
+  "macroF1": 0.786224,
+  "accuracy": 0.775681,
+  "perClassF1": {
+   "ELBOW_FLEXION_EXTENSION": 0.858974,
+   "KNEE_FLEXION_EXTENSION": 0.763819,
+   "LATERAL_ARM_RAISE": 0.789474,
+   "IDLE": 0.696629,
+   "OTHER_MOTION": 0.822222
+  },
+  "accuracyByView": {
+   "FRONT": 0.876623,
+   "LEFT_SIDE": 0.706587,
+   "RIGHT_SIDE": 0.75
+  },
+  "temperature": 0.8802,
+  "ece": 0.07945,
+  "nll": 0.590682,
+  "unknownDetection": {
+   "MAX_SCORE": {
+    "auroc": 0.35992,
+    "auprc": 0.128629,
+    "unknownPrevalence": 0.155752
+   },
+   "MARGIN": {
+    "auroc": 0.349414,
+    "auprc": 0.119662,
+    "unknownPrevalence": 0.155752
+   },
+   "ENTROPY": {
+    "auroc": 0.360396,
+    "auprc": 0.134655,
+    "unknownPrevalence": 0.155752
+   },
+   "ENERGY": {
+    "auroc": 0.221936,
+    "auprc": 0.100142,
+    "unknownPrevalence": 0.155752
+   },
+   "PROTOTYPE": {
+    "auroc": 0.827544,
+    "auprc": 0.685623,
+    "unknownPrevalence": 0.155752
+   },
+   "MAHALANOBIS": {
+    "auroc": 0.796193,
+    "auprc": 0.644389,
+    "unknownPrevalence": 0.155752
+   }
+  },
+  "parameterCount": 43717,
+  "weightsBytes": 177393,
+  "bestEpoch": 14,
+  "trainSeconds": 24.647
+ },
+ "latency": null,
+ "memory": null,
+ "limitations": [
+  "합성 데이터의 Validation 결과다. 실제 사람 성능이 아니다.",
+  "학습을 다른 작업과 함께 실행했다."
+ ],
+ "startedAt": "2027-01-01T09:37:27+00:00",
+ "trainWindows": 4379,
+ "unknownValidationWindows": 88
+}

@@ -59,7 +59,9 @@ def file_hash(path: Path) -> str:
 
 def tree_hash(root: Path) -> str:
     """폴더 안 모든 파일의 상대 경로+내용 해시(모델 폴더 식별용)."""
-    return canonical_hash({p.relative_to(root).as_posix(): file_hash(p) for p in sorted(root.rglob("*")) if p.is_file()})
+    return canonical_hash(
+        {p.relative_to(root).as_posix(): file_hash(p) for p in sorted(root.rglob("*")) if p.is_file()}
+    )
 
 
 @dataclass
@@ -128,7 +130,9 @@ class EvalResult:
         with p.with_suffix(".csv").open("w", newline="", encoding="utf-8") as f:
             w = csv.writer(f, lineterminator="\n")
             w.writerow(["metric", "value"])
-            w.writerows(sorted(flatten({"metrics": d["metrics"], "latency": d["latency"], "memory": d["memory"]}).items()))
+            w.writerows(
+                sorted(flatten({"metrics": d["metrics"], "latency": d["latency"], "memory": d["memory"]}).items())
+            )
         return p
 
 

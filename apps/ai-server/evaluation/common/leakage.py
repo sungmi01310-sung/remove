@@ -36,7 +36,13 @@ def near_duplicate_text(a: Mapping[str, str], b: Mapping[str, str], threshold: f
             if s >= threshold:
                 pairs.append({"a": i, "b": j, "jaccard": round(s, 4)})
     pairs.sort(key=lambda p: -p["jaccard"])
-    return {"comparedPairs": len(a) * len(b), "threshold": threshold, "found": len(pairs), "max": round(best, 4), "pairs": pairs[:20]}
+    return {
+        "comparedPairs": len(a) * len(b),
+        "threshold": threshold,
+        "found": len(pairs),
+        "max": round(best, 4),
+        "pairs": pairs[:20],
+    }
 
 
 def prompt_leakage(prompt: str, references: Mapping[str, str], min_chars: int = 12) -> dict:
