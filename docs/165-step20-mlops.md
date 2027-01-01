@@ -61,6 +61,18 @@ python -m venv .venv-mlflow && .venv-mlflow/Scripts/pip install mlflow==3.19.0
 - 숫자, 설정, 결과 파일만 올린다. 전사문, 프롬프트, 음성, 모델 파일은 올리지 않는다.
 - 저장소는 이 PC의 SQLite다. 원격 주소는 받지 않는다. 사용 통계 전송은 껐다.
 
+화면은 이 PC에서만 열리게 띄운다.
+
+```bash
+MLFLOW_DISABLE_TELEMETRY=true .venv-mlflow/Scripts/python -m mlflow server --backend-store-uri sqlite:///.mlflow/mlflow.db --host 127.0.0.1 --port 15500
+```
+
+2027-01-01 기준 실험 11개에 실행 199건이 있다.
+
+![운동 분류 실행 52건](assets/step20/mlflow/mlflow-classification-runs.png)
+
+[실험 전체 목록 화면](assets/step20/mlflow/mlflow-experiments.png)
+
 ## 5. 모니터링
 
 ```bash
