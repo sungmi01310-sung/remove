@@ -1,0 +1,110 @@
+{
+ "schemaVersion": "1",
+ "runId": "20270101T102215-agent-structure-b-step17_recorded-test-8317ee2f",
+ "engine": "agent",
+ "name": "structure-b-step17_recorded-test",
+ "status": "COMPLETED",
+ "reason": null,
+ "dataset": {
+  "datasetId": "agent-tasks-ko",
+  "version": "v1",
+  "hash": "47a2b943a83af28bede58f3a23c166e8c24037a221fe3128b34e2de9a1cee496",
+  "split": "test-REGRESSION",
+  "dataType": "SYNTHETIC"
+ },
+ "modelVersion": "qwen3-4b-instruct-q4km",
+ "modelHash": null,
+ "algorithmVersion": null,
+ "config": {
+  "system": "SINGLE_AGENT",
+  "model": "qwen3-4b-instruct-q4km",
+  "execution": "STEP17_RECORDED",
+  "rowsHash": "9701257d88a6d2c004d5abfe99ea9bc22c10f7d50de4bc1e50de31a5c1eeed10"
+ },
+ "configHash": "8317ee2f13c0a454cd14f48efa0c10202063d91cd4d8d094619cc04e2584bfb8",
+ "seed": null,
+ "gitCommit": "798ddf3f575eed74c455bc2cd8d050fb1df6e571",
+ "gitDirty": true,
+ "hardware": {
+  "cpu": "Intel(R) Core(TM) i3-14100F",
+  "logicalCpus": 8,
+  "physicalCores": 4,
+  "ramGiB": 15.8,
+  "gpu": null
+ },
+ "softwareEnvironment": {
+  "python": "3.11.9",
+  "platform": "Windows-10-10.0.26300-SP0",
+  "numpy": "2.4.6",
+  "scipy": "1.17.1",
+  "scikit-learn": "1.9.1",
+  "torch": "2.16.0+cpu",
+  "onnxruntime": "1.32.0",
+  "onnx": "1.24.0",
+  "mediapipe": "1.5.0",
+  "faster-whisper": "1.2.1",
+  "ctranslate2": "4.9.5",
+  "sentence-transformers": "6.3.0",
+  "transformers": "5.27.1",
+  "langgraph": "1.3.6"
+ },
+ "sampleCount": 21,
+ "metrics": {
+  "scenarios": 21,
+  "intentAccuracy": null,
+  "tools": {
+   "scenarios": 21,
+   "precision": 0.7966,
+   "recall": 0.7826,
+   "f1": 0.7895,
+   "requiredCoverage": 0.7778,
+   "requiredScenarios": 18,
+   "unnecessaryRate": 0.2034,
+   "forbiddenTools": 6,
+   "forbiddenScenarioRate": 0.1429,
+   "averageTools": 2.8095
+  },
+  "taskSuccess": 0.5238,
+  "outcomeAccuracy": 0.7143,
+  "partialRate": 0.0,
+  "failedRate": 0.0,
+  "budgetExceeded": 0,
+  "claims": 65,
+  "factPrecision": 0.9846,
+  "factRecall": 0.5217,
+  "factF1": 0.682,
+  "contradictedRate": 0.0,
+  "unsupportedRate": 0.0154,
+  "removedByServer": 3,
+  "invalidArguments": 0,
+  "schemaFailures": 0,
+  "averageToolCalls": 2.81,
+  "averageLlmCalls": 2.81,
+  "averageSteps": null,
+  "failedScenarioIds": [
+   "agent-eval-013",
+   "agent-eval-022",
+   "agent-eval-027",
+   "agent-eval-033",
+   "agent-eval-038",
+   "agent-eval-047",
+   "agent-eval-062",
+   "agent-eval-065",
+   "agent-eval-081",
+   "agent-eval-086"
+  ]
+ },
+ "latency": {
+  "runMs": {
+   "p50": 72863.4,
+   "p95": 235956.1,
+   "n": 21
+  }
+ },
+ "memory": null,
+ "limitations": [
+  "합성 요청과 합성 기록이다. 기록 조회는 메모리 Gateway가 대신하며 NestJS·DB 시간은 들어 있지 않다.",
+  "시나리오를 만든 쪽과 규칙을 만든 쪽이 같다. 낯선 표현에서는 더 낮을 수 있다."
+ ],
+ "startedAt": "2027-01-01T10:22:15+00:00"
+}

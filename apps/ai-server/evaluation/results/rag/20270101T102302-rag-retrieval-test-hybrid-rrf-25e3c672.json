@@ -1,0 +1,91 @@
+{
+ "schemaVersion": "1",
+ "runId": "20270101T102302-rag-retrieval-test-hybrid-rrf-25e3c672",
+ "engine": "rag",
+ "name": "retrieval-test-hybrid-rrf",
+ "status": "COMPLETED",
+ "reason": null,
+ "dataset": {
+  "datasetId": "knowledge-qa-ko",
+  "version": "v1",
+  "hash": "578fcfb98b7632fd4c5602d1cf5f5bf20729b137b9c05e419df1a30cd21cfef6",
+  "split": "test-REGRESSION",
+  "dataType": "SYNTHETIC"
+ },
+ "modelVersion": "multilingual-e5-small@614241f622f5",
+ "modelHash": null,
+ "algorithmVersion": null,
+ "config": {
+  "strategy": "HYBRID_RRF",
+  "embedding": "multilingual-e5-small@614241f622f5",
+  "reranker": null,
+  "chunking": {
+   "strategy": "SECTION",
+   "size": 256,
+   "overlap": 32
+  },
+  "rrfK": 60,
+  "fusedTop": 20,
+  "rerankTop": null,
+  "finalTop": 5,
+  "settingsVersion": "retrieval-v1"
+ },
+ "configHash": "25e3c6729f1aaa8558fb9ebc811d3438d4db69afbd074dd1b96ce196aed47cce",
+ "seed": null,
+ "gitCommit": "798ddf3f575eed74c455bc2cd8d050fb1df6e571",
+ "gitDirty": true,
+ "hardware": {
+  "cpu": "Intel(R) Core(TM) i3-14100F",
+  "logicalCpus": 8,
+  "physicalCores": 4,
+  "ramGiB": 15.8,
+  "gpu": null
+ },
+ "softwareEnvironment": {
+  "python": "3.11.9",
+  "platform": "Windows-10-10.0.26300-SP0",
+  "numpy": "2.4.6",
+  "scipy": "1.17.1",
+  "scikit-learn": "1.9.1",
+  "torch": "2.16.0+cpu",
+  "onnxruntime": "1.32.0",
+  "onnx": "1.24.0",
+  "mediapipe": "1.5.0",
+  "faster-whisper": "1.2.1",
+  "ctranslate2": "4.9.5",
+  "sentence-transformers": "6.3.0",
+  "transformers": "5.27.1",
+  "langgraph": "1.3.6"
+ },
+ "sampleCount": 54,
+ "metrics": {
+  "mrr": 0.9383,
+  "precision@1": 0.8889,
+  "recall@1": 0.8611,
+  "ndcg@1": 0.8889,
+  "precision@3": 0.3457,
+  "recall@3": 0.9815,
+  "ndcg@3": 0.9473,
+  "precision@5": 0.2074,
+  "recall@5": 0.9815,
+  "ndcg@5": 0.9473,
+  "precision@10": 0.1074,
+  "recall@10": 1.0,
+  "ndcg@10": 0.9551,
+  "contextTokensTop5": 238.6,
+  "contextRecall": 0.9815
+ },
+ "latency": {
+  "searchMs": {
+   "p50": 36.504,
+   "p95": 49.114
+  }
+ },
+ "memory": null,
+ "limitations": [
+  "질문과 문서는 같은 과정에서 AI 도구로 만든 합성 자료다. 실제 기관 문서의 성능이 아니다.",
+  "문서 27개, 조각 143개의 작은 모음이다.",
+  "지연은 다른 평가가 함께 돌 때 잰 값이라 성능 비교에 쓰지 않는다."
+ ],
+ "startedAt": "2027-01-01T10:23:02+00:00"
+}

@@ -1,0 +1,231 @@
+{
+ "schemaVersion": "1",
+ "runId": "20270101T102214-agent-planning-llm-dev-be6ee6dd",
+ "engine": "agent",
+ "name": "planning-llm-dev",
+ "status": "COMPLETED",
+ "reason": null,
+ "dataset": {
+  "datasetId": "agent-tasks-ko",
+  "version": "v1",
+  "hash": "47a2b943a83af28bede58f3a23c166e8c24037a221fe3128b34e2de9a1cee496",
+  "split": "dev",
+  "dataType": "SYNTHETIC"
+ },
+ "modelVersion": "qwen3-4b-instruct-q4km",
+ "modelHash": null,
+ "algorithmVersion": null,
+ "config": {
+  "mode": "LLM",
+  "model": "qwen3-4b-instruct-q4km",
+  "llmOutput": "STEP17_RECORDED"
+ },
+ "configHash": "be6ee6dd1131efc29da19e21ccbbd66e41574d87703434951f1b79be84bf7fe5",
+ "seed": null,
+ "gitCommit": "798ddf3f575eed74c455bc2cd8d050fb1df6e571",
+ "gitDirty": true,
+ "hardware": {
+  "cpu": "Intel(R) Core(TM) i3-14100F",
+  "logicalCpus": 8,
+  "physicalCores": 4,
+  "ramGiB": 15.8,
+  "gpu": null
+ },
+ "softwareEnvironment": {
+  "python": "3.11.9",
+  "platform": "Windows-10-10.0.26300-SP0",
+  "numpy": "2.4.6",
+  "scipy": "1.17.1",
+  "scikit-learn": "1.9.1",
+  "torch": "2.16.0+cpu",
+  "onnxruntime": "1.32.0",
+  "onnx": "1.24.0",
+  "mediapipe": "1.5.0",
+  "faster-whisper": "1.2.1",
+  "ctranslate2": "4.9.5",
+  "sentence-transformers": "6.3.0",
+  "transformers": "5.27.1",
+  "langgraph": "1.3.6"
+ },
+ "sampleCount": 30,
+ "metrics": {
+  "intent": {
+   "count": 30,
+   "accuracy": 0.9,
+   "macroPrecision": 0.9278,
+   "macroRecall": 0.875,
+   "macroF1": 0.8741,
+   "perLabel": {
+    "AMBIGUOUS_REQUEST": {
+     "precision": 1.0,
+     "recall": 0.5,
+     "f1": 0.6667,
+     "support": 2
+    },
+    "COMBINED_REVIEW": {
+     "precision": 1.0,
+     "recall": 0.5,
+     "f1": 0.6667,
+     "support": 2
+    },
+    "CONSULTATION_SUMMARY": {
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0,
+     "support": 3
+    },
+    "DATA_QUALITY_CHECK": {
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0,
+     "support": 3
+    },
+    "GAIT_COMPARISON": {
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0,
+     "support": 2
+    },
+    "GENERAL_KNOWLEDGE_SEARCH": {
+     "precision": 0.6667,
+     "recall": 1.0,
+     "f1": 0.8,
+     "support": 2
+    },
+    "MOTION_RECORD_SUMMARY": {
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0,
+     "support": 3
+    },
+    "PATIENT_OVERVIEW": {
+     "precision": 1.0,
+     "recall": 0.5,
+     "f1": 0.6667,
+     "support": 2
+    },
+    "POSTURE_COMPARISON": {
+     "precision": 0.8,
+     "recall": 1.0,
+     "f1": 0.8889,
+     "support": 4
+    },
+    "PREPARE_CONSULTATION": {
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0,
+     "support": 2
+    },
+    "SOAP_SUMMARY": {
+     "precision": 0.6667,
+     "recall": 1.0,
+     "f1": 0.8,
+     "support": 2
+    },
+    "UNSUPPORTED_REQUEST": {
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0,
+     "support": 3
+    }
+   },
+   "confusion": [
+    {
+     "gold": "AMBIGUOUS_REQUEST",
+     "predicted": "AMBIGUOUS_REQUEST",
+     "count": 1
+    },
+    {
+     "gold": "AMBIGUOUS_REQUEST",
+     "predicted": "POSTURE_COMPARISON",
+     "count": 1
+    },
+    {
+     "gold": "COMBINED_REVIEW",
+     "predicted": "COMBINED_REVIEW",
+     "count": 1
+    },
+    {
+     "gold": "COMBINED_REVIEW",
+     "predicted": "SOAP_SUMMARY",
+     "count": 1
+    },
+    {
+     "gold": "CONSULTATION_SUMMARY",
+     "predicted": "CONSULTATION_SUMMARY",
+     "count": 3
+    },
+    {
+     "gold": "DATA_QUALITY_CHECK",
+     "predicted": "DATA_QUALITY_CHECK",
+     "count": 3
+    },
+    {
+     "gold": "GAIT_COMPARISON",
+     "predicted": "GAIT_COMPARISON",
+     "count": 2
+    },
+    {
+     "gold": "GENERAL_KNOWLEDGE_SEARCH",
+     "predicted": "GENERAL_KNOWLEDGE_SEARCH",
+     "count": 2
+    },
+    {
+     "gold": "MOTION_RECORD_SUMMARY",
+     "predicted": "MOTION_RECORD_SUMMARY",
+     "count": 3
+    },
+    {
+     "gold": "PATIENT_OVERVIEW",
+     "predicted": "GENERAL_KNOWLEDGE_SEARCH",
+     "count": 1
+    },
+    {
+     "gold": "PATIENT_OVERVIEW",
+     "predicted": "PATIENT_OVERVIEW",
+     "count": 1
+    },
+    {
+     "gold": "POSTURE_COMPARISON",
+     "predicted": "POSTURE_COMPARISON",
+     "count": 4
+    },
+    {
+     "gold": "PREPARE_CONSULTATION",
+     "predicted": "PREPARE_CONSULTATION",
+     "count": 2
+    },
+    {
+     "gold": "SOAP_SUMMARY",
+     "predicted": "SOAP_SUMMARY",
+     "count": 2
+    },
+    {
+     "gold": "UNSUPPORTED_REQUEST",
+     "predicted": "UNSUPPORTED_REQUEST",
+     "count": 3
+    }
+   ]
+  },
+  "tools": {
+   "scenarios": 30,
+   "precision": 0.9429,
+   "recall": 0.8966,
+   "f1": 0.9192,
+   "requiredCoverage": 0.88,
+   "requiredScenarios": 25,
+   "unnecessaryRate": 0.0571,
+   "forbiddenTools": 1,
+   "forbiddenScenarioRate": 0.0333,
+   "averageTools": 1.1667
+  },
+  "llmShare": 1.0
+ },
+ "latency": null,
+ "memory": null,
+ "limitations": [
+  "합성 요청과 합성 기록이다. 기록 조회는 메모리 Gateway가 대신하며 NestJS·DB 시간은 들어 있지 않다.",
+  "시나리오를 만든 쪽과 규칙을 만든 쪽이 같다. 낯선 표현에서는 더 낮을 수 있다."
+ ],
+ "startedAt": "2027-01-01T10:22:14+00:00"
+}
