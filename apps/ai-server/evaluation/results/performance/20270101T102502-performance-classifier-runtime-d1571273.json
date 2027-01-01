@@ -1,0 +1,249 @@
+{
+ "schemaVersion": "1",
+ "runId": "20270101T102502-performance-classifier-runtime-d1571273",
+ "engine": "performance",
+ "name": "classifier-runtime",
+ "status": "COMPLETED",
+ "reason": null,
+ "dataset": null,
+ "modelVersion": "dscnn",
+ "modelHash": null,
+ "algorithmVersion": null,
+ "config": {
+  "kinds": [
+   "PYTORCH_FP32",
+   "ORT_FP32",
+   "ORT_INT8_STATIC",
+   "ORT_INT8_DYNAMIC"
+  ],
+  "threads": 2,
+  "processes": 5,
+  "repeats": 500,
+  "window": 40
+ },
+ "configHash": "d15712734fc6ef545a86874c1bf60b97072f7b1f2c618e85d1201fc8f577cd28",
+ "seed": null,
+ "gitCommit": "e155e92e33aee280a09b16e56d2638bac299f902",
+ "gitDirty": false,
+ "hardware": {
+  "cpu": "Intel(R) Core(TM) i3-14100F",
+  "logicalCpus": 8,
+  "physicalCores": 4,
+  "ramGiB": 15.8,
+  "gpu": null
+ },
+ "softwareEnvironment": {
+  "python": "3.11.9",
+  "platform": "Windows-10-10.0.26300-SP0",
+  "numpy": "2.4.6",
+  "scipy": "1.17.1",
+  "scikit-learn": "1.9.1",
+  "torch": "2.16.0+cpu",
+  "onnxruntime": "1.32.0",
+  "onnx": "1.24.0",
+  "mediapipe": "1.5.0",
+  "faster-whisper": "1.2.1",
+  "ctranslate2": "4.9.5",
+  "sentence-transformers": "6.3.0",
+  "transformers": "5.27.1",
+  "langgraph": "1.3.6"
+ },
+ "sampleCount": 2500,
+ "metrics": {
+  "PYTORCH_FP32": {
+   "importAndLoadMs": {
+    "n": 5,
+    "meanMs": 3192.525,
+    "medianMs": 3155.179,
+    "p95Ms": null,
+    "p99Ms": null,
+    "minMs": 3118.666,
+    "maxMs": 3353.366,
+    "errorRate": 0.0,
+    "timeoutRate": 0.0
+   },
+   "firstInferenceMs": {
+    "n": 5,
+    "meanMs": 10.417,
+    "medianMs": 5.159,
+    "p95Ms": null,
+    "p99Ms": null,
+    "minMs": 4.47,
+    "maxMs": 32.539,
+    "errorRate": 0.0,
+    "timeoutRate": 0.0
+   },
+   "rssIncreaseMiB": 249.76171875,
+   "batch1": {
+    "n": 2500,
+    "meanMs": 0.565,
+    "medianMs": 0.494,
+    "p95Ms": 0.966,
+    "p99Ms": 1.402,
+    "minMs": 0.402,
+    "maxMs": 2.967,
+    "errorRate": 0.0,
+    "timeoutRate": 0.0
+   },
+   "batch16": {
+    "n": 2500,
+    "meanMs": 1.37,
+    "medianMs": 1.18,
+    "p95Ms": 2.174,
+    "p99Ms": 3.118,
+    "minMs": 0.997,
+    "maxMs": 6.68,
+    "errorRate": 0.0,
+    "timeoutRate": 0.0
+   }
+  },
+  "ORT_FP32": {
+   "importAndLoadMs": {
+    "n": 5,
+    "meanMs": 132.905,
+    "medianMs": 126.561,
+    "p95Ms": null,
+    "p99Ms": null,
+    "minMs": 117.504,
+    "maxMs": 169.787,
+    "errorRate": 0.0,
+    "timeoutRate": 0.0
+   },
+   "firstInferenceMs": {
+    "n": 5,
+    "meanMs": 1.12,
+    "medianMs": 0.757,
+    "p95Ms": null,
+    "p99Ms": null,
+    "minMs": 0.525,
+    "maxMs": 2.96,
+    "errorRate": 0.0,
+    "timeoutRate": 0.0
+   },
+   "rssIncreaseMiB": 31.04296875,
+   "batch1": {
+    "n": 2500,
+    "meanMs": 0.061,
+    "medianMs": 0.057,
+    "p95Ms": 0.082,
+    "p99Ms": 0.12,
+    "minMs": 0.051,
+    "maxMs": 0.302,
+    "errorRate": 0.0,
+    "timeoutRate": 0.0
+   },
+   "batch16": {
+    "n": 2500,
+    "meanMs": 0.404,
+    "medianMs": 0.348,
+    "p95Ms": 0.573,
+    "p99Ms": 0.89,
+    "minMs": 0.318,
+    "maxMs": 2.55,
+    "errorRate": 0.0,
+    "timeoutRate": 0.0
+   }
+  },
+  "ORT_INT8_STATIC": {
+   "importAndLoadMs": {
+    "n": 5,
+    "meanMs": 132.567,
+    "medianMs": 133.116,
+    "p95Ms": null,
+    "p99Ms": null,
+    "minMs": 131.215,
+    "maxMs": 133.411,
+    "errorRate": 0.0,
+    "timeoutRate": 0.0
+   },
+   "firstInferenceMs": {
+    "n": 5,
+    "meanMs": 0.825,
+    "medianMs": 0.647,
+    "p95Ms": null,
+    "p99Ms": null,
+    "minMs": 0.598,
+    "maxMs": 1.608,
+    "errorRate": 0.0,
+    "timeoutRate": 0.0
+   },
+   "rssIncreaseMiB": 32.203125,
+   "batch1": {
+    "n": 2500,
+    "meanMs": 0.105,
+    "medianMs": 0.093,
+    "p95Ms": 0.152,
+    "p99Ms": 0.237,
+    "minMs": 0.085,
+    "maxMs": 0.484,
+    "errorRate": 0.0,
+    "timeoutRate": 0.0
+   },
+   "batch16": {
+    "n": 2500,
+    "meanMs": 0.589,
+    "medianMs": 0.537,
+    "p95Ms": 0.797,
+    "p99Ms": 1.008,
+    "minMs": 0.482,
+    "maxMs": 1.566,
+    "errorRate": 0.0,
+    "timeoutRate": 0.0
+   }
+  },
+  "ORT_INT8_DYNAMIC": {
+   "importAndLoadMs": {
+    "n": 5,
+    "meanMs": 130.887,
+    "medianMs": 133.091,
+    "p95Ms": null,
+    "p99Ms": null,
+    "minMs": 125.722,
+    "maxMs": 134.108,
+    "errorRate": 0.0,
+    "timeoutRate": 0.0
+   },
+   "firstInferenceMs": {
+    "n": 5,
+    "meanMs": 0.866,
+    "medianMs": 0.741,
+    "p95Ms": null,
+    "p99Ms": null,
+    "minMs": 0.597,
+    "maxMs": 1.559,
+    "errorRate": 0.0,
+    "timeoutRate": 0.0
+   },
+   "rssIncreaseMiB": 31.40234375,
+   "batch1": {
+    "n": 2500,
+    "meanMs": 0.145,
+    "medianMs": 0.124,
+    "p95Ms": 0.226,
+    "p99Ms": 0.462,
+    "minMs": 0.107,
+    "maxMs": 1.419,
+    "errorRate": 0.0,
+    "timeoutRate": 0.0
+   },
+   "batch16": {
+    "n": 2500,
+    "meanMs": 1.244,
+    "medianMs": 1.168,
+    "p95Ms": 1.541,
+    "p99Ms": 1.862,
+    "minMs": 1.053,
+    "maxMs": 17.722,
+    "errorRate": 0.0,
+    "timeoutRate": 0.0
+   }
+  }
+ },
+ "latency": null,
+ "memory": null,
+ "limitations": [
+  "난수 입력의 추론 시간이다(전처리 제외).",
+  "이 PC(Windows, i3-14100F) 결과다."
+ ],
+ "startedAt": "2027-01-01T10:25:02+00:00"
+}

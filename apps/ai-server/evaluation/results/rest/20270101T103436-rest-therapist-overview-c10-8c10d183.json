@@ -1,0 +1,72 @@
+{
+ "schemaVersion": "1",
+ "runId": "20270101T103436-rest-therapist-overview-c10-8c10d183",
+ "engine": "rest",
+ "name": "therapist-overview-c10",
+ "status": "COMPLETED",
+ "reason": null,
+ "dataset": {
+  "datasetId": "synthetic-load",
+  "version": "1",
+  "hash": null,
+  "split": null,
+  "dataType": "SYNTHETIC"
+ },
+ "modelVersion": null,
+ "modelHash": null,
+ "algorithmVersion": null,
+ "config": {
+  "endpoint": "therapist-overview",
+  "concurrency": 10,
+  "durationMs": 6000,
+  "analysisResults": 10000,
+  "patients": 100,
+  "loop": "closed"
+ },
+ "configHash": "8c10d18320e9038f37a2bd005493fd9c83e5db0e6017e4519a8bf7255d9883a8",
+ "seed": null,
+ "gitCommit": "b308eca6eb343ce6ca32281f4b0ed71330340282",
+ "gitDirty": true,
+ "hardware": {
+  "cpu": "Intel(R) Core(TM) i3-14100F",
+  "logicalCpus": 8,
+  "physicalCores": null,
+  "ramGiB": 15.8,
+  "gpu": null
+ },
+ "softwareEnvironment": {
+  "node": "v24.14.1",
+  "platform": "win32"
+ },
+ "sampleCount": 1231,
+ "metrics": {
+  "requests": 1231,
+  "succeeded": 1231,
+  "failed": 0,
+  "failures": {},
+  "errorRate": 0,
+  "requestsPerSecond": 204.2,
+  "meanResponseBytes": 2396,
+  "serverCpuCores": 0.92,
+  "serverLoopLagP99Ms": 15.62
+ },
+ "latency": {
+  "response": {
+   "n": 1231,
+   "meanMs": 48.88,
+   "p50Ms": 46.99,
+   "p95Ms": 65.2,
+   "p99Ms": 80.95,
+   "minMs": 29.37,
+   "maxMs": 104.74
+  }
+ },
+ "memory": {
+  "serverRssMb": 536.7
+ },
+ "limitations": [
+  "서버, 부하 생성기, PostgreSQL이 같은 PC(4코어)에서 실행됐다(loopback). 운영 처리량이 아니다.",
+  "합성 데이터, 읽기 API만 쟀다."
+ ],
+ "startedAt": "2027-01-01T10:34:36.658Z"
+}

@@ -1,0 +1,125 @@
+{
+ "schemaVersion": "1",
+ "runId": "20270101T103219-websocket-faults-6041e577",
+ "engine": "websocket",
+ "name": "faults",
+ "status": "COMPLETED",
+ "reason": null,
+ "dataset": {
+  "datasetId": "synthetic-load",
+  "version": "1",
+  "hash": null,
+  "split": null,
+  "dataType": "SYNTHETIC"
+ },
+ "modelVersion": null,
+ "modelHash": null,
+ "algorithmVersion": null,
+ "config": {
+  "scenario": "faults",
+  "instances": 2,
+  "store": "redis",
+  "rounds": 20,
+  "redisOutageMs": 5000
+ },
+ "configHash": "6041e57786529df6a6eaec8a66bcaec16fddd269e8240c1638b9e2fc3bdee92f",
+ "seed": null,
+ "gitCommit": "b308eca6eb343ce6ca32281f4b0ed71330340282",
+ "gitDirty": true,
+ "hardware": {
+  "cpu": "Intel(R) Core(TM) i3-14100F",
+  "logicalCpus": 8,
+  "physicalCores": null,
+  "ramGiB": 15.8,
+  "gpu": null
+ },
+ "softwareEnvironment": {
+  "node": "v24.14.1",
+  "platform": "win32"
+ },
+ "sampleCount": 64,
+ "metrics": {
+  "takeover": {
+   "attempts": 20,
+   "succeeded": 20,
+   "latency": {
+    "n": 20,
+    "meanMs": 19.71,
+    "p50Ms": 17.5,
+    "p95Ms": 23.44,
+    "minMs": 14.45,
+    "maxMs": 47.27
+   },
+   "staleBatchesAcceptedBeforeFence": 0
+  },
+  "consentRevocation": {
+   "attempts": 20,
+   "succeeded": 20,
+   "latency": {
+    "n": 20,
+    "meanMs": 53.53,
+    "p50Ms": 49.76,
+    "p95Ms": 65.48,
+    "minMs": 36.63,
+    "maxMs": 93.88
+   }
+  },
+  "logout": {
+   "attempts": 20,
+   "succeeded": 20,
+   "latency": {
+    "n": 20,
+    "meanMs": 26.48,
+    "p50Ms": 22.08,
+    "p95Ms": 39.92,
+    "minMs": 17.73,
+    "maxMs": 44.83
+   }
+  },
+  "redisOutage5s": {
+   "batchesDuring": {
+    "ACCEPTED": 5,
+    "TIMEOUT": 1
+   },
+   "socketTicketStatusDuring": 503,
+   "batchesAfter": {
+    "TIMEOUT": 2,
+    "ACCEPTED": 2
+   },
+   "leaseRejectionsBeforeReacquire": 1,
+   "monitorStillConnected": true,
+   "monitorReceivingAgainMs": 5501,
+   "writerStillConnected": true
+  },
+  "instanceKill": {
+   "sessions": 3,
+   "resumedOnOther": 3,
+   "snapshotKept": 3,
+   "detect": {
+    "n": 3,
+    "meanMs": 6.37,
+    "p50Ms": 6.43,
+    "p95Ms": 7.04,
+    "minMs": 5.65,
+    "maxMs": 7.04
+   },
+   "resume": {
+    "n": 3,
+    "meanMs": 98.17,
+    "p50Ms": 102.52,
+    "p95Ms": 105.57,
+    "minMs": 86.42,
+    "maxMs": 105.57
+   },
+   "restartMs": 3831
+  }
+ },
+ "latency": null,
+ "memory": null,
+ "limitations": [
+  "자동화 클라이언트와 합성 좌표. 실제 사용자·카메라·외부 네트워크가 아니다(loopback).",
+  "서버 2개, 부하 생성기, PostgreSQL, Redis가 같은 PC(4코어)를 나눠 쓴다. 서버 한 대의 최대 처리량이 아니다.",
+  "Redis 장애는 서버와 Redis 사이 TCP 중계기를 끊어 만들었다. Redis 프로세스 자체의 재시작·데이터 손실은 다루지 않았다."
+ ],
+ "startedAt": "2027-01-01T10:32:19.021Z"
+}

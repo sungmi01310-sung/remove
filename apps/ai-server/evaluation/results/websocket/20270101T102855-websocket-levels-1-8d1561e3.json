@@ -1,0 +1,113 @@
+{
+ "schemaVersion": "1",
+ "runId": "20270101T102855-websocket-levels-1-8d1561e3",
+ "engine": "websocket",
+ "name": "levels-1",
+ "status": "COMPLETED",
+ "reason": null,
+ "dataset": {
+  "datasetId": "synthetic-load",
+  "version": "1",
+  "hash": null,
+  "split": null,
+  "dataType": "SYNTHETIC"
+ },
+ "modelVersion": null,
+ "modelHash": null,
+ "algorithmVersion": null,
+ "config": {
+  "scenario": "levels",
+  "connections": 1,
+  "instances": 2,
+  "store": "redis",
+  "fps": 10,
+  "framesPerBatch": 5,
+  "durationMs": 30000,
+  "monitors": 1
+ },
+ "configHash": "8d1561e3851068d068c9a42a2ed9283e7582f59a774508088375be52a742523f",
+ "seed": null,
+ "gitCommit": "e155e92e33aee280a09b16e56d2638bac299f902",
+ "gitDirty": true,
+ "hardware": {
+  "cpu": "Intel(R) Core(TM) i3-14100F",
+  "logicalCpus": 8,
+  "physicalCores": null,
+  "ramGiB": 15.8,
+  "gpu": null
+ },
+ "softwareEnvironment": {
+  "node": "v24.14.1",
+  "platform": "win32"
+ },
+ "sampleCount": 60,
+ "metrics": {
+  "connections": 1,
+  "batchesSent": 60,
+  "accepted": 60,
+  "timeouts": 0,
+  "rejected": {},
+  "errorRate": 0,
+  "batchesPerSecond": 2,
+  "targetBatchesPerSecond": 2,
+  "setupMs": 159,
+  "generatorLoopDelayP99Ms": 16.79,
+  "serverCpuCores": [
+   0.02,
+   0.02
+  ],
+  "serverLoopLagP99Ms": [
+   16.61,
+   16.3
+  ]
+ },
+ "latency": {
+  "ackRtt": {
+   "n": 60,
+   "meanMs": 5.42,
+   "p50Ms": 2.64,
+   "p95Ms": 16.39,
+   "minMs": 1.05,
+   "maxMs": 29.63
+  },
+  "serverProcessing": {
+   "n": 60,
+   "meanMs": 0.17,
+   "p50Ms": 0.11,
+   "p95Ms": 0.55,
+   "minMs": 0.05,
+   "maxMs": 1.22
+  },
+  "metricsSameInstance": {
+   "n": 60,
+   "meanMs": 5.2,
+   "p50Ms": 2.42,
+   "p95Ms": 16.28,
+   "minMs": 0.97,
+   "maxMs": 29.52
+  },
+  "metricsAcrossInstances": {
+   "n": 60,
+   "meanMs": 8.07,
+   "p50Ms": 5.77,
+   "p95Ms": 18.15,
+   "minMs": 2.39,
+   "maxMs": 41.13
+  }
+ },
+ "memory": {
+  "serverRssMbBefore": [
+   306.6,
+   278.9
+  ],
+  "serverRssMbAfter": [
+   171.2,
+   166.8
+  ]
+ },
+ "limitations": [
+  "자동화 클라이언트와 합성 좌표. 실제 사용자·카메라·외부 네트워크가 아니다(loopback).",
+  "서버 2개, 부하 생성기, PostgreSQL, Redis가 같은 PC(4코어)를 나눠 쓴다. 서버 한 대의 최대 처리량이 아니다."
+ ],
+ "startedAt": "2027-01-01T10:28:55.251Z"
+}
