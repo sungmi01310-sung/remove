@@ -106,3 +106,8 @@ apps/ai-server/evaluation/stt/derived/
 
 # STEP 16: 임베딩·리랭커 모델은 scripts/setup-rag-models.mjs 로 내려받는다(고정 Revision·SHA-256 검증, 커밋 금지)
 apps/ai-server/models/rag/
+
+# 평가 도구(MLflow) 환경·저장소 — 로컬 전용
+apps/ai-server/.venv-mlflow/
+apps/ai-server/mlruns/
+apps/ai-server/.mlflow/
