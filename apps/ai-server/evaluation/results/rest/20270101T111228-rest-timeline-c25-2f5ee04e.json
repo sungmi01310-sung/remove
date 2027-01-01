@@ -1,0 +1,72 @@
+{
+ "schemaVersion": "1",
+ "runId": "20270101T111228-rest-timeline-c25-2f5ee04e",
+ "engine": "rest",
+ "name": "timeline-c25",
+ "status": "COMPLETED",
+ "reason": null,
+ "dataset": {
+  "datasetId": "synthetic-load",
+  "version": "1",
+  "hash": null,
+  "split": null,
+  "dataType": "SYNTHETIC"
+ },
+ "modelVersion": null,
+ "modelHash": null,
+ "algorithmVersion": null,
+ "config": {
+  "endpoint": "timeline",
+  "concurrency": 25,
+  "durationMs": 6000,
+  "analysisResults": 10000,
+  "patients": 100,
+  "loop": "closed"
+ },
+ "configHash": "2f5ee04ea2860db76a6fa9f1bdbf434bd4ce38b836061e34772ee978aba27675",
+ "seed": null,
+ "gitCommit": "f954147da88f060e1909ea5ded7ab42230961736",
+ "gitDirty": true,
+ "hardware": {
+  "cpu": "Intel(R) Core(TM) i3-14100F",
+  "logicalCpus": 8,
+  "physicalCores": null,
+  "ramGiB": 15.8,
+  "gpu": null
+ },
+ "softwareEnvironment": {
+  "node": "v24.14.1",
+  "platform": "win32"
+ },
+ "sampleCount": 1370,
+ "metrics": {
+  "requests": 1370,
+  "succeeded": 1370,
+  "failed": 0,
+  "failures": {},
+  "errorRate": 0,
+  "requestsPerSecond": 226,
+  "meanResponseBytes": 4537,
+  "serverCpuCores": 0.89,
+  "serverLoopLagP99Ms": 16.47
+ },
+ "latency": {
+  "response": {
+   "n": 1370,
+   "meanMs": 110.17,
+   "p50Ms": 98.99,
+   "p95Ms": 173.16,
+   "p99Ms": 282.76,
+   "minMs": 57.74,
+   "maxMs": 336.57
+  }
+ },
+ "memory": {
+  "serverRssMb": 540
+ },
+ "limitations": [
+  "서버, 부하 생성기, PostgreSQL이 같은 PC(4코어)에서 실행됐다(loopback). 운영 처리량이 아니다.",
+  "합성 데이터, 읽기 API만 쟀다."
+ ],
+ "startedAt": "2027-01-01T11:12:28.983Z"
+}

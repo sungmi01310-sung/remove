@@ -30,6 +30,30 @@ const contextInclude = {
   },
 } satisfies Prisma.AuthSessionInclude;
 
+/** resolveContext 조회 한 줄. contextInclude와 같은 항목을 확인한다 */
+interface ContextRow {
+  id: string;
+  userId: string;
+  membershipId: string;
+  revokedAt: Date | null;
+  expiresAt: Date;
+  lastSeenAt: Date;
+  email: string;
+  displayName: string;
+  userStatus: string;
+  userDeletedAt: Date | null;
+  organizationId: string;
+  role: AuthContext['role'];
+  status: string;
+  organizationName: string;
+  organizationActive: boolean;
+  organizationDeletedAt: Date | null;
+  patientId: string | null;
+  patientDeletedAt: Date | null;
+  therapistId: string | null;
+  therapistDeletedAt: Date | null;
+}
+
 export interface IssuedTokens {
   accessToken: string;
   refreshToken: string;
@@ -77,33 +101,53 @@ export class SessionService {
 
   /**
    * Access Token(서명·만료·iss·aud는 passport-jwt가 이미 검증) → DB 상태 검증 → AuthContext.
+   * 모든 인증 요청이 거치므로 조인 한 번으로 읽는다(STEP 20: 관계별로 나눠 읽던 SQL 6개를 1개로).
    * 세션 폐기·만료, 사용자 비활성, Membership 비활성/변경, 기관 비활성, 기관 전환 전 토큰을 모두 거부한다.
    */
   async resolveContext(payload: JwtPayload): Promise<AuthContext> {
     if (!payload?.sid || !payload.sub || !payload.membershipId) throw AuthErrors.unauthorized();
-    const s = await this.prisma.authSession.findUnique({ where: { id: payload.sid }, include: contextInclude });
+    const [s] = await this.prisma.$queryRaw<ContextRow[]>`
+      SELECT s.id, s.user_id AS "userId", s.membership_id AS "membershipId", s.revoked_at AS "revokedAt", s.expires_at AS "expiresAt", s.last_seen_at AS "lastSeenAt",
+             u.email, u.display_name AS "displayName", u.status::text AS "userStatus", u.deleted_at AS "userDeletedAt",
+             m.organization_id AS "organizationId", m.role::text AS role, m.status::text AS status,
+             o.name AS "organizationName", o.is_active AS "organizationActive", o.deleted_at AS "organizationDeletedAt",
+             p.id AS "patientId", p.deleted_at AS "patientDeletedAt", t.id AS "therapistId", t.deleted_at AS "therapistDeletedAt"
+      FROM auth_sessions s
+      JOIN users u ON u.id = s.user_id
+      JOIN memberships m ON m.id = s.membership_id
+      JOIN organizations o ON o.id = m.organization_id
+      LEFT JOIN patients p ON p.membership_id = m.id
+      LEFT JOIN therapists t ON t.membership_id = m.id
+      WHERE s.id = ${payload.sid}::uuid`;
     if (!s || s.userId !== payload.sub) throw AuthErrors.unauthorized();
     if (s.revokedAt || s.expiresAt.getTime() <= Date.now()) throw AuthErrors.sessionRevoked();
-    if (s.user.status !== 'ACTIVE' || s.user.deletedAt) throw AuthErrors.accountInactive();
+    if (s.userStatus !== 'ACTIVE' || s.userDeletedAt) throw AuthErrors.accountInactive();
     // 기관 전환 후에는 세션의 활성 Membership이 바뀌므로 이전 컨텍스트 토큰은 여기서 거부된다.
-    if (s.membershipId !== payload.membershipId || s.membership.organizationId !== payload.organizationId) throw AuthErrors.sessionRevoked();
-    if (!isUsableMembership(s.membership)) throw AuthErrors.accountInactive();
+    if (s.membershipId !== payload.membershipId || s.organizationId !== payload.organizationId) throw AuthErrors.sessionRevoked();
+    const usable = isUsableMembership({
+      status: s.status,
+      role: s.role,
+      organization: { isActive: s.organizationActive, deletedAt: s.organizationDeletedAt },
+      patient: { deletedAt: s.patientDeletedAt },
+      therapist: { deletedAt: s.therapistDeletedAt },
+    });
+    if (!usable) throw AuthErrors.accountInactive();
 
     if (Date.now() - s.lastSeenAt.getTime() > LAST_SEEN_INTERVAL_MS) {
       void this.prisma.authSession.update({ where: { id: s.id }, data: { lastSeenAt: new Date() } }).catch(() => undefined);
     }
 
     return {
-      userId: s.user.id,
+      userId: s.userId,
       sessionId: s.id,
-      membershipId: s.membership.id,
-      organizationId: s.membership.organizationId,
-      organizationName: s.membership.organization.name,
-      role: s.membership.role,
-      patientId: s.membership.role === 'PATIENT' ? (s.membership.patient?.id ?? null) : null,
-      therapistId: s.membership.role === 'THERAPIST' ? (s.membership.therapist?.id ?? null) : null,
-      email: s.user.email,
-      name: s.user.displayName,
+      membershipId: s.membershipId,
+      organizationId: s.organizationId,
+      organizationName: s.organizationName,
+      role: s.role,
+      patientId: s.role === 'PATIENT' ? s.patientId : null,
+      therapistId: s.role === 'THERAPIST' ? s.therapistId : null,
+      email: s.email,
+      name: s.displayName,
     };
   }
 
