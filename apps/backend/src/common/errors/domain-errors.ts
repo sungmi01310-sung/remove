@@ -45,9 +45,3 @@ export const isUniqueViolation = (e: unknown, constraint?: string) =>
   e instanceof Prisma.PrismaClientKnownRequestError &&
   e.code === 'P2002' &&
   (!constraint || JSON.stringify(e.meta ?? {}).includes(constraint));
-
-/** DB 트리거·CHECK가 거부한 경우(REMOVE_ 코드) — 서비스 검증을 우회한 동시 요청 등의 최종 방어선 */
-export function isDbGuardViolation(e: unknown, code?: string): boolean {
-  const text = e instanceof Error ? e.message : '';
-  return /check constraint|REMOVE_|violates check/i.test(text) && (!code || text.includes(code));
-}

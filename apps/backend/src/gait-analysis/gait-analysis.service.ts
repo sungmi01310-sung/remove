@@ -1,6 +1,4 @@
-import { HttpStatus, Injectable, Logger } from '@nestjs/common';
-import { createHash } from 'node:crypto';
-import { gunzipSync } from 'node:zlib';
+import { HttpStatus, Injectable } from '@nestjs/common';
 import type {
   GaitAnalysisOutput,
   GaitCaptureView,
@@ -13,21 +11,18 @@ import type {
   GaitResultDetail,
   GaitResultSummary,
   GaitReviewDecision,
-  GaitTimeSeries,
   GaitTimeSeriesView,
   WalkingDirection,
   WalkingMode,
 } from '@remove/shared-types';
+import { AnalysisResultAccess, LANDMARK_RESULT_CONSENTS, type ResultKind } from '../analysis-results/analysis-result-access.service.js';
 import { AuditService, auditActor } from '../audit/audit.service.js';
 import type { AuthContext } from '../auth/interfaces/auth-context.interface.js';
 import { PatientAccessPolicy } from '../authorization/patient-access.policy.js';
 import { AppException } from '../common/errors/app-exception.js';
 import { AuthErrors } from '../common/errors/auth-errors.js';
-import { isUniqueViolation } from '../common/errors/domain-errors.js';
-import { ConsentPolicy } from '../consents/consent.policy.js';
 import { PrismaService } from '../database/prisma.service.js';
 import type { Prisma } from '../generated/prisma/client.js';
-import { StorageService } from '../storage/storage.service.js';
 
 const RESULT_SELECT = {
   id: true,
@@ -55,17 +50,19 @@ const RESULT_SELECT = {
 type ResultRow = Prisma.AnalysisResultGetPayload<{ select: typeof RESULT_SELECT }>;
 type Analysis = Omit<GaitAnalysisOutput, 'timeSeries'>;
 
-/** 결과 조회·공개 시점의 동의 재확인(좌표 기반 분석 결과) */
-const RESULT_CONSENTS = ['AI_PROCESSING', 'LANDMARK_DATA_STORAGE'] as const;
-const MAX_TIME_SERIES_BYTES = 64 * 1024 * 1024;
 export const GAIT_PAGE_LIMIT_MAX = 50;
 
 const COMPARISON_NOTE =
   '단일 카메라 2D 영상 좌표로 추정한 보행 시간·각도 수치의 차이입니다. 반복 측정 변동성이 평가되지 않았으므로 작은 차이를 의미 있는 변화로 해석하지 않으며, 회복·악화·치료 효과·정상 여부를 뜻하지 않습니다.';
 
-const reviewRequired = () => new AppException('GAIT_REVIEW_REQUIRED', '검토를 마친 보행 분석 결과만 공개할 수 있습니다.', HttpStatus.CONFLICT);
+const KIND: ResultKind = {
+  name: 'GAIT_RESULT',
+  consents: LANDMARK_RESULT_CONSENTS,
+  reviewedAction: 'GAIT_ANALYSIS_REVIEWED',
+  publishedAction: 'GAIT_ANALYSIS_PUBLISHED',
+  reviewRequired: () => new AppException('GAIT_REVIEW_REQUIRED', '검토를 마친 보행 분석 결과만 공개할 수 있습니다.', HttpStatus.CONFLICT),
+};
 const timeSeriesUnavailable = () => new AppException('GAIT_TIME_SERIES_UNAVAILABLE', '보행 분석 시계열을 불러올 수 없습니다.', HttpStatus.SERVICE_UNAVAILABLE);
-const sha256 = (data: Buffer) => createHash('sha256').update(data).digest('hex');
 
 /**
  * STEP 12 보행 분석 결과 — 조회·이벤트·주기·시계열·Waveform·치료사 검토·환자 공개·이전 결과 비교.
@@ -76,14 +73,11 @@ const sha256 = (data: Buffer) => createHash('sha256').update(data).digest('hex')
  */
 @Injectable()
 export class GaitAnalysisService {
-  private readonly logger = new Logger('GaitAnalysis');
-
   constructor(
     private readonly prisma: PrismaService,
     private readonly policy: PatientAccessPolicy,
-    private readonly consents: ConsentPolicy,
+    private readonly access: AnalysisResultAccess,
     private readonly audit: AuditService,
-    private readonly storage: StorageService,
   ) {}
 
   async forPatient(ctx: AuthContext, patientId: string, page: number, limit: number, requestId?: string): Promise<{ items: GaitResultSummary[]; page: number; limit: number; total: number }> {
@@ -98,7 +92,7 @@ export class GaitAnalysisService {
 
   async mine(ctx: AuthContext, page: number, limit: number): Promise<{ items: GaitResultSummary[]; page: number; limit: number; total: number }> {
     if (!ctx.patientId) throw AuthErrors.roleForbidden();
-    if (!(await this.consentsActive(ctx.organizationId, ctx.patientId))) return { items: [], page, limit, total: 0 };
+    if (!(await this.access.consentsActive(ctx, ctx.patientId, KIND))) return { items: [], page, limit, total: 0 };
     const where = { organizationId: ctx.organizationId, patientId: ctx.patientId, analysisType: 'GAIT_ANALYSIS' as const, motionSessionId: { not: null }, publication: { isNot: null } };
     const [total, rows] = await Promise.all([
       this.prisma.analysisResult.count({ where }),
@@ -132,70 +126,18 @@ export class GaitAnalysisService {
   /** 시계열: Object Storage에서 읽어 저장 시 기록한 SHA-256·크기·작업 ID와 대조한 뒤 반환 */
   async timeSeries(ctx: AuthContext, id: string, requestId?: string): Promise<GaitTimeSeriesView> {
     const r = await this.viewable(ctx, id, requestId);
-    if (!r.timeSeriesObjectKey || !r.timeSeriesSha256 || !this.storage.configured) throw timeSeriesUnavailable();
-    let buf: Buffer;
-    try {
-      const { body } = await this.storage.getStream(r.timeSeriesObjectKey);
-      const parts: Buffer[] = [];
-      let total = 0;
-      for await (const chunk of body) {
-        const b = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk as Uint8Array);
-        total += b.length;
-        if (total > MAX_TIME_SERIES_BYTES) throw new Error('too large');
-        parts.push(b);
-      }
-      buf = Buffer.concat(parts);
-    } catch {
-      throw timeSeriesUnavailable();
-    }
-    if (buf.length !== r.timeSeriesSizeBytes || sha256(buf) !== r.timeSeriesSha256) {
-      this.logger.error({ message: 'gait_time_series_integrity_failed', event: 'ARTIFACT_CHECKSUM_MISMATCH', resultId: r.id });
-      throw timeSeriesUnavailable();
-    }
-    let parsed: { aiJobId?: string; motionSessionId?: string; timeSeries?: GaitTimeSeries };
-    try {
-      parsed = JSON.parse(gunzipSync(buf, { maxOutputLength: MAX_TIME_SERIES_BYTES }).toString('utf8')) as typeof parsed;
-    } catch {
-      throw timeSeriesUnavailable();
-    }
-    if (parsed.aiJobId !== r.aiJobId || parsed.motionSessionId !== r.motionSessionId || !parsed.timeSeries) throw timeSeriesUnavailable();
+    const timeSeries = await this.access.readTimeSeries<GaitTimeSeriesView['timeSeries']>(r, timeSeriesUnavailable);
     await this.audit.record({ ...auditActor(ctx, requestId), action: 'GAIT_ANALYSIS_VIEWED', resourceType: 'AnalysisResult', resourceId: r.id, metadata: { part: 'timeSeries', role: ctx.role } });
-    return { resultId: r.id, timeSeries: parsed.timeSeries };
+    return { resultId: r.id, timeSeries };
   }
 
   async review(ctx: AuthContext, id: string, decision: GaitReviewDecision, note: string | null, requestId?: string): Promise<GaitResultDetail> {
-    const r = await this.load(ctx, id);
-    if (!r || ctx.role !== 'THERAPIST' || !(await this.consentsActive(ctx.organizationId, r.patientId))) {
-      await this.policy.deny(ctx, id, 'REVIEW_GAIT_RESULT', requestId, 'AnalysisResult');
-      throw AuthErrors.notFound();
-    }
-    await this.prisma.$transaction(async (tx) => {
-      await this.policy.lockForWrite(tx, ctx, r.patientId, 'WRITE_CLINICAL');
-      await tx.analysisResultReview.create({ data: { organizationId: ctx.organizationId, analysisResultId: r.id, reviewerMembershipId: ctx.membershipId, decision, note } });
-      await this.audit.write(tx, { ...auditActor(ctx, requestId), action: 'GAIT_ANALYSIS_REVIEWED', resourceType: 'AnalysisResult', resourceId: r.id, metadata: { decision, hasNote: Boolean(note) } });
-    });
+    await this.access.review(ctx, id, await this.load(ctx, id), KIND, decision, note, requestId);
     return this.detail((await this.load(ctx, id))!);
   }
 
   async publish(ctx: AuthContext, id: string, requestId?: string): Promise<GaitResultDetail> {
-    const r = await this.load(ctx, id);
-    if (!r || ctx.role !== 'THERAPIST') {
-      await this.policy.deny(ctx, id, 'PUBLISH_GAIT_RESULT', requestId, 'AnalysisResult');
-      throw AuthErrors.notFound();
-    }
-    if (r.publication) return this.detail(r); // 멱등
-    try {
-      await this.prisma.$transaction(async (tx) => {
-        await this.policy.lockForWrite(tx, ctx, r.patientId, 'WRITE_CLINICAL');
-        await this.consents.assertActive(ctx.organizationId, r.patientId, [...RESULT_CONSENTS], tx);
-        const latest = await tx.analysisResultReview.findFirst({ where: { analysisResultId: r.id }, orderBy: { createdAt: 'desc' }, select: { decision: true } });
-        if (latest?.decision !== 'REVIEWED') throw reviewRequired();
-        await tx.analysisResultPublication.create({ data: { organizationId: ctx.organizationId, analysisResultId: r.id, publishedByMembershipId: ctx.membershipId } });
-        await this.audit.write(tx, { ...auditActor(ctx, requestId), action: 'GAIT_ANALYSIS_PUBLISHED', resourceType: 'AnalysisResult', resourceId: r.id });
-      });
-    } catch (e) {
-      if (!isUniqueViolation(e)) throw e;
-    }
+    await this.access.publish(ctx, id, await this.load(ctx, id), KIND, requestId);
     return this.detail((await this.load(ctx, id))!);
   }
 
@@ -226,31 +168,13 @@ export class GaitAnalysisService {
 
   // ── 내부 ──
 
-  private async consentsActive(organizationId: string, patientId: string): Promise<boolean> {
-    try {
-      await this.consents.assertActive(organizationId, patientId, [...RESULT_CONSENTS]);
-      return true;
-    } catch {
-      return false;
-    }
-  }
-
   private async load(ctx: AuthContext, id: string): Promise<ResultRow | null> {
     return this.prisma.analysisResult.findFirst({ where: { id, organizationId: ctx.organizationId, analysisType: 'GAIT_ANALYSIS', motionSessionId: { not: null } }, select: RESULT_SELECT });
   }
 
   /** 접근 + 동의 재확인. 거부·없음·미공개·동의 철회는 구분하지 않고 404 */
   private async viewable(ctx: AuthContext, id: string, requestId?: string): Promise<ResultRow> {
-    const r = await this.load(ctx, id);
-    let ok = false;
-    if (r && ctx.role === 'THERAPIST') ok = await this.policy.can(ctx, r.patientId, 'VIEW_CLINICAL');
-    else if (r && ctx.role === 'PATIENT') ok = r.patientId === ctx.patientId && Boolean(r.publication);
-    if (ok && r) ok = await this.consentsActive(ctx.organizationId, r.patientId);
-    if (!r || !ok) {
-      await this.policy.deny(ctx, id, 'VIEW_GAIT_RESULT', requestId, 'AnalysisResult');
-      throw AuthErrors.notFound();
-    }
-    return r;
+    return this.access.assertViewable(ctx, id, await this.load(ctx, id), KIND, requestId);
   }
 
   private analysis(r: ResultRow): Analysis {

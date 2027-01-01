@@ -1,7 +1,6 @@
 import { HttpStatus, Injectable, Logger } from '@nestjs/common';
 import { createHash } from 'node:crypto';
 import { gunzipSync, gzipSync } from 'node:zlib';
-import { buffer as readAll } from 'node:stream/consumers';
 import {
   POSE_MODEL_FILE_VERSION,
   POSE_MODEL_NAME,
@@ -32,6 +31,7 @@ import { AppConfigService } from '../config/app-config.service.js';
 import { ConsentPolicy } from '../consents/consent.policy.js';
 import { PrismaService } from '../database/prisma.service.js';
 import type { Prisma } from '../generated/prisma/client.js';
+import { readStream } from '../storage/read-stream.js';
 import { StorageService, StorageUnavailableError, poseChunkKey } from '../storage/storage.service.js';
 import type { CancelPoseSessionDto, CompletePoseSessionDto, CreatePoseSessionDto, PoseSessionListQuery } from './dto/pose-session.dto.js';
 import { batchPayloadHash, summarizeQuality, validateLandmarkBatch } from './landmark-batch.validator.js';
@@ -431,7 +431,7 @@ export class PoseSessionsService {
     let data: Buffer;
     try {
       const { body } = await this.storage.getStream(art.storageKey);
-      data = await readAll(body);
+      data = await readStream(body);
     } catch (e) {
       if (e instanceof StorageUnavailableError) throw PoseErrors.storage();
       throw AuthErrors.notFound();

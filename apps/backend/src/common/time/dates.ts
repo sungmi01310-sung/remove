@@ -20,15 +20,6 @@ export function dateInTimeZone(instant: Date, timeZone: string): DateOnly {
   return `${get('year')}-${get('month')}-${get('day')}`;
 }
 
-export function isValidTimeZone(tz: string): boolean {
-  try {
-    new Intl.DateTimeFormat('en-US', { timeZone: tz });
-    return true;
-  } catch {
-    return false;
-  }
-}
-
 export const toDbDate = (d: DateOnly): Date => new Date(`${d}T00:00:00Z`);
 export const fromDbDate = (d: Date): DateOnly => d.toISOString().slice(0, 10);
 

@@ -4,6 +4,7 @@ import type { AuthMembershipView, AuthSessionResponse, SessionView } from '@remo
 import { AuditService } from '../audit/audit.service.js';
 import { AppException } from '../common/errors/app-exception.js';
 import { AuthErrors } from '../common/errors/auth-errors.js';
+import { isUniqueViolation } from '../common/errors/domain-errors.js';
 import { AppConfigService } from '../config/app-config.service.js';
 import { PrismaService } from '../database/prisma.service.js';
 import { Prisma } from '../generated/prisma/client.js';
@@ -45,7 +46,6 @@ function toMembershipView(m: MembershipRow): AuthMembershipView {
   };
 }
 
-export const isUniqueViolation = (e: unknown) => e instanceof Prisma.PrismaClientKnownRequestError && e.code === 'P2002';
 
 @Injectable()
 export class AuthService {

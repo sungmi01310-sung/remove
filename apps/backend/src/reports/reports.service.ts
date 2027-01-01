@@ -16,6 +16,7 @@ import { ConsentPolicy } from '../consents/consent.policy.js';
 import { PrismaService } from '../database/prisma.service.js';
 import { Prisma } from '../generated/prisma/client.js';
 import { MetricsService } from '../metrics/metrics.service.js';
+import { readStream } from '../storage/read-stream.js';
 import { StorageService } from '../storage/storage.service.js';
 import type { CreateReportDto, ListReportsDto, ReviewReportDto } from './dto/report.dto.js';
 import { buildReportContent, hashOf, plain, verifyReport } from './report-content.js';
@@ -385,10 +386,7 @@ export class ReportsService {
     }
     let pdf: Buffer;
     try {
-      const { body } = await this.storage.getStream(v.artifact.mediaAsset.storageKey);
-      const parts: Buffer[] = [];
-      for await (const c of body) parts.push(Buffer.from(c as Uint8Array));
-      pdf = Buffer.concat(parts);
+      pdf = await readStream((await this.storage.getStream(v.artifact.mediaAsset.storageKey)).body);
     } catch {
       this.metrics.reportDownloads.inc({ role, outcome: 'unavailable' });
       throw ReportErrors.fileUnavailable();

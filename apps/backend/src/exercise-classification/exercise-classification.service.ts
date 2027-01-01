@@ -17,12 +17,13 @@ import {
   type ExerciseType,
   type WindowPrediction,
 } from '@remove/shared-types';
+import { AnalysisResultAccess, LANDMARK_RESULT_CONSENTS, type ResultKind } from '../analysis-results/analysis-result-access.service.js';
 import { AuditService, auditActor } from '../audit/audit.service.js';
 import type { AuthContext } from '../auth/interfaces/auth-context.interface.js';
 import { PatientAccessPolicy } from '../authorization/patient-access.policy.js';
 import { AppException } from '../common/errors/app-exception.js';
 import { AuthErrors } from '../common/errors/auth-errors.js';
-import { DomainErrors, isUniqueViolation } from '../common/errors/domain-errors.js';
+import { DomainErrors } from '../common/errors/domain-errors.js';
 import { ConsentPolicy } from '../consents/consent.policy.js';
 import { PrismaService } from '../database/prisma.service.js';
 import type { Prisma } from '../generated/prisma/client.js';
@@ -64,9 +65,13 @@ const RESULT_SELECT = {
 } satisfies Prisma.AnalysisResultSelect;
 type ResultRow = Prisma.AnalysisResultGetPayload<{ select: typeof RESULT_SELECT }>;
 
-/** 조회·확인·공개 시점의 동의 재확인(좌표 기반 분석 결과) */
-const RESULT_CONSENTS = ['AI_PROCESSING', 'LANDMARK_DATA_STORAGE'] as const;
-const reviewRequired = () => new AppException('CLASSIFICATION_REVIEW_REQUIRED', '검토를 완료한 분류 결과만 공개할 수 있습니다.', HttpStatus.CONFLICT);
+const KIND: ResultKind = {
+  name: 'EXERCISE_CLASSIFICATION',
+  consents: LANDMARK_RESULT_CONSENTS,
+  reviewedAction: 'EXERCISE_CLASSIFICATION_REVIEWED',
+  publishedAction: 'EXERCISE_CLASSIFICATION_PUBLISHED',
+  reviewRequired: () => new AppException('CLASSIFICATION_REVIEW_REQUIRED', '검토를 완료한 분류 결과만 공개할 수 있습니다.', HttpStatus.CONFLICT),
+};
 const isExerciseType = (v: unknown): v is ExerciseType => typeof v === 'string' && (EXERCISE_TYPES as readonly string[]).includes(v);
 
 /**
@@ -81,6 +86,7 @@ export class ExerciseClassificationService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly policy: PatientAccessPolicy,
+    private readonly access: AnalysisResultAccess,
     private readonly consents: ConsentPolicy,
     private readonly audit: AuditService,
     private readonly ai: AiIntegrationService,
@@ -102,7 +108,7 @@ export class ExerciseClassificationService {
 
   async mine(ctx: AuthContext): Promise<ExerciseClassificationResultSummary[]> {
     if (!ctx.patientId) throw AuthErrors.roleForbidden();
-    if (!(await this.consentsActive(ctx.organizationId, ctx.patientId))) return [];
+    if (!(await this.access.consentsActive(ctx, ctx.patientId, KIND))) return [];
     const rows = await this.prisma.analysisResult.findMany({
       where: { organizationId: ctx.organizationId, patientId: ctx.patientId, analysisType: 'EXERCISE_CLASSIFICATION', motionSessionId: { not: null }, publication: { isNot: null } },
       orderBy: { createdAt: 'desc' },
@@ -130,11 +136,7 @@ export class ExerciseClassificationService {
    * 선택한 운동 버전은 사용 중 분석 정의가 측면·촬영 방향을 지원해야 한다(STEP 10 분석에 그대로 쓰이므로).
    */
   async confirm(ctx: AuthContext, id: string, body: CreateClassificationConfirmationRequest, requestId?: string): Promise<ExerciseClassificationResultDetail> {
-    const r = await this.load(ctx, id);
-    if (!r || ctx.role !== 'THERAPIST' || !(await this.consentsActive(ctx.organizationId, r.patientId))) {
-      await this.policy.deny(ctx, id, 'CONFIRM_EXERCISE_CLASSIFICATION', requestId, 'AnalysisResult');
-      throw AuthErrors.notFound();
-    }
+    const r = await this.access.assertReviewable(ctx, id, await this.load(ctx, id), KIND, requestId, 'CONFIRM_EXERCISE_CLASSIFICATION');
     const out = this.output(r);
     let exerciseType: ExerciseType | null = null;
     let templateId: string | null = null;
@@ -161,7 +163,7 @@ export class ExerciseClassificationService {
     }
     await this.prisma.$transaction(async (tx) => {
       await this.policy.lockForWrite(tx, ctx, r.patientId, 'WRITE_CLINICAL');
-      await this.consents.assertActive(ctx.organizationId, r.patientId, [...RESULT_CONSENTS], tx);
+      await this.consents.assertActive(ctx.organizationId, r.patientId, KIND.consents, tx);
       await tx.exerciseClassificationConfirmation.create({
         data: {
           organizationId: ctx.organizationId,
@@ -183,44 +185,17 @@ export class ExerciseClassificationService {
         metadata: { decision: body.decision, predicted: out.predictedExerciseType, selected: exerciseType, hasNote: Boolean(body.note) },
       });
     });
-    return this.detail((await this.load(ctx, id))!, await this.assignedTypes(ctx.organizationId, [r]));
+    return this.reload(ctx, id);
   }
 
   async review(ctx: AuthContext, id: string, decision: 'REVIEWED' | 'REJECTED', note: string | null, requestId?: string): Promise<ExerciseClassificationResultDetail> {
-    const r = await this.load(ctx, id);
-    if (!r || ctx.role !== 'THERAPIST' || !(await this.consentsActive(ctx.organizationId, r.patientId))) {
-      await this.policy.deny(ctx, id, 'REVIEW_EXERCISE_CLASSIFICATION', requestId, 'AnalysisResult');
-      throw AuthErrors.notFound();
-    }
-    await this.prisma.$transaction(async (tx) => {
-      await this.policy.lockForWrite(tx, ctx, r.patientId, 'WRITE_CLINICAL');
-      await tx.analysisResultReview.create({ data: { organizationId: ctx.organizationId, analysisResultId: r.id, reviewerMembershipId: ctx.membershipId, decision, note } });
-      await this.audit.write(tx, { ...auditActor(ctx, requestId), action: 'EXERCISE_CLASSIFICATION_REVIEWED', resourceType: 'AnalysisResult', resourceId: r.id, metadata: { decision, hasNote: Boolean(note) } });
-    });
-    return this.detail((await this.load(ctx, id))!, await this.assignedTypes(ctx.organizationId, [r]));
+    await this.access.review(ctx, id, await this.load(ctx, id), KIND, decision, note, requestId);
+    return this.reload(ctx, id);
   }
 
   async publish(ctx: AuthContext, id: string, requestId?: string): Promise<ExerciseClassificationResultDetail> {
-    const r = await this.load(ctx, id);
-    if (!r || ctx.role !== 'THERAPIST') {
-      await this.policy.deny(ctx, id, 'PUBLISH_EXERCISE_CLASSIFICATION', requestId, 'AnalysisResult');
-      throw AuthErrors.notFound();
-    }
-    if (!r.publication) {
-      try {
-        await this.prisma.$transaction(async (tx) => {
-          await this.policy.lockForWrite(tx, ctx, r.patientId, 'WRITE_CLINICAL');
-          await this.consents.assertActive(ctx.organizationId, r.patientId, [...RESULT_CONSENTS], tx);
-          const latest = await tx.analysisResultReview.findFirst({ where: { analysisResultId: r.id }, orderBy: { createdAt: 'desc' }, select: { decision: true } });
-          if (latest?.decision !== 'REVIEWED') throw reviewRequired();
-          await tx.analysisResultPublication.create({ data: { organizationId: ctx.organizationId, analysisResultId: r.id, publishedByMembershipId: ctx.membershipId } });
-          await this.audit.write(tx, { ...auditActor(ctx, requestId), action: 'EXERCISE_CLASSIFICATION_PUBLISHED', resourceType: 'AnalysisResult', resourceId: r.id });
-        });
-      } catch (e) {
-        if (!isUniqueViolation(e)) throw e; // 동시 공개: 먼저 커밋된 공개 유지
-      }
-    }
-    return this.detail((await this.load(ctx, id))!, await this.assignedTypes(ctx.organizationId, [r]));
+    await this.access.publish(ctx, id, await this.load(ctx, id), KIND, requestId);
+    return this.reload(ctx, id);
   }
 
   // ── 모델 정보(개인정보 없음 — 모델 파일·경로·학습 데이터 원본은 제공하지 않음) ──
@@ -252,15 +227,6 @@ export class ExerciseClassificationService {
 
   // ── 내부 ──
 
-  private async consentsActive(organizationId: string, patientId: string): Promise<boolean> {
-    try {
-      await this.consents.assertActive(organizationId, patientId, [...RESULT_CONSENTS]);
-      return true;
-    } catch {
-      return false;
-    }
-  }
-
   private async load(ctx: AuthContext, id: string): Promise<ResultRow | null> {
     return this.prisma.analysisResult.findFirst({
       where: { id, organizationId: ctx.organizationId, analysisType: 'EXERCISE_CLASSIFICATION', motionSessionId: { not: null } },
@@ -268,18 +234,14 @@ export class ExerciseClassificationService {
     });
   }
 
+  private async reload(ctx: AuthContext, id: string): Promise<ExerciseClassificationResultDetail> {
+    const r = (await this.load(ctx, id))!;
+    return this.detail(r, await this.assignedTypes(ctx.organizationId, [r]));
+  }
+
   /** 접근 + 동의 재확인. 거부·없음·미공개·동의 철회는 구분하지 않고 404 */
   private async viewable(ctx: AuthContext, id: string, requestId?: string): Promise<ResultRow> {
-    const r = await this.load(ctx, id);
-    let ok = false;
-    if (r && ctx.role === 'THERAPIST') ok = await this.policy.can(ctx, r.patientId, 'VIEW_CLINICAL');
-    else if (r && ctx.role === 'PATIENT') ok = r.patientId === ctx.patientId && Boolean(r.publication);
-    if (ok && r) ok = await this.consentsActive(ctx.organizationId, r.patientId);
-    if (!r || !ok) {
-      await this.policy.deny(ctx, id, 'VIEW_EXERCISE_CLASSIFICATION', requestId, 'AnalysisResult');
-      throw AuthErrors.notFound();
-    }
-    return r;
+    return this.access.assertViewable(ctx, id, await this.load(ctx, id), KIND, requestId);
   }
 
   /** 세션에 이미 지정된 운동(촬영 시 사용자 선택)의 분석 종류 — 예측과 비교만(자동 변경 없음) */

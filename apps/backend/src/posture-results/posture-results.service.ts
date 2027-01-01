@@ -9,12 +9,12 @@ import type {
   PostureReviewDecision,
   SessionQualityStatus,
 } from '@remove/shared-types';
+import { AnalysisResultAccess, type ResultKind } from '../analysis-results/analysis-result-access.service.js';
 import { AuditService, auditActor } from '../audit/audit.service.js';
 import type { AuthContext } from '../auth/interfaces/auth-context.interface.js';
 import { PatientAccessPolicy } from '../authorization/patient-access.policy.js';
 import { AppException } from '../common/errors/app-exception.js';
 import { AuthErrors } from '../common/errors/auth-errors.js';
-import { isUniqueViolation } from '../common/errors/domain-errors.js';
 import { PrismaService } from '../database/prisma.service.js';
 import type { Prisma } from '../generated/prisma/client.js';
 
@@ -42,7 +42,13 @@ type ResultRow = Prisma.AnalysisResultGetPayload<{ select: typeof RESULT_SELECT 
 const COMPARISON_NOTE =
   '영상 기준 측정값의 수치 차이입니다. 반복 측정 변동성이 평가되지 않았으므로 작은 차이를 의미 있는 변화로 해석하지 않으며, 치료 효과·회복·정상 여부를 뜻하지 않습니다.';
 
-const reviewRequired = () => new AppException('POSTURE_REVIEW_REQUIRED', '치료사 검토가 끝난 결과만 공개할 수 있습니다.', HttpStatus.CONFLICT);
+const KIND: ResultKind = {
+  name: 'POSTURE_RESULT',
+  consents: [],
+  reviewedAction: 'POSTURE_RESULT_REVIEWED',
+  publishedAction: 'POSTURE_RESULT_PUBLISHED',
+  reviewRequired: () => new AppException('POSTURE_REVIEW_REQUIRED', '치료사 검토가 끝난 결과만 공개할 수 있습니다.', HttpStatus.CONFLICT),
+};
 
 /**
  * STEP 09 자세 측정 결과 — 조회·치료사 검토·환자 공개·과거 결과 비교.
@@ -55,6 +61,7 @@ export class PostureResultsService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly policy: PatientAccessPolicy,
+    private readonly access: AnalysisResultAccess,
     private readonly audit: AuditService,
   ) {}
 
@@ -87,37 +94,12 @@ export class PostureResultsService {
   }
 
   async review(ctx: AuthContext, id: string, decision: PostureReviewDecision, note: string | null, requestId?: string): Promise<PostureResultDetail> {
-    const r = await this.load(ctx, id);
-    if (!r || ctx.role !== 'THERAPIST') {
-      await this.policy.deny(ctx, id, 'REVIEW_POSTURE_RESULT', requestId, 'AnalysisResult');
-      throw AuthErrors.notFound();
-    }
-    await this.prisma.$transaction(async (tx) => {
-      await this.policy.lockForWrite(tx, ctx, r.patientId, 'WRITE_CLINICAL');
-      await tx.analysisResultReview.create({ data: { organizationId: ctx.organizationId, analysisResultId: r.id, reviewerMembershipId: ctx.membershipId, decision, note } });
-      await this.audit.write(tx, { ...auditActor(ctx, requestId), action: 'POSTURE_RESULT_REVIEWED', resourceType: 'AnalysisResult', resourceId: r.id, metadata: { decision, hasNote: Boolean(note) } });
-    });
+    await this.access.review(ctx, id, await this.load(ctx, id), KIND, decision, note, requestId);
     return this.detail((await this.load(ctx, id))!);
   }
 
   async publish(ctx: AuthContext, id: string, requestId?: string): Promise<PostureResultDetail> {
-    const r = await this.load(ctx, id);
-    if (!r || ctx.role !== 'THERAPIST') {
-      await this.policy.deny(ctx, id, 'PUBLISH_POSTURE_RESULT', requestId, 'AnalysisResult');
-      throw AuthErrors.notFound();
-    }
-    if (r.publication) return this.detail(r); // 멱등
-    try {
-      await this.prisma.$transaction(async (tx) => {
-        await this.policy.lockForWrite(tx, ctx, r.patientId, 'WRITE_CLINICAL');
-        const latest = await tx.analysisResultReview.findFirst({ where: { analysisResultId: r.id }, orderBy: { createdAt: 'desc' }, select: { decision: true } });
-        if (latest?.decision !== 'REVIEWED') throw reviewRequired();
-        await tx.analysisResultPublication.create({ data: { organizationId: ctx.organizationId, analysisResultId: r.id, publishedByMembershipId: ctx.membershipId } });
-        await this.audit.write(tx, { ...auditActor(ctx, requestId), action: 'POSTURE_RESULT_PUBLISHED', resourceType: 'AnalysisResult', resourceId: r.id });
-      });
-    } catch (e) {
-      if (!isUniqueViolation(e)) throw e; // 동시 공개: 먼저 커밋된 공개 유지
-    }
+    await this.access.publish(ctx, id, await this.load(ctx, id), KIND, requestId);
     return this.detail((await this.load(ctx, id))!);
   }
 
@@ -157,15 +139,7 @@ export class PostureResultsService {
   }
 
   private async viewable(ctx: AuthContext, id: string, requestId?: string): Promise<ResultRow> {
-    const r = await this.load(ctx, id);
-    let ok = false;
-    if (r && ctx.role === 'THERAPIST') ok = await this.policy.can(ctx, r.patientId, 'VIEW_CLINICAL');
-    else if (r && ctx.role === 'PATIENT') ok = r.patientId === ctx.patientId && Boolean(r.publication);
-    if (!r || !ok) {
-      await this.policy.deny(ctx, id, 'VIEW_POSTURE_RESULT', requestId, 'AnalysisResult');
-      throw AuthErrors.notFound();
-    }
-    return r;
+    return this.access.assertViewable(ctx, id, await this.load(ctx, id), KIND, requestId);
   }
 
   private analysis(r: ResultRow): PostureAnalysisOutput {
