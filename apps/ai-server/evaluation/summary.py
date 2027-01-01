@@ -30,6 +30,7 @@ class Row:
     baseline_run: str | None = None
     baseline_path: str | None = None
     baseline_label: str | None = None
+    count: str | None = None  # 지표의 표본 수가 실행 전체와 다를 때 그 경로
 
 
 SEL = "classification/test-dscnn-COORDS_ANGLES_VELOCITY-s42"
@@ -39,7 +40,8 @@ RUNTIME = "performance/classifier-runtime"
 ROWS = [
     Row("자세 좌표", "어깨 기울기 오차(알려진 회전각 대비)", "pose/photo-variants-full",
         "metrics/shoulderTiltVsKnownRotationDeg/mae", "LOWER", "°",
-        "pose/photo-variants-lite", "metrics/shoulderTiltVsKnownRotationDeg/mae", "LITE 모델"),
+        "pose/photo-variants-lite", "metrics/shoulderTiltVsKnownRotationDeg/mae", "LITE 모델",
+        "metrics/shoulderTiltVsKnownRotationDeg/n"),
     Row("자세 좌표", "이미지 1장 처리 시간(중앙값)", "pose/photo-variants-full", "latency/medianMs", "LOWER", "ms",
         "pose/photo-variants-lite", "latency/medianMs", "LITE 모델"),
     Row("반복 횟수", "반복 검출 F1(Savitzky-Golay)", "motion/repetition-smoothing-test", "metrics/SAVITZKY_GOLAY/f1",
@@ -100,7 +102,7 @@ def build() -> dict:
             "unit": w.unit,
             "betterIs": w.better,
             "baseline": None,
-            "sampleCount": r["sampleCount"],
+            "sampleCount": dig(r, w.count) if w.count else r["sampleCount"],
             "dataset": ds.get("datasetId"),
             "split": ds.get("split"),
             "dataType": ds.get("dataType"),

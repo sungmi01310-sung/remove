@@ -186,7 +186,7 @@ function ModelEvaluation({ model }: { model: ClassificationModelEntry }) {
                           <td className="py-1.5 pr-3 tabular-nums">{num(e.testAccuracy)}</td>
                           <td className="py-1.5 pr-3 tabular-nums">{e.parameterCount?.toLocaleString() ?? "—"}</td>
                           <td className="py-1.5 pr-3 tabular-nums">{kb(e.modelSizeBytes)}</td>
-                          <td className="py-1.5 pr-3 tabular-nums">{e.trainSeconds}s</td>
+                          <td className="py-1.5 pr-3 tabular-nums">{e.trainSeconds == null ? "—" : `${e.trainSeconds}s`}</td>
                           <td className="py-1.5 pr-3 tabular-nums">{num(e.inferenceMsPerWindow, 4)}</td>
                         </tr>
                       ))}

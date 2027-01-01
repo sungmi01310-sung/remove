@@ -12,10 +12,10 @@
 
 | 항목 | 상태 |
 |---|---|
-| 진행 단계 | **STEP 19 — 치료사가 승인한 기록으로 만드는 PDF 리포트** (STEP 01~18: 기획·개발 환경·DB·UI·인증·환자 CRM·비동기 AI 파이프라인·실시간 Pose 추정·자세 측정·운동 동작 분석·운동 분류 모델·보행 분석·실시간 운동 분석·상담 음성 전사·AI 치료 일지 초안·재활 지식 검색·업무용 AI Copilot·기록 통계) |
+| 진행 단계 | **STEP 20 — AI 평가와 성능 개선** (STEP 01~19: 기획·DB·UI·인증·환자 CRM·비동기 AI 파이프라인·자세·운동·보행 분석·실시간 분석·음성 전사·AI 치료 일지 초안·지식 검색·업무용 Copilot·기록 통계·PDF 리포트) |
 | 구현 코드 | 개발 환경 + DB(Prisma 46 모델·마이그레이션 4개·Seed) + 프론트엔드 UI + 실제 인증(STEP 05) + **실제 환자 관리·재활: 환자 CRM·등록 초대·담당 배정, 치료사 평가·목표, 재활 프로그램(상태 전환·버전·낙관적 잠금)·템플릿, 운동 라이브러리(콘텐츠 버전), 날짜 단위 일정, 수동 운동 기록(멱등)·자기보고·피드백, 운동 이행률·대시보드, 동의 관리, AI 연동 계약.** + **STEP 07 비동기 AI 파이프라인: FastAPI 내부 API(내부 서비스 인증·엔진 레지스트리·동시 실행 제한·지표), Transactional Outbox → Redis/BullMQ → 독립 Worker → FastAPI → PostgreSQL, Idempotency·재시도·timeout·취소·fencing·장애 복구, S3 호환 파일 업로드 검증·서버 경유 다운로드, 작업 상태 폴링 화면.** 실행 엔진은 개발용 PIPELINE_CHECK(NumPy 수치 연산)뿐이며 실제 AI 모델 추론·상담 기록은 미구현(시연 데이터) |
 | 배포 | 없음 |
-| AI 성능 수치 | **아직 측정하지 않음** — 모든 수치는 실제 실험 후 [docs/09-ai-evaluation.md](docs/09-ai-evaluation.md)에 기록 |
+| AI 성능 수치 | [정확도](docs/163-step20-accuracy-results.md)와 [속도](docs/164-step20-performance-results.md). 음성 인식과 예제 사진을 빼면 모두 합성 데이터로 쟀다. 실제 환자와 전문가 평가는 없다 |
 
 > 이 README에 기술된 기능은 **설계 목표**이며, 구현 완료된 기능이 아니다. 기능별 진행 상황은 아래 [기능 현황](#기능-현황)과 [개발 로드맵](docs/10-development-roadmap.md)에서 관리한다.
 
@@ -615,6 +615,8 @@ corepack yarn dev:worker     # PDF를 만드는 Worker. Edge나 Chrome이 필요
 | 151 | [STEP 17 결과](docs/151-step17-development-result.md) | 최종 보고(62개 항목) |
 | 152~156 | [구조](docs/152-step18-analytics-architecture.md) · [계산](docs/154-step18-statistics.md) · [성능](docs/155-step18-performance.md) · [결과](docs/156-step18-development-result.md) | STEP 18 기록 통계 |
 | 157~161 | [구조](docs/157-step19-report-architecture.md) · [PDF](docs/158-step19-pdf-rendering.md) · [보안·API](docs/159-step19-security-api.md) · [평가](docs/160-step19-evaluation-benchmark.md) · [결과](docs/161-step19-development-result.md) | STEP 19 PDF 리포트 |
+| 162~166 | [평가 도구](docs/162-step20-evaluation-framework.md) · [정확도](docs/163-step20-accuracy-results.md) · [속도와 부하](docs/164-step20-performance-results.md) · [실험 기록·모델 교체·모니터링](docs/165-step20-mlops.md) · [STEP 21 준비](docs/166-step20-step21-security-readiness.md) | STEP 20 AI 평가와 성능 개선 |
+| 167 | [STEP 20 결과](docs/167-step20-development-result.md) | 최종 보고(68개 항목) |
 
 ---
 

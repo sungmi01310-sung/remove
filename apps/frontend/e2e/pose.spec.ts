@@ -413,9 +413,14 @@ test.describe("STEP 08 실시간 Pose (실제 모델 · 가짜 카메라)", () =
     await login(ap, "admin.demo@example.test");
     await ap.goto("/admin/models");
     await expect(ap.getByTestId("model-availability")).toContainText("사용 가능", { timeout: 30_000 });
-    await expect(ap.getByTestId("experiment-table")).toContainText("EXP02-random-forest");
+    await expect(ap.getByTestId("experiment-table")).toContainText("random-forest");
     await expect(ap.getByTestId("confusion-matrix")).toBeVisible();
     await shot(ap, "step11-06-admin-model-dashboard");
+    // STEP 20: 결과 파일에서 읽은 평가 요약과, 실행하지 않은 평가의 이유
+    await expect(ap.getByTestId("evaluation-summary")).toContainText("Macro F1");
+    await expect(ap.getByTestId("evaluation-summary")).toContainText("재활 전문가 평가");
+    await ap.getByTestId("evaluation-summary").scrollIntoViewIfNeeded();
+    await shot(ap, "step20-01-admin-evaluation");
     await ap.getByTestId("tab-real").click();
     await expect(ap.getByTestId("model-evaluation")).toContainText("미평가");
     await ac.close();

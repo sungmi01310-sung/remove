@@ -12,7 +12,7 @@
     "value": 1.1559,
     "runId": "20270101T094544-pose-photo-variants-lite-6ac0ce1f"
    },
-   "sampleCount": 23,
+   "sampleCount": 10,
    "dataset": "pose-static-images",
    "split": "ALL",
    "dataType": "MANUAL_FIXTURE",
