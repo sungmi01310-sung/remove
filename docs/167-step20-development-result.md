@@ -38,7 +38,7 @@
 | 번호 | 항목 | 상태 | 내용 |
 |---|---|---|---|
 | 1 | 최종 완료 상태 | PARTIALLY_VERIFIED | 1장 |
-| 2 | 기존 Git, STEP 19 | VERIFIED | `main` `86afc24`에서 `step20`을 갈라 작업했다. `main`에는 합치지 않았다 |
+| 2 | 기존 Git, STEP 19 | VERIFIED | `main` `86afc24`에서 `step20`을 갈라 작업했다. 검사를 통과한 뒤 사용자 승인을 받아 `main`에 합쳤다 |
 | 3 | 우선순위별 결과 | PARTIALLY_VERIFIED | 4장 |
 | 4 | 통합 평가 도구 | VERIFIED | 모든 평가가 같은 형식의 결과 파일을 남긴다([162](162-step20-evaluation-framework.md)) |
 | 5 | 데이터셋 목록 | VERIFIED | 해시, 라이선스, 분할을 적고 CI에서 검사한다 |
@@ -119,7 +119,7 @@
 | 60 | 전후 비교 | VERIFIED | 2장 |
 | 61 | 실패한 실험 | VERIFIED | 6장 |
 | 62 | 만든 파일 | VERIFIED | 7장 |
-| 63 | GitHub Actions | NOT_RUN | 첫 실행 결과를 기다리는 중 |
+| 63 | GitHub Actions | VERIFIED | 커밋 `7098060`에서 8개 작업이 모두 통과했다. 그 전의 `step20` 커밋은 검사 대상 목록에 빠져 있어 GitHub에서 검사되지 않았다 |
 | 64 | 알려진 한계 | VERIFIED | 8장 |
 | 65 | 실행 방법 | VERIFIED | 9장 |
 | 66 | STEP 21 준비 | VERIFIED | [점검표](166-step20-step21-security-readiness.md) |
