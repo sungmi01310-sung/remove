@@ -141,6 +141,48 @@
    "regressionTest": null,
    "before": null,
    "after": null
+  },
+  {
+   "failureId": "F-011",
+   "engine": "model-resources",
+   "status": "FIXED",
+   "title": "모델 메모리 상한을 넘겨서 올림",
+   "reproduction": "python -m evaluation.performance.server resources",
+   "expected": "관리하는 모델의 합이 상한을 넘지 않는다.",
+   "actual": "상한 2,680MiB에서 3,900MiB까지 올라갔다.",
+   "cause": "처음 올리는 모델은 파일 크기로 어림했는데 실제 사용량이 더 컸다.",
+   "fix": "모델을 올린 뒤 실제 크기로 다시 확인하고 쉬는 모델을 내린다(app/services/model_resources.py _trim).",
+   "regressionTest": "apps/ai-server/tests/unit/test_model_resources.py",
+   "before": "최고 3,900MiB(상한 2,680)",
+   "after": "최고 2,218MiB(상한 2,702)"
+  },
+  {
+   "failureId": "F-012",
+   "engine": "llm",
+   "status": "FIXED",
+   "title": "기능을 바꿀 때마다 LLM을 다시 올림",
+   "reproduction": "python -m evaluation.llm.run",
+   "expected": "연달아 온 짧은 요청은 모델을 다시 올리지 않는다.",
+   "actual": "치료 일지(문맥 8192)와 문서 답변(4096)을 번갈아 부르면 짧은 요청도 평균 8.4초 걸렸다.",
+   "cause": "Ollama는 문맥 길이가 바뀌면 모델을 다시 올린다.",
+   "fix": "문서 답변의 기본 문맥 길이를 8192로 맞췄다(app/core/config.py).",
+   "regressionTest": null,
+   "before": "평균 8.4초",
+   "after": "같은 길이로 부르면 평균 1.9초"
+  },
+  {
+   "failureId": "F-013",
+   "engine": "api",
+   "status": "FIXED",
+   "title": "요청마다 로그인 확인에 SQL 6번",
+   "reproduction": "cd apps/backend && node --import tsx test/bench/rest.ts",
+   "expected": "로그인 확인은 한 번의 조회로 끝난다.",
+   "actual": "모든 API가 본 작업 전에 SQL을 6번 실행했다.",
+   "cause": "사용자, 세션, 소속을 차례로 읽었다.",
+   "fix": "apps/backend/src/auth/services/session.service.ts resolveContext가 조인 한 번으로 읽는다. 확인하는 조건은 같다.",
+   "regressionTest": "apps/backend/test/auth/03-jwt-session.auth-spec.ts",
+   "before": "내 정보 조회 298건/초(동시 50)",
+   "after": "438건/초"
   }
  ]
 }

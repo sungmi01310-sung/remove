@@ -70,7 +70,7 @@ Label에는 환자·사용자·요청·작업 ID를 넣지 않는다. 서비스�
 
 ### 수집
 
-`docker compose --profile observability up -d prometheus` → `http://127.0.0.1:9090` (설정 `infra/prometheus/prometheus.yml`). Grafana 대시보드는 범위 밖(선택).
+`docker compose --profile observability up -d prometheus` → `http://127.0.0.1:9090` (설정 `infra/prometheus/prometheus.yml`). Grafana 대시보드는 STEP 20에서 추가했다([165](165-step20-mlops.md)).
 
 ## 4. 서비스 상태
 
