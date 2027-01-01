@@ -76,7 +76,7 @@ export interface ExerciseClassificationOutput {
   classificationModelVersion: string;
   classificationModelChecksum: string;
   modelWeightsChecksum: string;
-  modelArchitecture: 'LSTM' | 'CNN1D';
+  modelArchitecture: 'LSTM' | 'CNN1D' | 'DSCNN1D';
   modelStatus: ClassificationModelStatus;
   trainingDataSource: string[];
   datasetVersion: string;
@@ -108,7 +108,7 @@ export interface ExerciseClassificationOutput {
 export interface ClassificationModelEntry {
   modelId: string;
   modelVersion: string | null;
-  architecture: 'LSTM' | 'CNN1D' | null;
+  architecture: 'LSTM' | 'CNN1D' | 'DSCNN1D' | null;
   promotionStatus: string;
   trainingDataSource: string[];
   packageChecksum: string | null;

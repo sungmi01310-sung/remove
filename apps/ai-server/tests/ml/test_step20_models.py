@@ -120,3 +120,37 @@ def test_activate_and_rollback_switch_the_served_model(registry: Path) -> None:
     assert served.model_id == OLD and served.weights_checksum == sha256_file(ROOT / OLD / "weights.pt")
     with pytest.raises(ModelUnavailable):  # 승격 검사를 통과해도 실험 모델 제한은 그대로다
         resolve_model(registry, CURRENT, False)
+
+
+@pytest.mark.parametrize(
+    ("model_id", "runtime"),
+    [
+        ("exercise-classifier-syn-v0.1.0", "PYTORCH"),
+        ("exercise-classifier-syn-v0.2.0", "PYTORCH"),
+        ("exercise-classifier-syn-v0.2.0", "ONNXRUNTIME"),
+    ],
+)
+def test_registered_models_work_through_the_internal_api(
+    monkeypatch: pytest.MonkeyPatch, model_id: str, runtime: str
+) -> None:
+    """저장소에 등록된 모델을 모두 API 계약까지 통과시킨다.
+
+    v0.2.0의 구조 이름(DSCNN1D)이 스키마에 없어 모델 조회와 분류가 모두 500이었던 적이 있다(F-009).
+    """
+    from app.schemas.exercise_classification import ExerciseClassificationOutput
+    from tests.ml.test_ml_torch import URL, _client, _install_storage, _request, make_recording
+
+    models = Path(__file__).resolve().parents[2] / "models" / "exercise_classification"
+    env = {"AI_EXERCISE_CLASSIFICATION_MODEL_ID": model_id, "AI_EXERCISE_CLASSIFICATION_RUNTIME": runtime}
+    c = _client(monkeypatch, models, **env)
+    listed = c.get("/internal/v1/models/exercise-classification")
+    assert listed.status_code == 200, listed.text
+    d = listed.json()
+    assert d["available"] is True and d["activeModelId"] == model_id
+    assert {m["modelId"] for m in d["models"]} >= {"exercise-classifier-syn-v0.1.0", "exercise-classifier-syn-v0.2.0"}
+    assert all(m["verification"] == "OK" for m in d["models"])
+    req, objects = _request(make_recording(seed=41, duration=12.0)["frames"], d["activePackageChecksum"], model_id)
+    res = _install_storage(c, objects).post(URL, json=req)
+    assert res.status_code == 200, res.text
+    out = ExerciseClassificationOutput.model_validate(res.json()["exerciseClassification"])
+    assert out.classification_model_id == model_id and len(out.window_predictions) >= 1

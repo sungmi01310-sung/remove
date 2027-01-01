@@ -82,7 +82,7 @@ class ExerciseClassificationOutput(ContractModel):
     classification_model_version: Version
     classification_model_checksum: Sha256
     model_weights_checksum: Sha256
-    model_architecture: Literal["LSTM", "CNN1D"]
+    model_architecture: Literal["LSTM", "CNN1D", "DSCNN1D"]
     model_status: ModelStatus
     training_data_source: list[Code]
     dataset_version: Version
@@ -116,7 +116,7 @@ class ClassificationModelEntry(ContractModel):
 
     model_id: str
     model_version: Version | None
-    architecture: Literal["LSTM", "CNN1D"] | None
+    architecture: Literal["LSTM", "CNN1D", "DSCNN1D"] | None
     promotion_status: Code
     training_data_source: list[Code]
     package_checksum: Sha256 | None

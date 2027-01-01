@@ -2403,7 +2403,8 @@
             {
               "enum": [
                 "LSTM",
-                "CNN1D"
+                "CNN1D",
+                "DSCNN1D"
               ],
               "type": "string"
             },
@@ -3184,7 +3185,8 @@
         "modelArchitecture": {
           "enum": [
             "LSTM",
-            "CNN1D"
+            "CNN1D",
+            "DSCNN1D"
           ],
           "title": "Modelarchitecture",
           "type": "string"
