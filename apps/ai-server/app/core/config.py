@@ -134,7 +134,7 @@ class Settings(BaseSettings):
     rag_max_pages: int = Field(default=200, ge=1, le=2000, alias="AI_RAG_MAX_PAGES")
     rag_max_characters: int = Field(default=1_000_000, ge=1000, alias="AI_RAG_MAX_CHARACTERS")
     rag_max_sources: int = Field(default=5, ge=1, le=10, alias="AI_RAG_MAX_SOURCES")
-    rag_num_ctx: int = Field(default=4096, ge=2048, le=32768, alias="AI_RAG_NUM_CTX")
+    rag_num_ctx: int = Field(default=8192, ge=2048, le=32768, alias="AI_RAG_NUM_CTX")
     rag_max_output_tokens: int = Field(default=768, ge=128, le=4096, alias="AI_RAG_MAX_OUTPUT_TOKENS")
     rag_max_schema_retries: int = Field(default=1, ge=0, le=2, alias="AI_RAG_MAX_SCHEMA_RETRIES")
     # ── STEP 17 AI Copilot(LangGraph) ─ 기본 비활성. LLM은 위 AI_LLM_* 설정을 그대로 쓴다

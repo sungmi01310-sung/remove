@@ -25,7 +25,9 @@ const [mode = 'levels', arg] = process.argv.slice(2);
 const PORTS = [14201, 14202] as const;
 const LEVEL_MS = Number(process.env.BENCH_LEVEL_MS ?? 30_000);
 const MAX_MONITORS = 10;
+const WITH = process.env.BENCH_ALONGSIDE; // 함께 돌린 작업(예: 로컬 LLM 추론)을 결과에 남긴다
 const LIMITS = [
+  ...(WITH ? [`측정하는 동안 같은 PC에서 함께 돌린 작업: ${WITH}`] : []),
   '자동화 클라이언트와 합성 좌표. 실제 사용자·카메라·외부 네트워크가 아니다(loopback).',
   '서버 2개, 부하 생성기, PostgreSQL, Redis가 같은 PC(4코어)를 나눠 쓴다. 서버 한 대의 최대 처리량이 아니다.',
 ];
@@ -216,8 +218,8 @@ async function soak(minutes: number) {
   await sleep(5000);
   const end = await both();
   console.log(writeResult({
-    engine: 'websocket', name: `soak-${n}-${minutes}min`, startedAt, sampleCount: sum.sent,
-    config: { scenario: 'soak', connections: n, instances: 2, store: 'redis', fps: 10, framesPerBatch: 5, minutes },
+    engine: 'websocket', name: `soak-${n}-${minutes}min${WITH ? '-with-llm' : ''}`, startedAt, sampleCount: sum.sent,
+    config: { scenario: 'soak', connections: n, instances: 2, store: 'redis', fps: 10, framesPerBatch: 5, minutes, alongside: WITH ?? null },
     metrics: { ...view(sum, ms, n), actualMinutes: Math.round(ms / 600) / 100, perMinute: rows, stillConnected: peers.length },
     latency: latencyOf(sum), memory: { rssMbFirstMinute: rows[0]!.rssMb, rssMbLastMinute: rows.at(-1)!.rssMb, rssMbAfterDisconnect: end.map((e) => e.rssMb) }, limitations: LIMITS,
   }));

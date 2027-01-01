@@ -1,0 +1,212 @@
+{
+ "schemaVersion": "1",
+ "runId": "20270101T104458-llm-cost-qwen3-4b-instruct-q4km-7a7dceb6",
+ "engine": "llm",
+ "name": "cost-qwen3-4b-instruct-q4km",
+ "status": "COMPLETED",
+ "reason": null,
+ "dataset": {
+  "datasetId": "therapy-note-ko",
+  "version": "v1",
+  "hash": "34fbcb17856679ab97c9c9f955eb282e3f69f966e3ba243cc9bcf6b369a3f3d1",
+  "split": "dev",
+  "dataType": "SYNTHETIC"
+ },
+ "modelVersion": "qwen3-4b-instruct-q4km",
+ "modelHash": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+ "algorithmVersion": null,
+ "config": {
+  "model": "qwen3:4b-instruct",
+  "repeat": 3,
+  "prompt": "tn-extract-v1",
+  "device": "cpu"
+ },
+ "configHash": "7a7dceb6b2c827b74ab1247e017456a7d648ef5916bc0a77a97aa48d37208817",
+ "seed": null,
+ "gitCommit": "3f41611c3a6d4730cbcb5104ba64792980446940",
+ "gitDirty": true,
+ "hardware": {
+  "cpu": "Intel(R) Core(TM) i3-14100F",
+  "logicalCpus": 8,
+  "physicalCores": 4,
+  "ramGiB": 15.8,
+  "gpu": null
+ },
+ "softwareEnvironment": {
+  "python": "3.11.9",
+  "platform": "Windows-10-10.0.26300-SP0",
+  "numpy": "2.4.6",
+  "scipy": "1.17.1",
+  "scikit-learn": "1.9.1",
+  "torch": "2.16.0+cpu",
+  "onnxruntime": "1.32.0",
+  "onnx": "1.24.0",
+  "mediapipe": "1.5.0",
+  "faster-whisper": "1.2.1",
+  "ctranslate2": "4.9.5",
+  "sentence-transformers": "6.3.0",
+  "transformers": "5.27.1",
+  "langgraph": "1.3.6"
+ },
+ "sampleCount": 30,
+ "metrics": {
+  "ctx8192": {
+   "coldLoadMs": {
+    "n": 3,
+    "meanMs": 10304.7,
+    "medianMs": 10643.8,
+    "p95Ms": null,
+    "p99Ms": null,
+    "minMs": 6114.2,
+    "maxMs": 14156.1,
+    "errorRate": 0.0,
+    "timeoutRate": 0.0
+   },
+   "coldPromptMs": {
+    "n": 3,
+    "meanMs": 14337.667,
+    "medianMs": 14794.0,
+    "p95Ms": null,
+    "p99Ms": null,
+    "minMs": 12985.1,
+    "maxMs": 15233.9,
+    "errorRate": 0.0,
+    "timeoutRate": 0.0
+   },
+   "warmLoadMs": {
+    "n": 6,
+    "meanMs": 3.817,
+    "medianMs": 2.5,
+    "p95Ms": null,
+    "p99Ms": null,
+    "minMs": 0.9,
+    "maxMs": 10.8,
+    "errorRate": 0.0,
+    "timeoutRate": 0.0
+   },
+   "warmPromptMs": {
+    "n": 6,
+    "meanMs": 2253.033,
+    "medianMs": 2238.9,
+    "p95Ms": null,
+    "p99Ms": null,
+    "minMs": 1859.9,
+    "maxMs": 2538.0,
+    "errorRate": 0.0,
+    "timeoutRate": 0.0
+   },
+   "promptTokens": 957,
+   "promptTokensPerSecondCold": 66.75,
+   "generateTokensPerSecond": 6.92,
+   "containerMiB": 5328.9
+  },
+  "ctx4096": {
+   "coldLoadMs": {
+    "n": 3,
+    "meanMs": 4985.167,
+    "medianMs": 3309.4,
+    "p95Ms": null,
+    "p99Ms": null,
+    "minMs": 2801.8,
+    "maxMs": 8844.3,
+    "errorRate": 0.0,
+    "timeoutRate": 0.0
+   },
+   "coldPromptMs": {
+    "n": 3,
+    "meanMs": 12944.133,
+    "medianMs": 12709.8,
+    "p95Ms": null,
+    "p99Ms": null,
+    "minMs": 12556.8,
+    "maxMs": 13565.8,
+    "errorRate": 0.0,
+    "timeoutRate": 0.0
+   },
+   "warmLoadMs": {
+    "n": 6,
+    "meanMs": 1.05,
+    "medianMs": 1.0,
+    "p95Ms": null,
+    "p99Ms": null,
+    "minMs": 0.8,
+    "maxMs": 1.4,
+    "errorRate": 0.0,
+    "timeoutRate": 0.0
+   },
+   "warmPromptMs": {
+    "n": 6,
+    "meanMs": 2133.633,
+    "medianMs": 2197.4,
+    "p95Ms": null,
+    "p99Ms": null,
+    "minMs": 1854.6,
+    "maxMs": 2355.4,
+    "errorRate": 0.0,
+    "timeoutRate": 0.0
+   },
+   "promptTokens": 957,
+   "promptTokensPerSecondCold": 73.93,
+   "generateTokensPerSecond": 8.79,
+   "containerMiB": 5659.6
+  },
+  "switch8192and4096": {
+   "loadMsAfterFirst": {
+    "n": 5,
+    "meanMs": 6164.98,
+    "medianMs": 4426.5,
+    "p95Ms": null,
+    "p99Ms": null,
+    "minMs": 3170.3,
+    "maxMs": 11839.5,
+    "errorRate": 0.0,
+    "timeoutRate": 0.0
+   },
+   "wallMsAfterFirst": {
+    "n": 5,
+    "meanMs": 8366.4,
+    "medianMs": 6507.6,
+    "p95Ms": null,
+    "p99Ms": null,
+    "minMs": 5083.5,
+    "maxMs": 13789.0,
+    "errorRate": 0.0,
+    "timeoutRate": 0.0
+   }
+  },
+  "same8192": {
+   "loadMsAfterFirst": {
+    "n": 5,
+    "meanMs": 0.84,
+    "medianMs": 0.8,
+    "p95Ms": null,
+    "p99Ms": null,
+    "minMs": 0.8,
+    "maxMs": 1.0,
+    "errorRate": 0.0,
+    "timeoutRate": 0.0
+   },
+   "wallMsAfterFirst": {
+    "n": 5,
+    "meanMs": 1889.84,
+    "medianMs": 1858.1,
+    "p95Ms": null,
+    "p99Ms": null,
+    "minMs": 1797.2,
+    "maxMs": 2030.4,
+    "errorRate": 0.0,
+    "timeoutRate": 0.0
+   }
+  }
+ },
+ "latency": null,
+ "memory": {
+  "containerPeakMiB": 5798.9,
+  "samples": 165
+ },
+ "limitations": [
+  "개발 PC의 CPU 추론이다.",
+  "메모리는 약 2초 간격 표본의 최댓값이다."
+ ],
+ "startedAt": "2027-01-01T10:44:58+00:00"
+}

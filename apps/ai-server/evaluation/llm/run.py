@@ -19,7 +19,7 @@ import httpx
 
 from app.llm.extraction import extraction_json_schema
 from app.llm.model_registry import load_manifest
-from app.llm.prompts import get_prompt, render_messages, render_transcript
+from app.llm.prompts import get_prompt, render_messages
 from evaluation.common.datasets import dataset_ref
 from evaluation.common.result import EvalResult
 from evaluation.common.stats import latency_summary
@@ -113,7 +113,10 @@ def main() -> None:
     spec = load_manifest()[a.model]
     c = Client(a.base_url, spec.upstream_tag)
     dev = cases("dev")[:4]
-    prompts = [render_messages(get_prompt("tn-extract-v1"), render_transcript(segments(x))) for x in dev]
+    prompts = []
+    for x in dev:
+        system, user = render_messages(get_prompt("tn-extract-v1"), segments(x))
+        prompts.append([{"role": "system", "content": system}, {"role": "user", "content": user}])
     schema = extraction_json_schema()
     short = [
         [{"role": "user", "content": f"{i}번 안내를 한 문장으로 요약하세요: 의자에 앉아 무릎을 폅니다."}]
