@@ -89,8 +89,13 @@ class SessionDecision:
     recommended_next_action: str
 
 
-def aggregate(probs: NDArray[np.float64], th: DecisionThresholds) -> SessionDecision:
-    """품질 기준 통과 Window 확률 (N, C) → 세션 판정. 규칙(사전 고정): 평균 확률 최고 클래스 + Window 다수 일치."""
+def aggregate(
+    probs: NDArray[np.float64], th: DecisionThresholds, unknown: NDArray[np.bool_] | None = None
+) -> SessionDecision:
+    """품질 기준 통과 Window 확률 (N, C) → 세션 판정. 규칙(사전 고정): 평균 확률 최고 클래스 + Window 다수 일치.
+
+    unknown(Window별 미학습 동작 표시)이 절반을 넘으면 점수가 높아도 UNKNOWN이다(STEP 20, 사전 고정).
+    """
     if probs.shape[0] == 0:
         return SessionDecision("INSUFFICIENT_DATA", None, None, None, {}, None, None, None, "RECORD_MORE_DATA")
     mean = probs.mean(axis=0)
@@ -106,7 +111,7 @@ def aggregate(probs: NDArray[np.float64], th: DecisionThresholds) -> SessionDeci
             status, predicted, sc, mg, scores, CLASS_CODES[i2], round(s2, 6), round(agreement, 4), action
         )
 
-    if s1 < th.unknown_below_score:
+    if s1 < th.unknown_below_score or (unknown is not None and float(unknown.mean()) > 0.5):
         return make("UNKNOWN", None, "SELECT_EXERCISE_MANUALLY")
     if probs.shape[0] >= 2 and int((share >= th.mixed_min_share).sum()) >= 2:
         return make("MIXED_MOTION", None, "REVIEW_REQUIRED")

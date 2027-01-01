@@ -5,6 +5,7 @@ from __future__ import annotations
 import threading
 import time
 from abc import ABC, abstractmethod
+from contextlib import nullcontext
 from pathlib import Path
 from typing import Any
 
@@ -12,7 +13,8 @@ import numpy as np
 
 from app.rag.embeddings.provider import force_offline
 from app.rag.errors import RagModelUnavailable
-from app.rag.model_registry import RagModelSpec, verify_files
+from app.rag.model_registry import RagModelSpec, installed, verify_files, weight_bytes
+from app.services.model_resources import ModelResourceManager
 
 
 class RerankerProvider(ABC):
@@ -23,7 +25,14 @@ class RerankerProvider(ABC):
 
 
 class LocalReranker(RerankerProvider):
-    def __init__(self, spec: RagModelSpec, root: Path, threads: int = 2, batch_size: int = 8) -> None:
+    def __init__(
+        self,
+        spec: RagModelSpec,
+        root: Path,
+        threads: int = 2,
+        batch_size: int = 8,
+        resources: ModelResourceManager | None = None,
+    ) -> None:
         self.spec = spec
         self._root = root
         self._threads = threads
@@ -31,6 +40,21 @@ class LocalReranker(RerankerProvider):
         self._model: Any = None
         self._lock = threading.Lock()
         self.load_ms: float | None = None
+        self._resources = resources
+        if resources is not None:
+            resources.register(
+                spec.model_id,
+                "RERANKER",
+                estimate_bytes=weight_bytes(root, spec),
+                installed=lambda: installed(root, spec),
+                load=self.load,
+                unload=self.unload,
+            )
+
+    def unload(self) -> None:
+        with self._lock:
+            self._model = None
+            self.load_ms = None
 
     def load(self) -> Any:
         with self._lock:
@@ -55,7 +79,8 @@ class LocalReranker(RerankerProvider):
     def score(self, query: str, passages: list[str]) -> list[float]:
         if not passages:
             return []
-        s = self.load().predict([(query, p) for p in passages], batch_size=self._batch, show_progress_bar=False)
+        with self._resources.lease(self.spec.model_id) if self._resources else nullcontext():
+            s = self.load().predict([(query, p) for p in passages], batch_size=self._batch, show_progress_bar=False)
         arr = np.asarray(s, dtype=np.float64).reshape(-1)
         if arr.shape != (len(passages),) or not np.isfinite(arr).all():
             raise RagModelUnavailable("RERANKER_OUTPUT_INVALID")

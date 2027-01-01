@@ -43,6 +43,7 @@ from app.schemas.internal import (
 from app.schemas.posture import PostureAnalysisInput, PostureAnalysisOutput
 from app.schemas.therapy_note import TherapyNoteGenerationOutput
 from app.schemas.transcription import SpeechTranscriptionOutput
+from app.services.model_resources import ModelCapacityExceeded
 from app.services.storage import StorageReader
 from app.speech.exceptions import AudioInvalid
 
@@ -126,6 +127,11 @@ class InferenceService:
         except TimeoutError as exc:
             outcome, error_code = "timeout", "INFERENCE_TIMEOUT"
             raise AppError("INFERENCE_TIMEOUT", status_code=504, retryable=True) from exc
+        except ModelCapacityExceeded as exc:
+            # 메모리 상한: 사용 중인 다른 모델을 내릴 수 없다. 잠시 뒤 다시 시도하면 된다
+            outcome, error_code = "capacity_exceeded", "CAPACITY_EXCEEDED"
+            self._metrics.capacity_rejections.inc()
+            raise AppError("CAPACITY_EXCEEDED", status_code=503, retryable=True) from exc
         except ModelUnavailable as exc:
             # 모델 없음·검증 실패(랜덤 가중치로 대체하지 않음) — 재시도 불가, 세부 사유는 로그에만
             outcome, error_code = "model_unavailable", "MODEL_UNAVAILABLE"

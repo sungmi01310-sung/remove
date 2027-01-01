@@ -81,6 +81,13 @@ def get_model(
         return loaded, True
 
 
+def drop_model(model_id: str) -> None:
+    """이 모델을 캐시에서 뺀다. 참조가 사라지면 CTranslate2가 가중치 메모리를 돌려준다."""
+    with _lock:
+        for key in [k for k in _cache if k[0] == model_id]:
+            del _cache[key]
+
+
 def clear_cache() -> None:
     with _lock:
         _cache.clear()

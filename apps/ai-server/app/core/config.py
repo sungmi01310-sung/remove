@@ -45,6 +45,9 @@ class Settings(BaseSettings):
     device: Literal["cpu"] = Field(default="cpu", alias="AI_DEVICE")
     metrics_enabled: bool = Field(default=True, alias="METRICS_ENABLED")
     # 동시 실행 슬롯을 기다리는 최대 시간. 초과하면 503(재시도 가능)으로 응답한다.
+    # STEP 20 모델 메모리 관리. 상한 0 = 제한 없음, 해제 대기 0 = 자동으로 내리지 않음
+    model_memory_budget_mb: int = Field(default=0, ge=0, le=1_048_576, alias="AI_MODEL_MEMORY_BUDGET_MB")
+    model_idle_unload_seconds: float = Field(default=900.0, ge=0, le=86400, alias="AI_MODEL_IDLE_UNLOAD_SECONDS")
     concurrency_wait_seconds: float = Field(default=2.0, ge=0, le=60, alias="AI_CONCURRENCY_WAIT_SECONDS")
     inference_timeout_seconds: float = Field(default=30.0, gt=0, le=600, alias="AI_INFERENCE_TIMEOUT_SECONDS")
     max_request_bytes: int = Field(default=256 * 1024, ge=1024, le=16 * 1024 * 1024, alias="AI_MAX_REQUEST_BYTES")
@@ -73,6 +76,10 @@ class Settings(BaseSettings):
     )
     exercise_classification_device: Literal["cpu", "cuda"] = Field(
         default="cpu", alias="AI_EXERCISE_CLASSIFICATION_DEVICE"
+    )
+    # STEP 20: ONNXRUNTIME은 패키지에 model.onnx가 있을 때만 쓸 수 있고 PyTorch를 불러오지 않는다
+    exercise_classification_runtime: Literal["PYTORCH", "ONNXRUNTIME"] = Field(
+        default="PYTORCH", alias="AI_EXERCISE_CLASSIFICATION_RUNTIME"
     )
     exercise_classification_threads: int = Field(default=2, ge=1, le=16, alias="AI_EXERCISE_CLASSIFICATION_THREADS")
     # ── STEP 14 상담 음성 전사(faster-whisper, 로컬 추론) ─

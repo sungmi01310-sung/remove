@@ -24,7 +24,7 @@ from app.core.config import Settings, get_settings
 from app.core.exceptions import register_exception_handlers
 from app.core.limits import RequestSizeLimitMiddleware
 from app.core.logging import configure_logging
-from app.core.metrics import build_metrics
+from app.core.metrics import AiMetrics, build_metrics
 from app.core.middleware import RequestContextMiddleware
 from app.engines.agent import AGENT_JOB_TYPES, AgentEngine
 from app.engines.knowledge import KNOWLEDGE_ENGINES, KnowledgeEngine
@@ -32,9 +32,29 @@ from app.engines.registry import build_registry
 from app.services.agent import AgentService
 from app.services.inference import InferenceService
 from app.services.knowledge import KnowledgeService
+from app.services.model_resources import ModelResourceManager
 from app.services.storage import StorageReader
 
 logger = logging.getLogger("app")
+
+
+def build_model_resources(settings: Settings, metrics: AiMetrics) -> ModelResourceManager:
+    def on_event(event: str, model_id: str, seconds: float) -> None:
+        metrics.model_events_total.labels(model_id, event).inc()
+        if event == "loaded":
+            metrics.model_load_duration_seconds.labels(model_id).observe(seconds)
+
+    resources = ModelResourceManager(
+        settings.model_memory_budget_mb * 1024 * 1024, settings.model_idle_unload_seconds, on_event
+    )
+    metrics.model_resident_bytes.set_function(lambda: resources.snapshot()["usedBytes"])
+    return resources
+
+
+async def _sweep_idle_models(resources: ModelResourceManager) -> None:
+    while True:
+        await asyncio.sleep(30)
+        await asyncio.to_thread(resources.sweep)
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
@@ -54,9 +74,11 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             "ai_server_started",
             extra={"event": "startup", "phase": "development-bootstrap", "modelVersion": None},
         )
+        sweeper = asyncio.create_task(_sweep_idle_models(app.state.model_resources))
         try:
             yield
         finally:
+            sweeper.cancel()
             app.state.initialized = False
             await asyncio.to_thread(app.state.agent.close)
             logger.info("ai_server_stopped", extra={"event": "shutdown"})
@@ -74,11 +96,14 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.models_initialized = False
     app.state.metrics = build_metrics()
     app.state.settings = settings
-    app.state.engine_registry = build_registry(settings)
+    app.state.model_resources = resources = build_model_resources(settings, app.state.metrics)
+    app.state.engine_registry = build_registry(settings, resources)
     app.state.storage = StorageReader(settings, metrics=app.state.metrics)
     app.state.inference = InferenceService(settings, app.state.engine_registry, app.state.metrics, app.state.storage)
 
-    knowledge = KnowledgeService(settings, app.state.storage, app.state.metrics, app.state.inference.llm_semaphore)
+    knowledge = KnowledgeService(
+        settings, app.state.storage, app.state.metrics, app.state.inference.llm_semaphore, resources=resources
+    )
     app.state.knowledge = knowledge
     for analysis_type in KNOWLEDGE_ENGINES:
         app.state.engine_registry.register(KnowledgeEngine(analysis_type, knowledge.status))

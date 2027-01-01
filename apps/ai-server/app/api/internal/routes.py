@@ -86,6 +86,12 @@ async def execute(payload: AnalysisExecuteRequest, request: Request) -> Analysis
     return await request.app.state.inference.execute(payload)
 
 
+@router.get("/v1/models/resources")
+async def model_resources(request: Request) -> dict[str, object]:
+    """모델별 상태와 메모리(STEP 20). 환자·작업 정보는 없다."""
+    return await asyncio.to_thread(request.app.state.model_resources.snapshot)
+
+
 @router.get("/v1/models/exercise-classification", response_model=ClassificationModelsResponse)
 async def classification_models(request: Request) -> ClassificationModelsResponse:
     """작업 생성 시 모델 고정(pinning)·모델 정보 화면용. 서빙 여부는 엔진 상태, 목록은 레지스트리 검증 결과."""

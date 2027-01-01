@@ -15,7 +15,9 @@ from __future__ import annotations
 
 import threading
 import time
+from contextlib import nullcontext
 from dataclasses import dataclass
+from importlib.util import find_spec
 from pathlib import Path
 
 from app.analysis.posture.config import DEFAULT_CONFIG as _LIMITS
@@ -26,6 +28,7 @@ from app.ml.exercise_classification.constants import FEATURE_VERSION
 from app.ml.exercise_classification.package import ModelUnavailable, VerifiedPackage, resolve_model
 from app.preprocessing.landmark_reader import FrameArrays, gunzip_limited, parse_batches
 from app.schemas.exercise_classification import ExerciseClassificationInput
+from app.services.model_resources import ModelResourceManager
 
 ENGINE_NAME = "exercise-classification"
 ENGINE_VERSION = "1.0.0"
@@ -49,8 +52,9 @@ class ClassificationJob:
 
 
 class ExerciseClassificationEngine(AnalysisEngine):
-    def __init__(self, settings: Settings) -> None:
+    def __init__(self, settings: Settings, resources: ModelResourceManager | None = None) -> None:
         self._settings = settings
+        self._resources = resources
         self._pkg: VerifiedPackage | None = None
         self._predictor = None
         self._state: tuple[bool, str | None] | None = None
@@ -86,6 +90,13 @@ class ExerciseClassificationEngine(AnalysisEngine):
             )
         except ModelUnavailable as exc:
             return False, exc.code
+        if self._settings.exercise_classification_runtime == "ONNXRUNTIME":
+            if pkg.onnx_path is None:
+                return False, "ONNX_MODEL_MISSING"
+            if find_spec("onnxruntime") is None:
+                return False, "ONNXRUNTIME_NOT_INSTALLED"
+            self._pkg = pkg
+            return True, None
         try:
             import torch  # noqa: F401, PLC0415 - 선택 의존성(requirements-ml-inference.txt)
         except ImportError:
@@ -113,8 +124,19 @@ class ExerciseClassificationEngine(AnalysisEngine):
                     self._pkg,
                     self._settings.exercise_classification_device,
                     self._settings.exercise_classification_threads,
+                    self._settings.exercise_classification_runtime,
                 )
-                self._predictor.load()
+                if self._resources is not None:
+                    self._resources.register(
+                        self._pkg.model_id,
+                        "CLASSIFIER",
+                        estimate_bytes=self._predictor.weight_bytes(),
+                        installed=self._predictor.installed,
+                        load=self._predictor.load,
+                        unload=self._predictor.unload,
+                    )
+                else:
+                    self._predictor.load()
             return self._predictor
 
     def validate_input(self, payload: object, file_bytes: bytes | None) -> ClassificationJob:
@@ -149,7 +171,8 @@ class ExerciseClassificationEngine(AnalysisEngine):
         t0 = time.perf_counter()
         pred = self._predictor_ready()
         try:
-            r = pred.predict(frames)
+            with self._resources.lease(pred.package.model_id) if self._resources else nullcontext():
+                r = pred.predict(frames)
         except ValueError as exc:
             raise EngineInputError(str(exc)) from exc
         pkg = pred.package

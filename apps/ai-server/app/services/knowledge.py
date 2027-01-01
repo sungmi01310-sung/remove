@@ -48,6 +48,7 @@ from app.schemas.knowledge import (
     KnowledgeRankResponse,
     PageSpan,
 )
+from app.services.model_resources import ModelCapacityExceeded, ModelResourceManager
 from app.services.storage import StorageReader
 
 logger = logging.getLogger("app.knowledge")
@@ -82,7 +83,9 @@ class KnowledgeService:
         metrics: AiMetrics,
         llm_semaphore: asyncio.Semaphore,
         provider: LlmProvider | None = None,
+        resources: ModelResourceManager | None = None,
     ) -> None:
+        self._resources = resources
         self._s = settings
         self._storage = storage
         self._metrics = metrics
@@ -102,7 +105,9 @@ class KnowledgeService:
         spec = resolve(model_id, "EMBEDDING")
         with self._lock:
             if model_id not in self._embedders:
-                self._embedders[model_id] = LocalEmbeddingProvider(spec, self._root, self._s.rag_threads)
+                self._embedders[model_id] = LocalEmbeddingProvider(
+                    spec, self._root, self._s.rag_threads, self._resources
+                )
             return self._embedders[model_id]
 
     def reranker(self) -> LocalReranker | None:
@@ -111,7 +116,7 @@ class KnowledgeService:
         with self._lock:
             if self._reranker is None:
                 spec = resolve(self._s.rag_reranker_model_id, "RERANKER")
-                self._reranker = LocalReranker(spec, self._root, self._s.rag_threads)
+                self._reranker = LocalReranker(spec, self._root, self._s.rag_threads, resources=self._resources)
             return self._reranker
 
     def llm(self) -> LlmProvider:
@@ -208,6 +213,9 @@ class KnowledgeService:
         except TimeoutError as exc:
             outcome, code = "timeout", "INFERENCE_TIMEOUT"
             raise AppError("INFERENCE_TIMEOUT", status_code=504, retryable=True) from exc
+        except ModelCapacityExceeded as exc:
+            outcome, code = "capacity_exceeded", "MODEL_MEMORY_BUDGET"
+            raise AppError("CAPACITY_EXCEEDED", status_code=503, retryable=True) from exc
         except RagError as exc:
             code = exc.code
             public = (

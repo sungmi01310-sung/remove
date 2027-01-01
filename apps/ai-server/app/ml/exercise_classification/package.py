@@ -31,6 +31,7 @@ from app.ml.exercise_classification.constants import CLASS_CODES, CLASS_MAPPING_
 from app.ml.exercise_classification.decision import DecisionThresholds
 from app.ml.exercise_classification.normalization import Normalizer
 from app.ml.exercise_classification.sequences import feature_schema
+from app.ml.exercise_classification.unknown import UnknownDetector
 
 PACKAGE_FILES = (
     "weights.pt",
@@ -43,6 +44,7 @@ PACKAGE_FILES = (
     "model-metadata.json",
     "evaluation-summary.json",
 )
+ONNX_FILE = "model.onnx"  # 선택 파일. weights.pt에서 변환하며 있으면 checksums.json에 함께 기록한다
 SUPPORTED_ARCHITECTURE_VERSIONS = ("1.0.0",)
 STATUSES = ("TRAINED", "EVALUATED", "EXPERIMENTAL", "DEMO_APPROVED", "ACTIVE", "DEPRECATED", "REJECTED")
 SERVABLE = ("ACTIVE", "DEMO_APPROVED")
@@ -86,6 +88,8 @@ class VerifiedPackage:
     metadata: dict
     evaluation: dict
     status: str
+    unknown_detector: UnknownDetector | None = None
+    onnx_path: Path | None = None
 
 
 def is_synthetic_only(metadata: dict) -> bool:
@@ -127,6 +131,11 @@ def verify_package(directory: Path, expected_package_checksum: str | None = None
             raise ModelUnavailable("MODEL_ARTIFACT_MISSING", name)
         if checks.get(name) != sha256_file(p):
             raise ModelUnavailable("MODEL_CHECKSUM_MISMATCH", name)
+    onnx_path = directory / ONNX_FILE if ONNX_FILE in checks else None
+    if onnx_path is not None and not onnx_path.is_file():
+        raise ModelUnavailable("MODEL_ARTIFACT_MISSING", ONNX_FILE)
+    if onnx_path is not None and checks[ONNX_FILE] != sha256_file(onnx_path):
+        raise ModelUnavailable("MODEL_CHECKSUM_MISMATCH", ONNX_FILE)
 
     cfg = _json(directory / "model-config.json")
     cm = _json(directory / "class-mapping.json")
@@ -177,6 +186,8 @@ def verify_package(directory: Path, expected_package_checksum: str | None = None
         metadata=meta,
         evaluation=ev,
         status=status,
+        unknown_detector=UnknownDetector.from_json(dec.get("unknownDetector")),
+        onnx_path=onnx_path,
     )
 
 

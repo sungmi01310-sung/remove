@@ -75,12 +75,27 @@ class AiMetrics:
     agent_llm_tokens_total: Counter
     agent_checkpoint_errors_total: Counter
     agent_active_runs: Gauge
+    # STEP 20 모델 메모리 관리(라벨: 모델 ID·사건 종류만)
+    model_events_total: Counter
+    model_load_duration_seconds: Histogram
+    model_resident_bytes: Gauge
 
 
 def build_metrics() -> AiMetrics:
     registry = CollectorRegistry(auto_describe=True)
     return AiMetrics(
         registry=registry,
+        model_events_total=Counter(
+            "ai_model_events_total", "모델 로드·해제·거절 수", ["model_id", "event"], registry=registry
+        ),
+        model_load_duration_seconds=Histogram(
+            "ai_model_load_duration_seconds",
+            "모델 로드 시간(초)",
+            ["model_id"],
+            buckets=(0.01, 0.05, 0.1, 0.5, 1, 2, 5, 10, 30),
+            registry=registry,
+        ),
+        model_resident_bytes=Gauge("ai_model_resident_bytes", "올라가 있는 모델이 쓰는 상주 메모리", registry=registry),
         execution_total=Counter(
             "remove_ai_execution_total", "분석 실행 요청 수", ["analysis_type", "outcome"], registry=registry
         ),

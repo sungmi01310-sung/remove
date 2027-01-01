@@ -22,6 +22,7 @@ from app.engines.pose_estimation import PoseEstimationEngine
 from app.engines.posture_analysis import PostureAnalysisEngine
 from app.engines.speech_transcription import SpeechTranscriptionEngine
 from app.engines.therapy_note import TherapyNoteEngine
+from app.services.model_resources import ModelResourceManager
 
 logger = logging.getLogger("app.engines")
 
@@ -84,7 +85,7 @@ class EngineRegistry:
         return engine, ok, reason
 
 
-def build_registry(settings: Settings) -> EngineRegistry:
+def build_registry(settings: Settings, resources: ModelResourceManager | None = None) -> EngineRegistry:
     registry = EngineRegistry()
     registry.register_factory("PIPELINE_CHECK", lambda: PipelineCheckEngine(settings))
     # 생성자는 모델·MediaPipe를 로드하지 않는다.
@@ -95,10 +96,10 @@ def build_registry(settings: Settings) -> EngineRegistry:
     # STEP 10: 저장된 좌표 기반 운동 동작 분석(관절 각도·반복·DTW, 학습 모델 없음)
     registry.register_factory("MOTION_ANALYSIS", lambda: ExerciseMotionAnalysisEngine(settings))
     # STEP 11 운동 종류 분류(학습 모델). 모델이 지정·검증되지 않으면 available=false(사유 코드)
-    registry.register_factory("EXERCISE_CLASSIFICATION", lambda: ExerciseClassificationEngine(settings))
+    registry.register_factory("EXERCISE_CLASSIFICATION", lambda: ExerciseClassificationEngine(settings, resources))
     registry.register_factory("GAIT_ANALYSIS", lambda: GaitAnalysisEngine(settings))
     # STEP 14 상담 음성 전사(사전 학습 Whisper). 생성자는 모델을 로드하지 않는다(첫 실행 시 Lazy Load·체크섬 검증)
-    registry.register_factory("TRANSCRIPTION", lambda: SpeechTranscriptionEngine(settings))
+    registry.register_factory("TRANSCRIPTION", lambda: SpeechTranscriptionEngine(settings, resources))
     # STEP 15 치료 일지 초안(LLM). 기본 비활성(AI_LLM_ENABLED). 생성자는 Provider에 연결하지 않는다
     registry.register_factory("NOTE_GENERATION", lambda: TherapyNoteEngine(settings))
     return registry

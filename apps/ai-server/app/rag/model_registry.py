@@ -78,6 +78,12 @@ def installed(root: Path, spec: RagModelSpec) -> bool:
     return all((d / name).is_file() and (d / name).stat().st_size == f["size"] for name, f in spec.files.items())
 
 
+def weight_bytes(root: Path, spec: RagModelSpec) -> int:
+    """가장 큰 파일(가중치) 크기. 로드 전에 필요한 메모리를 어림할 때 쓴다."""
+    d = model_dir(root, spec)
+    return max((int(f["size"]) for name, f in spec.files.items() if (d / name).is_file()), default=0)
+
+
 def verify_files(root: Path, spec: RagModelSpec) -> Path:
     d = model_dir(root, spec)
     if not installed(root, spec):

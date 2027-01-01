@@ -13,9 +13,11 @@ from typing import Any
 from app.core.config import Settings
 from app.engines.base import AnalysisEngine, EngineInfo, EngineInputError, EngineMetric, EngineOutput
 from app.schemas.transcription import TranscriptionInput
+from app.services.model_resources import ModelResourceManager
 from app.speech.constants import ENGINE_NAME, ENGINE_VERSION
 from app.speech.exceptions import SttModelUnavailable
-from app.speech.model_registry import load_manifest, verify_model_files
+from app.speech.model_loader import drop_model, get_model
+from app.speech.model_registry import SttModelSpec, load_manifest, verify_model_files
 from app.speech.pipeline import DecodingConfig, SttRuntime, transcribe_bytes
 
 ENGINE_INFO = EngineInfo(
@@ -38,8 +40,12 @@ class TranscriptionJob:
 class SpeechTranscriptionEngine(AnalysisEngine):
     info = ENGINE_INFO
 
-    def __init__(self, settings: Settings) -> None:
+    def __init__(self, settings: Settings, resources: ModelResourceManager | None = None) -> None:
         self._settings = settings
+        self._resources = resources
+        spec = load_manifest().get(settings.stt_model_id)
+        if resources is not None and spec is not None:
+            self._register(resources, spec)
 
     def _models_dir(self) -> Path:
         return Path(self._settings.stt_models_dir)
@@ -86,11 +92,38 @@ class SpeechTranscriptionEngine(AnalysisEngine):
             domain_prompt=processed.input.domain_prompt,
             vad_filter=processed.input.vad_filter,
         )
-        out = transcribe_bytes(processed.audio, rt, cfg)  # AudioInvalid는 그대로 올려 사유 코드(AUDIO_INVALID)로 응답
+        # AudioInvalid는 그대로 올려 사유 코드(AUDIO_INVALID)로 응답
+        if self._resources is None:
+            out = transcribe_bytes(processed.audio, rt, cfg)
+        else:
+            out = self._transcribe_leased(self._resources, spec, rt, cfg, processed.audio)
         out["consultationId"] = str(processed.input.consultation_id)
         out["recordingId"] = str(processed.input.recording_id)
         out["audioArtifactHash"] = processed.audio_sha256
         return out
+
+    def _register(self, resources: ModelResourceManager, spec: SttModelSpec) -> None:
+        s = self._settings
+        args = (spec.model_id, self._models_dir(), s.stt_device, s.stt_compute_type, s.stt_cpu_threads)
+        d = spec.directory(self._models_dir())
+        resources.register(
+            spec.model_id,
+            "SPEECH",
+            estimate_bytes=sum((d / n).stat().st_size for n in spec.files if (d / n).is_file()),
+            installed=lambda: all((d / n).is_file() for n in spec.files),
+            load=lambda: get_model(*args)[0],
+            unload=lambda: drop_model(spec.model_id),
+        )
+
+    def _transcribe_leased(
+        self, resources: ModelResourceManager, spec: SttModelSpec, rt: SttRuntime, cfg: DecodingConfig, audio: bytes
+    ) -> dict[str, Any]:
+        self._register(resources, spec)
+        with resources.lease(spec.model_id) as lease:
+            out = transcribe_bytes(audio, rt, cfg)
+            if lease.loaded_now:  # 로드는 lease에서 끝났으므로 첫 실행 표시를 결과에 옮긴다
+                out["timings"].update(modelLoadMs=round(lease.model.load_ms, 1), modelColdStart=True)
+            return out
 
     def postprocess(self, raw: dict[str, Any]) -> EngineOutput:
         metrics = [

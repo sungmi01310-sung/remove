@@ -6,13 +6,15 @@ import os
 import threading
 import time
 from abc import ABC, abstractmethod
+from contextlib import nullcontext
 from pathlib import Path
 from typing import Any, Literal
 
 import numpy as np
 
 from app.rag.errors import RagInputInvalid, RagModelUnavailable
-from app.rag.model_registry import RagModelSpec, verify_files
+from app.rag.model_registry import RagModelSpec, installed, verify_files, weight_bytes
+from app.services.model_resources import ModelResourceManager
 
 EmbeddingPurpose = Literal["QUERY", "PASSAGE"]
 
@@ -52,7 +54,9 @@ def check_vectors(vec: np.ndarray, count: int, dimension: int) -> np.ndarray:
 
 
 class LocalEmbeddingProvider(EmbeddingProvider):
-    def __init__(self, spec: RagModelSpec, root: Path, threads: int = 2) -> None:
+    def __init__(
+        self, spec: RagModelSpec, root: Path, threads: int = 2, resources: ModelResourceManager | None = None
+    ) -> None:
         self.spec = spec
         self._root = root
         self._threads = threads
@@ -60,6 +64,21 @@ class LocalEmbeddingProvider(EmbeddingProvider):
         self._tokenizer: Any = None
         self._lock = threading.Lock()
         self.load_ms: float | None = None
+        self._resources = resources
+        if resources is not None:
+            resources.register(
+                spec.model_id,
+                "EMBEDDING",
+                estimate_bytes=weight_bytes(root, spec),
+                installed=lambda: installed(root, spec),
+                load=self.load,
+                unload=self.unload,
+            )
+
+    def unload(self) -> None:
+        with self._lock:
+            self._model = None
+            self.load_ms = None
 
     def _tok(self) -> Any:
         """Tokenizer만 가볍게 로드한다(청킹에는 모델 가중치가 필요 없다)."""
@@ -114,7 +133,8 @@ class LocalEmbeddingProvider(EmbeddingProvider):
         inputs = [prefix + t for t in texts]
         if any(self.token_count(t) > self.spec.max_sequence_length for t in inputs):
             raise RagInputInvalid("EMBEDDING_INPUT_TOO_LONG")  # 조용히 잘라내지 않는다
-        vec = self.load().encode(
-            inputs, batch_size=batch_size, normalize_embeddings=True, convert_to_numpy=True, show_progress_bar=False
-        )
+        with self._resources.lease(self.spec.model_id) if self._resources else nullcontext():
+            vec = self.load().encode(
+                inputs, batch_size=batch_size, normalize_embeddings=True, convert_to_numpy=True, show_progress_bar=False
+            )
         return check_vectors(np.asarray(vec, dtype=np.float32), len(texts), self.spec.dimension or 0)
