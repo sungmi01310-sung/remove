@@ -1,5 +1,4 @@
 import type {
-  ApiSuccess,
   CompletePoseSessionRequest,
   ConsentType,
   ConsentView,
@@ -8,14 +7,10 @@ import type {
   LandmarkBatchRequest,
   PoseSessionView,
 } from "@remove/shared-types";
-import { unwrap as data } from "@/features/auth/api/auth.api";
-import { api } from "@/lib/backend-api";
+import { get, post } from "@/lib/backend-data";
 
 /** 프로토타입 동의 문구 버전(실제 의료기관의 법적 개인정보 처리 요건 충족을 의미하지 않음) */
 export const POSE_CONSENT_POLICY_VERSION = "step08-pose-2026-12";
-
-const get = <T,>(path: string) => data(api.get<ApiSuccess<T>>(path));
-const post = <T,>(path: string, body: unknown = {}) => data(api.post<ApiSuccess<T>>(path, body));
 
 /** STEP 08 좌표 기록 API(NestJS). 원본 영상·프레임 이미지는 보내지 않고 좌표 배치만 보낸다. */
 export const poseApi = {

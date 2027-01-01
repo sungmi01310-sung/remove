@@ -57,11 +57,6 @@ export function Logo({ tone = "dark", size = "md", className, href }: LogoProps)
   );
 }
 
-/** 흰 배경용 */
-export const LogoDark = (props: Omit<LogoProps, "tone">) => <Logo {...props} tone="dark" />;
-/** 네이비·사진 배경용 */
-export const LogoLight = (props: Omit<LogoProps, "tone">) => <Logo {...props} tone="light" />;
-
 /** 정사각형 축약 마크 (파비콘·사이드바 접힘 상태). "R" + 콜론 */
 export function LogoMark({ size = 32, tone = "dark", className }: { size?: number; tone?: Tone; className?: string }) {
   const bg = tone === "dark" ? "#12243B" : "#FFFFFF";

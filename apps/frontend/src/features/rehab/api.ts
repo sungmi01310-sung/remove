@@ -1,7 +1,6 @@
 import type {
   AdherenceMetrics,
   AnalysisListResponse,
-  ApiSuccess,
   CareAssignmentView,
   ClinicalAssessmentView,
   ConsentView,
@@ -41,8 +40,7 @@ import type {
   TodayScheduleResponse,
   UpdateClinicalAssessmentRequest,
 } from "@remove/shared-types";
-import { unwrap as data } from "@/features/auth/api/auth.api";
-import { api } from "@/lib/backend-api";
+import { del, get, patch, post } from "@/lib/backend-data";
 
 type Q = Record<string, string | number | undefined | null>;
 const qs = (q: Q) => {
@@ -51,10 +49,6 @@ const qs = (q: Q) => {
   const s = p.toString();
   return s ? `?${s}` : "";
 };
-const get = <T,>(path: string) => data(api.get<ApiSuccess<T>>(path));
-const post = <T,>(path: string, body: unknown = {}) => data(api.post<ApiSuccess<T>>(path, body));
-const patch = <T,>(path: string, body: unknown) => data(api.patch<ApiSuccess<T>>(path, body));
-const del = <T,>(path: string) => data(api.delete<ApiSuccess<T>>(path));
 
 export interface PatientListQuery {
   search?: string;

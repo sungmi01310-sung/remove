@@ -1,12 +1,12 @@
-import type { AdminReportOperations, ApiFailure, ApiSuccess, CreateReportRequest, MyReport, Paged, ReportDetail, ReportKind, ReportReviewDecision, ReportSummary, ReportVersionDetail } from "@remove/shared-types";
-import { unwrap } from "@/features/auth/api/auth.api";
+import type { AdminReportOperations, ApiFailure, CreateReportRequest, MyReport, Paged, ReportDetail, ReportKind, ReportReviewDecision, ReportSummary, ReportVersionDetail } from "@remove/shared-types";
 import type { PeriodFilter } from "@/features/analytics/api";
 import { ApiError } from "@/lib/api-client";
-import { api } from "@/lib/backend-api";
+import { del, get, patch, post as send } from "@/lib/backend-data";
 import { requireApiBaseUrl } from "@/lib/env";
 
-const get = <T,>(path: string) => unwrap(api.get<ApiSuccess<T>>(path));
-const post = <T,>(path: string, body: unknown = {}) => unwrap(api.post<ApiSuccess<T>>(path, body, { timeoutMs: 30_000 }));
+/** 답변·문서 처리처럼 오래 걸리는 요청은 30초까지 기다린다 */
+const post = <T,>(path: string, body?: unknown) => send<T>(path, body, { timeoutMs: 30_000 });
+
 const qs = (o: object) => new URLSearchParams(Object.entries(o).filter(([, v]) => v !== undefined && v !== "").map(([k, v]) => [k, String(v)])).toString();
 const v = (id: string, version: number) => `/reports/${id}/versions/${version}`;
 
@@ -17,13 +17,13 @@ export const reportsApi = {
   version: (id: string, version: number) => get<ReportVersionDetail>(v(id, version)),
   create: (body: CreateReportRequest) => post<ReportDetail>("/reports", body),
   newVersion: (id: string) => post<ReportDetail>(`/reports/${id}/versions`),
-  saveComment: (id: string, version: number, body: { comment: string; contentHash: string }) => unwrap(api.patch<ApiSuccess<ReportVersionDetail>>(v(id, version), body)),
+  saveComment: (id: string, version: number, body: { comment: string; contentHash: string }) => patch<ReportVersionDetail>(v(id, version), body),
   submit: (id: string, version: number, contentHash: string) => post<ReportVersionDetail>(`${v(id, version)}/submit`, { contentHash }),
   review: (id: string, version: number, body: { decision: ReportReviewDecision; contentHash: string; snapshotHash: string; comment?: string }) => post<ReportVersionDetail>(`${v(id, version)}/review`, body),
   retry: (id: string, version: number) => post<ReportVersionDetail>(`${v(id, version)}/retry`),
   publish: (id: string, version: number) => post<ReportDetail>(`/reports/${id}/publish`, { version }),
   unpublish: (id: string) => post<ReportDetail>(`/reports/${id}/unpublish`),
-  remove: (id: string) => unwrap(api.delete<ApiSuccess<{ id: string }>>(`/reports/${id}`)),
+  remove: (id: string) => del<{ id: string }>(`/reports/${id}`),
   mine: () => get<MyReport[]>("/patients/me/reports"),
   operations: (f: PeriodFilter) => get<AdminReportOperations>(`/admin/reports/operations?${qs(f)}`),
   /** 로그인 Cookie로 서버에서 직접 받는다(주소에 Token이 없다). 접속 시간이 지났으면 한 번 갱신하고 다시 받는다 */

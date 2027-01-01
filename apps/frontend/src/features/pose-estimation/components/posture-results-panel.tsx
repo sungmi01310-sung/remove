@@ -1,8 +1,9 @@
 "use client";
 
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 import type { PostureMetricResult, PostureResultDetail, PostureResultSummary } from "@remove/shared-types";
+import { ResultReviewSection } from "@/components/ai/result-review-section";
 import { BarChart } from "@/components/charts/bar-chart";
 import { ChartFrame } from "@/components/charts/chart-frame";
 import { LineChart } from "@/components/charts/line-chart";
@@ -10,12 +11,11 @@ import { CONTEXT, SERIES } from "@/components/charts/palette";
 import { Alert } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { DescriptionItem as Item } from "@/components/ui/description-item";
 import { Panel } from "@/components/ui/panel";
 import { Select } from "@/components/ui/select";
-import { Textarea } from "@/components/ui/textarea";
 import { PostureXrayView } from "@/features/posture-xray/posture-xray-view";
 import { useOrg } from "@/features/rehab/use-org";
-import { toast } from "@/stores/toast-store";
 import { formatDateTime } from "@/utils/format";
 import { postureApi, postureKeys } from "../api/posture.api";
 import { COMPARISON_LABEL, METRIC_LABEL, METRIC_STATUS_LABEL, REVIEW_LABEL, SESSION_STATUS_LABEL, VIEW_LABEL, flagLabel, formatMetric, unitLabel } from "../constants/posture-labels";
@@ -95,15 +95,12 @@ function PostureResultDetailView({ id, isTherapist, history, subject }: { id: st
   const qc = useQueryClient();
   const q = useQuery({ queryKey: postureKeys.detail(orgId, id), queryFn: () => postureApi.detail(id) });
   const [metric, setMetric] = useState<string | null>(null);
-  const [note, setNote] = useState("");
   const hasPrev = q.data ? hasEarlier(history, q.data) : false;
   const cmp = useQuery({ queryKey: postureKeys.compare(orgId, id), queryFn: () => postureApi.compare(id), enabled: hasPrev, retry: false });
   const refresh = (d: PostureResultDetail) => {
     qc.setQueryData(postureKeys.detail(orgId, id), d);
     void qc.invalidateQueries({ queryKey: postureKeys.results(orgId, subject) });
   };
-  const review = useMutation({ mutationFn: (decision: "REVIEWED" | "REJECTED") => postureApi.review(id, decision, note), onSuccess: (d) => (setNote(""), refresh(d)), onError: () => toast.error("검토를 저장하지 못했습니다.") });
-  const publish = useMutation({ mutationFn: () => postureApi.publish(id), onSuccess: refresh, onError: () => toast.error("공개하지 못했습니다. 검토 완료 상태인지 확인하세요.") });
 
   if (q.isError) return <Alert tone="danger" title="결과 상세를 불러오지 못했습니다." />;
   if (!q.data) return <p className="text-sm text-ink-3">결과 불러오는 중…</p>;
@@ -192,42 +189,16 @@ function PostureResultDetailView({ id, isTherapist, history, subject }: { id: st
       <HistorySection key={selectedCode ?? "none"} id={id} history={history} current={d} code={selectedCode} />
 
       {isTherapist ? (
-        <section className="flex flex-col gap-3 rounded-lg border border-line p-4" aria-label="치료사 검토" data-testid="posture-review">
-          <h3 className="text-[15px] font-semibold text-ink">치료사 검토</h3>
-          <p className="text-[12.5px] text-ink-3">검토는 측정 품질·촬영 조건 확인 기록이며 임상적 유효성 인증이 아닙니다. 알고리즘 결과 값은 바뀌지 않습니다.</p>
-          {d.reviews.length ? (
-            <ul className="text-[12.5px] text-ink-2">
-              {d.reviews.map((r) => (
-                <li key={r.id}>
-                  {formatDateTime(r.createdAt)} · {r.reviewerName ?? "치료사"} · {REVIEW_LABEL[r.decision]}
-                  {r.note ? ` — ${r.note}` : ""}
-                </li>
-              ))}
-            </ul>
-          ) : null}
-          <Textarea aria-label="검토 메모" value={note} onChange={(e) => setNote(e.target.value)} maxLength={2000} placeholder="촬영 조건·품질 확인 메모(선택)" />
-          <div className="flex flex-wrap gap-2">
-            <Button size="sm" onClick={() => review.mutate("REVIEWED")} disabled={review.isPending} data-testid="review-approve">
-              검토 완료
-            </Button>
-            <Button size="sm" variant="secondary" onClick={() => review.mutate("REJECTED")} disabled={review.isPending}>
-              검토 제외
-            </Button>
-            <Button size="sm" variant="secondary" onClick={() => publish.mutate()} disabled={publish.isPending || d.publication === "PUBLISHED" || d.reviewStatus !== "REVIEWED"} data-testid="publish">
-              {d.publication === "PUBLISHED" ? "공개됨" : "환자에게 공개"}
-            </Button>
-          </div>
-        </section>
+        <ResultReviewSection
+          detail={d}
+          description="검토는 측정 품질·촬영 조건 확인 기록이며 임상적 유효성 인증이 아닙니다. 알고리즘 결과 값은 바뀌지 않습니다."
+          placeholder="촬영 조건·품질 확인 메모(선택)"
+          testIds={{ section: "posture-review", approve: "review-approve", publish: "publish" }}
+          onReview={(decision, note) => postureApi.review(id, decision, note)}
+          onPublish={() => postureApi.publish(id)}
+          onDone={refresh}
+        />
       ) : null}
-    </div>
-  );
-}
-
-function Item({ k, v }: { k: string; v: React.ReactNode }) {
-  return (
-    <div>
-      <dt className="text-ink-3">{k}</dt>
-      <dd className="text-ink">{v}</dd>
     </div>
   );
 }

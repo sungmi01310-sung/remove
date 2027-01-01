@@ -17,6 +17,7 @@ import { newRequestId, useOrg } from "@/features/rehab/use-org";
 import { ApiError } from "@/lib/api-client";
 import { toast } from "@/stores/toast-store";
 import { formatDateTime } from "@/utils/format";
+import { Stats } from "./stats";
 
 const JOB_LABEL: Record<string, string> = { KNOWLEDGE_INDEXING: "문서 처리", KNOWLEDGE_EMBEDDING_REBUILD: "다시 색인", KNOWLEDGE_ANSWER_GENERATION: "답변 생성" };
 const INDEX_STATUS: Record<string, { label: string; tone: BadgeTone }> = {
@@ -29,19 +30,6 @@ const INDEX_STATUS: Record<string, { label: string; tone: BadgeTone }> = {
 const ms = (v: number | null) => (v === null ? "기록 없음" : v >= 10_000 ? `${(v / 1000).toFixed(1)}초` : `${v.toLocaleString()} ms`);
 const mb = (v: number) => `${(v / 1024 / 1024).toLocaleString(undefined, { maximumFractionDigits: 1 })} MB`;
 const onError = (e: Error) => toast.error(e instanceof ApiError ? e.message : "처리하지 못했습니다.");
-
-function Stats({ rows }: { rows: [string, string | number][] }) {
-  return (
-    <dl className="grid grid-cols-2 gap-x-6 gap-y-3 sm:grid-cols-3 lg:grid-cols-5">
-      {rows.map(([k, v]) => (
-        <div key={k}>
-          <dt className="text-[13px] text-ink-2">{k}</dt>
-          <dd className="tabular text-lg font-bold text-navy">{typeof v === "number" ? v.toLocaleString() : v}</dd>
-        </div>
-      ))}
-    </dl>
-  );
-}
 
 /** 지식 검색 운영 화면. 문서 제목·본문, 질문, 답변은 서버가 보내지 않는다. */
 export function KnowledgeOps() {

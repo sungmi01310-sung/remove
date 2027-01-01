@@ -1,19 +1,12 @@
 import {
-  IDEMPOTENCY_KEY_HEADER,
-  type AnalysisJobAccepted,
   type AnalysisJobView,
-  type ApiSuccess,
   type GaitComparisonView,
   type GaitResultDetail,
   type GaitResultSummary,
   type GaitTimeSeriesView,
 } from "@remove/shared-types";
-import { unwrap as data } from "@/features/auth/api/auth.api";
-import { newRequestId } from "@/features/rehab/use-org";
-import { api } from "@/lib/backend-api";
-
-const get = <T,>(path: string) => data(api.get<ApiSuccess<T>>(path));
-const post = <T,>(path: string, body: unknown = {}, headers?: Record<string, string>) => data(api.post<ApiSuccess<T>>(path, body, headers ? { headers } : undefined));
+import { requestAnalysis } from "@/features/ai-pipeline/api";
+import { get, post } from "@/lib/backend-data";
 
 export interface GaitPage {
   items: GaitResultSummary[];
@@ -27,8 +20,7 @@ export interface GaitPage {
  * 촬영 프로토콜은 기록 세션에 저장된 사용자 선택값을 서버가 그대로 쓴다.
  */
 export const gaitApi = {
-  request: (patientId: string, motionSessionId: string, reanalyze = false) =>
-    post<AnalysisJobAccepted>("/analysis/jobs", { analysisType: "GAIT_ANALYSIS", patientId, motionSessionId, ...(reanalyze ? { reanalyze: true } : {}) }, { [IDEMPOTENCY_KEY_HEADER]: newRequestId() }),
+  request: (patientId: string, motionSessionId: string, reanalyze = false) => requestAnalysis("GAIT_ANALYSIS", patientId, motionSessionId, reanalyze ? { reanalyze } : {}),
   job: (id: string) => get<AnalysisJobView>(`/analysis/jobs/${id}`),
   forPatient: (patientId: string, page = 1) => get<GaitPage>(`/patients/${patientId}/gait-results?page=${page}&limit=20`),
   mine: (page = 1) => get<GaitPage>(`/patients/me/gait-results?page=${page}&limit=20`),

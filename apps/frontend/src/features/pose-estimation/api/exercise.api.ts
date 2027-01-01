@@ -1,8 +1,5 @@
 import {
-  IDEMPOTENCY_KEY_HEADER,
-  type AnalysisJobAccepted,
   type AnalysisJobView,
-  type ApiSuccess,
   type ExerciseAnalysisCatalogItem,
   type ExerciseComparisonView,
   type ExerciseRepetitionResult,
@@ -11,12 +8,8 @@ import {
   type ExerciseReviewDecision,
   type ExerciseTimeSeriesView,
 } from "@remove/shared-types";
-import { unwrap as data } from "@/features/auth/api/auth.api";
-import { newRequestId } from "@/features/rehab/use-org";
-import { api } from "@/lib/backend-api";
-
-const get = <T,>(path: string) => data(api.get<ApiSuccess<T>>(path));
-const post = <T,>(path: string, body: unknown = {}, headers?: Record<string, string>) => data(api.post<ApiSuccess<T>>(path, body, headers ? { headers } : undefined));
+import { requestAnalysis } from "@/features/ai-pipeline/api";
+import { get, post } from "@/lib/backend-data";
 
 /**
  * STEP 10 운동 동작 분석 API. 각도·반복·DTW 값은 서버(Python exercise-motion-analysis)가 저장된 좌표로 계산한다.
@@ -24,8 +17,7 @@ const post = <T,>(path: string, body: unknown = {}, headers?: Record<string, str
  */
 export const exerciseApi = {
   catalog: () => get<ExerciseAnalysisCatalogItem[]>("/exercise-analysis/catalog"),
-  requestAnalysis: (patientId: string, motionSessionId: string, reanalyze = false) =>
-    post<AnalysisJobAccepted>("/analysis/jobs", { analysisType: "MOTION_ANALYSIS", patientId, motionSessionId, ...(reanalyze ? { reanalyze: true } : {}) }, { [IDEMPOTENCY_KEY_HEADER]: newRequestId() }),
+  requestAnalysis: (patientId: string, motionSessionId: string, reanalyze = false) => requestAnalysis("MOTION_ANALYSIS", patientId, motionSessionId, reanalyze ? { reanalyze } : {}),
   job: (id: string) => get<AnalysisJobView>(`/analysis/jobs/${id}`),
   forPatient: (patientId: string) => get<ExerciseResultSummary[]>(`/patients/${patientId}/exercise-analysis-results`),
   mine: () => get<ExerciseResultSummary[]>("/patients/me/exercise-analysis-results"),

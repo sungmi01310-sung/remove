@@ -1,6 +1,6 @@
 import type { AnalysisConfig } from "@remove/shared-types";
 import type { ExerciseTemplateRecord, RehabPlanRecord } from "@/types/domain";
-import { DEMO_TODAY, dayOffset, demoId } from "./constants";
+import { dayOffset, demoId } from "./constants";
 import { DEMO_PATIENT, demoPatients } from "./patients";
 import { DEMO_THERAPIST } from "./therapists";
 
@@ -102,4 +102,3 @@ export const demoRehabPlans: RehabPlanRecord[] = [
 ];
 
 export const DEMO_ACTIVE_PLAN = demoRehabPlans[0]!;
-export const DEMO_PLAN_TODAY = DEMO_TODAY;

@@ -1,33 +1,35 @@
 import {
   AI_JOB_TERMINAL_STATUSES,
-  IDEMPOTENCY_KEY_HEADER,
   type AiCapabilitiesView,
   type AIJobStatus,
   type AnalysisJobAccepted,
   type AnalysisJobView,
   type AnalysisResultView,
-  type ApiSuccess,
   type CreatePipelineCheckRequest,
   type FileUploadIntentResponse,
   type FileView,
 } from "@remove/shared-types";
-import { unwrap as data } from "@/features/auth/api/auth.api";
-import { api } from "@/lib/backend-api";
+import { newRequestId } from "@/features/rehab/use-org";
+import { get, post } from "@/lib/backend-data";
 
 /** STEP 07 비동기 AI 작업·파일 API (실제 NestJS). */
 export const aiPipelineApi = {
-  capabilities: () => data(api.get<ApiSuccess<AiCapabilitiesView>>("/ai/capabilities")),
-  myJobs: () => data(api.get<ApiSuccess<AnalysisJobView[]>>("/analysis/jobs?limit=10")),
-  job: (id: string) => data(api.get<ApiSuccess<AnalysisJobView>>(`/analysis/jobs/${id}`)),
-  result: (id: string) => data(api.get<ApiSuccess<AnalysisResultView>>(`/analysis/jobs/${id}/result`)),
-  cancel: (id: string) => data(api.post<ApiSuccess<AnalysisJobView>>(`/analysis/jobs/${id}/cancel`)),
+  capabilities: () => get<AiCapabilitiesView>("/ai/capabilities"),
+  myJobs: () => get<AnalysisJobView[]>("/analysis/jobs?limit=10"),
+  job: (id: string) => get<AnalysisJobView>(`/analysis/jobs/${id}`),
+  result: (id: string) => get<AnalysisResultView>(`/analysis/jobs/${id}/result`),
+  cancel: (id: string) => post<AnalysisJobView>(`/analysis/jobs/${id}/cancel`),
   /** idempotencyKey는 같은 제출의 재시도 동안 유지한다(네트워크 재전송 시 중복 작업 방지) */
   pipelineCheck: (body: CreatePipelineCheckRequest, idempotencyKey: string) =>
-    data(api.post<ApiSuccess<AnalysisJobAccepted>>("/dev/ai/pipeline-check", body, { headers: { [IDEMPOTENCY_KEY_HEADER]: idempotencyKey } })),
+    post<AnalysisJobAccepted>("/dev/ai/pipeline-check", body, { key: idempotencyKey }),
   uploadIntent: (body: { purpose: "DIAGNOSTIC_TEST"; fileName: string; mimeType: string; sizeBytes: number; sha256: string }) =>
-    data(api.post<ApiSuccess<FileUploadIntentResponse>>("/files/upload-intent", body)),
-  completeUpload: (fileId: string) => data(api.post<ApiSuccess<FileView>>(`/files/${fileId}/complete`)),
+    post<FileUploadIntentResponse>("/files/upload-intent", body),
+  completeUpload: (fileId: string) => post<FileView>(`/files/${fileId}/complete`),
 };
+
+/** 저장된 좌표 기록의 분석 요청. 모델·알고리즘은 서버가 정한다 */
+export const requestAnalysis = (analysisType: string, patientId: string, motionSessionId: string, extra: { reanalyze?: boolean; classificationConfirmationId?: string } = {}) =>
+  post<AnalysisJobAccepted>("/analysis/jobs", { analysisType, patientId, motionSessionId, ...extra }, { key: newRequestId() });
 
 export const isTerminal = (s: AIJobStatus) => AI_JOB_TERMINAL_STATUSES.includes(s);
 

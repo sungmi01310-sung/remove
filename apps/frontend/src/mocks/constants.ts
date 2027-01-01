@@ -35,8 +35,3 @@ export function dayOffset(days: number, time = "09:00"): string {
   base.setUTCDate(base.getUTCDate() + days);
   return base.toISOString();
 }
-
-export const dateOnly = (iso: string) => {
-  const d = new Date(new Date(iso).getTime() + 9 * 3600_000);
-  return d.toISOString().slice(0, 10);
-};

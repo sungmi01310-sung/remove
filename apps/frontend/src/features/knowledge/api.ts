@@ -1,5 +1,4 @@
 import type {
-  ApiSuccess,
   AskKnowledgeQuestionRequest,
   CreateKnowledgeDocumentRequest,
   CreateKnowledgeVersionRequest,
@@ -22,13 +21,11 @@ import type {
   KnowledgeSearchResponse,
   Paged,
 } from "@remove/shared-types";
-import { unwrap as data } from "@/features/auth/api/auth.api";
 import { putWithProgress, sha256Hex } from "@/features/consultations/api";
-import { api } from "@/lib/backend-api";
+import { del, get, post as send, put } from "@/lib/backend-data";
 
-const get = <T,>(path: string) => data(api.get<ApiSuccess<T>>(path));
-const post = <T,>(path: string, body: unknown = {}, key?: string) =>
-  data(api.post<ApiSuccess<T>>(path, body, { timeoutMs: 30_000, ...(key ? { headers: { "Idempotency-Key": key } } : {}) }));
+/** 답변·문서 처리처럼 오래 걸리는 요청은 30초까지 기다린다 */
+const post = <T,>(path: string, body?: unknown, key?: string) => send<T>(path, body, { key, timeoutMs: 30_000 });
 
 /** STEP 16 지식 검색·문서 API. 기관과 권한은 서버가 로그인 정보로 정한다(화면에서 보내지 않는다). */
 export const knowledgeApi = {
@@ -48,7 +45,7 @@ export const knowledgeApi = {
   chunks: (versionId: string, page: number) => get<Paged<KnowledgeChunkPreview>>(`/knowledge/versions/${versionId}/chunks?page=${page}&pageSize=10`),
   publish: (versionId: string) => post<unknown>(`/knowledge/versions/${versionId}/publish`, { contentReviewed: true }),
   revoke: (versionId: string, reason: string) => post<unknown>(`/knowledge/versions/${versionId}/revoke`, { reason }),
-  remove: (versionId: string, reason: string) => data(api.delete<ApiSuccess<unknown>>(`/knowledge/versions/${versionId}`, { body: { reason } })),
+  remove: (versionId: string, reason: string) => del<unknown>(`/knowledge/versions/${versionId}`, { reason }),
 };
 
 /** 관리자 운영 정보. 문서 제목·본문, 질문, 답변은 응답에 없다. */
@@ -58,7 +55,7 @@ export const knowledgeAdminApi = {
   models: () => get<KnowledgeModelsResponse>("/admin/knowledge/models"),
   permissions: () => get<KnowledgeMemberPermissionView[]>("/admin/knowledge/permissions"),
   setPermission: (membershipId: string, body: { canManage: boolean; canPublish: boolean }) =>
-    data(api.put<ApiSuccess<KnowledgeMemberPermissionView>>(`/admin/knowledge/permissions/${membershipId}`, body)),
+    put<KnowledgeMemberPermissionView>(`/admin/knowledge/permissions/${membershipId}`, body),
   rebuild: (modelId: string, key: string) => post<KnowledgeIndexView>("/admin/knowledge/indexes", { modelId }, key),
   activate: (id: string) => post<KnowledgeIndexView>(`/admin/knowledge/indexes/${id}/activate`),
 };

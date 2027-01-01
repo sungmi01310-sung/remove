@@ -9,6 +9,7 @@ import { LineChart } from "@/components/charts/line-chart";
 import { SERIES } from "@/components/charts/palette";
 import { Alert } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
+import { DescriptionItem as Item } from "@/components/ui/description-item";
 import { Panel } from "@/components/ui/panel";
 import { useOrg } from "@/features/rehab/use-org";
 import { classificationApi, classificationKeys } from "./api";
@@ -314,14 +315,5 @@ function ConfusionMatrix({ labels, counts, norm }: { labels: string[]; counts: n
         </table>
       </div>
     </section>
-  );
-}
-
-function Item({ k, v }: { k: string; v: React.ReactNode }) {
-  return (
-    <div>
-      <dt className="text-ink-3">{k}</dt>
-      <dd className="text-ink">{v}</dd>
-    </div>
   );
 }

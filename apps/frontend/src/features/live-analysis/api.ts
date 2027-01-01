@@ -1,9 +1,5 @@
-import type { ApiSuccess, LiveSessionSummary, LiveSessionView, LiveSocketTicket } from "@remove/shared-types";
-import { unwrap as data } from "@/features/auth/api/auth.api";
-import { api } from "@/lib/backend-api";
-
-const get = <T,>(path: string) => data(api.get<ApiSuccess<T>>(path));
-const post = <T,>(path: string, body: unknown = {}) => data(api.post<ApiSuccess<T>>(path, body));
+import type { LiveSessionSummary, LiveSessionView, LiveSocketTicket } from "@remove/shared-types";
+import { get, post } from "@/lib/backend-data";
 
 /** STEP 13 실시간 분석 REST(세션·Ticket·종료). Ticket은 메모리에서만 쓰고 저장·로그하지 않는다 */
 export const liveApi = {

@@ -1,17 +1,17 @@
 "use client";
 
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
-import type { GaitResultDetail, GaitReviewDecision } from "@remove/shared-types";
+import type { GaitResultDetail } from "@remove/shared-types";
+import { ResultReviewSection } from "@/components/ai/result-review-section";
 import { ChartFrame } from "@/components/charts/chart-frame";
 import { CONTEXT, SERIES } from "@/components/charts/palette";
 import { Alert } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { DescriptionItem as Item } from "@/components/ui/description-item";
 import { Panel } from "@/components/ui/panel";
-import { Textarea } from "@/components/ui/textarea";
 import { useOrg } from "@/features/rehab/use-org";
-import { toast } from "@/stores/toast-store";
 import { formatDateTime } from "@/utils/format";
 import { gaitApi, gaitKeys } from "./api";
 import { CategoryBars, EventDetectionChart, EventTimeline, FootPositionChart, KneeAngleChart, LEFT, NormalizedCycleChart, RIGHT, toFrameRows, toSignalRows, toWaveRows } from "./gait-charts";
@@ -78,14 +78,11 @@ function GaitResultDetailView({ id, isTherapist, subject, hasHistory }: { id: st
   const q = useQuery({ queryKey: gaitKeys.detail(orgId, id), queryFn: () => gaitApi.detail(id) });
   const ts = useQuery({ queryKey: gaitKeys.timeSeries(orgId, id), queryFn: () => gaitApi.timeSeries(id), enabled: Boolean(q.data?.timeSeriesAvailable), retry: false });
   const cmp = useQuery({ queryKey: gaitKeys.compare(orgId, id), queryFn: () => gaitApi.compare(id), enabled: hasHistory, retry: false });
-  const [note, setNote] = useState("");
   const [signalSide, setSignalSide] = useState<"LEFT" | "RIGHT">("LEFT");
   const refresh = (d: GaitResultDetail) => {
     qc.setQueryData(gaitKeys.detail(orgId, id), d);
     void qc.invalidateQueries({ queryKey: gaitKeys.results(orgId, subject) });
   };
-  const review = useMutation({ mutationFn: (decision: GaitReviewDecision) => gaitApi.review(id, decision, note), onSuccess: (d) => (setNote(""), refresh(d)), onError: () => toast.error("검토를 저장하지 못했습니다.") });
-  const publish = useMutation({ mutationFn: () => gaitApi.publish(id), onSuccess: refresh, onError: () => toast.error("공개하지 못했습니다. 검토 완료 상태인지 확인하세요.") });
   const frameRows = useMemo(() => (ts.data ? toFrameRows(ts.data.timeSeries) : []), [ts.data]);
   const signalRows = useMemo(() => (ts.data && q.data ? toSignalRows(ts.data.timeSeries, q.data.analysis.events, signalSide) : []), [ts.data, q.data, signalSide]);
 
@@ -264,35 +261,18 @@ function GaitResultDetailView({ id, isTherapist, subject, hasHistory }: { id: st
       </section>
 
       {isTherapist ? (
-        <section className="flex flex-col gap-3 rounded-lg border border-line p-4" aria-label="치료사 검토" data-testid="gait-review">
-          <h3 className="text-[15px] font-bold text-navy">치료사 검토 · 공개</h3>
-          <p className="text-[12.5px] text-ink-3">검토는 촬영 조건·이벤트 추정 확인 기록이며 임상적 유효성 인증이 아닙니다.</p>
-          {d.reviews.length ? (
-            <ul className="text-[12.5px] text-ink-2">
-              {d.reviews.map((r) => (
-                <li key={r.id}>{formatDateTime(r.createdAt)} · {r.reviewerName} · {REVIEW_LABEL[r.decision]}{r.note ? ` — ${r.note}` : ""}</li>
-              ))}
-            </ul>
-          ) : null}
-          <Textarea aria-label="검토 메모" value={note} onChange={(e) => setNote(e.target.value)} maxLength={2000} placeholder="촬영 조건·이벤트 확인 메모(선택)" />
-          <div className="flex flex-wrap gap-2">
-            <Button size="sm" onClick={() => review.mutate("REVIEWED")} disabled={review.isPending} data-testid="gait-review-approve">검토 완료</Button>
-            <Button size="sm" variant="secondary" onClick={() => review.mutate("REJECTED")} disabled={review.isPending}>검토 제외</Button>
-            <Button size="sm" variant="secondary" onClick={() => publish.mutate()} disabled={publish.isPending || d.publication === "PUBLISHED" || d.reviewStatus !== "REVIEWED"} data-testid="gait-publish">
-              {d.publication === "PUBLISHED" ? "공개됨" : "환자에게 공개"}
-            </Button>
-          </div>
-        </section>
+        <ResultReviewSection
+          detail={d}
+          title="치료사 검토 · 공개"
+          titleClassName="font-bold text-navy"
+          description="검토는 촬영 조건·이벤트 추정 확인 기록이며 임상적 유효성 인증이 아닙니다."
+          placeholder="촬영 조건·이벤트 확인 메모(선택)"
+          testIds={{ section: "gait-review", approve: "gait-review-approve", publish: "gait-publish" }}
+          onReview={(decision, note) => gaitApi.review(id, decision, note)}
+          onPublish={() => gaitApi.publish(id)}
+          onDone={refresh}
+        />
       ) : null}
-    </div>
-  );
-}
-
-function Item({ k, v }: { k: string; v: React.ReactNode }) {
-  return (
-    <div className="flex flex-col">
-      <dt className="text-ink-3">{k}</dt>
-      <dd className="text-ink">{v}</dd>
     </div>
   );
 }

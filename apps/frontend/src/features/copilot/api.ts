@@ -11,24 +11,21 @@ import type {
   AgentThreadDetail,
   AgentThreadView,
   AgentTraceView,
-  ApiSuccess,
   CreateAgentRunRequest,
   Paged,
   ReviewAgentDraftRequest,
 } from "@remove/shared-types";
-import { unwrap as data } from "@/features/auth/api/auth.api";
-import { api } from "@/lib/backend-api";
+import { del, get, post as send } from "@/lib/backend-data";
 
-const get = <T,>(path: string) => data(api.get<ApiSuccess<T>>(path));
-const post = <T,>(path: string, body: unknown = {}, key?: string) =>
-  data(api.post<ApiSuccess<T>>(path, body, { timeoutMs: 30_000, ...(key ? { headers: { "Idempotency-Key": key } } : {}) }));
+/** 답변·문서 처리처럼 오래 걸리는 요청은 30초까지 기다린다 */
+const post = <T,>(path: string, body?: unknown, key?: string) => send<T>(path, body, { key, timeoutMs: 30_000 });
 
 /** STEP 17 AI Copilot API. 기관·역할·권한은 서버가 정하고, 환자는 대화를 만들 때 한 번만 보낸다. */
 export const copilotApi = {
   access: () => get<AgentAccessView>("/agent/access"),
   createThread: (patientId: string | null) => post<AgentThreadView>("/agent/threads", { patientId }),
   threads: (page: number, patientId?: string) => get<Paged<AgentThreadDetail>>(`/agent/threads?page=${page}&pageSize=10${patientId ? `&patientId=${patientId}` : ""}`),
-  deleteThread: (id: string) => data(api.delete<ApiSuccess<{ id: string }>>(`/agent/threads/${id}`)),
+  deleteThread: (id: string) => del<{ id: string }>(`/agent/threads/${id}`),
   createRun: (body: CreateAgentRunRequest, key: string) => post<AgentRunAccepted>("/agent/runs", body, key),
   run: (id: string) => get<AgentRunDetail>(`/agent/runs/${id}`),
   result: (id: string) => get<AgentDraftView>(`/agent/runs/${id}/result`),

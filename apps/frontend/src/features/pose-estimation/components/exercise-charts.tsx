@@ -4,6 +4,7 @@ import { CartesianGrid, Line, LineChart as RLineChart, ReferenceArea, ReferenceL
 import { minMaxDownsample, type ExerciseRepetitionResult, type ExerciseTimeSeries } from "@remove/shared-types";
 import { ChartTooltip } from "@/components/charts/chart-tooltip";
 import { AXIS, CONTEXT, GRID, SERIES } from "@/components/charts/palette";
+import { timeAxis, valueAxis } from "@/components/charts/time-axes";
 
 /** 화면 표시용 최대 점 수(그 이상이면 구간마다 최솟값·최댓값·끊긴 곳만 남긴다. 서버 값은 그대로) */
 export const MAX_CHART_POINTS = 1500;
@@ -27,32 +28,14 @@ export function toAngleRows(ts: ExerciseTimeSeries, maxPoints = MAX_CHART_POINTS
   return minMaxDownsample(rows, (r) => r.smoothed ?? r.raw, maxPoints);
 }
 
-const axisX = (label: string) => ({
-  dataKey: "t",
-  type: "number" as const,
-  domain: ["dataMin", "dataMax"] as [string, string],
-  tick: { fill: AXIS, fontSize: 12 },
-  tickLine: false,
-  axisLine: { stroke: GRID },
-  tickFormatter: (v: number) => `${v}s`,
-  label: { value: label, position: "insideBottom" as const, offset: -14, fill: AXIS, fontSize: 12 },
-});
-const axisY = (label: string) => ({
-  tick: { fill: AXIS, fontSize: 12 },
-  tickLine: false,
-  axisLine: false,
-  width: 58,
-  label: { value: label, angle: -90, position: "insideLeft" as const, offset: 4, fill: AXIS, fontSize: 12, style: { textAnchor: "middle" as const } },
-});
-
 /** 그래프 A: 원본·평활 각도 + 반복 구간 강조(완료 = 파랑 음영, 그 외 = 회색 음영) */
 export function AngleTimeSeriesChart({ rows, repetitions }: { rows: AngleRow[]; repetitions: ExerciseRepetitionResult[] }) {
   return (
     <ResponsiveContainer width="100%" height="100%" minWidth={0}>
       <RLineChart data={rows} margin={{ top: 8, right: 16, bottom: 24, left: 4 }}>
         <CartesianGrid stroke={GRID} vertical={false} />
-        <XAxis {...axisX("경과 시간 (초)")} />
-        <YAxis {...axisY("각도 (°)")} domain={["auto", "auto"]} />
+        <XAxis {...timeAxis("경과 시간 (초)")} />
+        <YAxis {...valueAxis("각도 (°)")} domain={["auto", "auto"]} />
         {repetitions.map((r) => (
           <ReferenceArea
             key={r.repetitionIndex}
@@ -78,8 +61,8 @@ export function AngularVelocityChart({ rows }: { rows: AngleRow[] }) {
     <ResponsiveContainer width="100%" height="100%" minWidth={0}>
       <RLineChart data={rows} margin={{ top: 8, right: 16, bottom: 24, left: 4 }}>
         <CartesianGrid stroke={GRID} vertical={false} />
-        <XAxis {...axisX("경과 시간 (초)")} />
-        <YAxis {...axisY("각속도 (°/s)")} domain={["auto", "auto"]} />
+        <XAxis {...timeAxis("경과 시간 (초)")} />
+        <YAxis {...valueAxis("각속도 (°/s)")} domain={["auto", "auto"]} />
         <ReferenceLine y={0} stroke={AXIS} strokeDasharray="4 3" />
         <Tooltip content={<ChartTooltip unit="°/s" labelFormatter={(v) => `${v}초`} />} cursor={{ stroke: AXIS, strokeDasharray: "3 3" }} />
         <Line type="linear" dataKey="velocity" name="각속도" stroke={SERIES[0]} strokeWidth={2} dot={false} connectNulls={false} isAnimationActive={false} />
@@ -106,8 +89,8 @@ export function ReferenceComparisonChart({ rows }: { rows: DtwRow[] }) {
     <ResponsiveContainer width="100%" height="100%" minWidth={0}>
       <RLineChart data={rows} margin={{ top: 8, right: 16, bottom: 24, left: 4 }}>
         <CartesianGrid stroke={GRID} vertical={false} />
-        <XAxis {...axisX("반복 시작 기준 시간 (초)")} />
-        <YAxis {...axisY("각도 (°)")} domain={["auto", "auto"]} />
+        <XAxis {...timeAxis("반복 시작 기준 시간 (초)")} />
+        <YAxis {...valueAxis("각도 (°)")} domain={["auto", "auto"]} />
         <Tooltip content={<ChartTooltip unit="°" labelFormatter={(v) => `${v}초`} />} cursor={{ stroke: AXIS, strokeDasharray: "3 3" }} />
         <Line type="linear" dataKey="reference" name="기준 동작" stroke={SERIES[1]} strokeWidth={2} strokeDasharray="6 4" dot={false} connectNulls={false} isAnimationActive={false} />
         <Line type="linear" dataKey="observed" name="관찰 반복" stroke={SERIES[0]} strokeWidth={2} dot={false} connectNulls={false} isAnimationActive={false} />

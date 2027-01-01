@@ -5,6 +5,7 @@ import { Area, Bar, BarChart as RBarChart, CartesianGrid, ComposedChart, Line, L
 import type { GaitAnalysisOutput, GaitCycle, GaitEvent, GaitTimeSeries } from "@remove/shared-types";
 import { ChartTooltip } from "@/components/charts/chart-tooltip";
 import { AXIS, CONTEXT, GRID, SERIES } from "@/components/charts/palette";
+import { timeAxis, valueAxis } from "@/components/charts/time-axes";
 import { EVENT_LABEL, SIDE_LABEL, gaitFlag } from "./labels";
 
 /** 좌/우: 색 + 선 스타일(실선/점선)로 함께 구분한다(색만으로 구분하지 않음) */
@@ -13,23 +14,6 @@ export const RIGHT = { color: SERIES[1], dashed: true };
 export const MAX_POINTS = 1500;
 
 const num = (v: unknown): number | null => (typeof v === "number" && Number.isFinite(v) ? Math.round(v * 1000) / 1000 : null);
-const axisY = (label: string) => ({
-  tick: { fill: AXIS, fontSize: 12 },
-  tickLine: false,
-  axisLine: false,
-  width: 58,
-  label: { value: label, angle: -90, position: "insideLeft" as const, offset: 4, fill: AXIS, fontSize: 12, style: { textAnchor: "middle" as const } },
-});
-const axisT = (label = "실제 측정 시간 (초)") => ({
-  dataKey: "t",
-  type: "number" as const,
-  domain: ["dataMin", "dataMax"] as [string, string],
-  tick: { fill: AXIS, fontSize: 12 },
-  tickLine: false,
-  axisLine: { stroke: GRID },
-  tickFormatter: (v: number) => `${v}s`,
-  label: { value: label, position: "insideBottom" as const, offset: -14, fill: AXIS, fontSize: 12 },
-});
 
 export interface FrameRow {
   t: number;
@@ -80,20 +64,25 @@ export function toSignalRows(ts: GaitTimeSeries, events: GaitEvent[], side: "LEF
   return rows.sort((a, b) => a.t - b.t);
 }
 
-/** Graph 1: 신체 상대 발뒤꿈치 위치(좌·우) */
-export function FootPositionChart({ rows }: { rows: FrameRow[] }) {
+/** 좌우 값을 시간순으로 겹쳐 그린다 */
+function LeftRightTimeChart({ rows, yLabel, unit, left, right }: { rows: FrameRow[]; yLabel: string; unit: string; left: { key: keyof FrameRow; name: string }; right: { key: keyof FrameRow; name: string } }) {
   return (
     <ResponsiveContainer width="100%" height="100%" minWidth={0}>
       <RLineChart data={rows} margin={{ top: 8, right: 16, bottom: 24, left: 4 }}>
         <CartesianGrid stroke={GRID} vertical={false} />
-        <XAxis {...axisT()} />
-        <YAxis {...axisY("몸통 길이 비율")} domain={["auto", "auto"]} />
-        <Tooltip content={<ChartTooltip unit="" />} />
-        <Line dataKey="leftHeel" name="왼발 뒤꿈치" stroke={LEFT.color} strokeWidth={2} dot={false} connectNulls={false} isAnimationActive={false} />
-        <Line dataKey="rightHeel" name="오른발 뒤꿈치" stroke={RIGHT.color} strokeWidth={2} strokeDasharray="6 4" dot={false} connectNulls={false} isAnimationActive={false} />
+        <XAxis {...timeAxis("실제 측정 시간 (초)")} />
+        <YAxis {...valueAxis(yLabel)} domain={["auto", "auto"]} />
+        <Tooltip content={<ChartTooltip unit={unit} />} />
+        <Line dataKey={left.key} name={left.name} stroke={LEFT.color} strokeWidth={2} dot={false} connectNulls={false} isAnimationActive={false} />
+        <Line dataKey={right.key} name={right.name} stroke={RIGHT.color} strokeWidth={2} strokeDasharray="6 4" dot={false} connectNulls={false} isAnimationActive={false} />
       </RLineChart>
     </ResponsiveContainer>
   );
+}
+
+/** Graph 1: 신체 상대 발뒤꿈치 위치(좌·우) */
+export function FootPositionChart({ rows }: { rows: FrameRow[] }) {
+  return <LeftRightTimeChart rows={rows} yLabel="몸통 길이 비율" unit="" left={{ key: "leftHeel", name: "왼발 뒤꿈치" }} right={{ key: "rightHeel", name: "오른발 뒤꿈치" }} />;
 }
 
 /** Graph 2: 이벤트 검출(원본 vs 평활 + 확정·거부 후보) */
@@ -102,8 +91,8 @@ export function EventDetectionChart({ rows, color }: { rows: SignalRow[]; color:
     <ResponsiveContainer width="100%" height="100%" minWidth={0}>
       <ComposedChart data={rows} margin={{ top: 8, right: 16, bottom: 24, left: 4 }}>
         <CartesianGrid stroke={GRID} vertical={false} />
-        <XAxis {...axisT()} />
-        <YAxis {...axisY("몸통 길이 비율")} domain={["auto", "auto"]} />
+        <XAxis {...timeAxis("실제 측정 시간 (초)")} />
+        <YAxis {...valueAxis("몸통 길이 비율")} domain={["auto", "auto"]} />
         <Tooltip content={<ChartTooltip unit="" />} />
         <Line dataKey="raw" name="Raw(재표본화)" stroke={CONTEXT} strokeWidth={1.5} dot={false} connectNulls={false} isAnimationActive={false} />
         <Line dataKey="smoothed" name="Smoothed" stroke={color} strokeWidth={2} dot={false} connectNulls={false} isAnimationActive={false} />
@@ -116,18 +105,7 @@ export function EventDetectionChart({ rows, color }: { rows: SignalRow[]; color:
 
 /** Graph 5: 무릎 굴곡 Proxy 시간 변화 */
 export function KneeAngleChart({ rows }: { rows: FrameRow[] }) {
-  return (
-    <ResponsiveContainer width="100%" height="100%" minWidth={0}>
-      <RLineChart data={rows} margin={{ top: 8, right: 16, bottom: 24, left: 4 }}>
-        <CartesianGrid stroke={GRID} vertical={false} />
-        <XAxis {...axisT()} />
-        <YAxis {...axisY("각도 (°)")} domain={["auto", "auto"]} />
-        <Tooltip content={<ChartTooltip unit="°" />} />
-        <Line dataKey="leftKnee" name="왼쪽 무릎" stroke={LEFT.color} strokeWidth={2} dot={false} connectNulls={false} isAnimationActive={false} />
-        <Line dataKey="rightKnee" name="오른쪽 무릎" stroke={RIGHT.color} strokeWidth={2} strokeDasharray="6 4" dot={false} connectNulls={false} isAnimationActive={false} />
-      </RLineChart>
-    </ResponsiveContainer>
-  );
+  return <LeftRightTimeChart rows={rows} yLabel="각도 (°)" unit="°" left={{ key: "leftKnee", name: "왼쪽 무릎" }} right={{ key: "rightKnee", name: "오른쪽 무릎" }} />;
 }
 
 export interface CycleWaveRow {
@@ -163,7 +141,7 @@ export function NormalizedCycleChart({ rows }: { rows: CycleWaveRow[] }) {
       <ComposedChart data={rows} margin={{ top: 8, right: 16, bottom: 24, left: 4 }}>
         <CartesianGrid stroke={GRID} vertical={false} />
         <XAxis dataKey="pct" type="number" domain={[0, 100]} tick={{ fill: AXIS, fontSize: 12 }} tickLine={false} axisLine={{ stroke: GRID }} tickFormatter={(v: number) => `${v}%`} label={{ value: "보행 주기 (%) — 0% = IC Proxy", position: "insideBottom", offset: -14, fill: AXIS, fontSize: 12 }} />
-        <YAxis {...axisY("각도 (°)")} domain={["auto", "auto"]} />
+        <YAxis {...valueAxis("각도 (°)")} domain={["auto", "auto"]} />
         <Tooltip content={<ChartTooltip unit="°" />} />
         <Area dataKey="leftBand" name="왼쪽 Q1~Q3" stroke="none" fill={LEFT.color} fillOpacity={0.12} connectNulls={false} isAnimationActive={false} />
         <Area dataKey="rightBand" name="오른쪽 Q1~Q3" stroke="none" fill={RIGHT.color} fillOpacity={0.12} connectNulls={false} isAnimationActive={false} />
@@ -181,7 +159,7 @@ export function CategoryBars({ data, category, series, yLabel, unit, stacked = f
       <RBarChart data={data} margin={{ top: 8, right: 12, bottom: 24, left: 4 }} barGap={2} barCategoryGap="28%">
         <CartesianGrid stroke={GRID} vertical={false} />
         <XAxis dataKey={category} tick={{ fill: AXIS, fontSize: 12 }} tickLine={false} axisLine={{ stroke: GRID }} />
-        <YAxis {...axisY(yLabel)} domain={[0, "auto"]} />
+        <YAxis {...valueAxis(yLabel)} domain={[0, "auto"]} />
         <Tooltip content={<ChartTooltip unit={unit} />} cursor={{ fill: "rgba(22,100,232,0.06)" }} />
         {series.map((s) => (
           <Bar key={s.key} dataKey={s.key} name={s.label} fill={s.color} stackId={stacked ? "a" : undefined} maxBarSize={36} isAnimationActive={false} stroke="#fff" strokeWidth={1} />

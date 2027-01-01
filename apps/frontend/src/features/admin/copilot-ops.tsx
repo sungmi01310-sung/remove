@@ -13,21 +13,9 @@ import { QueryState } from "@/features/rehab/common";
 import { useOrg } from "@/features/rehab/use-org";
 import { ApiError } from "@/lib/api-client";
 import { formatDateTime } from "@/utils/format";
+import { Stats } from "./stats";
 
 const ms = (v: number | null) => (v === null ? "기록 없음" : durationText(v));
-
-function Stats({ rows }: { rows: [string, string | number][] }) {
-  return (
-    <dl className="grid grid-cols-2 gap-x-6 gap-y-3 sm:grid-cols-3 lg:grid-cols-5">
-      {rows.map(([k, v]) => (
-        <div key={k}>
-          <dt className="text-[13px] text-ink-2">{k}</dt>
-          <dd className="tabular text-lg font-bold text-navy">{typeof v === "number" ? v.toLocaleString() : v}</dd>
-        </div>
-      ))}
-    </dl>
-  );
-}
 
 /** Copilot 운영 화면. 요청·초안·근거·환자·사용자 정보는 서버가 보내지 않는다. */
 export function CopilotOps() {

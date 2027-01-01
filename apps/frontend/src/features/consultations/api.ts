@@ -1,5 +1,4 @@
 import type {
-  ApiSuccess,
   ConsentType,
   ConsentView,
   ConsultationRecordingView,
@@ -14,14 +13,8 @@ import type {
   TranscriptRevisionView,
   TranscriptView,
 } from "@remove/shared-types";
-import { unwrap as data } from "@/features/auth/api/auth.api";
-import { api } from "@/lib/backend-api";
+import { del, get, patch, post } from "@/lib/backend-data";
 import { requireApiBaseUrl } from "@/lib/env";
-
-const get = <T,>(path: string) => data(api.get<ApiSuccess<T>>(path));
-const post = <T,>(path: string, body: unknown = {}) => data(api.post<ApiSuccess<T>>(path, body));
-const patch = <T,>(path: string, body: unknown = {}) => data(api.patch<ApiSuccess<T>>(path, body));
-const del = <T,>(path: string) => data(api.delete<ApiSuccess<T>>(path));
 
 export const AUDIO_CONSENT_POLICY_VERSION = "step14-audio-2026-12";
 

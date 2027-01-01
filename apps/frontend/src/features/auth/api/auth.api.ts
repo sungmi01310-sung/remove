@@ -11,13 +11,9 @@ import type {
   UserRole,
 } from "@remove/shared-types";
 import { api } from "@/lib/backend-api";
+import { unwrap as data } from "@/lib/backend-data";
 
-/** 실제 NestJS 인증·계정 API (STEP 05). 공통 응답 봉투 { success, data, requestId }에서 data만 꺼내 반환한다. */
-export async function unwrap<T>(p: Promise<{ data: ApiSuccess<T> }>): Promise<T> {
-  const envelope = (await p).data;
-  return envelope.data;
-}
-const data = unwrap;
+/** 실제 NestJS 인증·계정 API (STEP 05) */
 
 export interface ProfileView {
   id: string;

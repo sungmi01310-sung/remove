@@ -5,30 +5,6 @@
  */
 import type { Landmark } from "@remove/shared-types";
 
-export const LM = {
-  NOSE: 0,
-  L_EYE: 2,
-  R_EYE: 5,
-  L_EAR: 7,
-  R_EAR: 8,
-  L_SHOULDER: 11,
-  R_SHOULDER: 12,
-  L_ELBOW: 13,
-  R_ELBOW: 14,
-  L_WRIST: 15,
-  R_WRIST: 16,
-  L_HIP: 23,
-  R_HIP: 24,
-  L_KNEE: 25,
-  R_KNEE: 26,
-  L_ANKLE: 27,
-  R_ANKLE: 28,
-  L_HEEL: 29,
-  R_HEEL: 30,
-  L_FOOT: 31,
-  R_FOOT: 32,
-} as const;
-
 /** 몸통·사지 연결선 (얼굴 세부선 제외) */
 export const POSE_CONNECTIONS: ReadonlyArray<readonly [number, number]> = [
   [11, 12], [11, 13], [13, 15], [12, 14], [14, 16],
@@ -38,21 +14,6 @@ export const POSE_CONNECTIONS: ReadonlyArray<readonly [number, number]> = [
   [27, 29], [29, 31], [27, 31], [28, 30], [30, 32], [28, 32],
   [0, 2], [0, 5], [2, 7], [5, 8], [9, 10],
 ];
-
-export const JOINT_LABELS: Record<number, string> = {
-  11: "왼쪽 어깨",
-  12: "오른쪽 어깨",
-  13: "왼쪽 팔꿈치",
-  14: "오른쪽 팔꿈치",
-  15: "왼쪽 손목",
-  16: "오른쪽 손목",
-  23: "왼쪽 골반",
-  24: "오른쪽 골반",
-  25: "왼쪽 무릎",
-  26: "오른쪽 무릎",
-  27: "왼쪽 발목",
-  28: "오른쪽 발목",
-};
 
 type P = readonly [number, number];
 
@@ -310,8 +271,4 @@ export function shoulderAbduction(abduction: number): Landmark[] {
     lAnkle: [cx + 0.066, 0.885],
     rAnkle: [cx - 0.064, 0.886],
   });
-}
-
-export function landmarkMap(landmarks: Landmark[]): Map<number, Landmark> {
-  return new Map(landmarks.map((l) => [l.index, l]));
 }

@@ -1,15 +1,10 @@
-import { IDEMPOTENCY_KEY_HEADER, type AnalysisJobAccepted, type AnalysisJobView, type ApiSuccess, type PostureComparisonView, type PostureResultDetail, type PostureResultSummary } from "@remove/shared-types";
-import { unwrap as data } from "@/features/auth/api/auth.api";
-import { newRequestId } from "@/features/rehab/use-org";
-import { api } from "@/lib/backend-api";
-
-const get = <T,>(path: string) => data(api.get<ApiSuccess<T>>(path));
-const post = <T,>(path: string, body: unknown = {}, headers?: Record<string, string>) => data(api.post<ApiSuccess<T>>(path, body, headers ? { headers } : undefined));
+import { type AnalysisJobView, type PostureComparisonView, type PostureResultDetail, type PostureResultSummary } from "@remove/shared-types";
+import { requestAnalysis } from "@/features/ai-pipeline/api";
+import { get, post } from "@/lib/backend-data";
 
 /** STEP 09 자세 측정 API. 분석 값은 서버(Python)가 계산하며 화면은 결과만 조회한다(임의 수치 전송 경로 없음). */
 export const postureApi = {
-  requestAnalysis: (patientId: string, motionSessionId: string, reanalyze = false) =>
-    post<AnalysisJobAccepted>("/analysis/jobs", { analysisType: "POSTURE_ANALYSIS", patientId, motionSessionId, ...(reanalyze ? { reanalyze: true } : {}) }, { [IDEMPOTENCY_KEY_HEADER]: newRequestId() }),
+  requestAnalysis: (patientId: string, motionSessionId: string, reanalyze = false) => requestAnalysis("POSTURE_ANALYSIS", patientId, motionSessionId, reanalyze ? { reanalyze } : {}),
   job: (id: string) => get<AnalysisJobView>(`/analysis/jobs/${id}`),
   forPatient: (patientId: string) => get<PostureResultSummary[]>(`/patients/${patientId}/posture-results`),
   mine: () => get<PostureResultSummary[]>("/patients/me/posture-results"),

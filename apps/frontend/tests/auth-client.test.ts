@@ -108,7 +108,7 @@ describe("api-client 인증 동작 (STEP 05)", () => {
 
 describe("auth.api 응답 봉투 해제", () => {
   it("{ success, data, requestId } 에서 data만 반환한다", async () => {
-    const { unwrap } = await import("@/features/auth/api/auth.api");
+    const { unwrap } = await import("@/lib/backend-data");
     const result = await unwrap(Promise.resolve({ data: { success: true as const, data: { id: "x" }, requestId: "r" } }));
     expect(result).toEqual({ id: "x" });
   });
