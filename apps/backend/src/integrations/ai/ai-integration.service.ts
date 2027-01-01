@@ -1,5 +1,5 @@
 import { Inject, Injectable, Logger, Optional } from '@nestjs/common';
-import { REQUEST_ID_HEADER, type AnalysisExecuteRequest, type AnalysisExecuteResponse, type CapabilitiesResponse, type ClassificationModelsResponse } from '@remove/shared-types';
+import { REQUEST_ID_HEADER, type AiEvaluationSummary, type AnalysisExecuteRequest, type AnalysisExecuteResponse, type CapabilitiesResponse, type ClassificationModelsResponse } from '@remove/shared-types';
 import { AppConfigService } from '../../config/app-config.service.js';
 import {
   AiServerError,
@@ -111,6 +111,13 @@ export class AiIntegrationService {
   async getClassificationModels(requestId: string): Promise<ClassificationModelsResponse> {
     const { data } = await this.request<ClassificationModelsResponse>('/internal/v1/models/exercise-classification', { requestId, internal: true });
     if (!data || typeof data.available !== 'boolean' || !Array.isArray(data.models)) throw new AiServerError('INVALID_OUTPUT');
+    return data;
+  }
+
+  /** STEP 20: 평가 결과 요약(AI 서버가 결과 파일에서 만든 JSON, 개인정보 없음) */
+  async getEvaluationSummary(requestId: string): Promise<AiEvaluationSummary> {
+    const { data } = await this.request<AiEvaluationSummary>('/internal/v1/evaluation/summary', { requestId, internal: true });
+    if (!data || !Array.isArray(data.items) || !Array.isArray(data.notRun)) throw new AiServerError('INVALID_OUTPUT');
     return data;
   }
 

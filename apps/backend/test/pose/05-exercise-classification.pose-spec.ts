@@ -36,7 +36,7 @@ describe('운동 종류 분류(EXERCISE_CLASSIFICATION)', () => {
 
   beforeAll(async () => {
     const storage = new MemoryStorage();
-    const fakeAi = { getClassificationModels: async () => models.value, getCapabilities: async () => ({ capabilities: [] }) };
+    const fakeAi = { getEvaluationSummary: async () => ({ schemaVersion: '1', items: [{ area: '운동 분류', label: 'Macro F1', value: 0.8 }], notRun: [] }), getClassificationModels: async () => models.value, getCapabilities: async () => ({ capabilities: [] }) };
     const app = await createApp((b) => b.overrideProvider(StorageService).useValue(storage).overrideProvider(AiIntegrationService).useValue(fakeAi));
     t = Object.assign(app, { storage });
     W = await poseWorld(t);
@@ -263,6 +263,14 @@ describe('운동 종류 분류(EXERCISE_CLASSIFICATION)', () => {
       expect((await t1.get('/ai-models/exercise-classification/0.1.0/evaluation')).body.data).toMatchObject({ testWindow: { macroF1: 0.8 } });
       expect((await admin.get('/ai-models/exercise-classification/9.9.9')).status).toBe(404);
       expect((await p1.get('/ai-models/exercise-classification')).status).toBe(403);
+    });
+
+    it('평가 요약 API: 관리자만 조회(치료사·환자 403)', async () => {
+      const a = await admin.get('/ai-models/evaluations');
+      expect(a.status).toBe(200);
+      expect(a.body.data.items[0]).toMatchObject({ value: 0.8 });
+      expect((await t1.get('/ai-models/evaluations')).status).toBe(403);
+      expect((await p1.get('/ai-models/evaluations')).status).toBe(403);
     });
   });
 });

@@ -4,6 +4,7 @@ import {
   type AnalysisJobView,
   type ApiSuccess,
   type ClassificationModelEntry,
+  type AiEvaluationSummary,
   type ClassificationModelsResponse,
   type CreateClassificationConfirmationRequest,
   type ExerciseClassificationResultDetail,
@@ -34,6 +35,7 @@ export const classificationApi = {
   review: (id: string, decision: "REVIEWED" | "REJECTED", note: string) => post<ExerciseClassificationResultDetail>(`/exercise-classification-results/${id}/reviews`, { decision, ...(note.trim() ? { note: note.trim() } : {}) }),
   publish: (id: string) => post<ExerciseClassificationResultDetail>(`/exercise-classification-results/${id}/publications`),
   models: () => get<ClassificationModelsResponse>("/ai-models/exercise-classification"),
+  evaluations: () => get<AiEvaluationSummary>("/ai-models/evaluations"),
   model: (version: string) => get<ClassificationModelEntry>(`/ai-models/exercise-classification/${encodeURIComponent(version)}`),
 };
 
@@ -41,5 +43,6 @@ export const classificationKeys = {
   results: (org: string, patient: string) => ["classification-results", org, patient] as const,
   detail: (org: string, id: string) => ["classification-result", org, id] as const,
   job: (org: string, id: string) => ["classification-job", org, id] as const,
+  evaluations: (org: string) => ["ai-evaluations", org] as const,
   models: (org: string) => ["classification-models", org] as const,
 };

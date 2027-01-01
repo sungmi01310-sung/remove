@@ -78,3 +78,11 @@ def test_configured_model_is_checked_at_startup(monkeypatch: pytest.MonkeyPatch)
         assert calls == ["x"]
     with TestClient(create_app(Settings())):
         assert calls == ["x"]
+
+
+def test_evaluation_summary_is_served_from_the_generated_file() -> None:
+    with TestClient(create_app(Settings(AI_INTERNAL_SERVICE_TOKEN="t" * 40))) as c:
+        assert c.get("/internal/v1/evaluation/summary").status_code == 401
+        d = c.get("/internal/v1/evaluation/summary", headers={"Authorization": f"Bearer {'t' * 40}"}).json()
+    assert d["items"] and all(i["runId"] and i["measuredAt"] for i in d["items"])
+    assert d["notRun"] and all("value" not in n for n in d["notRun"])  # 실행하지 않은 평가에는 수치가 없다

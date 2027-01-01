@@ -7,6 +7,7 @@ import {
   type ClassificationConfirmationDecision,
   type ClassificationConfirmationView,
   type ClassificationModelEntry,
+  type AiEvaluationSummary,
   type ClassificationModelsResponse,
   type ClassificationStatus,
   type CreateClassificationConfirmationRequest,
@@ -230,6 +231,15 @@ export class ExerciseClassificationService {
     } catch (e) {
       if (!(e instanceof AiServerError)) throw e;
       throw new AppException('MODEL_UNAVAILABLE', '분류 모델 상태를 확인할 수 없습니다. 잠시 후 다시 시도하세요.', HttpStatus.SERVICE_UNAVAILABLE, [{ field: 'model', reason: 'AI_SERVER_UNREACHABLE' }]);
+    }
+  }
+
+  async evaluations(requestId: string): Promise<AiEvaluationSummary> {
+    try {
+      return await this.ai.getEvaluationSummary(requestId);
+    } catch (e) {
+      if (!(e instanceof AiServerError)) throw e;
+      throw new AppException('MODEL_UNAVAILABLE', '평가 결과를 불러올 수 없습니다. 잠시 후 다시 시도하세요.', HttpStatus.SERVICE_UNAVAILABLE, [{ field: 'evaluation', reason: 'AI_SERVER_UNREACHABLE' }]);
     }
   }
 

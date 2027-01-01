@@ -1,0 +1,334 @@
+{
+ "schemaVersion": "1",
+ "items": [
+  {
+   "area": "자세 좌표",
+   "label": "어깨 기울기 오차(알려진 회전각 대비)",
+   "value": 0.5693,
+   "unit": "°",
+   "betterIs": "LOWER",
+   "baseline": {
+    "label": "LITE 모델",
+    "value": 1.1559,
+    "runId": "20270101T094544-pose-photo-variants-lite-6ac0ce1f"
+   },
+   "sampleCount": 23,
+   "dataset": "pose-static-images",
+   "split": "ALL",
+   "dataType": "MANUAL_FIXTURE",
+   "modelVersion": "mediapipe-pose-landmarker/full/float16-1",
+   "runId": "20270101T094554-pose-photo-variants-full-e686cbe5",
+   "measuredAt": "2027-01-01T09:45:54+00:00"
+  },
+  {
+   "area": "자세 좌표",
+   "label": "이미지 1장 처리 시간(중앙값)",
+   "value": 40.901,
+   "unit": "ms",
+   "betterIs": "LOWER",
+   "baseline": {
+    "label": "LITE 모델",
+    "value": 32.93,
+    "runId": "20270101T094544-pose-photo-variants-lite-6ac0ce1f"
+   },
+   "sampleCount": 23,
+   "dataset": "pose-static-images",
+   "split": "ALL",
+   "dataType": "MANUAL_FIXTURE",
+   "modelVersion": "mediapipe-pose-landmarker/full/float16-1",
+   "runId": "20270101T094554-pose-photo-variants-full-e686cbe5",
+   "measuredAt": "2027-01-01T09:45:54+00:00"
+  },
+  {
+   "area": "반복 횟수",
+   "label": "반복 검출 F1(Savitzky-Golay)",
+   "value": 0.9974,
+   "unit": "",
+   "betterIs": "HIGHER",
+   "baseline": {
+    "label": "평활 없음",
+    "value": 0.951,
+    "runId": "20270101T094315-motion-repetition-smoothing-test-92436400"
+   },
+   "sampleCount": 120,
+   "dataset": "synthetic-repetition-generator",
+   "split": "TEST",
+   "dataType": "SYNTHETIC",
+   "modelVersion": null,
+   "runId": "20270101T094315-motion-repetition-smoothing-test-92436400",
+   "measuredAt": "2027-01-01T09:43:15+00:00"
+  },
+  {
+   "area": "보행",
+   "label": "발 접지·이지 검출 F1(허용 오차 50ms)",
+   "value": 0.3697,
+   "unit": "",
+   "betterIs": "HIGHER",
+   "baseline": null,
+   "sampleCount": 40,
+   "dataset": "synthetic-gait-generator",
+   "split": "FRESH",
+   "dataType": "SYNTHETIC",
+   "modelVersion": null,
+   "runId": "20270101T093930-gait-events-fresh-9ffe19af",
+   "measuredAt": "2027-01-01T09:39:30+00:00"
+  },
+  {
+   "area": "보행",
+   "label": "발 접지·이지 검출 F1(허용 오차 100ms)",
+   "value": 0.9681,
+   "unit": "",
+   "betterIs": "HIGHER",
+   "baseline": null,
+   "sampleCount": 40,
+   "dataset": "synthetic-gait-generator",
+   "split": "FRESH",
+   "dataType": "SYNTHETIC",
+   "modelVersion": null,
+   "runId": "20270101T093930-gait-events-fresh-9ffe19af",
+   "measuredAt": "2027-01-01T09:39:30+00:00"
+  },
+  {
+   "area": "운동 분류",
+   "label": "Macro F1",
+   "value": 0.895,
+   "unit": "",
+   "betterIs": "HIGHER",
+   "baseline": {
+    "label": "이전 모델 v0.1.0",
+    "value": 0.7415,
+    "runId": "20270101T095342-classification-test-baseline-v0.1.0-e93f2343"
+   },
+   "sampleCount": 662,
+   "dataset": "synthetic-motion",
+   "split": "test",
+   "dataType": "SYNTHETIC",
+   "modelVersion": "dscnn-COORDS_ANGLES_VELOCITY-s42",
+   "runId": "20270101T095359-classification-test-dscnn-COORDS_ANGLES_VELOCITY-s42-afcd8a06",
+   "measuredAt": "2027-01-01T09:53:59+00:00"
+  },
+  {
+   "area": "운동 분류",
+   "label": "보정 오차(ECE)",
+   "value": 0.0348,
+   "unit": "",
+   "betterIs": "LOWER",
+   "baseline": {
+    "label": "이전 모델 v0.1.0",
+    "value": 0.1367,
+    "runId": "20270101T095342-classification-test-baseline-v0.1.0-e93f2343"
+   },
+   "sampleCount": 662,
+   "dataset": "synthetic-motion",
+   "split": "test",
+   "dataType": "SYNTHETIC",
+   "modelVersion": "dscnn-COORDS_ANGLES_VELOCITY-s42",
+   "runId": "20270101T095359-classification-test-dscnn-COORDS_ANGLES_VELOCITY-s42-afcd8a06",
+   "measuredAt": "2027-01-01T09:53:59+00:00"
+  },
+  {
+   "area": "운동 분류",
+   "label": "ONNX 추론 1건(p95)",
+   "value": 0.082,
+   "unit": "ms",
+   "betterIs": "LOWER",
+   "baseline": {
+    "label": "PyTorch",
+    "value": 0.966,
+    "runId": "20270101T102502-performance-classifier-runtime-d1571273"
+   },
+   "sampleCount": 2500,
+   "dataset": null,
+   "split": null,
+   "dataType": null,
+   "modelVersion": "dscnn",
+   "runId": "20270101T102502-performance-classifier-runtime-d1571273",
+   "measuredAt": "2027-01-01T10:25:02+00:00"
+  },
+  {
+   "area": "운동 분류",
+   "label": "ONNX 추가 메모리",
+   "value": 31.043,
+   "unit": "MiB",
+   "betterIs": "LOWER",
+   "baseline": {
+    "label": "PyTorch",
+    "value": 249.7617,
+    "runId": "20270101T102502-performance-classifier-runtime-d1571273"
+   },
+   "sampleCount": 2500,
+   "dataset": null,
+   "split": null,
+   "dataType": null,
+   "modelVersion": "dscnn",
+   "runId": "20270101T102502-performance-classifier-runtime-d1571273",
+   "measuredAt": "2027-01-01T10:25:02+00:00"
+  },
+  {
+   "area": "음성 인식",
+   "label": "글자 오류율(CER, 띄어쓰기 제외)",
+   "value": 0.0734,
+   "unit": "",
+   "betterIs": "LOWER",
+   "baseline": {
+    "label": "Whisper base",
+    "value": 0.1161,
+    "runId": "20270101T101512-speech-fleurs-test-whisper-base-default-7c25359b"
+   },
+   "sampleCount": 382,
+   "dataset": "fleurs-ko",
+   "split": "test",
+   "dataType": "PUBLIC_LICENSED",
+   "modelVersion": "whisper-small",
+   "runId": "20270101T102341-speech-fleurs-test-whisper-small-default-07c33de3",
+   "measuredAt": "2027-01-01T10:23:41+00:00"
+  },
+  {
+   "area": "음성 인식",
+   "label": "단어 오류율(WER)",
+   "value": 0.1959,
+   "unit": "",
+   "betterIs": "LOWER",
+   "baseline": {
+    "label": "Whisper base",
+    "value": 0.2777,
+    "runId": "20270101T101512-speech-fleurs-test-whisper-base-default-7c25359b"
+   },
+   "sampleCount": 382,
+   "dataset": "fleurs-ko",
+   "split": "test",
+   "dataType": "PUBLIC_LICENSED",
+   "modelVersion": "whisper-small",
+   "runId": "20270101T102341-speech-fleurs-test-whisper-small-default-07c33de3",
+   "measuredAt": "2027-01-01T10:23:41+00:00"
+  },
+  {
+   "area": "문서 검색",
+   "label": "Recall@1",
+   "value": 0.963,
+   "unit": "",
+   "betterIs": "HIGHER",
+   "baseline": {
+    "label": "벡터 검색만",
+    "value": 0.8981,
+    "runId": "20270101T102302-rag-retrieval-test-dense-only-2d33ab92"
+   },
+   "sampleCount": 54,
+   "dataset": "knowledge-qa-ko",
+   "split": "test-REGRESSION",
+   "dataType": "SYNTHETIC",
+   "modelVersion": "multilingual-e5-small@614241f622f5",
+   "runId": "20270101T102345-rag-retrieval-test-hybrid-rrf-rerank-6551e155",
+   "measuredAt": "2027-01-01T10:23:45+00:00"
+  },
+  {
+   "area": "문서 검색",
+   "label": "Recall@3",
+   "value": 1.0,
+   "unit": "",
+   "betterIs": "HIGHER",
+   "baseline": {
+    "label": "벡터 검색만",
+    "value": 0.9907,
+    "runId": "20270101T102302-rag-retrieval-test-dense-only-2d33ab92"
+   },
+   "sampleCount": 54,
+   "dataset": "knowledge-qa-ko",
+   "split": "test-REGRESSION",
+   "dataType": "SYNTHETIC",
+   "modelVersion": "multilingual-e5-small@614241f622f5",
+   "runId": "20270101T102345-rag-retrieval-test-hybrid-rrf-rerank-6551e155",
+   "measuredAt": "2027-01-01T10:23:45+00:00"
+  },
+  {
+   "area": "코파일럿",
+   "label": "요청 의도 정확도",
+   "value": 0.9643,
+   "unit": "",
+   "betterIs": "HIGHER",
+   "baseline": {
+    "label": "규칙만",
+    "value": 0.9286,
+    "runId": "20270101T102215-agent-planning-rule-test-288bbf5c"
+   },
+   "sampleCount": 56,
+   "dataset": "agent-tasks-ko",
+   "split": "test-REGRESSION",
+   "dataType": "SYNTHETIC",
+   "modelVersion": "qwen3-4b-instruct-q4km",
+   "runId": "20270101T102215-agent-planning-hybrid-test-be6a6858",
+   "measuredAt": "2027-01-01T10:22:15+00:00"
+  },
+  {
+   "area": "코파일럿",
+   "label": "작업 성공률(고정 절차)",
+   "value": 0.9524,
+   "unit": "",
+   "betterIs": "HIGHER",
+   "baseline": {
+    "label": "단일 LLM",
+    "value": 0.4286,
+    "runId": "20270101T102215-agent-structure-a-step17_recorded-test-30cc3458"
+   },
+   "sampleCount": 21,
+   "dataset": "agent-tasks-ko",
+   "split": "test-REGRESSION",
+   "dataType": "SYNTHETIC",
+   "modelVersion": null,
+   "runId": "20270101T102216-agent-structure-c-current_code-test-d378bee9",
+   "measuredAt": "2027-01-01T10:22:16+00:00"
+  },
+  {
+   "area": "실시간 분석",
+   "label": "100개 연결 응답 시간(p95)",
+   "value": 18.59,
+   "unit": "ms",
+   "betterIs": "LOWER",
+   "baseline": null,
+   "sampleCount": 5984,
+   "dataset": "synthetic-load",
+   "split": null,
+   "dataType": "SYNTHETIC",
+   "modelVersion": null,
+   "runId": "20270101T103118-websocket-levels-100-47b7f99e",
+   "measuredAt": "2027-01-01T10:31:18.627Z"
+  },
+  {
+   "area": "실시간 분석",
+   "label": "100개 연결 오류율",
+   "value": 0,
+   "unit": "",
+   "betterIs": "LOWER",
+   "baseline": null,
+   "sampleCount": 5984,
+   "dataset": "synthetic-load",
+   "split": null,
+   "dataType": "SYNTHETIC",
+   "modelVersion": null,
+   "runId": "20270101T103118-websocket-levels-100-47b7f99e",
+   "measuredAt": "2027-01-01T10:31:18.627Z"
+  }
+ ],
+ "notRun": [
+  {
+   "area": "자세 좌표",
+   "label": "실제 웹캠 촬영 정확도",
+   "reason": "동의한 성인 참여자의 촬영 자료가 없습니다."
+  },
+  {
+   "area": "운동 분류",
+   "label": "실제 사람 동작 분류",
+   "reason": "사용을 허락받은 실제 동작 자료가 없습니다."
+  },
+  {
+   "area": "음성 인식",
+   "label": "실제 상담 음성",
+   "reason": "낭독 음성(FLEURS)으로만 평가했습니다."
+  },
+  {
+   "area": "전체",
+   "label": "재활 전문가 평가",
+   "reason": "참여한 전문가가 없습니다."
+  }
+ ]
+}

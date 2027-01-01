@@ -5,12 +5,15 @@
 - GET  /internal/v1/capabilities     : 분석 유형별 사용 가능 여부(미구현은 available=false)
 - POST /internal/v1/analysis/execute : 분석 실행(동기 응답, 호출자는 BullMQ Worker — 실행 책임은 Worker)
 - GET  /internal/v1/models/exercise-classification : 분류 모델 상태·메타데이터·평가 요약(STEP 11, 가중치 없음)
+- GET  /internal/v1/evaluation/summary : 평가 결과 요약(STEP 20, 결과 파일에서 생성)
 - GET  /internal/metrics             : Prometheus 지표(METRICS_ENABLED=false면 404)
 """
 
 from __future__ import annotations
 
 import asyncio
+import json
+from pathlib import Path
 
 from fastapi import APIRouter, Depends, Request, Response, status
 from prometheus_client import CONTENT_TYPE_LATEST, generate_latest
@@ -22,6 +25,8 @@ from app.ml.exercise_classification.package import ModelUnavailable, load_regist
 from app.models.registry import loaded_models
 from app.schemas.exercise_classification import ClassificationModelEntry, ClassificationModelsResponse
 from app.schemas.internal import AnalysisExecuteRequest, AnalysisExecuteResponse, CapabilitiesResponse, Capability
+
+EVALUATION_SUMMARY = Path(__file__).resolve().parents[2] / "assets" / "evaluation_summary.json"
 
 router = APIRouter(prefix="/internal", tags=["internal"], dependencies=[Depends(require_internal_service)])
 
@@ -90,6 +95,14 @@ async def execute(payload: AnalysisExecuteRequest, request: Request) -> Analysis
 async def model_resources(request: Request) -> dict[str, object]:
     """모델별 상태와 메모리(STEP 20). 환자·작업 정보는 없다."""
     return await asyncio.to_thread(request.app.state.model_resources.snapshot)
+
+
+@router.get("/v1/evaluation/summary")
+async def evaluation_summary() -> dict[str, object]:
+    """평가 결과 요약. python -m evaluation.summary가 결과 파일에서 만든 것을 그대로 돌려준다."""
+    if not EVALUATION_SUMMARY.exists():
+        raise AppError("NOT_FOUND", status_code=404)
+    return json.loads(await asyncio.to_thread(EVALUATION_SUMMARY.read_text, "utf-8"))
 
 
 @router.get("/v1/models/exercise-classification", response_model=ClassificationModelsResponse)

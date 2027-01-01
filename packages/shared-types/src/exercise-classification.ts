@@ -118,6 +118,30 @@ export interface ClassificationModelEntry {
   evaluation: Record<string, unknown> | null;
 }
 
+/** STEP 20 평가 결과 요약 한 줄. 값은 평가 도구가 결과 파일에서 읽어 넣는다 */
+export interface AiEvaluationItem {
+  area: string;
+  label: string;
+  value: number;
+  unit: string;
+  betterIs: 'HIGHER' | 'LOWER';
+  baseline: { label: string; value: number; runId: string } | null;
+  sampleCount: number | null;
+  dataset: string | null;
+  split: string | null;
+  dataType: string | null;
+  modelVersion: string | null;
+  runId: string;
+  measuredAt: string;
+}
+
+export interface AiEvaluationSummary {
+  schemaVersion: string;
+  items: AiEvaluationItem[];
+  /** 실행하지 못한 평가와 이유(수치 없음) */
+  notRun: Array<{ area: string; label: string; reason: string }>;
+}
+
 export interface ClassificationModelsResponse {
   schemaVersion?: '1.0';
   available: boolean;

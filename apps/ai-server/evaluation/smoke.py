@@ -17,6 +17,7 @@ from evaluation.common.datasets import load_registry, validate
 from evaluation.common.env import AI_ROOT
 from evaluation.common.result import REQUIRED, RESULTS, STATUSES, canonical_hash, load_results
 from evaluation.mlops.gate import evaluate_gate
+from evaluation.summary import OUT, render
 
 MODELS = AI_ROOT / "models" / "exercise_classification"
 SYNTHETIC_LOAD = "synthetic-load"
@@ -55,6 +56,8 @@ def main() -> int:
         for d in data
         if d["state"] not in ("VERIFIED", "MISSING_LOCALLY")
     ]
+    if not OUT.exists() or OUT.read_text(encoding="utf-8") != render():
+        bad.append("evaluation summary is stale: run python -m evaluation.summary")
     dep = json.loads((MODELS / "registry.json").read_text(encoding="utf-8"))["deployment"]
     current = dep["current"]
     # 배포 기록이 가리키는 결과 파일을 지금 기준으로 다시 비교한다(기록에 적힌 '통과'를 믿지 않는다)

@@ -116,6 +116,13 @@ export class ExerciseClassificationController {
     return this.svc.publish(ctx, id, rid);
   }
 
+  @Get('ai-models/evaluations')
+  @Roles('ADMIN')
+  @ApiOperation({ summary: '전체 AI 평가 결과 요약(STEP 20 결과 파일에서 생성, 개인정보 없음)' })
+  evaluations(@RequestId() rid?: string) {
+    return this.svc.evaluations(rid ?? 'evaluations');
+  }
+
   @Get('ai-models/exercise-classification')
   @Roles('ADMIN', 'THERAPIST')
   @ApiOperation({ summary: '운동 분류 모델 상태·레지스트리·평가 요약(개인정보·모델 파일 없음)' })
