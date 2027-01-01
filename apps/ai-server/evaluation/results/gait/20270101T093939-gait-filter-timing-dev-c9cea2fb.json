@@ -1,0 +1,143 @@
+{
+ "schemaVersion": "1",
+ "runId": "20270101T093939-gait-filter-timing-dev-c9cea2fb",
+ "engine": "gait",
+ "name": "filter-timing-dev",
+ "status": "COMPLETED",
+ "reason": null,
+ "dataset": {
+  "datasetId": "synthetic-gait-generator",
+  "version": "step12-generator",
+  "hash": "99ed45f40728ca0ce61a78e40ddfe7bb890433d75e820dc2b869448f6212a31f",
+  "split": "DEV",
+  "dataType": "SYNTHETIC"
+ },
+ "modelVersion": null,
+ "modelHash": null,
+ "algorithmVersion": "1.0.0",
+ "config": {
+  "engineConfigHash": "245a1b5dfae2d55a647d1a5fa3386db2fd1b8edb445ef0d64e0ab33a94d2f67d",
+  "smoothing": {
+   "algorithm_version": "1.0.0",
+   "butterworth_cutoff_hz": 6.0,
+   "butterworth_order": 4,
+   "coordinate_system": "IMAGE_CARTESIAN_PX",
+   "disabled_metrics": [
+    "STEP_LENGTH_CM",
+    "STRIDE_LENGTH_CM",
+    "WALKING_SPEED_MPS"
+   ],
+   "harmonic_power_ratio": 0.5,
+   "max_frame_gap_ms": 500.0,
+   "max_interpolation_gap_ms": 120.0,
+   "max_step_time_ms": 1500.0,
+   "max_stride_frequency_hz": 2.5,
+   "max_stride_time_ms": 3000.0,
+   "max_torso_scale_relative_iqr": 0.25,
+   "max_waveform_gap_ms": 120.0,
+   "min_analysis_frames": 10,
+   "min_cycles_for_variability": 4,
+   "min_direction_consistency": 0.8,
+   "min_event_interval_ms": 250.0,
+   "min_observed_fps": 12.0,
+   "min_peak_prominence": 0.12,
+   "min_per_side_for_symmetry": 2,
+   "min_periodicity_autocorr": 0.3,
+   "min_presence": 0.5,
+   "min_segment_duration_ms": 2000.0,
+   "min_step_intervals": 3,
+   "min_step_time_ms": 250.0,
+   "min_stride_frequency_hz": 0.4,
+   "min_stride_time_ms": 500.0,
+   "min_torso_scale_px": 20.0,
+   "min_total_displacement": 1.0,
+   "min_visibility": 0.5,
+   "min_walking_speed": 0.25,
+   "normalized_points": 101,
+   "peak_support_ms": 60.0,
+   "resample_interval_ms": 10.0,
+   "smoothing_fallback": "MEDIAN",
+   "smoothing_median_window": 5,
+   "smoothing_method": "SAVITZKY_GOLAY",
+   "smoothing_poly_order": 2,
+   "smoothing_window_ms": 150.0,
+   "speed_window_ms": 500.0,
+   "stride_missed_event_ratio": 1.6,
+   "symmetry_min_denominator": 1e-06,
+   "turn_min_duration_ms": 300.0,
+   "velocity_window_ms": 80.0
+  }
+ },
+ "configHash": "c9cea2fbacbf23b4abc85cfe9c5c0ecc087484b67f6d363fa6cf5505ffcf4c93",
+ "seed": null,
+ "gitCommit": "30aa63d7a15817502c23855e1f5756e495692923",
+ "gitDirty": false,
+ "hardware": {
+  "cpu": "Intel(R) Core(TM) i3-14100F",
+  "logicalCpus": 8,
+  "physicalCores": 4,
+  "ramGiB": 15.8,
+  "gpu": null
+ },
+ "softwareEnvironment": {
+  "python": "3.11.9",
+  "platform": "Windows-10-10.0.26300-SP0",
+  "numpy": "2.4.6",
+  "scipy": "1.17.1",
+  "scikit-learn": "1.9.1",
+  "torch": "2.16.0+cpu",
+  "onnxruntime": "1.32.0",
+  "onnx": null,
+  "mediapipe": "1.5.0",
+  "faster-whisper": "1.2.1",
+  "ctranslate2": "4.9.5",
+  "sentence-transformers": "6.3.0",
+  "transformers": "5.27.1",
+  "langgraph": "1.3.6"
+ },
+ "sampleCount": 20,
+ "metrics": {
+  "RAW": {
+   "matched": 246,
+   "falsePeaks": 2,
+   "missingEvents": 10,
+   "meanSignedShiftMs": -50.96139002778205,
+   "meanAbsoluteErrorMs": 51.14126016294879
+  },
+  "MEDIAN": {
+   "matched": 246,
+   "falsePeaks": 0,
+   "missingEvents": 10,
+   "meanSignedShiftMs": -50.839438808269875,
+   "meanAbsoluteErrorMs": 50.95300624549422
+  },
+  "EMA": {
+   "matched": 243,
+   "falsePeaks": 1,
+   "missingEvents": 13,
+   "meanSignedShiftMs": 57.569676593031005,
+   "meanAbsoluteErrorMs": 57.569676593031005
+  },
+  "SAVITZKY_GOLAY": {
+   "matched": 246,
+   "falsePeaks": 0,
+   "missingEvents": 10,
+   "meanSignedShiftMs": -51.449194905830836,
+   "meanAbsoluteErrorMs": 51.449194905830836
+  },
+  "BUTTERWORTH": {
+   "matched": 245,
+   "falsePeaks": 0,
+   "missingEvents": 11,
+   "meanSignedShiftMs": -51.805625328339545,
+   "meanAbsoluteErrorMs": 51.805625328339545
+  }
+ },
+ "latency": null,
+ "memory": null,
+ "limitations": [
+  "합성 좌표 생성기 정답이며 사람이 표시한 보행 이벤트가 아니다",
+  "실제 사람 보행 정확도는 측정하지 않았다(사용 허가된 데이터 없음)"
+ ],
+ "startedAt": "2027-01-01T09:39:39+00:00"
+}

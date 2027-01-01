@@ -1,0 +1,349 @@
+{
+ "schemaVersion": "1",
+ "runId": "20270101T094554-pose-photo-variants-full-e686cbe5",
+ "engine": "pose",
+ "name": "photo-variants-full",
+ "status": "COMPLETED",
+ "reason": null,
+ "dataset": {
+  "datasetId": "pose-static-images",
+  "version": "v1",
+  "hash": "ab18772d1cfae15db266a170622f0da698ec160ac15a540a48100ee698ef9615",
+  "split": "ALL",
+  "dataType": "MANUAL_FIXTURE"
+ },
+ "modelVersion": "mediapipe-pose-landmarker/full/float16-1",
+ "modelHash": "5134a3aad27a58b93da0088d431f366da362b44e3ccfbe3462b3827a839011b1",
+ "algorithmVersion": null,
+ "config": {
+  "variant": "FULL",
+  "runningMode": "IMAGE",
+  "delegate": "CPU",
+  "repeats": 100,
+  "rotations": [
+   -20,
+   -15,
+   -10,
+   -5,
+   -3,
+   3,
+   5,
+   10,
+   15,
+   20
+  ]
+ },
+ "configHash": "e686cbe5c31192f1e4dc3367696f4c80f03c9e0335f38cbaf3d539f6a4862176",
+ "seed": null,
+ "gitCommit": "30aa63d7a15817502c23855e1f5756e495692923",
+ "gitDirty": false,
+ "hardware": {
+  "cpu": "Intel(R) Core(TM) i3-14100F",
+  "logicalCpus": 8,
+  "physicalCores": 4,
+  "ramGiB": 15.8,
+  "gpu": null
+ },
+ "softwareEnvironment": {
+  "python": "3.11.9",
+  "platform": "Windows-10-10.0.26300-SP0",
+  "numpy": "2.4.6",
+  "scipy": "1.17.1",
+  "scikit-learn": "1.9.1",
+  "torch": "2.16.0+cpu",
+  "onnxruntime": "1.32.0",
+  "onnx": null,
+  "mediapipe": "1.5.0",
+  "faster-whisper": "1.2.1",
+  "ctranslate2": "4.9.5",
+  "sentence-transformers": "6.3.0",
+  "transformers": "5.27.1",
+  "langgraph": "1.3.6"
+ },
+ "sampleCount": 23,
+ "metrics": {
+  "officialExpectedMeanErrorPx": 6.352345060063014,
+  "trunkLengthPx": 145.66766322748776,
+  "consistency": {
+   "rotation": {
+    "images": 10,
+    "detected": 10,
+    "meanErrorOfTrunk": 0.013037252003241462,
+    "maxErrorOfTrunk": 0.040129268333180944
+   },
+   "scale": {
+    "images": 3,
+    "detected": 3,
+    "meanErrorOfTrunk": 0.014085785765336442,
+    "maxErrorOfTrunk": 0.031081659686366406
+   },
+   "brightness": {
+    "images": 3,
+    "detected": 3,
+    "meanErrorOfTrunk": 0.013993787131192273,
+    "maxErrorOfTrunk": 0.033413594439096486
+   },
+   "noise": {
+    "images": 3,
+    "detected": 3,
+    "meanErrorOfTrunk": 0.014306544997641673,
+    "maxErrorOfTrunk": 0.04222081481052271
+   },
+   "blur": {
+    "images": 3,
+    "detected": 3,
+    "meanErrorOfTrunk": 0.015534893650865378,
+    "maxErrorOfTrunk": 0.03977386554414364
+   }
+  },
+  "shoulderTiltVsKnownRotationDeg": {
+   "n": 10,
+   "mae": 0.5692892518605563,
+   "rmse": 0.658944403593879,
+   "bias": -0.2065759041897218,
+   "maxAbs": 1.0972104489570995
+  },
+  "hipTiltVsKnownRotationDeg": {
+   "n": 10,
+   "mae": 0.571636782770992,
+   "rmse": 0.7826242038732835,
+   "bias": 0.14788026806092464,
+   "maxAbs": 1.5279299336437013
+  },
+  "loadMs": 1770.300199976191,
+  "firstInferenceMs": 50.16280012205243
+ },
+ "latency": {
+  "n": 100,
+  "meanMs": 41.464,
+  "medianMs": 40.901,
+  "p95Ms": 52.743,
+  "p99Ms": 56.104,
+  "minMs": 31.873,
+  "maxMs": 60.732,
+  "errorRate": 0.0,
+  "timeoutRate": 0.0
+ },
+ "memory": {
+  "rssBeforeMiB": 66.9,
+  "rssAfterMiB": 199.0,
+  "peakRssMiB": 200.9
+ },
+ "limitations": [
+  "사람 1명의 정지 사진 1장과 그 변형이다. 체형·복장·조명·동작 다양성은 재지 못했다",
+  "관절 위치의 사람 정답이 없다. 공식 기대 좌표도 모델 출력이다",
+  "서버 CPU(IMAGE 모드) 시간이며 브라우저 실시간 추론 시간이 아니다"
+ ],
+ "startedAt": "2027-01-01T09:45:54+00:00",
+ "rows": [
+  {
+   "group": "original",
+   "name": "original",
+   "detected": true,
+   "shoulder": 2.1646337637287014,
+   "hip": -5.93939573995053,
+   "officialMeanPx": 6.352345060063014,
+   "trunkPx": 145.66766322748776,
+   "meanErrTrunk": 0.0,
+   "maxErrTrunk": 0.0
+  },
+  {
+   "group": "rotation",
+   "name": "-20",
+   "detected": true,
+   "shoulder": -17.469461094931376,
+   "hip": -26.175792874102317,
+   "meanErrTrunk": 0.015580770243502616,
+   "maxErrTrunk": 0.028341313040685805
+  },
+  {
+   "group": "rotation",
+   "name": "-15",
+   "detected": true,
+   "shoulder": -11.799364736090615,
+   "hip": -20.595196609696593,
+   "meanErrTrunk": 0.011822522861572916,
+   "maxErrTrunk": 0.024471089967998055
+  },
+  {
+   "group": "rotation",
+   "name": "-10",
+   "detected": true,
+   "shoulder": -8.38016515929036,
+   "hip": -15.980831261107648,
+   "meanErrTrunk": 0.010744027115013963,
+   "maxErrTrunk": 0.02773457305760046
+  },
+  {
+   "group": "rotation",
+   "name": "-5",
+   "detected": true,
+   "shoulder": -3.9325766852283977,
+   "hip": -12.467325673594232,
+   "meanErrTrunk": 0.013340021760867812,
+   "maxErrTrunk": 0.02961348359480425
+  },
+  {
+   "group": "rotation",
+   "name": "-3",
+   "detected": true,
+   "shoulder": -0.6467929978007928,
+   "hip": -9.113089800532503,
+   "meanErrTrunk": 0.011547983647797406,
+   "maxErrTrunk": 0.025635557449776643
+  },
+  {
+   "group": "rotation",
+   "name": "3",
+   "detected": true,
+   "shoulder": 4.182098820502254,
+   "hip": -3.078721663966289,
+   "meanErrTrunk": 0.015286501874773073,
+   "maxErrTrunk": 0.023676878849613517
+  },
+  {
+   "group": "rotation",
+   "name": "5",
+   "detected": true,
+   "shoulder": 6.8839730669438435,
+   "hip": -0.7515687550513842,
+   "meanErrTrunk": 0.011261347960631388,
+   "maxErrTrunk": 0.02458099968658876
+  },
+  {
+   "group": "rotation",
+   "name": "10",
+   "detected": true,
+   "shoulder": 11.800631016527731,
+   "hip": 5.565128890467014,
+   "meanErrTrunk": 0.012737695046926387,
+   "maxErrTrunk": 0.018313561457699305
+  },
+  {
+   "group": "rotation",
+   "name": "15",
+   "detected": true,
+   "shoulder": 17.387720622091763,
+   "hip": 9.687020953076761,
+   "meanErrTrunk": 0.014866790405409147,
+   "maxErrTrunk": 0.040129268333180944
+  },
+  {
+   "group": "rotation",
+   "name": "20",
+   "detected": true,
+   "shoulder": 21.55451574266575,
+   "hip": 14.995222075611132,
+   "meanErrTrunk": 0.013184859115919927,
+   "maxErrTrunk": 0.027254542771851985
+  },
+  {
+   "group": "scale",
+   "name": "0.75",
+   "detected": true,
+   "shoulder": 2.8647014249878584,
+   "hip": -6.454099428763067,
+   "meanErrTrunk": 0.008740298292400858,
+   "maxErrTrunk": 0.02490216149746317
+  },
+  {
+   "group": "scale",
+   "name": "0.5",
+   "detected": true,
+   "shoulder": 2.1929430543128148,
+   "hip": -6.340096911808931,
+   "meanErrTrunk": 0.01456697900195513,
+   "maxErrTrunk": 0.031081659686366406
+  },
+  {
+   "group": "scale",
+   "name": "0.35",
+   "detected": true,
+   "shoulder": 3.4040252294286932,
+   "hip": -6.0853675095853506,
+   "meanErrTrunk": 0.018950080001653335,
+   "maxErrTrunk": 0.028022666821556307
+  },
+  {
+   "group": "brightness",
+   "name": "0.25",
+   "detected": true,
+   "shoulder": 3.4364836762894253,
+   "hip": -6.087760085382506,
+   "meanErrTrunk": 0.01701921652926332,
+   "maxErrTrunk": 0.033413594439096486
+  },
+  {
+   "group": "brightness",
+   "name": "0.5",
+   "detected": true,
+   "shoulder": 2.4348221992050187,
+   "hip": -5.957219675134932,
+   "meanErrTrunk": 0.009533882980339355,
+   "maxErrTrunk": 0.022916942818435832
+  },
+  {
+   "group": "brightness",
+   "name": "1.5",
+   "detected": true,
+   "shoulder": 1.5888342118598457,
+   "hip": -7.139626548108839,
+   "meanErrTrunk": 0.01542826188397414,
+   "maxErrTrunk": 0.03059786912040333
+  },
+  {
+   "group": "noise",
+   "name": "10",
+   "detected": true,
+   "shoulder": 2.5738744723316116,
+   "hip": -5.924550596454805,
+   "meanErrTrunk": 0.011395053193710586,
+   "maxErrTrunk": 0.032601203100869815
+  },
+  {
+   "group": "noise",
+   "name": "25",
+   "detected": true,
+   "shoulder": 0.43080892897670453,
+   "hip": -4.695182585150696,
+   "meanErrTrunk": 0.013885230567597379,
+   "maxErrTrunk": 0.03453995718474003
+  },
+  {
+   "group": "noise",
+   "name": "50",
+   "detected": true,
+   "shoulder": 0.37150714540865587,
+   "hip": -3.9130492828057353,
+   "meanErrTrunk": 0.017639351231617053,
+   "maxErrTrunk": 0.04222081481052271
+  },
+  {
+   "group": "blur",
+   "name": "5",
+   "detected": true,
+   "shoulder": 2.2654479015615765,
+   "hip": -6.339554261202628,
+   "meanErrTrunk": 0.010765204472004611,
+   "maxErrTrunk": 0.023239600664210217
+  },
+  {
+   "group": "blur",
+   "name": "11",
+   "detected": true,
+   "shoulder": 2.3056362835692745,
+   "hip": -6.074582245606335,
+   "meanErrTrunk": 0.016131714307783394,
+   "maxErrTrunk": 0.02850274035413598
+  },
+  {
+   "group": "blur",
+   "name": "21",
+   "detected": true,
+   "shoulder": 1.6647484310648883,
+   "hip": -4.064196007666354,
+   "meanErrTrunk": 0.019707762172808136,
+   "maxErrTrunk": 0.03977386554414364
+  }
+ ]
+}

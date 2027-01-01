@@ -1,0 +1,349 @@
+{
+ "schemaVersion": "1",
+ "runId": "20270101T094544-pose-photo-variants-lite-6ac0ce1f",
+ "engine": "pose",
+ "name": "photo-variants-lite",
+ "status": "COMPLETED",
+ "reason": null,
+ "dataset": {
+  "datasetId": "pose-static-images",
+  "version": "v1",
+  "hash": "ab18772d1cfae15db266a170622f0da698ec160ac15a540a48100ee698ef9615",
+  "split": "ALL",
+  "dataType": "MANUAL_FIXTURE"
+ },
+ "modelVersion": "mediapipe-pose-landmarker/lite/float16-1",
+ "modelHash": "59929e1d1ee95287735ddd833b19cf4ac46d29bc7afddbbf6753c459690d574a",
+ "algorithmVersion": null,
+ "config": {
+  "variant": "LITE",
+  "runningMode": "IMAGE",
+  "delegate": "CPU",
+  "repeats": 100,
+  "rotations": [
+   -20,
+   -15,
+   -10,
+   -5,
+   -3,
+   3,
+   5,
+   10,
+   15,
+   20
+  ]
+ },
+ "configHash": "6ac0ce1f053f256ed1a0d7fe20f567be30e4ecd0bd50ace5c137f56339a37490",
+ "seed": null,
+ "gitCommit": "30aa63d7a15817502c23855e1f5756e495692923",
+ "gitDirty": false,
+ "hardware": {
+  "cpu": "Intel(R) Core(TM) i3-14100F",
+  "logicalCpus": 8,
+  "physicalCores": 4,
+  "ramGiB": 15.8,
+  "gpu": null
+ },
+ "softwareEnvironment": {
+  "python": "3.11.9",
+  "platform": "Windows-10-10.0.26300-SP0",
+  "numpy": "2.4.6",
+  "scipy": "1.17.1",
+  "scikit-learn": "1.9.1",
+  "torch": "2.16.0+cpu",
+  "onnxruntime": "1.32.0",
+  "onnx": null,
+  "mediapipe": "1.5.0",
+  "faster-whisper": "1.2.1",
+  "ctranslate2": "4.9.5",
+  "sentence-transformers": "6.3.0",
+  "transformers": "5.27.1",
+  "langgraph": "1.3.6"
+ },
+ "sampleCount": 23,
+ "metrics": {
+  "officialExpectedMeanErrorPx": 5.47447028413327,
+  "trunkLengthPx": 147.12700414418615,
+  "consistency": {
+   "rotation": {
+    "images": 10,
+    "detected": 10,
+    "meanErrorOfTrunk": 0.015567597572362955,
+    "maxErrorOfTrunk": 0.09530752707330402
+   },
+   "scale": {
+    "images": 3,
+    "detected": 3,
+    "meanErrorOfTrunk": 0.013181807876829828,
+    "maxErrorOfTrunk": 0.040627947738060124
+   },
+   "brightness": {
+    "images": 3,
+    "detected": 3,
+    "meanErrorOfTrunk": 0.013942071310576759,
+    "maxErrorOfTrunk": 0.037344290107229956
+   },
+   "noise": {
+    "images": 3,
+    "detected": 3,
+    "meanErrorOfTrunk": 0.016149798247581323,
+    "maxErrorOfTrunk": 0.03748512044613677
+   },
+   "blur": {
+    "images": 3,
+    "detected": 3,
+    "meanErrorOfTrunk": 0.01374848576570748,
+    "maxErrorOfTrunk": 0.054872777038685164
+   }
+  },
+  "shoulderTiltVsKnownRotationDeg": {
+   "n": 10,
+   "mae": 1.1559367856725271,
+   "rmse": 1.2694656765582781,
+   "bias": 0.24000491479000524,
+   "maxAbs": 2.140519281550837
+  },
+  "hipTiltVsKnownRotationDeg": {
+   "n": 10,
+   "mae": 0.8773181745305397,
+   "rmse": 0.9515569693423372,
+   "bias": -0.813960956199842,
+   "maxAbs": 1.3959582774875692
+  },
+  "loadMs": 1646.7190999537706,
+  "firstInferenceMs": 53.779799956828356
+ },
+ "latency": {
+  "n": 100,
+  "meanMs": 33.591,
+  "medianMs": 32.93,
+  "p95Ms": 39.205,
+  "p99Ms": 42.359,
+  "minMs": 27.926,
+  "maxMs": 48.889,
+  "errorRate": 0.0,
+  "timeoutRate": 0.0
+ },
+ "memory": {
+  "rssBeforeMiB": 67.0,
+  "rssAfterMiB": 187.8,
+  "peakRssMiB": 189.7
+ },
+ "limitations": [
+  "사람 1명의 정지 사진 1장과 그 변형이다. 체형·복장·조명·동작 다양성은 재지 못했다",
+  "관절 위치의 사람 정답이 없다. 공식 기대 좌표도 모델 출력이다",
+  "서버 CPU(IMAGE 모드) 시간이며 브라우저 실시간 추론 시간이 아니다"
+ ],
+ "startedAt": "2027-01-01T09:45:44+00:00",
+ "rows": [
+  {
+   "group": "original",
+   "name": "original",
+   "detected": true,
+   "shoulder": 3.9917888528269367,
+   "hip": -2.3078859677860004,
+   "officialMeanPx": 5.47447028413327,
+   "trunkPx": 147.12700414418615,
+   "meanErrTrunk": 0.0,
+   "maxErrTrunk": 0.0
+  },
+  {
+   "group": "rotation",
+   "name": "-20",
+   "detected": true,
+   "shoulder": -14.986237475287956,
+   "hip": -23.70384424527357,
+   "meanErrTrunk": 0.021364474169124095,
+   "maxErrTrunk": 0.0881590239660763
+  },
+  {
+   "group": "rotation",
+   "name": "-15",
+   "detected": true,
+   "shoulder": -8.867691865622225,
+   "hip": -17.904307500989578,
+   "meanErrTrunk": 0.02086222576862516,
+   "maxErrTrunk": 0.09530752707330402
+  },
+  {
+   "group": "rotation",
+   "name": "-10",
+   "detected": true,
+   "shoulder": -5.0082433925067855,
+   "hip": -12.93646043814745,
+   "meanErrTrunk": 0.010347012291316529,
+   "maxErrTrunk": 0.02662640817742856
+  },
+  {
+   "group": "rotation",
+   "name": "-5",
+   "detected": true,
+   "shoulder": 0.07831519404125684,
+   "hip": -8.420864162262061,
+   "meanErrTrunk": 0.016064512191301932,
+   "maxErrTrunk": 0.03331460707060833
+  },
+  {
+   "group": "rotation",
+   "name": "-3",
+   "detected": true,
+   "shoulder": 2.7225103058230564,
+   "hip": -4.991099876132512,
+   "meanErrTrunk": 0.010861813765276802,
+   "maxErrTrunk": 0.023191530294638527
+  },
+  {
+   "group": "rotation",
+   "name": "3",
+   "detected": true,
+   "shoulder": 6.5893697112037,
+   "hip": -0.1692937017727884,
+   "meanErrTrunk": 0.01825453962118409,
+   "maxErrTrunk": 0.059195361267088985
+  },
+  {
+   "group": "rotation",
+   "name": "5",
+   "detected": true,
+   "shoulder": 8.578912730771304,
+   "hip": 1.5203882569893377,
+   "meanErrTrunk": 0.01365408622555036,
+   "maxErrTrunk": 0.029871807394287995
+  },
+  {
+   "group": "rotation",
+   "name": "10",
+   "detected": true,
+   "shoulder": 12.772432434770586,
+   "hip": 6.483066697450477,
+   "meanErrTrunk": 0.014067611167704346,
+   "maxErrTrunk": 0.02814339826523571
+  },
+  {
+   "group": "rotation",
+   "name": "15",
+   "detected": true,
+   "shoulder": 17.361838271129262,
+   "hip": 11.537466641629461,
+   "meanErrTrunk": 0.014877695744839627,
+   "maxErrTrunk": 0.029509539392020695
+  },
+  {
+   "group": "rotation",
+   "name": "20",
+   "detected": true,
+   "shoulder": 23.07673176184722,
+   "hip": 17.366479088650262,
+   "meanErrTrunk": 0.015322004778706606,
+   "maxErrTrunk": 0.03562913330005442
+  },
+  {
+   "group": "scale",
+   "name": "0.75",
+   "detected": true,
+   "shoulder": 4.087197710038332,
+   "hip": -2.3532169812233548,
+   "meanErrTrunk": 0.011739314287513769,
+   "maxErrTrunk": 0.020906698303630223
+  },
+  {
+   "group": "scale",
+   "name": "0.5",
+   "detected": true,
+   "shoulder": 3.69355848049735,
+   "hip": -3.2651439849747987,
+   "meanErrTrunk": 0.01395554752103069,
+   "maxErrTrunk": 0.026273094843735894
+  },
+  {
+   "group": "scale",
+   "name": "0.35",
+   "detected": true,
+   "shoulder": 3.471791465572633,
+   "hip": -3.3595382857665954,
+   "meanErrTrunk": 0.013850561821945025,
+   "maxErrTrunk": 0.040627947738060124
+  },
+  {
+   "group": "brightness",
+   "name": "0.25",
+   "detected": true,
+   "shoulder": 2.992296045073798,
+   "hip": -3.9717386997426822,
+   "meanErrTrunk": 0.013121292916475916,
+   "maxErrTrunk": 0.02416115183793359
+  },
+  {
+   "group": "brightness",
+   "name": "0.5",
+   "detected": true,
+   "shoulder": 3.6897994186016554,
+   "hip": -3.9409605321687553,
+   "meanErrTrunk": 0.00953271260167521,
+   "maxErrTrunk": 0.016289653989430053
+  },
+  {
+   "group": "brightness",
+   "name": "1.5",
+   "detected": true,
+   "shoulder": 1.8739906032331504,
+   "hip": -4.20200367957202,
+   "meanErrTrunk": 0.01917220841357915,
+   "maxErrTrunk": 0.037344290107229956
+  },
+  {
+   "group": "noise",
+   "name": "10",
+   "detected": true,
+   "shoulder": 4.416941913338034,
+   "hip": -4.286796731097138,
+   "meanErrTrunk": 0.011942948186547283,
+   "maxErrTrunk": 0.026840743547277175
+  },
+  {
+   "group": "noise",
+   "name": "25",
+   "detected": true,
+   "shoulder": 2.1789947722233207,
+   "hip": -2.6048835878505368,
+   "meanErrTrunk": 0.01659452370776432,
+   "maxErrTrunk": 0.03748512044613677
+  },
+  {
+   "group": "noise",
+   "name": "50",
+   "detected": true,
+   "shoulder": 2.0600253406873366,
+   "hip": -0.9668978440907018,
+   "meanErrTrunk": 0.019911922848432365,
+   "maxErrTrunk": 0.03635188219477168
+  },
+  {
+   "group": "blur",
+   "name": "5",
+   "detected": true,
+   "shoulder": 3.396759018914834,
+   "hip": -2.9728522914446867,
+   "meanErrTrunk": 0.009688547363668712,
+   "maxErrTrunk": 0.018371625915720398
+  },
+  {
+   "group": "blur",
+   "name": "11",
+   "detected": true,
+   "shoulder": 3.4015952754298557,
+   "hip": -3.1988246556718143,
+   "meanErrTrunk": 0.014318189703008884,
+   "maxErrTrunk": 0.03139003609117843
+  },
+  {
+   "group": "blur",
+   "name": "21",
+   "detected": true,
+   "shoulder": 2.698552628177664,
+   "hip": -3.593046398943505,
+   "meanErrTrunk": 0.01723872023044484,
+   "maxErrTrunk": 0.054872777038685164
+  }
+ ]
+}

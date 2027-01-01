@@ -1,0 +1,1217 @@
+{
+ "schemaVersion": "1",
+ "runId": "20270101T093920-gait-events-reference_step12-9ffe19af",
+ "engine": "gait",
+ "name": "events-reference_step12",
+ "status": "COMPLETED",
+ "reason": null,
+ "dataset": {
+  "datasetId": "synthetic-gait-generator",
+  "version": "step12-generator",
+  "hash": "625212501fea345dc8631c98fe171875a30563c7267f0dd5375da55f6d7115f4",
+  "split": "REFERENCE_STEP12",
+  "dataType": "SYNTHETIC"
+ },
+ "modelVersion": null,
+ "modelHash": null,
+ "algorithmVersion": "1.0.0",
+ "config": {
+  "tolerancesMs": [
+   25.0,
+   50.0,
+   75.0,
+   100.0,
+   150.0
+  ],
+  "edgeExcludeMs": 500.0,
+  "engineConfigHash": "245a1b5dfae2d55a647d1a5fa3386db2fd1b8edb445ef0d64e0ab33a94d2f67d",
+  "offsetMs": {
+   "INITIAL_CONTACT_PROXY": -52.18436593112483,
+   "FOOT_OFF_PROXY": 47.84722656134589
+  }
+ },
+ "configHash": "9ffe19af8e47936efb2474e6c3277053354d9595fd82d7badabbc9872b8d0011",
+ "seed": 2000,
+ "gitCommit": "30aa63d7a15817502c23855e1f5756e495692923",
+ "gitDirty": false,
+ "hardware": {
+  "cpu": "Intel(R) Core(TM) i3-14100F",
+  "logicalCpus": 8,
+  "physicalCores": 4,
+  "ramGiB": 15.8,
+  "gpu": null
+ },
+ "softwareEnvironment": {
+  "python": "3.11.9",
+  "platform": "Windows-10-10.0.26300-SP0",
+  "numpy": "2.4.6",
+  "scipy": "1.17.1",
+  "scikit-learn": "1.9.1",
+  "torch": "2.16.0+cpu",
+  "onnxruntime": "1.32.0",
+  "onnx": null,
+  "mediapipe": "1.5.0",
+  "faster-whisper": "1.2.1",
+  "ctranslate2": "4.9.5",
+  "sentence-transformers": "6.3.0",
+  "transformers": "5.27.1",
+  "langgraph": "1.3.6"
+ },
+ "sampleCount": 40,
+ "metrics": {
+  "A_RAW_PEAK": {
+   "tol25": {
+    "recordingCount": 40,
+    "analyzableRecordingCount": 40,
+    "analyzableSessionCoverage": 1.0,
+    "rejectedSessionCount": 0,
+    "events": {
+     "tp": 115,
+     "fp": 901,
+     "fn": 883,
+     "precision": 0.11318897637795275,
+     "recall": 0.11523046092184369,
+     "f1": 0.11420059582919563
+    },
+    "eventDetectionFailureRate": 0.15,
+    "initialContactMeanAbsErrorMsMedianOverRecordings": 13.379660485291652,
+    "initialContactSignedBiasMsMedian": -12.042932960827642,
+    "footOffMeanAbsErrorMsMedianOverRecordings": 13.926994714036397,
+    "footOffSignedBiasMsMedian": 7.110433970690906,
+    "stepCountMeanAbsoluteError": 0.5,
+    "cadenceMeanAbsoluteError": 1.0486165092307522,
+    "validCycleCountTotal": 489,
+    "byType": {
+     "INITIAL_CONTACT_PROXY": {
+      "tp": 49,
+      "fp": 452,
+      "fn": 448,
+      "f1": 0.09819639278557114
+     },
+     "FOOT_OFF_PROXY": {
+      "tp": 66,
+      "fp": 449,
+      "fn": 435,
+      "f1": 0.12992125984251968
+     }
+    }
+   },
+   "tol50": {
+    "recordingCount": 40,
+    "analyzableRecordingCount": 40,
+    "analyzableSessionCoverage": 1.0,
+    "rejectedSessionCount": 0,
+    "events": {
+     "tp": 410,
+     "fp": 606,
+     "fn": 588,
+     "precision": 0.4035433070866142,
+     "recall": 0.41082164328657317,
+     "f1": 0.407149950347567
+    },
+    "eventDetectionFailureRate": 0.0,
+    "initialContactMeanAbsErrorMsMedianOverRecordings": 33.04194879755514,
+    "initialContactSignedBiasMsMedian": -33.04194879755514,
+    "footOffMeanAbsErrorMsMedianOverRecordings": 32.518723923464584,
+    "footOffSignedBiasMsMedian": 31.247629038380378,
+    "stepCountMeanAbsoluteError": 0.5,
+    "cadenceMeanAbsoluteError": 1.0486165092307522,
+    "validCycleCountTotal": 489,
+    "byType": {
+     "INITIAL_CONTACT_PROXY": {
+      "tp": 187,
+      "fp": 314,
+      "fn": 310,
+      "f1": 0.374749498997996
+     },
+     "FOOT_OFF_PROXY": {
+      "tp": 223,
+      "fp": 292,
+      "fn": 278,
+      "f1": 0.4389763779527559
+     }
+    }
+   },
+   "tol75": {
+    "recordingCount": 40,
+    "analyzableRecordingCount": 40,
+    "analyzableSessionCoverage": 1.0,
+    "rejectedSessionCount": 0,
+    "events": {
+     "tp": 802,
+     "fp": 214,
+     "fn": 196,
+     "precision": 0.7893700787401575,
+     "recall": 0.8036072144288577,
+     "f1": 0.7964250248262166
+    },
+    "eventDetectionFailureRate": 0.0,
+    "initialContactMeanAbsErrorMsMedianOverRecordings": 48.250298752960944,
+    "initialContactSignedBiasMsMedian": -47.53639420338534,
+    "footOffMeanAbsErrorMsMedianOverRecordings": 45.38981629615868,
+    "footOffSignedBiasMsMedian": 44.57644835918079,
+    "stepCountMeanAbsoluteError": 0.5,
+    "cadenceMeanAbsoluteError": 1.0486165092307522,
+    "validCycleCountTotal": 489,
+    "byType": {
+     "INITIAL_CONTACT_PROXY": {
+      "tp": 401,
+      "fp": 100,
+      "fn": 96,
+      "f1": 0.8036072144288577
+     },
+     "FOOT_OFF_PROXY": {
+      "tp": 401,
+      "fp": 114,
+      "fn": 100,
+      "f1": 0.7893700787401575
+     }
+    }
+   },
+   "tol100": {
+    "recordingCount": 40,
+    "analyzableRecordingCount": 40,
+    "analyzableSessionCoverage": 1.0,
+    "rejectedSessionCount": 0,
+    "events": {
+     "tp": 958,
+     "fp": 58,
+     "fn": 40,
+     "precision": 0.9429133858267716,
+     "recall": 0.9599198396793587,
+     "f1": 0.9513406156901688
+    },
+    "eventDetectionFailureRate": 0.0,
+    "initialContactMeanAbsErrorMsMedianOverRecordings": 54.717266462933864,
+    "initialContactSignedBiasMsMedian": -54.04082929588682,
+    "footOffMeanAbsErrorMsMedianOverRecordings": 54.71829906933945,
+    "footOffSignedBiasMsMedian": 53.26966807405056,
+    "stepCountMeanAbsoluteError": 0.5,
+    "cadenceMeanAbsoluteError": 1.0486165092307522,
+    "validCycleCountTotal": 489,
+    "byType": {
+     "INITIAL_CONTACT_PROXY": {
+      "tp": 477,
+      "fp": 24,
+      "fn": 20,
+      "f1": 0.9559118236472945
+     },
+     "FOOT_OFF_PROXY": {
+      "tp": 481,
+      "fp": 34,
+      "fn": 20,
+      "f1": 0.9468503937007874
+     }
+    }
+   },
+   "tol150": {
+    "recordingCount": 40,
+    "analyzableRecordingCount": 40,
+    "analyzableSessionCoverage": 1.0,
+    "rejectedSessionCount": 0,
+    "events": {
+     "tp": 973,
+     "fp": 43,
+     "fn": 25,
+     "precision": 0.9576771653543307,
+     "recall": 0.9749498997995992,
+     "f1": 0.9662363455809334
+    },
+    "eventDetectionFailureRate": 0.0,
+    "initialContactMeanAbsErrorMsMedianOverRecordings": 56.51559580473011,
+    "initialContactSignedBiasMsMedian": -55.27061972765985,
+    "footOffMeanAbsErrorMsMedianOverRecordings": 55.19048159220341,
+    "footOffSignedBiasMsMedian": 54.52001793651107,
+    "stepCountMeanAbsoluteError": 0.5,
+    "cadenceMeanAbsoluteError": 1.0486165092307522,
+    "validCycleCountTotal": 489,
+    "byType": {
+     "INITIAL_CONTACT_PROXY": {
+      "tp": 485,
+      "fp": 16,
+      "fn": 12,
+      "f1": 0.9719438877755511
+     },
+     "FOOT_OFF_PROXY": {
+      "tp": 488,
+      "fp": 27,
+      "fn": 13,
+      "f1": 0.9606299212598425
+     }
+    }
+   }
+  },
+  "B_SMOOTHED_PEAK": {
+   "tol25": {
+    "recordingCount": 40,
+    "analyzableRecordingCount": 40,
+    "analyzableSessionCoverage": 1.0,
+    "rejectedSessionCount": 0,
+    "events": {
+     "tp": 50,
+     "fp": 925,
+     "fn": 948,
+     "precision": 0.05128205128205128,
+     "recall": 0.050100200400801605,
+     "f1": 0.0506842372022301
+    },
+    "eventDetectionFailureRate": 0.425,
+    "initialContactMeanAbsErrorMsMedianOverRecordings": 18.085328473211234,
+    "initialContactSignedBiasMsMedian": -17.427877600763395,
+    "footOffMeanAbsErrorMsMedianOverRecordings": 11.266511313607907,
+    "footOffSignedBiasMsMedian": 9.505020624655572,
+    "stepCountMeanAbsoluteError": 0.4,
+    "cadenceMeanAbsoluteError": 0.5921510935415825,
+    "validCycleCountTotal": 456,
+    "byType": {
+     "INITIAL_CONTACT_PROXY": {
+      "tp": 24,
+      "fp": 463,
+      "fn": 473,
+      "f1": 0.04878048780487805
+     },
+     "FOOT_OFF_PROXY": {
+      "tp": 26,
+      "fp": 462,
+      "fn": 475,
+      "f1": 0.0525783619817998
+     }
+    }
+   },
+   "tol50": {
+    "recordingCount": 40,
+    "analyzableRecordingCount": 40,
+    "analyzableSessionCoverage": 1.0,
+    "rejectedSessionCount": 0,
+    "events": {
+     "tp": 400,
+     "fp": 575,
+     "fn": 598,
+     "precision": 0.41025641025641024,
+     "recall": 0.40080160320641284,
+     "f1": 0.4054738976178408
+    },
+    "eventDetectionFailureRate": 0.075,
+    "initialContactMeanAbsErrorMsMedianOverRecordings": 38.087915792238796,
+    "initialContactSignedBiasMsMedian": -37.364815823827016,
+    "footOffMeanAbsErrorMsMedianOverRecordings": 37.01863197500552,
+    "footOffSignedBiasMsMedian": 37.01863197500552,
+    "stepCountMeanAbsoluteError": 0.4,
+    "cadenceMeanAbsoluteError": 0.5921510935415825,
+    "validCycleCountTotal": 456,
+    "byType": {
+     "INITIAL_CONTACT_PROXY": {
+      "tp": 189,
+      "fp": 298,
+      "fn": 308,
+      "f1": 0.38414634146341464
+     },
+     "FOOT_OFF_PROXY": {
+      "tp": 211,
+      "fp": 277,
+      "fn": 290,
+      "f1": 0.42669362992922144
+     }
+    }
+   },
+   "tol75": {
+    "recordingCount": 40,
+    "analyzableRecordingCount": 40,
+    "analyzableSessionCoverage": 1.0,
+    "rejectedSessionCount": 0,
+    "events": {
+     "tp": 898,
+     "fp": 77,
+     "fn": 100,
+     "precision": 0.921025641025641,
+     "recall": 0.8997995991983968,
+     "f1": 0.9102889001520527
+    },
+    "eventDetectionFailureRate": 0.0,
+    "initialContactMeanAbsErrorMsMedianOverRecordings": 51.28926448644616,
+    "initialContactSignedBiasMsMedian": -51.28926448644616,
+    "footOffMeanAbsErrorMsMedianOverRecordings": 50.47806160877729,
+    "footOffSignedBiasMsMedian": 50.346765485543735,
+    "stepCountMeanAbsoluteError": 0.4,
+    "cadenceMeanAbsoluteError": 0.5921510935415825,
+    "validCycleCountTotal": 456,
+    "byType": {
+     "INITIAL_CONTACT_PROXY": {
+      "tp": 450,
+      "fp": 37,
+      "fn": 47,
+      "f1": 0.9146341463414634
+     },
+     "FOOT_OFF_PROXY": {
+      "tp": 448,
+      "fp": 40,
+      "fn": 53,
+      "f1": 0.9059656218402427
+     }
+    }
+   },
+   "tol100": {
+    "recordingCount": 40,
+    "analyzableRecordingCount": 40,
+    "analyzableSessionCoverage": 1.0,
+    "rejectedSessionCount": 0,
+    "events": {
+     "tp": 966,
+     "fp": 9,
+     "fn": 32,
+     "precision": 0.9907692307692307,
+     "recall": 0.9679358717434869,
+     "f1": 0.9792194627470857
+    },
+    "eventDetectionFailureRate": 0.0,
+    "initialContactMeanAbsErrorMsMedianOverRecordings": 52.80036209715182,
+    "initialContactSignedBiasMsMedian": -52.80036209715182,
+    "footOffMeanAbsErrorMsMedianOverRecordings": 53.66601236040448,
+    "footOffSignedBiasMsMedian": 51.763565591469145,
+    "stepCountMeanAbsoluteError": 0.4,
+    "cadenceMeanAbsoluteError": 0.5921510935415825,
+    "validCycleCountTotal": 456,
+    "byType": {
+     "INITIAL_CONTACT_PROXY": {
+      "tp": 483,
+      "fp": 4,
+      "fn": 14,
+      "f1": 0.9817073170731707
+     },
+     "FOOT_OFF_PROXY": {
+      "tp": 483,
+      "fp": 5,
+      "fn": 18,
+      "f1": 0.9767441860465116
+     }
+    }
+   },
+   "tol150": {
+    "recordingCount": 40,
+    "analyzableRecordingCount": 40,
+    "analyzableSessionCoverage": 1.0,
+    "rejectedSessionCount": 0,
+    "events": {
+     "tp": 967,
+     "fp": 8,
+     "fn": 31,
+     "precision": 0.9917948717948718,
+     "recall": 0.968937875751503,
+     "f1": 0.9802331474911303
+    },
+    "eventDetectionFailureRate": 0.0,
+    "initialContactMeanAbsErrorMsMedianOverRecordings": 52.80036209715182,
+    "initialContactSignedBiasMsMedian": -52.80036209715182,
+    "footOffMeanAbsErrorMsMedianOverRecordings": 53.66601236040448,
+    "footOffSignedBiasMsMedian": 51.763565591469145,
+    "stepCountMeanAbsoluteError": 0.4,
+    "cadenceMeanAbsoluteError": 0.5921510935415825,
+    "validCycleCountTotal": 456,
+    "byType": {
+     "INITIAL_CONTACT_PROXY": {
+      "tp": 484,
+      "fp": 3,
+      "fn": 13,
+      "f1": 0.983739837398374
+     },
+     "FOOT_OFF_PROXY": {
+      "tp": 483,
+      "fp": 5,
+      "fn": 18,
+      "f1": 0.9767441860465116
+     }
+    }
+   }
+  },
+  "C_SMOOTHED_PEAK_VELOCITY": {
+   "tol25": {
+    "recordingCount": 40,
+    "analyzableRecordingCount": 40,
+    "analyzableSessionCoverage": 1.0,
+    "rejectedSessionCount": 0,
+    "events": {
+     "tp": 50,
+     "fp": 925,
+     "fn": 948,
+     "precision": 0.05128205128205128,
+     "recall": 0.050100200400801605,
+     "f1": 0.0506842372022301
+    },
+    "eventDetectionFailureRate": 0.425,
+    "initialContactMeanAbsErrorMsMedianOverRecordings": 18.085328473211234,
+    "initialContactSignedBiasMsMedian": -17.427877600763395,
+    "footOffMeanAbsErrorMsMedianOverRecordings": 11.266511313607907,
+    "footOffSignedBiasMsMedian": 9.505020624655572,
+    "stepCountMeanAbsoluteError": 0.4,
+    "cadenceMeanAbsoluteError": 0.5921510935415825,
+    "validCycleCountTotal": 456,
+    "byType": {
+     "INITIAL_CONTACT_PROXY": {
+      "tp": 24,
+      "fp": 463,
+      "fn": 473,
+      "f1": 0.04878048780487805
+     },
+     "FOOT_OFF_PROXY": {
+      "tp": 26,
+      "fp": 462,
+      "fn": 475,
+      "f1": 0.0525783619817998
+     }
+    }
+   },
+   "tol50": {
+    "recordingCount": 40,
+    "analyzableRecordingCount": 40,
+    "analyzableSessionCoverage": 1.0,
+    "rejectedSessionCount": 0,
+    "events": {
+     "tp": 400,
+     "fp": 575,
+     "fn": 598,
+     "precision": 0.41025641025641024,
+     "recall": 0.40080160320641284,
+     "f1": 0.4054738976178408
+    },
+    "eventDetectionFailureRate": 0.075,
+    "initialContactMeanAbsErrorMsMedianOverRecordings": 38.087915792238796,
+    "initialContactSignedBiasMsMedian": -37.364815823827016,
+    "footOffMeanAbsErrorMsMedianOverRecordings": 37.01863197500552,
+    "footOffSignedBiasMsMedian": 37.01863197500552,
+    "stepCountMeanAbsoluteError": 0.4,
+    "cadenceMeanAbsoluteError": 0.5921510935415825,
+    "validCycleCountTotal": 456,
+    "byType": {
+     "INITIAL_CONTACT_PROXY": {
+      "tp": 189,
+      "fp": 298,
+      "fn": 308,
+      "f1": 0.38414634146341464
+     },
+     "FOOT_OFF_PROXY": {
+      "tp": 211,
+      "fp": 277,
+      "fn": 290,
+      "f1": 0.42669362992922144
+     }
+    }
+   },
+   "tol75": {
+    "recordingCount": 40,
+    "analyzableRecordingCount": 40,
+    "analyzableSessionCoverage": 1.0,
+    "rejectedSessionCount": 0,
+    "events": {
+     "tp": 898,
+     "fp": 77,
+     "fn": 100,
+     "precision": 0.921025641025641,
+     "recall": 0.8997995991983968,
+     "f1": 0.9102889001520527
+    },
+    "eventDetectionFailureRate": 0.0,
+    "initialContactMeanAbsErrorMsMedianOverRecordings": 51.28926448644616,
+    "initialContactSignedBiasMsMedian": -51.28926448644616,
+    "footOffMeanAbsErrorMsMedianOverRecordings": 50.47806160877729,
+    "footOffSignedBiasMsMedian": 50.346765485543735,
+    "stepCountMeanAbsoluteError": 0.4,
+    "cadenceMeanAbsoluteError": 0.5921510935415825,
+    "validCycleCountTotal": 456,
+    "byType": {
+     "INITIAL_CONTACT_PROXY": {
+      "tp": 450,
+      "fp": 37,
+      "fn": 47,
+      "f1": 0.9146341463414634
+     },
+     "FOOT_OFF_PROXY": {
+      "tp": 448,
+      "fp": 40,
+      "fn": 53,
+      "f1": 0.9059656218402427
+     }
+    }
+   },
+   "tol100": {
+    "recordingCount": 40,
+    "analyzableRecordingCount": 40,
+    "analyzableSessionCoverage": 1.0,
+    "rejectedSessionCount": 0,
+    "events": {
+     "tp": 966,
+     "fp": 9,
+     "fn": 32,
+     "precision": 0.9907692307692307,
+     "recall": 0.9679358717434869,
+     "f1": 0.9792194627470857
+    },
+    "eventDetectionFailureRate": 0.0,
+    "initialContactMeanAbsErrorMsMedianOverRecordings": 52.80036209715182,
+    "initialContactSignedBiasMsMedian": -52.80036209715182,
+    "footOffMeanAbsErrorMsMedianOverRecordings": 53.66601236040448,
+    "footOffSignedBiasMsMedian": 51.763565591469145,
+    "stepCountMeanAbsoluteError": 0.4,
+    "cadenceMeanAbsoluteError": 0.5921510935415825,
+    "validCycleCountTotal": 456,
+    "byType": {
+     "INITIAL_CONTACT_PROXY": {
+      "tp": 483,
+      "fp": 4,
+      "fn": 14,
+      "f1": 0.9817073170731707
+     },
+     "FOOT_OFF_PROXY": {
+      "tp": 483,
+      "fp": 5,
+      "fn": 18,
+      "f1": 0.9767441860465116
+     }
+    }
+   },
+   "tol150": {
+    "recordingCount": 40,
+    "analyzableRecordingCount": 40,
+    "analyzableSessionCoverage": 1.0,
+    "rejectedSessionCount": 0,
+    "events": {
+     "tp": 967,
+     "fp": 8,
+     "fn": 31,
+     "precision": 0.9917948717948718,
+     "recall": 0.968937875751503,
+     "f1": 0.9802331474911303
+    },
+    "eventDetectionFailureRate": 0.0,
+    "initialContactMeanAbsErrorMsMedianOverRecordings": 52.80036209715182,
+    "initialContactSignedBiasMsMedian": -52.80036209715182,
+    "footOffMeanAbsErrorMsMedianOverRecordings": 53.66601236040448,
+    "footOffSignedBiasMsMedian": 51.763565591469145,
+    "stepCountMeanAbsoluteError": 0.4,
+    "cadenceMeanAbsoluteError": 0.5921510935415825,
+    "validCycleCountTotal": 456,
+    "byType": {
+     "INITIAL_CONTACT_PROXY": {
+      "tp": 484,
+      "fp": 3,
+      "fn": 13,
+      "f1": 0.983739837398374
+     },
+     "FOOT_OFF_PROXY": {
+      "tp": 483,
+      "fp": 5,
+      "fn": 18,
+      "f1": 0.9767441860465116
+     }
+    }
+   }
+  },
+  "D_FULL": {
+   "tol25": {
+    "recordingCount": 40,
+    "analyzableRecordingCount": 40,
+    "analyzableSessionCoverage": 1.0,
+    "rejectedSessionCount": 0,
+    "events": {
+     "tp": 50,
+     "fp": 925,
+     "fn": 948,
+     "precision": 0.05128205128205128,
+     "recall": 0.050100200400801605,
+     "f1": 0.0506842372022301
+    },
+    "eventDetectionFailureRate": 0.425,
+    "initialContactMeanAbsErrorMsMedianOverRecordings": 18.085328473211234,
+    "initialContactSignedBiasMsMedian": -17.427877600763395,
+    "footOffMeanAbsErrorMsMedianOverRecordings": 11.266511313607907,
+    "footOffSignedBiasMsMedian": 9.505020624655572,
+    "stepCountMeanAbsoluteError": 0.4,
+    "cadenceMeanAbsoluteError": 0.5921510935415825,
+    "validCycleCountTotal": 456,
+    "byType": {
+     "INITIAL_CONTACT_PROXY": {
+      "tp": 24,
+      "fp": 463,
+      "fn": 473,
+      "f1": 0.04878048780487805
+     },
+     "FOOT_OFF_PROXY": {
+      "tp": 26,
+      "fp": 462,
+      "fn": 475,
+      "f1": 0.0525783619817998
+     }
+    }
+   },
+   "tol50": {
+    "recordingCount": 40,
+    "analyzableRecordingCount": 40,
+    "analyzableSessionCoverage": 1.0,
+    "rejectedSessionCount": 0,
+    "events": {
+     "tp": 400,
+     "fp": 575,
+     "fn": 598,
+     "precision": 0.41025641025641024,
+     "recall": 0.40080160320641284,
+     "f1": 0.4054738976178408
+    },
+    "eventDetectionFailureRate": 0.075,
+    "initialContactMeanAbsErrorMsMedianOverRecordings": 38.087915792238796,
+    "initialContactSignedBiasMsMedian": -37.364815823827016,
+    "footOffMeanAbsErrorMsMedianOverRecordings": 37.01863197500552,
+    "footOffSignedBiasMsMedian": 37.01863197500552,
+    "stepCountMeanAbsoluteError": 0.4,
+    "cadenceMeanAbsoluteError": 0.5921510935415825,
+    "validCycleCountTotal": 456,
+    "byType": {
+     "INITIAL_CONTACT_PROXY": {
+      "tp": 189,
+      "fp": 298,
+      "fn": 308,
+      "f1": 0.38414634146341464
+     },
+     "FOOT_OFF_PROXY": {
+      "tp": 211,
+      "fp": 277,
+      "fn": 290,
+      "f1": 0.42669362992922144
+     }
+    }
+   },
+   "tol75": {
+    "recordingCount": 40,
+    "analyzableRecordingCount": 40,
+    "analyzableSessionCoverage": 1.0,
+    "rejectedSessionCount": 0,
+    "events": {
+     "tp": 898,
+     "fp": 77,
+     "fn": 100,
+     "precision": 0.921025641025641,
+     "recall": 0.8997995991983968,
+     "f1": 0.9102889001520527
+    },
+    "eventDetectionFailureRate": 0.0,
+    "initialContactMeanAbsErrorMsMedianOverRecordings": 51.28926448644616,
+    "initialContactSignedBiasMsMedian": -51.28926448644616,
+    "footOffMeanAbsErrorMsMedianOverRecordings": 50.47806160877729,
+    "footOffSignedBiasMsMedian": 50.346765485543735,
+    "stepCountMeanAbsoluteError": 0.4,
+    "cadenceMeanAbsoluteError": 0.5921510935415825,
+    "validCycleCountTotal": 456,
+    "byType": {
+     "INITIAL_CONTACT_PROXY": {
+      "tp": 450,
+      "fp": 37,
+      "fn": 47,
+      "f1": 0.9146341463414634
+     },
+     "FOOT_OFF_PROXY": {
+      "tp": 448,
+      "fp": 40,
+      "fn": 53,
+      "f1": 0.9059656218402427
+     }
+    }
+   },
+   "tol100": {
+    "recordingCount": 40,
+    "analyzableRecordingCount": 40,
+    "analyzableSessionCoverage": 1.0,
+    "rejectedSessionCount": 0,
+    "events": {
+     "tp": 966,
+     "fp": 9,
+     "fn": 32,
+     "precision": 0.9907692307692307,
+     "recall": 0.9679358717434869,
+     "f1": 0.9792194627470857
+    },
+    "eventDetectionFailureRate": 0.0,
+    "initialContactMeanAbsErrorMsMedianOverRecordings": 52.80036209715182,
+    "initialContactSignedBiasMsMedian": -52.80036209715182,
+    "footOffMeanAbsErrorMsMedianOverRecordings": 53.66601236040448,
+    "footOffSignedBiasMsMedian": 51.763565591469145,
+    "stepCountMeanAbsoluteError": 0.4,
+    "cadenceMeanAbsoluteError": 0.5921510935415825,
+    "validCycleCountTotal": 456,
+    "byType": {
+     "INITIAL_CONTACT_PROXY": {
+      "tp": 483,
+      "fp": 4,
+      "fn": 14,
+      "f1": 0.9817073170731707
+     },
+     "FOOT_OFF_PROXY": {
+      "tp": 483,
+      "fp": 5,
+      "fn": 18,
+      "f1": 0.9767441860465116
+     }
+    }
+   },
+   "tol150": {
+    "recordingCount": 40,
+    "analyzableRecordingCount": 40,
+    "analyzableSessionCoverage": 1.0,
+    "rejectedSessionCount": 0,
+    "events": {
+     "tp": 967,
+     "fp": 8,
+     "fn": 31,
+     "precision": 0.9917948717948718,
+     "recall": 0.968937875751503,
+     "f1": 0.9802331474911303
+    },
+    "eventDetectionFailureRate": 0.0,
+    "initialContactMeanAbsErrorMsMedianOverRecordings": 52.80036209715182,
+    "initialContactSignedBiasMsMedian": -52.80036209715182,
+    "footOffMeanAbsErrorMsMedianOverRecordings": 53.66601236040448,
+    "footOffSignedBiasMsMedian": 51.763565591469145,
+    "stepCountMeanAbsoluteError": 0.4,
+    "cadenceMeanAbsoluteError": 0.5921510935415825,
+    "validCycleCountTotal": 456,
+    "byType": {
+     "INITIAL_CONTACT_PROXY": {
+      "tp": 484,
+      "fp": 3,
+      "fn": 13,
+      "f1": 0.983739837398374
+     },
+     "FOOT_OFF_PROXY": {
+      "tp": 483,
+      "fp": 5,
+      "fn": 18,
+      "f1": 0.9767441860465116
+     }
+    }
+   }
+  },
+  "D_FULL_OFFSET_FROM_DEV": {
+   "tol25": {
+    "recordingCount": 40,
+    "analyzableRecordingCount": 40,
+    "analyzableSessionCoverage": 1.0,
+    "rejectedSessionCount": 0,
+    "events": {
+     "tp": 847,
+     "fp": 128,
+     "fn": 151,
+     "precision": 0.8687179487179487,
+     "recall": 0.8486973947895792,
+     "f1": 0.858590978205778
+    },
+    "eventDetectionFailureRate": 0.0,
+    "initialContactMeanAbsErrorMsMedianOverRecordings": 9.852975943504266,
+    "initialContactSignedBiasMsMedian": -1.8507662341787041,
+    "footOffMeanAbsErrorMsMedianOverRecordings": 11.159970556673454,
+    "footOffSignedBiasMsMedian": 4.6312787642562325,
+    "stepCountMeanAbsoluteError": 0.35,
+    "cadenceMeanAbsoluteError": 0.5921510935415825,
+    "validCycleCountTotal": 456,
+    "byType": {
+     "INITIAL_CONTACT_PROXY": {
+      "tp": 434,
+      "fp": 53,
+      "fn": 63,
+      "f1": 0.8821138211382114
+     },
+     "FOOT_OFF_PROXY": {
+      "tp": 413,
+      "fp": 75,
+      "fn": 88,
+      "f1": 0.8351870576339737
+     }
+    }
+   },
+   "tol50": {
+    "recordingCount": 40,
+    "analyzableRecordingCount": 40,
+    "analyzableSessionCoverage": 1.0,
+    "rejectedSessionCount": 0,
+    "events": {
+     "tp": 960,
+     "fp": 15,
+     "fn": 38,
+     "precision": 0.9846153846153847,
+     "recall": 0.9619238476953907,
+     "f1": 0.9731373542828179
+    },
+    "eventDetectionFailureRate": 0.0,
+    "initialContactMeanAbsErrorMsMedianOverRecordings": 12.209980383161652,
+    "initialContactSignedBiasMsMedian": -1.1924677526631389,
+    "footOffMeanAbsErrorMsMedianOverRecordings": 14.29006210495152,
+    "footOffSignedBiasMsMedian": 4.757835541136987,
+    "stepCountMeanAbsoluteError": 0.35,
+    "cadenceMeanAbsoluteError": 0.5921510935415825,
+    "validCycleCountTotal": 456,
+    "byType": {
+     "INITIAL_CONTACT_PROXY": {
+      "tp": 480,
+      "fp": 7,
+      "fn": 17,
+      "f1": 0.975609756097561
+     },
+     "FOOT_OFF_PROXY": {
+      "tp": 480,
+      "fp": 8,
+      "fn": 21,
+      "f1": 0.9706774519716885
+     }
+    }
+   },
+   "tol75": {
+    "recordingCount": 40,
+    "analyzableRecordingCount": 40,
+    "analyzableSessionCoverage": 1.0,
+    "rejectedSessionCount": 0,
+    "events": {
+     "tp": 967,
+     "fp": 8,
+     "fn": 31,
+     "precision": 0.9917948717948718,
+     "recall": 0.968937875751503,
+     "f1": 0.9802331474911303
+    },
+    "eventDetectionFailureRate": 0.0,
+    "initialContactMeanAbsErrorMsMedianOverRecordings": 12.587508171851063,
+    "initialContactSignedBiasMsMedian": -0.6159961660269886,
+    "footOffMeanAbsErrorMsMedianOverRecordings": 14.54607194026272,
+    "footOffSignedBiasMsMedian": 3.996076684139201,
+    "stepCountMeanAbsoluteError": 0.35,
+    "cadenceMeanAbsoluteError": 0.5921510935415825,
+    "validCycleCountTotal": 456,
+    "byType": {
+     "INITIAL_CONTACT_PROXY": {
+      "tp": 484,
+      "fp": 3,
+      "fn": 13,
+      "f1": 0.983739837398374
+     },
+     "FOOT_OFF_PROXY": {
+      "tp": 483,
+      "fp": 5,
+      "fn": 18,
+      "f1": 0.9767441860465116
+     }
+    }
+   },
+   "tol100": {
+    "recordingCount": 40,
+    "analyzableRecordingCount": 40,
+    "analyzableSessionCoverage": 1.0,
+    "rejectedSessionCount": 0,
+    "events": {
+     "tp": 967,
+     "fp": 8,
+     "fn": 31,
+     "precision": 0.9917948717948718,
+     "recall": 0.968937875751503,
+     "f1": 0.9802331474911303
+    },
+    "eventDetectionFailureRate": 0.0,
+    "initialContactMeanAbsErrorMsMedianOverRecordings": 12.587508171851063,
+    "initialContactSignedBiasMsMedian": -0.6159961660269886,
+    "footOffMeanAbsErrorMsMedianOverRecordings": 14.54607194026272,
+    "footOffSignedBiasMsMedian": 3.996076684139201,
+    "stepCountMeanAbsoluteError": 0.35,
+    "cadenceMeanAbsoluteError": 0.5921510935415825,
+    "validCycleCountTotal": 456,
+    "byType": {
+     "INITIAL_CONTACT_PROXY": {
+      "tp": 484,
+      "fp": 3,
+      "fn": 13,
+      "f1": 0.983739837398374
+     },
+     "FOOT_OFF_PROXY": {
+      "tp": 483,
+      "fp": 5,
+      "fn": 18,
+      "f1": 0.9767441860465116
+     }
+    }
+   },
+   "tol150": {
+    "recordingCount": 40,
+    "analyzableRecordingCount": 40,
+    "analyzableSessionCoverage": 1.0,
+    "rejectedSessionCount": 0,
+    "events": {
+     "tp": 969,
+     "fp": 6,
+     "fn": 29,
+     "precision": 0.9938461538461538,
+     "recall": 0.9709418837675351,
+     "f1": 0.9822605169792195
+    },
+    "eventDetectionFailureRate": 0.0,
+    "initialContactMeanAbsErrorMsMedianOverRecordings": 12.587508171851063,
+    "initialContactSignedBiasMsMedian": -0.6159961660269886,
+    "footOffMeanAbsErrorMsMedianOverRecordings": 14.54607194026272,
+    "footOffSignedBiasMsMedian": 2.8553887722016533,
+    "stepCountMeanAbsoluteError": 0.35,
+    "cadenceMeanAbsoluteError": 0.5921510935415825,
+    "validCycleCountTotal": 456,
+    "byType": {
+     "INITIAL_CONTACT_PROXY": {
+      "tp": 485,
+      "fp": 2,
+      "fn": 12,
+      "f1": 0.9857723577235772
+     },
+     "FOOT_OFF_PROXY": {
+      "tp": 484,
+      "fp": 4,
+      "fn": 17,
+      "f1": 0.9787664307381193
+     }
+    }
+   }
+  },
+  "byFps": {
+   "fps0to16": {
+    "recordings": 15,
+    "tol50": {
+     "recordingCount": 15,
+     "analyzableRecordingCount": 15,
+     "analyzableSessionCoverage": 1.0,
+     "rejectedSessionCount": 0,
+     "events": {
+      "tp": 199,
+      "fp": 175,
+      "fn": 178,
+      "precision": 0.5320855614973262,
+      "recall": 0.5278514588859416,
+      "f1": 0.5299600532623169
+     },
+     "eventDetectionFailureRate": 0.0,
+     "initialContactMeanAbsErrorMsMedianOverRecordings": 37.22446506444612,
+     "initialContactSignedBiasMsMedian": -36.77111914306447,
+     "footOffMeanAbsErrorMsMedianOverRecordings": 36.9093924152138,
+     "footOffSignedBiasMsMedian": 36.9093924152138,
+     "stepCountMeanAbsoluteError": 0.2,
+     "cadenceMeanAbsoluteError": 0.5585288823131785,
+     "validCycleCountTotal": 175,
+     "byType": {
+      "INITIAL_CONTACT_PROXY": {
+       "tp": 95,
+       "fp": 92,
+       "fn": 93,
+       "f1": 0.5066666666666667
+      },
+      "FOOT_OFF_PROXY": {
+       "tp": 104,
+       "fp": 83,
+       "fn": 85,
+       "f1": 0.5531914893617021
+      }
+     }
+    },
+    "tol150": {
+     "recordingCount": 15,
+     "analyzableRecordingCount": 15,
+     "analyzableSessionCoverage": 1.0,
+     "rejectedSessionCount": 0,
+     "events": {
+      "tp": 371,
+      "fp": 3,
+      "fn": 6,
+      "precision": 0.9919786096256684,
+      "recall": 0.9840848806366048,
+      "f1": 0.9880159786950732
+     },
+     "eventDetectionFailureRate": 0.0,
+     "initialContactMeanAbsErrorMsMedianOverRecordings": 49.76462268669346,
+     "initialContactSignedBiasMsMedian": -49.76462268669346,
+     "footOffMeanAbsErrorMsMedianOverRecordings": 50.1238925269174,
+     "footOffSignedBiasMsMedian": 50.1238925269174,
+     "stepCountMeanAbsoluteError": 0.2,
+     "cadenceMeanAbsoluteError": 0.5585288823131785,
+     "validCycleCountTotal": 175,
+     "byType": {
+      "INITIAL_CONTACT_PROXY": {
+       "tp": 186,
+       "fp": 1,
+       "fn": 2,
+       "f1": 0.992
+      },
+      "FOOT_OFF_PROXY": {
+       "tp": 185,
+       "fp": 2,
+       "fn": 4,
+       "f1": 0.9840425531914894
+      }
+     }
+    }
+   },
+   "fps16to26": {
+    "recordings": 12,
+    "tol50": {
+     "recordingCount": 12,
+     "analyzableRecordingCount": 12,
+     "analyzableSessionCoverage": 1.0,
+     "rejectedSessionCount": 0,
+     "events": {
+      "tp": 93,
+      "fp": 191,
+      "fn": 199,
+      "precision": 0.3274647887323944,
+      "recall": 0.3184931506849315,
+      "f1": 0.3229166666666667
+     },
+     "eventDetectionFailureRate": 0.0,
+     "initialContactMeanAbsErrorMsMedianOverRecordings": 39.2514323007708,
+     "initialContactSignedBiasMsMedian": -39.2514323007708,
+     "footOffMeanAbsErrorMsMedianOverRecordings": 39.41846457712832,
+     "footOffSignedBiasMsMedian": 39.41846457712832,
+     "stepCountMeanAbsoluteError": 0.5,
+     "cadenceMeanAbsoluteError": 0.5358633749344529,
+     "validCycleCountTotal": 133,
+     "byType": {
+      "INITIAL_CONTACT_PROXY": {
+       "tp": 42,
+       "fp": 99,
+       "fn": 103,
+       "f1": 0.2937062937062937
+      },
+      "FOOT_OFF_PROXY": {
+       "tp": 51,
+       "fp": 92,
+       "fn": 96,
+       "f1": 0.35172413793103446
+      }
+     }
+    },
+    "tol150": {
+     "recordingCount": 12,
+     "analyzableRecordingCount": 12,
+     "analyzableSessionCoverage": 1.0,
+     "rejectedSessionCount": 0,
+     "events": {
+      "tp": 281,
+      "fp": 3,
+      "fn": 11,
+      "precision": 0.9894366197183099,
+      "recall": 0.9623287671232876,
+      "f1": 0.9756944444444445
+     },
+     "eventDetectionFailureRate": 0.0,
+     "initialContactMeanAbsErrorMsMedianOverRecordings": 56.20826681902332,
+     "initialContactSignedBiasMsMedian": -56.20826681902332,
+     "footOffMeanAbsErrorMsMedianOverRecordings": 55.06229735198532,
+     "footOffSignedBiasMsMedian": 55.06229735198532,
+     "stepCountMeanAbsoluteError": 0.5,
+     "cadenceMeanAbsoluteError": 0.5358633749344529,
+     "validCycleCountTotal": 133,
+     "byType": {
+      "INITIAL_CONTACT_PROXY": {
+       "tp": 140,
+       "fp": 1,
+       "fn": 5,
+       "f1": 0.9790209790209791
+      },
+      "FOOT_OFF_PROXY": {
+       "tp": 141,
+       "fp": 2,
+       "fn": 6,
+       "f1": 0.9724137931034482
+      }
+     }
+    }
+   },
+   "fps26to99": {
+    "recordings": 13,
+    "tol50": {
+     "recordingCount": 13,
+     "analyzableRecordingCount": 13,
+     "analyzableSessionCoverage": 1.0,
+     "rejectedSessionCount": 0,
+     "events": {
+      "tp": 108,
+      "fp": 209,
+      "fn": 221,
+      "precision": 0.34069400630914826,
+      "recall": 0.3282674772036474,
+      "f1": 0.33436532507739936
+     },
+     "eventDetectionFailureRate": 0.23076923076923078,
+     "initialContactMeanAbsErrorMsMedianOverRecordings": 40.33607452862855,
+     "initialContactSignedBiasMsMedian": -40.33607452862855,
+     "footOffMeanAbsErrorMsMedianOverRecordings": 36.85762411713249,
+     "footOffSignedBiasMsMedian": 36.85762411713249,
+     "stepCountMeanAbsoluteError": 0.5384615384615384,
+     "cadenceMeanAbsoluteError": 0.682903846750168,
+     "validCycleCountTotal": 148,
+     "byType": {
+      "INITIAL_CONTACT_PROXY": {
+       "tp": 52,
+       "fp": 107,
+       "fn": 112,
+       "f1": 0.3219814241486068
+      },
+      "FOOT_OFF_PROXY": {
+       "tp": 56,
+       "fp": 102,
+       "fn": 109,
+       "f1": 0.34674922600619196
+      }
+     }
+    },
+    "tol150": {
+     "recordingCount": 13,
+     "analyzableRecordingCount": 13,
+     "analyzableSessionCoverage": 1.0,
+     "rejectedSessionCount": 0,
+     "events": {
+      "tp": 315,
+      "fp": 2,
+      "fn": 14,
+      "precision": 0.9936908517350158,
+      "recall": 0.9574468085106383,
+      "f1": 0.9752321981424148
+     },
+     "eventDetectionFailureRate": 0.0,
+     "initialContactMeanAbsErrorMsMedianOverRecordings": 57.3635529567485,
+     "initialContactSignedBiasMsMedian": -57.3635529567485,
+     "footOffMeanAbsErrorMsMedianOverRecordings": 57.724320668094926,
+     "footOffSignedBiasMsMedian": 57.724320668094926,
+     "stepCountMeanAbsoluteError": 0.5384615384615384,
+     "cadenceMeanAbsoluteError": 0.682903846750168,
+     "validCycleCountTotal": 148,
+     "byType": {
+      "INITIAL_CONTACT_PROXY": {
+       "tp": 158,
+       "fp": 1,
+       "fn": 6,
+       "f1": 0.978328173374613
+      },
+      "FOOT_OFF_PROXY": {
+       "tp": 157,
+       "fp": 1,
+       "fn": 8,
+       "f1": 0.9721362229102167
+      }
+     }
+    }
+   }
+  }
+ },
+ "latency": {
+  "n": 40,
+  "meanMs": 48.871,
+  "medianMs": 48.678,
+  "p95Ms": 57.478,
+  "p99Ms": null,
+  "minMs": 39.181,
+  "maxMs": 59.189,
+  "errorRate": 0.0,
+  "timeoutRate": 0.0
+ },
+ "memory": null,
+ "limitations": [
+  "합성 좌표 생성기 정답이며 사람이 표시한 보행 이벤트가 아니다",
+  "실제 사람 보행 정확도는 측정하지 않았다(사용 허가된 데이터 없음)"
+ ],
+ "startedAt": "2027-01-01T09:39:20+00:00"
+}

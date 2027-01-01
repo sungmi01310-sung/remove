@@ -1,0 +1,547 @@
+{
+ "schemaVersion": "1",
+ "runId": "20270101T094511-posture-known-angle-synthetic-52aeb237",
+ "engine": "posture",
+ "name": "known-angle-synthetic",
+ "status": "COMPLETED",
+ "reason": null,
+ "dataset": {
+  "datasetId": "synthetic-static-posture",
+  "version": "step20-v1",
+  "hash": "a524ae6d3f350f4d28b25377c280ca7cbb0dbd263538191c8b80e52bf2ee66bb",
+  "split": "TEST",
+  "dataType": "SYNTHETIC"
+ },
+ "modelVersion": null,
+ "modelHash": null,
+ "algorithmVersion": "1.0.0",
+ "config": {
+  "noisePx": [
+   0.0,
+   1.5,
+   4.0,
+   8.0
+  ],
+  "subjects": 60,
+  "repeats": 5,
+  "configHash": "f69f91a4826d3eb447d1cda16b4e4684eabf4ce008eeb86d8fc706d1cad77a6e"
+ },
+ "configHash": "52aeb237093c33bf91fdaf536616486afb07e62ce20ea62cabfcc1c2a1898de9",
+ "seed": 8000,
+ "gitCommit": "30aa63d7a15817502c23855e1f5756e495692923",
+ "gitDirty": false,
+ "hardware": {
+  "cpu": "Intel(R) Core(TM) i3-14100F",
+  "logicalCpus": 8,
+  "physicalCores": 4,
+  "ramGiB": 15.8,
+  "gpu": null
+ },
+ "softwareEnvironment": {
+  "python": "3.11.9",
+  "platform": "Windows-10-10.0.26300-SP0",
+  "numpy": "2.4.6",
+  "scipy": "1.17.1",
+  "scikit-learn": "1.9.1",
+  "torch": "2.16.0+cpu",
+  "onnxruntime": "1.32.0",
+  "onnx": null,
+  "mediapipe": "1.5.0",
+  "faster-whisper": "1.2.1",
+  "ctranslate2": "4.9.5",
+  "sentence-transformers": "6.3.0",
+  "transformers": "5.27.1",
+  "langgraph": "1.3.6"
+ },
+ "sampleCount": 2880,
+ "metrics": {
+  "accuracy": {
+   "FRONT:noise0.0px": {
+    "SHOULDER_TILT_DEG": {
+     "n": 60,
+     "mae": 1.1956176789359081e-14,
+     "rmse": 1.3595837652978004e-14,
+     "bias": 1.4960255256823984e-15,
+     "maxAbs": 2.6645352591003757e-14
+    },
+    "HIP_LINE_TILT_DEG": {
+     "n": 60,
+     "mae": 3.207434318142077e-14,
+     "rmse": 3.7537922524983176e-14,
+     "bias": 2.1270022780110293e-15,
+     "maxAbs": 7.149836278586008e-14
+    },
+    "HEAD_TILT_2D_DEG": {
+     "n": 60,
+     "mae": 2.0986106371208752e-14,
+     "rmse": 2.4678870243980573e-14,
+     "bias": -1.1628429700631198e-15,
+     "maxAbs": 5.062616992290714e-14
+    },
+    "FRONT_TRUNK_LEAN_DEG": {
+     "n": 60,
+     "mae": 1.0537404282473516e-14,
+     "rmse": 1.5713564059068013e-14,
+     "bias": -3.6614230166283806e-15,
+     "maxAbs": 7.327471962526033e-14
+    },
+    "missing": 0
+   },
+   "FRONT:noise1.5px": {
+    "SHOULDER_TILT_DEG": {
+     "n": 300,
+     "mae": 0.1126282501117308,
+     "rmse": 0.1430710059420635,
+     "bias": 0.0025780779236664313,
+     "maxAbs": 0.5427147544582649
+    },
+    "HIP_LINE_TILT_DEG": {
+     "n": 300,
+     "mae": 0.17246316427671105,
+     "rmse": 0.22026387255316907,
+     "bias": -0.00993766898881809,
+     "maxAbs": 0.7234096149537761
+    },
+    "HEAD_TILT_2D_DEG": {
+     "n": 300,
+     "mae": 0.24726220898761686,
+     "rmse": 0.3146479532035959,
+     "bias": 0.005326556661617455,
+     "maxAbs": 0.9196233420066555
+    },
+    "FRONT_TRUNK_LEAN_DEG": {
+     "n": 300,
+     "mae": 0.05824218426465637,
+     "rmse": 0.0728840452108579,
+     "bias": 0.003577186811731723,
+     "maxAbs": 0.23771989936481752
+    },
+    "missing": 0
+   },
+   "FRONT:noise4.0px": {
+    "SHOULDER_TILT_DEG": {
+     "n": 300,
+     "mae": 0.3008556633642302,
+     "rmse": 0.38302222606925207,
+     "bias": 0.006734245838062501,
+     "maxAbs": 1.481077954301945
+    },
+    "HIP_LINE_TILT_DEG": {
+     "n": 300,
+     "mae": 0.4598055210484807,
+     "rmse": 0.5872877553426955,
+     "bias": -0.02495872512105445,
+     "maxAbs": 1.9131090894434974
+    },
+    "HEAD_TILT_2D_DEG": {
+     "n": 300,
+     "mae": 0.6582718307178901,
+     "rmse": 0.8389283430058752,
+     "bias": 0.016121523586159595,
+     "maxAbs": 2.613870471820141
+    },
+    "FRONT_TRUNK_LEAN_DEG": {
+     "n": 300,
+     "mae": 0.15547150780719188,
+     "rmse": 0.19438803818546602,
+     "bias": 0.009674107574172353,
+     "maxAbs": 0.6363676572403492
+    },
+    "missing": 0
+   },
+   "FRONT:noise8.0px": {
+    "SHOULDER_TILT_DEG": {
+     "n": 300,
+     "mae": 0.6018758655164351,
+     "rmse": 0.764500316110676,
+     "bias": 0.01419994916570086,
+     "maxAbs": 2.852790243932601
+    },
+    "HIP_LINE_TILT_DEG": {
+     "n": 300,
+     "mae": 0.9192674574109503,
+     "rmse": 1.176811438370161,
+     "bias": -0.04649091010924592,
+     "maxAbs": 3.864270524934553
+    },
+    "HEAD_TILT_2D_DEG": {
+     "n": 300,
+     "mae": 1.3166194476316035,
+     "rmse": 1.6823844884213117,
+     "bias": 0.03482420481421883,
+     "maxAbs": 5.336156760794287
+    },
+    "FRONT_TRUNK_LEAN_DEG": {
+     "n": 300,
+     "mae": 0.3115018758936129,
+     "rmse": 0.38892763605002295,
+     "bias": 0.019748843693948633,
+     "maxAbs": 1.2805604514611097
+    },
+    "missing": 0
+   },
+   "LEFT_SIDE:noise0.0px": {
+    "SIDE_TRUNK_LEAN_DEG": {
+     "n": 60,
+     "mae": 9.46465128492946e-15,
+     "rmse": 1.1648324317275505e-14,
+     "bias": 3.0216569986881342e-15,
+     "maxAbs": 3.197442310920451e-14
+    },
+    "EAR_SHOULDER_LINE_ANGLE_DEG": {
+     "n": 60,
+     "mae": 2.4276876805136755e-14,
+     "rmse": 3.33147820481982e-14,
+     "bias": 7.460698725481052e-15,
+     "maxAbs": 1.1368683772161603e-13
+    },
+    "missing": 0
+   },
+   "LEFT_SIDE:noise1.5px": {
+    "SIDE_TRUNK_LEAN_DEG": {
+     "n": 300,
+     "mae": 0.07629363154285117,
+     "rmse": 0.09687523092634316,
+     "bias": 0.01482862998639299,
+     "maxAbs": 0.2913370090445464
+    },
+    "EAR_SHOULDER_LINE_ANGLE_DEG": {
+     "n": 300,
+     "mae": 0.19020049480549606,
+     "rmse": 0.23333817224379658,
+     "bias": 0.004072572865449189,
+     "maxAbs": 0.7376860988113947
+    },
+    "missing": 0
+   },
+   "LEFT_SIDE:noise4.0px": {
+    "SIDE_TRUNK_LEAN_DEG": {
+     "n": 300,
+     "mae": 0.2034043923551174,
+     "rmse": 0.258208508266041,
+     "bias": 0.03954521332217508,
+     "maxAbs": 0.7934646628087498
+    },
+    "EAR_SHOULDER_LINE_ANGLE_DEG": {
+     "n": 300,
+     "mae": 0.508554466399731,
+     "rmse": 0.6258726911806838,
+     "bias": 0.01266702783882233,
+     "maxAbs": 2.0703787017579813
+    },
+    "missing": 0
+   },
+   "LEFT_SIDE:noise8.0px": {
+    "SIDE_TRUNK_LEAN_DEG": {
+     "n": 300,
+     "mae": 0.40687867248269083,
+     "rmse": 0.5169829613383,
+     "bias": 0.07916236509711512,
+     "maxAbs": 1.642791695193773
+    },
+    "EAR_SHOULDER_LINE_ANGLE_DEG": {
+     "n": 300,
+     "mae": 1.0245116382012955,
+     "rmse": 1.271847022414049,
+     "bias": 0.031332499218513755,
+     "maxAbs": 4.5159917110827195
+    },
+    "missing": 0
+   },
+   "RIGHT_SIDE:noise0.0px": {
+    "SIDE_TRUNK_LEAN_DEG": {
+     "n": 60,
+     "mae": 8.472852049597653e-15,
+     "rmse": 1.0033503021894825e-14,
+     "bias": 6.679841864828025e-16,
+     "maxAbs": 2.842170943040401e-14
+    },
+    "EAR_SHOULDER_LINE_ANGLE_DEG": {
+     "n": 60,
+     "mae": 2.7711166694643907e-14,
+     "rmse": 3.564536385949758e-14,
+     "bias": 2.1316282072803005e-15,
+     "maxAbs": 9.947598300641403e-14
+    },
+    "missing": 0
+   },
+   "RIGHT_SIDE:noise1.5px": {
+    "SIDE_TRUNK_LEAN_DEG": {
+     "n": 300,
+     "mae": 0.07621250554878749,
+     "rmse": 0.0964958121525608,
+     "bias": -0.008130203662552748,
+     "maxAbs": 0.2924814365499646
+    },
+    "EAR_SHOULDER_LINE_ANGLE_DEG": {
+     "n": 300,
+     "mae": 0.18121762160958624,
+     "rmse": 0.22918323708681976,
+     "bias": 0.003935750492905375,
+     "maxAbs": 0.6861932411907077
+    },
+    "missing": 0
+   },
+   "RIGHT_SIDE:noise4.0px": {
+    "SIDE_TRUNK_LEAN_DEG": {
+     "n": 300,
+     "mae": 0.2033758870966828,
+     "rmse": 0.2578966021614316,
+     "bias": -0.02171183559129701,
+     "maxAbs": 0.7634546058075866
+    },
+    "EAR_SHOULDER_LINE_ANGLE_DEG": {
+     "n": 300,
+     "mae": 0.48309928420586185,
+     "rmse": 0.6103432478931347,
+     "bias": 0.00929940402182936,
+     "maxAbs": 1.7586733741828766
+    },
+    "missing": 0
+   },
+   "RIGHT_SIDE:noise8.0px": {
+    "SIDE_TRUNK_LEAN_DEG": {
+     "n": 300,
+     "mae": 0.40717604778514344,
+     "rmse": 0.5174058365307334,
+     "bias": -0.04355291010441126,
+     "maxAbs": 1.5204940507148388
+    },
+    "EAR_SHOULDER_LINE_ANGLE_DEG": {
+     "n": 300,
+     "mae": 0.9619787577209388,
+     "rmse": 1.2131073070633012,
+     "bias": 0.01867158759272229,
+     "maxAbs": 3.4936876638733594
+    },
+    "missing": 0
+   }
+  },
+  "repeatStability": {
+   "FRONT:noise1.5px": {
+    "SHOULDER_TILT_DEG": {
+     "withinSubjectSdDeg": 0.14152136865226048,
+     "subjects": 60
+    },
+    "HIP_LINE_TILT_DEG": {
+     "withinSubjectSdDeg": 0.21738216689259465,
+     "subjects": 60
+    },
+    "HEAD_TILT_2D_DEG": {
+     "withinSubjectSdDeg": 0.3208629155972135,
+     "subjects": 60
+    },
+    "FRONT_TRUNK_LEAN_DEG": {
+     "withinSubjectSdDeg": 0.0726644843772457,
+     "subjects": 60
+    }
+   },
+   "FRONT:noise4.0px": {
+    "SHOULDER_TILT_DEG": {
+     "withinSubjectSdDeg": 0.37852599958345345,
+     "subjects": 60
+    },
+    "HIP_LINE_TILT_DEG": {
+     "withinSubjectSdDeg": 0.5805089444796493,
+     "subjects": 60
+    },
+    "HEAD_TILT_2D_DEG": {
+     "withinSubjectSdDeg": 0.855285433695061,
+     "subjects": 60
+    },
+    "FRONT_TRUNK_LEAN_DEG": {
+     "withinSubjectSdDeg": 0.193779958171536,
+     "subjects": 60
+    }
+   },
+   "FRONT:noise8.0px": {
+    "SHOULDER_TILT_DEG": {
+     "withinSubjectSdDeg": 0.7549661053590114,
+     "subjects": 60
+    },
+    "HIP_LINE_TILT_DEG": {
+     "withinSubjectSdDeg": 1.1659653082118768,
+     "subjects": 60
+    },
+    "HEAD_TILT_2D_DEG": {
+     "withinSubjectSdDeg": 1.717704373860503,
+     "subjects": 60
+    },
+    "FRONT_TRUNK_LEAN_DEG": {
+     "withinSubjectSdDeg": 0.3877475684757453,
+     "subjects": 60
+    }
+   },
+   "LEFT_SIDE:noise1.5px": {
+    "SIDE_TRUNK_LEAN_DEG": {
+     "withinSubjectSdDeg": 0.09701037030398109,
+     "subjects": 60
+    },
+    "EAR_SHOULDER_LINE_ANGLE_DEG": {
+     "withinSubjectSdDeg": 0.23182360912958336,
+     "subjects": 60
+    }
+   },
+   "LEFT_SIDE:noise4.0px": {
+    "SIDE_TRUNK_LEAN_DEG": {
+     "withinSubjectSdDeg": 0.2584636633883943,
+     "subjects": 60
+    },
+    "EAR_SHOULDER_LINE_ANGLE_DEG": {
+     "withinSubjectSdDeg": 0.621772748211576,
+     "subjects": 60
+    }
+   },
+   "LEFT_SIDE:noise8.0px": {
+    "SIDE_TRUNK_LEAN_DEG": {
+     "withinSubjectSdDeg": 0.5170860125963951,
+     "subjects": 60
+    },
+    "EAR_SHOULDER_LINE_ANGLE_DEG": {
+     "withinSubjectSdDeg": 1.2627928705469362,
+     "subjects": 60
+    }
+   },
+   "RIGHT_SIDE:noise1.5px": {
+    "SIDE_TRUNK_LEAN_DEG": {
+     "withinSubjectSdDeg": 0.09661361509152785,
+     "subjects": 60
+    },
+    "EAR_SHOULDER_LINE_ANGLE_DEG": {
+     "withinSubjectSdDeg": 0.2322457911276144,
+     "subjects": 60
+    }
+   },
+   "RIGHT_SIDE:noise4.0px": {
+    "SIDE_TRUNK_LEAN_DEG": {
+     "withinSubjectSdDeg": 0.2583047715223995,
+     "subjects": 60
+    },
+    "EAR_SHOULDER_LINE_ANGLE_DEG": {
+     "withinSubjectSdDeg": 0.6176054153153999,
+     "subjects": 60
+    }
+   },
+   "RIGHT_SIDE:noise8.0px": {
+    "SIDE_TRUNK_LEAN_DEG": {
+     "withinSubjectSdDeg": 0.5181450003956438,
+     "subjects": 60
+    },
+    "EAR_SHOULDER_LINE_ANGLE_DEG": {
+     "withinSubjectSdDeg": 1.2261777773650286,
+     "subjects": 60
+    }
+   }
+  },
+  "cameraRoll": {
+   "roll1deg": {
+    "SHOULDER_TILT_DEG": {
+     "n": 60,
+     "mae": 0.9999999999999999,
+     "rmse": 1.0,
+     "bias": 0.9999999999999999,
+     "maxAbs": 1.0000000000000515
+    },
+    "HIP_LINE_TILT_DEG": {
+     "n": 60,
+     "mae": 1.0000000000000073,
+     "rmse": 1.0000000000000073,
+     "bias": 1.0000000000000073,
+     "maxAbs": 1.0000000000001186
+    },
+    "HEAD_TILT_2D_DEG": {
+     "n": 60,
+     "mae": 0.9999999999999981,
+     "rmse": 0.9999999999999979,
+     "bias": 0.9999999999999981,
+     "maxAbs": 1.0000000000000782
+    },
+    "FRONT_TRUNK_LEAN_DEG": {
+     "n": 60,
+     "mae": 1.0000000000000053,
+     "rmse": 1.000000000000005,
+     "bias": -1.0000000000000053,
+     "maxAbs": 1.0000000000000604
+    }
+   },
+   "roll3deg": {
+    "SHOULDER_TILT_DEG": {
+     "n": 60,
+     "mae": 2.9999999999999987,
+     "rmse": 2.9999999999999982,
+     "bias": 2.9999999999999987,
+     "maxAbs": 3.0000000000000435
+    },
+    "HIP_LINE_TILT_DEG": {
+     "n": 60,
+     "mae": 2.9999999999999987,
+     "rmse": 2.9999999999999987,
+     "bias": 2.9999999999999987,
+     "maxAbs": 3.0000000000001066
+    },
+    "HEAD_TILT_2D_DEG": {
+     "n": 60,
+     "mae": 2.9999999999999982,
+     "rmse": 2.9999999999999987,
+     "bias": 2.9999999999999982,
+     "maxAbs": 3.0000000000000817
+    },
+    "FRONT_TRUNK_LEAN_DEG": {
+     "n": 60,
+     "mae": 3.0000000000000013,
+     "rmse": 3.000000000000001,
+     "bias": -3.0000000000000013,
+     "maxAbs": 3.0000000000000693
+    }
+   },
+   "roll5deg": {
+    "SHOULDER_TILT_DEG": {
+     "n": 60,
+     "mae": 5.0,
+     "rmse": 5.0,
+     "bias": 5.0,
+     "maxAbs": 5.000000000000044
+    },
+    "HIP_LINE_TILT_DEG": {
+     "n": 60,
+     "mae": 5.0,
+     "rmse": 5.0,
+     "bias": 5.0,
+     "maxAbs": 5.00000000000013
+    },
+    "HEAD_TILT_2D_DEG": {
+     "n": 60,
+     "mae": 5.000000000000002,
+     "rmse": 5.000000000000002,
+     "bias": 5.000000000000002,
+     "maxAbs": 5.0000000000000755
+    },
+    "FRONT_TRUNK_LEAN_DEG": {
+     "n": 60,
+     "mae": 5.0000000000000036,
+     "rmse": 5.000000000000003,
+     "bias": -5.0000000000000036,
+     "maxAbs": 5.000000000000059
+    }
+   }
+  },
+  "cameraRollUnverifiedFlagRate": 1.0
+ },
+ "latency": {
+  "n": 2880,
+  "meanMs": 8.401,
+  "medianMs": 7.236,
+  "p95Ms": 14.258,
+  "p99Ms": 22.189,
+  "minMs": 3.342,
+  "maxMs": 56.308,
+  "errorRate": 0.0,
+  "timeoutRate": 0.0
+ },
+ "memory": null,
+ "limitations": [
+  "각도를 아는 합성 좌표라 계산·통계 처리의 오차만 잰다",
+  "실제 사람을 잰 각도계·영상 정답과 비교하지 않았다"
+ ],
+ "startedAt": "2027-01-01T09:45:11+00:00"
+}
