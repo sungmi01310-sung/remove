@@ -15,6 +15,7 @@ import matplotlib
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+import numpy as np
 
 from evaluation.common.env import AI_ROOT
 from evaluation.common.result import RESULTS, load_results
@@ -261,22 +262,53 @@ def websocket() -> None:
 
 
 def rest() -> None:
-    eps = [("상태 확인", "health"), ("내 정보", "me"), ("환자 목록", "patients"), ("치료사 현황", "therapist-overview"),
-           ("환자 현황", "patient-overview"), ("환자 타임라인", "timeline"), ("리포트 목록", "reports")]  # fmt: skip
-    runs = [get(f"rest/{k}-c50") for _, k in eps]
-    fig, axes = plt.subplots(1, 2, figsize=(10.5, 4.6))
-    cols = [
-        ("초당 처리 수", [r["metrics"]["requestsPerSecond"] for r in runs]),
-        ("응답 시간 p95(ms)", [r["latency"]["response"]["p95Ms"] for r in runs]),
-    ]
-    for i, (ax, (t, v)) in enumerate(zip(axes, cols, strict=True)):
-        hbars(ax, [n for n, _ in eps], v, [BLUE] * len(v), "{:.0f}")
-        ax.set_title(t, loc="left", fontsize=10.5)
-        if i:
-            ax.set_yticklabels([])
-    finish(fig, "benchmarks", "rest-c50", "REST: 동시 요청 50개, 분석 결과 1만 건, 서버 프로세스 1개", runs,
-           ["endpoint", "requestsPerSecond", "p95Ms"],
-           [[k, cols[0][1][i], cols[1][1][i]] for i, (_, k) in enumerate(eps)])  # fmt: skip
+    eps = [("상태 확인", "health"), ("내 정보", "me"), ("환자 목록", "patients"), ("치료사 통계", "therapist-overview"),
+           ("환자 통계", "patient-overview"), ("환자 기록 흐름", "timeline"), ("리포트 목록", "reports")]  # fmt: skip
+    every = load_results(RESULTS)
+    pairs = []
+    for _, k in eps:  # 첫 실행 = 고치기 전, 마지막 실행 = 세션 조회를 한 번으로 줄인 뒤
+        rs = [r for r in every if r["engine"] == "rest" and r["name"] == f"{k}-c50" and r["status"] == "COMPLETED"]
+        pairs.append((rs[0], rs[-1]))
+    y = np.arange(len(eps))[::-1]
+    fig, ax = plt.subplots(figsize=(9, 5))
+    for i, (t, c) in enumerate((("고치기 전(SQL 6번)", MUTED), ("고친 뒤(SQL 1번)", BLUE))):
+        v = [p[i]["metrics"]["requestsPerSecond"] for p in pairs]
+        bars = ax.barh(y + (0.19 if i == 0 else -0.19), v, height=0.34, color=c, label=t)
+        ax.bar_label(bars, [f"{x:.0f}" for x in v], padding=3, fontsize=9)
+    ax.set_yticks(y, [n for n, _ in eps])
+    ax.tick_params(length=0)
+    ax.set_xlabel("초당 처리 수(동시 요청 50개)")
+    ax.legend(frameon=False, loc="lower right")
+    finish(fig, "benchmarks", "rest-c50", "REST: 로그인 확인을 SQL 한 번으로 줄인 효과", [p[1] for p in pairs],
+           ["endpoint", "beforeRps", "afterRps", "beforeP95Ms", "afterP95Ms"],
+           [[k, *(r["metrics"]["requestsPerSecond"] for r in p), *(r["latency"]["response"]["p95Ms"] for r in p)]
+            for (_, k), p in zip(eps, pairs, strict=True)])  # fmt: skip
+
+
+def pgvector() -> None:
+    r = get("performance/pgvector")
+    m = r["metrics"]
+    rows = [(n, sc, m[f"vectors{n}"][sc]) for n in (10000, 50000) for sc in ("broadScope", "narrowScope")]
+    names = [f"{n:,}개 · {'전체 범위' if sc == 'broadScope' else '한 기관(2%)'}" for n, sc, _ in rows]
+    y = np.arange(len(rows))[::-1]
+    fig, ax = plt.subplots(figsize=(9, 3.8))
+    for i, (t, k, c) in enumerate((("정확한 검색(사용 중)", "exact", BLUE), ("HNSW", "hnsw", ORANGE))):
+        v = [q[k]["p95Ms"] for *_, q in rows]
+        label = [
+            f"{x:.1f}" + (f" · 재현율 {q['hnsw']['recallAt20']:.2f}" if i else "")
+            for x, (*_, q) in zip(v, rows, strict=True)
+        ]
+        ax.bar_label(
+            ax.barh(y + (0.19 if i == 0 else -0.19), v, height=0.34, color=c, label=t), label, padding=3, fontsize=9
+        )
+    ax.set_yticks(y, names)
+    ax.tick_params(length=0)
+    ax.set_xlim(0, 88)
+    ax.set_xlabel("검색 시간 p95(ms)")
+    ax.legend(frameon=False, loc="upper right")
+    finish(fig, "benchmarks", "pgvector", "벡터 검색: HNSW는 한 기관만 볼 때 더 느리고 결과를 놓친다", [r],
+           ["vectors", "scope", "exactP95Ms", "hnswP95Ms", "hnswRecallAt20"],
+           [[n, sc, q["exact"]["p95Ms"], q["hnsw"]["p95Ms"], q["hnsw"]["recallAt20"]] for n, sc, q in rows])  # fmt: skip
 
 
 def llm() -> None:
@@ -291,7 +323,7 @@ def llm() -> None:
 
 
 def soak() -> None:
-    r = get("websocket/soak-25-30min-with-llm")
+    r = get("websocket/soak-25-30min")
     rows = r["metrics"]["perMinute"]
     x = [q["minute"] for q in rows]
     fig, axes = plt.subplots(2, 1, figsize=(9, 5.6), sharex=True)
@@ -306,13 +338,13 @@ def soak() -> None:
         ax.grid(axis="y", color=GRID)
         ax.set_ylim(0)
         ax.tick_params(length=0)
-    finish(fig, "benchmarks", "soak-30min", "30분 연속: 실시간 25개 연결과 로컬 LLM을 함께 실행", [r],
+    finish(fig, "benchmarks", "soak-30min", "30분 연속: 실시간 25개 연결, 서버 2대", [r],
            ["minute", "ackP95Ms", "rss1Mb", "rss2Mb", "errors"],
            [[q["minute"], q["ackP95Ms"], *q["rssMb"], q["errors"]] for q in rows])  # fmt: skip
 
 
 CHARTS: list[Callable[[], None]] = [gait, classifiers, confusion, repetition, whisper, rag, agent, runtimes, websocket,
-                                    rest, llm, soak]  # fmt: skip
+                                    rest, pgvector, llm, soak]  # fmt: skip
 
 
 def main() -> None:

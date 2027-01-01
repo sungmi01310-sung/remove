@@ -218,7 +218,7 @@ async function soak(minutes: number) {
   await sleep(5000);
   const end = await both();
   console.log(writeResult({
-    engine: 'websocket', name: `soak-${n}-${minutes}min${WITH ? '-with-llm' : ''}`, startedAt, sampleCount: sum.sent,
+    engine: 'websocket', name: `soak-${n}-${minutes}min${WITH ? `-with-${process.env.BENCH_ALONGSIDE_TAG ?? 'llm'}` : ''}`, startedAt, sampleCount: sum.sent,
     config: { scenario: 'soak', connections: n, instances: 2, store: 'redis', fps: 10, framesPerBatch: 5, minutes, alongside: WITH ?? null },
     metrics: { ...view(sum, ms, n), actualMinutes: Math.round(ms / 600) / 100, perMinute: rows, stillConnected: peers.length },
     latency: latencyOf(sum), memory: { rssMbFirstMinute: rows[0]!.rssMb, rssMbLastMinute: rows.at(-1)!.rssMb, rssMbAfterDisconnect: end.map((e) => e.rssMb) }, limitations: LIMITS,

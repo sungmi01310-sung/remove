@@ -1,8 +1,8 @@
 """백엔드 측정 도구(pgvector, PDF, 기록 통계)가 남긴 JSON을 공통 결과 형식으로 옮긴다. 수치는 바꾸지 않는다.
 
-  python -m evaluation.performance.collect pgvector a.json b.json
-  python -m evaluation.performance.collect pdf apps/backend/test-results/report-bench.json
-  python -m evaluation.performance.collect analytics apps/backend/test-results/analytics-perf-….json
+python -m evaluation.performance.collect pgvector a.json b.json
+python -m evaluation.performance.collect pdf apps/backend/test-results/report-bench.json
+python -m evaluation.performance.collect analytics apps/backend/test-results/analytics-perf-….json
 """
 
 from __future__ import annotations

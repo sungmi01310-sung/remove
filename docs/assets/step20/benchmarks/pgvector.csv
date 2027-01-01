@@ -1,0 +1,5 @@
+vectors,scope,exactP95Ms,hnswP95Ms,hnswRecallAt20,runIds=20270101T110058-performance-pgvector-25542485
+10000,broadScope,12.18,9.16,1
+10000,narrowScope,7.07,16.37,0.8495
+50000,broadScope,70.67,7.31,1
+50000,narrowScope,13.12,25.61,0.702

@@ -1,8 +1,8 @@
-endpoint,requestsPerSecond,p95Ms,runIds=20270101T103334-rest-health-c50-1feefdd1 20270101T103359-rest-me-c50-0950866e 20270101T103424-rest-patients-c50-eefa8c0f 20270101T103448-rest-therapist-overview-c50-80418451 20270101T103513-rest-patient-overview-c50-3ed6dde9 20270101T103538-rest-timeline-c50-bb2f951d 20270101T103603-rest-reports-c50-18b8b6c3
-health,486.8,145.39
-me,297.7,249.29
-patients,206.4,366.01
-therapist-overview,200.4,302.52
-patient-overview,128.4,478.35
-timeline,187.2,353.25
-reports,265.6,236.92
+endpoint,beforeRps,afterRps,beforeP95Ms,afterP95Ms,runIds=20270101T111031-rest-health-c50-1feefdd1 20270101T111056-rest-me-c50-0950866e 20270101T111120-rest-patients-c50-eefa8c0f 20270101T111145-rest-therapist-overview-c50-80418451 20270101T111210-rest-patient-overview-c50-3ed6dde9 20270101T111235-rest-timeline-c50-bb2f951d 20270101T111259-rest-reports-c50-18b8b6c3
+health,486.8,1080.8,145.39,73.3
+me,297.7,438.5,249.29,139.13
+patients,206.4,273.7,366.01,233.77
+therapist-overview,200.4,239.1,302.52,272.58
+patient-overview,128.4,147.6,478.35,472.48
+timeline,187.2,241,353.25,275.01
+reports,265.6,329.7,236.92,220.1
