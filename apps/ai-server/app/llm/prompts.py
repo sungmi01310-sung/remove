@@ -25,6 +25,7 @@ class PromptTemplate:
     version: str
     filename: str
     sha256: str
+    compact: bool = False  # True면 LLM은 문장 번호·종류·서술만 내고 나머지 칸은 app/llm/compact.py가 채운다
 
     def text(self) -> str:
         raw = (PROMPT_DIR / self.filename).read_bytes()
@@ -46,12 +47,24 @@ PROMPTS: dict[str, PromptTemplate] = {
         filename="therapy_note_extraction_v1.txt",
         sha256="7bcf2c98acaa772612df6a4f79e3b300f4988352c4d2e6340435775a7e6ca350",
     ),
+    "tn-extract-v2": PromptTemplate(
+        template_id=TEMPLATE_ID,
+        version="tn-extract-v2",
+        filename="therapy_note_extraction_v2.txt",
+        sha256="fe500fa08cff38fd863649630cbee2a2d9bed003d314d4ca19a2f90d3076c38e",
+        compact=True,
+    ),
 }
-DEFAULT_PROMPT_VERSION = "tn-extract-v1"
+DEFAULT_PROMPT_VERSION = "tn-extract-v2"
 
 REPAIR_MESSAGE = (
     "직전 출력이 JSON 스키마 검증을 통과하지 못했습니다. 규칙과 스키마에 맞는 JSON 객체 하나만 다시 출력하세요. "
     "quote는 세그먼트 문장에서 글자 그대로 복사해야 합니다."
+)
+
+
+COMPACT_REPAIR_MESSAGE = (
+    "직전 출력이 JSON 스키마 검증을 통과하지 못했습니다. s, c, t만 있는 JSON 객체 하나만 다시 출력하세요."
 )
 
 

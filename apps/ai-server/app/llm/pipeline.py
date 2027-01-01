@@ -18,10 +18,11 @@ from typing import Any
 from pydantic import ValidationError
 
 from app.llm.budget import Budget, chunk_segments, estimate_tokens
+from app.llm.compact import COMPACT_SCHEMA, parse_compact
 from app.llm.errors import LlmInputInvalid, LlmOutputInvalid
 from app.llm.extraction import LlmExtraction, LlmFactCandidate, extraction_json_schema
 from app.llm.plan_rules import add_rule_plans
-from app.llm.prompts import REPAIR_MESSAGE, PromptTemplate, render_messages
+from app.llm.prompts import COMPACT_REPAIR_MESSAGE, REPAIR_MESSAGE, PromptTemplate, render_messages
 from app.llm.providers import GenerationConfig, LlmProvider
 from app.llm.soap import build_soap
 from app.llm.validation import (
@@ -81,13 +82,18 @@ def _extract_chunk(
         try:
             if resp.done_reason == "length":
                 raise ValueError("output truncated")
+            if template.compact:
+                return parse_compact(resp.text, chunk), retries
             return list(LlmExtraction.model_validate_json(resp.text).facts), retries
         except (ValidationError, ValueError):
             if attempt == max_retries:
                 break
             retries += 1
             # 직전 출력 내용은 다시 넣지 않는다(오류 내용이 다음 생성에 섞이지 않도록) — 수정 지시만 추가
-            messages = [*messages[:2], {"role": "user", "content": REPAIR_MESSAGE}]
+            messages = [
+                *messages[:2],
+                {"role": "user", "content": COMPACT_REPAIR_MESSAGE if template.compact else REPAIR_MESSAGE},
+            ]
     raise LlmOutputInvalid("LLM_OUTPUT_INVALID")
 
 
@@ -130,7 +136,7 @@ def generate_note(
     flags = injection_flags(list(inp.segments))
     injected = {int(f["segmentIndex"]) for f in flags}  # type: ignore[call-overload]
     seg_map = {s.segment_index: s for s in inp.segments}
-    schema = extraction_json_schema()
+    schema = COMPACT_SCHEMA if template.compact else extraction_json_schema()
 
     usage: dict[str, Any] = {"calls": 0, "llmMs": 0.0, "prompt": 0, "completion": 0}
     candidates: list[LlmFactCandidate] = []

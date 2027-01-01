@@ -9,7 +9,7 @@
     "reviewStatus": "FINALIZED",
     "transcriptLanguage": "ko",
     "modelId": "https://api.example.com/gpt",
-    "promptVersion": "tn-extract-v1",
+    "promptVersion": "tn-extract-v2",
     "inputHash": "a5a63ee11a97f5d69873fbbc9e90b2f5847aa74850f6a3a33eb731aaa35d9e3b",
     "segments": [
       {

@@ -19,7 +19,7 @@ from app.llm.errors import LlmInputInvalid, LlmModelInvalid, LlmOutputInvalid, L
 from app.llm.extraction import LlmFactCandidate
 from app.llm.model_registry import load_manifest, resolve_model
 from app.llm.pipeline import PipelineLimits, generate_note, input_hash
-from app.llm.prompts import DEFAULT_PROMPT_VERSION, get_prompt, render_messages
+from app.llm.prompts import get_prompt, render_messages
 from app.llm.providers import GenerationConfig, MockProvider, OllamaProvider
 from app.llm.validation import detect_contradictions, injection_flags, validate_fact
 from app.schemas.therapy_note import NoteGenerationInput, NoteSegmentIn, TherapyNoteGenerationOutput
@@ -27,7 +27,8 @@ from app.schemas.therapy_note import NoteGenerationInput, NoteSegmentIn, Therapy
 CFG = GenerationConfig(temperature=0.0, seed=42, top_p=1.0, num_ctx=8192, max_output_tokens=2048)
 LIMITS = PipelineLimits(max_chunks=8, max_schema_retries=2)
 MOCK_SPEC = load_manifest()["mock-rule-extractor"]
-TEMPLATE = get_prompt(DEFAULT_PROMPT_VERSION)
+V1 = "tn-extract-v1"  # 아래 scripted 응답은 v1 형식이다. v2는 test_compact_*와 test_both_*에서 확인한다
+TEMPLATE = get_prompt(V1)
 
 SEGS = [
     (0, "THERAPIST", "오늘 컨디션 어떠세요?"),
@@ -52,7 +53,7 @@ def make_input(rows=SEGS, **kw) -> NoteGenerationInput:
         review_status="FINALIZED",
         transcript_language="ko",
         model_id="mock-rule-extractor",
-        prompt_version=DEFAULT_PROMPT_VERSION,
+        prompt_version=V1,
         input_hash=input_hash(s),
         segments=s,
     )
@@ -333,6 +334,70 @@ def test_rule_adds_missing_plans_without_inventing_text() -> None:
     for v in got:  # 상담 문장 그대로이고 언제나 확인 대상이다
         assert v.candidate.statement == rows[v.evidence[0].segmentIndex][2] and "RULE_DETECTED_PLAN" in v.review_flags
     assert add_rule_plans(got, segs(rows), {6}) == got  # LLM이 이미 낸 계획은 겹쳐 넣지 않는다
+
+
+COMPACT_ROWS = [
+    (0, "PATIENT", "왼쪽 아니고 오른쪽 무릎이 아파요"),
+    (1, "THERAPIST", "몇 점 정도예요?"),
+    (2, "PATIENT", "5점 정도요"),
+    (3, "PATIENT", "까치발 들기는 닷새 동안 했어요"),
+    (4, "THERAPIST", "무리하지 마시고 밴드 없이 벽 밀기를 하세요"),
+    (5, "THERAPIST", "계단은 오르지 마세요"),
+    (6, "PATIENT", "다리 저림은 없어요"),
+]
+
+
+def _compact(*facts: tuple[int, str, str]) -> list[LlmFactCandidate]:
+    from app.llm.compact import parse_compact
+
+    return parse_compact(json.dumps({"facts": [dict(zip("sct", f, strict=True)) for f in facts]}), segs(COMPACT_ROWS))
+
+
+def test_compact_attributes_come_from_the_transcript() -> None:
+    pain, adherence, instr, stop, tingling = _compact(
+        (0, "SYMPTOM", "오른쪽 무릎이 아파요"),
+        (2, "SYMPTOM", "5점 정도요"),  # 앞 통증에 합쳐진다
+        (3, "HOME_EXERCISE_ADHERENCE", "까치발 들기는 닷새 동안 했어요"),
+        (4, "THERAPIST_INSTRUCTION", "벽 밀기를 하세요"),
+        (5, "THERAPIST_INSTRUCTION", "계단은 오르지 마세요"),
+        (5, "SYMPTOM", "다리 저림은 없어요"),  # 번호가 틀렸지만 6번 문장에만 그대로 있다
+    )
+    assert (pain.category, pain.laterality, pain.painScore, pain.negated) == ("PAIN", "RIGHT", 5, False)
+    assert [e.segmentIndex for e in pain.evidence] == [0, 2]
+    assert adherence.negated is False and adherence.painScore is None  # "동안 했"의 "안 했"은 부정이 아니다
+    assert instr.negated is False and stop.negated is True
+    assert tingling.evidence[0].segmentIndex == 6 and tingling.negated is True
+
+
+def test_compact_leaves_two_pain_scores_to_the_therapist() -> None:
+    from app.llm.compact import parse_compact
+
+    rows = segs(
+        [(0, "PATIENT", "지난주에는 7점이었는데 오늘은 4점이에요"), (1, "THERAPIST", "다리를 꼬고 앉지 마시고요")]
+    )
+    facts = [{"s": 0, "c": "PAIN", "t": rows[0].text}, {"s": 1, "c": "THERAPIST_INSTRUCTION", "t": rows[1].text}]
+    pain, stop = parse_compact(json.dumps({"facts": facts}), rows)
+    v = validate_fact(pain, {s.segment_index: s for s in rows}, set())
+    assert pain.painScore is None and not v.rejected and "PAIN_SCORE_OMITTED" in v.review_flags
+    assert stop.negated is True
+
+
+def test_compact_invented_fact_is_still_rejected() -> None:
+    (c,) = _compact((0, "SYMPTOM", "어깨 디스크가 의심된다"))
+    assert validate_fact(c, {s.segment_index: s for s in segs(COMPACT_ROWS)}, set()).rejected
+    assert _compact((99, "PAIN", "허리가 아파요")) == []  # 없는 문장 번호는 버린다
+
+
+@pytest.mark.parametrize("version", ["tn-extract-v1", "tn-extract-v2"])
+def test_both_prompt_versions_run_end_to_end(version: str) -> None:
+    p = MockProvider(MOCK_SPEC)
+    out = generate_note(make_input(COMPACT_ROWS, prompt_version=version), p, get_prompt(version), CFG, LIMITS)
+    assert out["promptVersion"] == version and out["facts"]
+    plans = [f for f in out["facts"] if f["category"] == "THERAPIST_INSTRUCTION"]
+    assert {f["evidence"][0]["segmentIndex"] for f in plans} == {4, 5}
+    with pytest.raises(LlmOutputInvalid):
+        bad = MockProvider(MOCK_SPEC, scripted=["x", "{}", '{"facts": [{"s": 0}]}'])
+        generate_note(make_input(COMPACT_ROWS, prompt_version=version), bad, get_prompt(version), CFG, LIMITS)
 
 
 def test_injection_segments_are_flagged() -> None:

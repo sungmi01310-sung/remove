@@ -24,7 +24,7 @@ from app.schemas.therapy_note import NoteSegmentIn
 from evaluation.common.datasets import dataset_ref
 from evaluation.common.env import AI_ROOT
 from evaluation.common.leakage import prompt_leakage
-from evaluation.common.result import RESULTS, EvalResult, canonical_hash
+from evaluation.common.result import RESULTS, EvalResult, canonical_hash, file_hash
 from evaluation.common.stats import group_bootstrap_ci, latency_summary
 from evaluation.soap import variants as V
 
@@ -42,6 +42,7 @@ SETS = {
     "test": [("v4-independent", "dataset_v4_independent.json")],
 }
 COMBOS = ("A", "A+C", "A+F", "A+C+F", "B", "B+F", "D", "D+F", "E", "E+F")
+RULE_FILES = ("validation.py", "plan_rules.py", "compact.py")
 RAW = RESULTS / "soap" / "raw"
 
 
@@ -223,7 +224,7 @@ def main() -> None:
                 "combo": combo,
                 "prompt": V.prompt(base).sha256,
                 "generation": CFG.as_dict(),
-                "rules": {"plan": V.PLAN_RE.pattern, "followUp": V.FOLLOW_RE.pattern},
+                "rules": {f: file_hash(AI_ROOT / "app" / "llm" / f) for f in RULE_FILES},
             },
             metrics=m,
             sample_count=len(r["rows"]),

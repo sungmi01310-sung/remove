@@ -255,5 +255,10 @@ class MockProvider(LlmProvider):
         else:
             from app.llm.rule_baseline import extract_from_rendered
 
-            text = json.dumps({"facts": extract_from_rendered(messages[-1]["content"])}, ensure_ascii=False)
+            facts = extract_from_rendered(messages[-1]["content"])
+            if "s" in schema["properties"]["facts"]["items"].get("properties", {}):  # tn-extract-v2의 짧은 형식
+                facts = [
+                    {"s": f["evidence"][0]["segmentIndex"], "c": f["category"], "t": f["statement"]} for f in facts
+                ]
+            text = json.dumps({"facts": facts}, ensure_ascii=False)
         return LlmResponse(text=text, prompt_tokens=None, completion_tokens=None, duration_ms=0.0, done_reason="stop")

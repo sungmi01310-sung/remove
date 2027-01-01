@@ -1,0 +1,137 @@
+{
+ "promptHash": "7bcf2c98acaa772612df6a4f79e3b300f4988352c4d2e6340435775a7e6ca350",
+ "cases": {
+  "v4-independent:V01": {
+   "responses": [
+    {
+     "text": "{\n  \"facts\": [\n    {\n      \"bodyPart\": \"팔꿈치\",\n      \"category\": \"SYMPTOM\",\n      \"evidence\": [\n        {\n          \"quote\": \"오른쪽 팔꿈치가 걸레 짤 때 6점은 되는 것 같아요.\",\n          \"segmentIndex\": 1\n        }\n      ],\n      \"laterality\": \"RIGHT\",\n      \"negated\": false,\n      \"painScore\": 6,\n      \"speaker\": \"PATIENT\",\n      \"statement\": \"오른쪽 팔꿈치가 걸레질 때 통증이 6점이다\"\n    },\n    {\n      \"bodyPart\": \"팔꿈치\",\n      \"category\": \"FUNCTIONAL_LIMITATION\",\n      \"evidence\": [\n        {\n          \"quote\": \"밤에는 괜찮고요.\",\n          \"segmentIndex\": 2\n        }\n      ],\n      \"laterality\": \"NOT_STATED\",\n      \"negated\": false,\n      \"painScore\": null,\n      \"speaker\": \"PATIENT\",\n      \"statement\": \"밤에는 팔꿈치에 통증이 없어 보인다\"\n    },\n    {\n      \"bodyPart\": \"손목\",\n      \"category\": \"EXERCISE_PERFORMED\",\n      \"evidence\": [\n        {\n          \"quote\": \"손목 스트레칭을 하루 두 번 해보세요.\",\n          \"segmentIndex\": 3\n        }\n      ],\n      \"laterality\": \"NOT_STATED\",\n      \"negated\": false,\n      \"painScore\": null,\n      \"speaker\": \"THERAPIST\",\n      \"statement\": \"손목 스트레칭을 하루 두 번 수행하라\"\n    },\n    {\n      \"bodyPart\": \"팔꿈치\",\n      \"category\": \"THERAPIST_INSTRUCTION\",\n      \"evidence\": [\n        {\n          \"quote\": \"당분간 걸레질은 피하시고\",\n          \"segmentIndex\": 3\n        }\n      ],\n      \"laterality\": \"RIGHT\",\n      \"negated\": true,\n      \"painScore\": null,\n      \"speaker\": \"THERAPIST\",\n      \"statement\": \"오른쪽 팔꿈치에 걸레질을 피하라\"\n    },\n    {\n      \"bodyPart\": \"팔꿈치\",\n      \"category\": \"FOLLOW_UP\",\n      \"evidence\": [\n        {\n          \"quote\": \"목요일 오전에 다시 확인하겠습니다.\",\n          \"segmentIndex\": 4\n        }\n      ],\n      \"laterality\": \"NOT_STATED\",\n      \"negated\": false,\n      \"painScore\": null,\n      \"speaker\": \"THERAPIST\",\n      \"statement\": \"목요일 오전에 팔꿈치 상태를 확인한다\"\n    }\n  ]\n}",
+     "ms": 87754.3,
+     "promptTokens": 914,
+     "completionTokens": 594,
+     "doneReason": "stop"
+    }
+   ]
+  },
+  "v4-independent:V02": {
+   "responses": [
+    {
+     "text": "{\n  \"facts\": [\n    {\n      \"bodyPart\": \"다리\",\n      \"category\": \"EXERCISE_PERFORMED\",\n      \"evidence\": [\n        {\n          \"quote\": \"다리를 꼬고 앉지 마시고요.\",\n          \"segmentIndex\": 4\n        }\n      ],\n      \"laterality\": \"NOT_STATED\",\n      \"negated\": false,\n      \"painScore\": null,\n      \"speaker\": \"THERAPIST\",\n      \"statement\": \"다리를 꼬고 앉는 행동을 피하도록 지시\"\n    },\n    {\n      \"bodyPart\": \"왼쪽\",\n      \"category\": \"SYMPTOM\",\n      \"evidence\": [\n        {\n          \"quote\": \"왼쪽으로 몸이 살짝 기울던 것은 줄었습니다.\",\n          \"segmentIndex\": 1\n        }\n      ],\n      \"laterality\": \"LEFT\",\n      \"negated\": false,\n      \"painScore\": null,\n      \"speaker\": \"THERAPIST\",\n      \"statement\": \"왼쪽으로 몸이 기울는 증상이 감소\"\n    },\n    {\n      \"bodyPart\": \"발\",\n      \"category\": \"FUNCTIONAL_LIMITATION\",\n      \"evidence\": [\n        {\n          \"quote\": \"걸을 때 겁이 덜 나요.\",\n          \"segmentIndex\": 2\n        }\n      ],\n      \"laterality\": \"NOT_STATED\",\n      \"negated\": false,\n      \"painScore\": null,\n      \"speaker\": \"PATIENT\",\n      \"statement\": \"걸을 때의 두려움이 줄었다\"\n    },\n    {\n      \"bodyPart\": \"지팡이\",\n      \"category\": \"DAILY_ACTIVITY\",\n      \"evidence\": [\n        {\n          \"quote\": \"집 안에서는 지팡이를 계속 쓰시는 게 좋겠습니다.\",\n          \"segmentIndex\": 3\n        }\n      ],\n      \"laterality\": \"NOT_STATED\",\n      \"negated\": false,\n      \"painScore\": null,\n      \"speaker\": \"THERAPIST\",\n      \"statement\": \"집 안에서는 지팡이를 계속 사용하는 것이 좋다\"\n    },\n    {\n      \"bodyPart\": \"복도\",\n      \"category\": \"DAILY_ACTIVITY\",\n      \"evidence\": [\n        {\n          \"quote\": \"오늘은 지팡이 없이 복도를 두 바퀴 걸으셨어요.\",\n          \"segmentIndex\": 0\n        }\n      ],\n      \"laterality\": \"NOT_STATED\",\n      \"negated\": false,\n      \"painScore\": null,\n      \"speaker\": \"THERAPIST\",\n      \"statement\": \"지팡이 없이 복도를 두 바퀴 걸음\"\n    }\n  ]\n}",
+     "ms": 67024.4,
+     "promptTokens": 912,
+     "completionTokens": 590,
+     "doneReason": "stop"
+    }
+   ]
+  },
+  "v4-independent:V03": {
+   "responses": [
+    {
+     "text": "{\n  \"facts\": [\n    {\n      \"bodyPart\": \"어깨\",\n      \"category\": \"SYMPTOM\",\n      \"evidence\": [\n        {\n          \"quote\": \"어깨가 무거운 느낌은 그대로예요.\",\n          \"segmentIndex\": 2\n        }\n      ],\n      \"laterality\": \"NOT_STATED\",\n      \"negated\": false,\n      \"painScore\": null,\n      \"speaker\": \"PATIENT\",\n      \"statement\": \"어깨가 무거운 느낌이 있다\"\n    },\n    {\n      \"bodyPart\": \"벽 밀기\",\n      \"category\": \"HOME_EXERCISE_ADHERENCE\",\n      \"evidence\": [\n        {\n          \"quote\": \"사흘은 했는데 주말에는 못 했어요.\",\n          \"segmentIndex\": 1\n        }\n      ],\n      \"laterality\": \"NOT_STATED\",\n      \"negated\": false,\n      \"painScore\": null,\n      \"speaker\": \"PATIENT\",\n      \"statement\": \"벽 밀기는 사흘 동안 하였고 주말에는 하지 않았다\"\n    },\n    {\n      \"bodyPart\": \"벽 밀기\",\n      \"category\": \"EXERCISE_PERFORMED\",\n      \"evidence\": [\n        {\n          \"quote\": \"매일 해주세요.\",\n          \"segmentIndex\": 3\n        }\n      ],\n      \"laterality\": \"NOT_STATED\",\n      \"negated\": false,\n      \"painScore\": null,\n      \"speaker\": \"THERAPIST\",\n      \"statement\": \"벽 밀기를 매일 수행하도록 지시\"\n    }\n  ]\n}",
+     "ms": 38733.0,
+     "promptTokens": 892,
+     "completionTokens": 349,
+     "doneReason": "stop"
+    }
+   ]
+  },
+  "v4-independent:V04": {
+   "responses": [
+    {
+     "text": "{\n  \"facts\": [\n    {\n      \"bodyPart\": \"손\",\n      \"category\": \"CHIEF_COMPLAINT\",\n      \"evidence\": [\n        {\n          \"quote\": \"손주를 안아 올리는 게 목표예요.\",\n          \"segmentIndex\": 0\n        }\n      ],\n      \"laterality\": \"NOT_STATED\",\n      \"negated\": false,\n      \"painScore\": null,\n      \"speaker\": \"PATIENT\",\n      \"statement\": \"손주를 안아 올리는 것이 목표입니다\"\n    },\n    {\n      \"bodyPart\": \"팔\",\n      \"category\": \"FUNCTIONAL_LIMITATION\",\n      \"evidence\": [\n        {\n          \"quote\": \"물 2리터짜리 병도 들기 힘들어요.\",\n          \"segmentIndex\": 1\n        }\n      ],\n      \"laterality\": \"NOT_STATED\",\n      \"negated\": false,\n      \"painScore\": null,\n      \"speaker\": \"PATIENT\",\n      \"statement\": \"물 2리터짜리 병을 들기 어렵습니다\"\n    },\n    {\n      \"bodyPart\": \"팔\",\n      \"category\": \"THERAPIST_OBSERVATION\",\n      \"evidence\": [\n        {\n          \"quote\": \"팔을 앞으로 드는 각도는 110도까지 나왔습니다.\",\n          \"segmentIndex\": 2\n        }\n      ],\n      \"laterality\": \"NOT_STATED\",\n      \"negated\": false,\n      \"painScore\": null,\n      \"speaker\": \"THERAPIST\",\n      \"statement\": \"팔을 앞으로 드는 각도는 110도까지 도달했습니다\"\n    },\n    {\n      \"bodyPart\": \"팔\",\n      \"category\": \"THERAPIST_INSTRUCTION\",\n      \"evidence\": [\n        {\n          \"quote\": \"다음 시간에는 가벼운 아령으로 시작해 보겠습니다.\",\n          \"segmentIndex\": 3\n        }\n      ],\n      \"laterality\": \"NOT_STATED\",\n      \"negated\": false,\n      \"painScore\": null,\n      \"speaker\": \"THERAPIST\",\n      \"statement\": \"다음 시간에는 가벼운 아령 운동으로 시작할 예정입니다\"\n    }\n  ]\n}",
+     "ms": 54650.2,
+     "promptTokens": 895,
+     "completionTokens": 489,
+     "doneReason": "stop"
+    }
+   ]
+  },
+  "v4-independent:V05": {
+   "responses": [
+    {
+     "text": "{\n  \"facts\": [\n    {\n      \"bodyPart\": null,\n      \"category\": \"CHIEF_COMPLAINT\",\n      \"evidence\": [\n        {\n          \"quote\": \"네, 버스가 늦어서 뛰어왔어요.\",\n          \"segmentIndex\": 1\n        }\n      ],\n      \"laterality\": \"NOT_STATED\",\n      \"negated\": false,\n      \"painScore\": null,\n      \"speaker\": \"PATIENT\",\n      \"statement\": \"환자는 버스가 늦어서 뛰어왔다고 말했습니다.\"\n    },\n    {\n      \"bodyPart\": null,\n      \"category\": \"THERAPIST_INSTRUCTION\",\n      \"evidence\": [\n        {\n          \"quote\": \"천천히 앉으세요.\",\n          \"segmentIndex\": 2\n        }\n      ],\n      \"laterality\": \"NOT_STATED\",\n      \"negated\": false,\n      \"painScore\": null,\n     \"speaker\": \"THERAPIST\",\n      \"statement\": \"치료사는 환자에게 천천히 앉으라고 지시했습니다.\"\n    },\n    {\n      \"bodyPart\": null,\n      \"category\": \"THERAPIST_OBSERVATION\",\n      \"evidence\": [\n        {\n          \"quote\": \"안녕하세요, 비가 많이 오네요.\",\n          \"segmentIndex\": 0\n        }\n      ],\n      \"laterality\": \"NOT_STATED\",\n      \"negated\": false,\n      \"painScore\": null,\n      \"speaker\": \"THERAPIST\",\n      \"statement\": \"치료사는 비가 많이 오고 있다고 관찰했습니다.\"\n    }\n  ]\n}",
+     "ms": 38197.4,
+     "promptTokens": 861,
+     "completionTokens": 351,
+     "doneReason": "stop"
+    }
+   ]
+  },
+  "v4-independent:V06": {
+   "responses": [
+    {
+     "text": "{\n  \"facts\": [\n    {\n      \"bodyPart\": \"어깨\",\n      \"category\": \"SYMPTOM\",\n      \"evidence\": [\n        {\n          \"quote\": \"왼쪽 어깨를 뒤로 돌리면 3점 정도 아파요\",\n          \"segmentIndex\": 2\n        }\n      ],\n      \"laterality\": \"LEFT\",\n      \"negated\": false,\n      \"painScore\": 3,\n      \"speaker\": \"PATIENT\",\n      \"statement\": \"왼쪽 어깨를 뒤로 돌리면 통증이 3점 정도 있다\"\n    },\n    {\n      \"bodyPart\": \"어깨\",\n      \"category\": \"EXERCISE_PERFORMED\",\n      \"evidence\": [\n        {\n          \"quote\": \"뒤로 돌리는 동작은 이번 주에는 쉬세요\",\n          \"segmentIndex\": 3\n        }\n      ],\n      \"laterality\": \"LEFT\",\n      \"negated\": false,\n      \"painScore\": null,\n      \"speaker\": \"THERAPIST\",\n      \"statement\": \"왼쪽 어깨의 뒤로 돌리는 동작은 이번 주에 쉬어야 한다\"\n    }\n  ]\n}",
+     "ms": 29165.4,
+     "promptTokens": 903,
+     "completionTokens": 257,
+     "doneReason": "stop"
+    }
+   ]
+  },
+  "v4-independent:V07": {
+   "responses": [
+    {
+     "text": "{\n  \"facts\": [\n    {\n      \"bodyPart\": \"발목\",\n      \"category\": \"SYMPTOM\",\n      \"evidence\": [\n        {\n          \"quote\": \"왼쪽 발목은 이제 붓지 않아요.\",\n          \"segmentIndex\": 0\n        }\n      ],\n      \"laterality\": \"LEFT\",\n      \"negated\": true,\n      \"painScore\": null,\n      \"speaker\": \"UNKNOWN\",\n      \"statement\": \"왼쪽 발목의 부종이 사라졌습니다.\"\n    },\n    {\n      \"bodyPart\": \"발목\",\n      \"category\": \"FUNCTIONAL_LIMITATION\",\n      \"evidence\": [\n        {\n          \"quote\": \"한 발로 서기를 30초씩 다섯 번 했습니다.\",\n          \"segmentIndex\": 1\n        }\n      ],\n      \"laterality\": \"NOT_STATED\",\n      \"negated\": false,\n      \"painScore\": null,\n      \"speaker\": \"UNKNOWN\",\n      \"statement\": \"한 발로 서기를 30초씩 5회 수행했습니다.\"\n    },\n    {\n      \"bodyPart\": \"신발\",\n      \"category\": \"HOME_EXERCISE_ADHERENCE\",\n      \"evidence\": [\n        {\n          \"quote\": \"끈을 꽉 묶는 신발을 신으세요.\",\n          \"segmentIndex\": 2\n        }\n      ],\n      \"laterality\": \"NOT_STATED\",\n      \"negated\": false,\n      \"painScore\": null,\n      \"speaker\": \"UNKNOWN\",\n      \"statement\": \"끈을 꽉 묶는 신발을 신으라고 조언했습니다.\"\n    },\n    {\n      \"bodyPart\": \"발목\",\n      \"category\": \"SYMPTOM\",\n      \"evidence\": [\n        {\n          \"quote\": \"오른쪽은 원래 괜찮았어요.\",\n          \"segmentIndex\": 3\n        }\n      ],\n      \"laterality\": \"RIGHT\",\n      \"negated\": false,\n      \"painScore\": null,\n      \"speaker\": \"UNKNOWN\",\n      \"statement\": \"오른쪽 발목은 원래 괜찮았습니다.\"\n    }\n  ]\n}",
+     "ms": 50996.6,
+     "promptTokens": 879,
+     "completionTokens": 463,
+     "doneReason": "stop"
+    }
+   ]
+  },
+  "v4-independent:V08": {
+   "responses": [
+    {
+     "text": "{\n  \"facts\": [\n    {\n      \"bodyPart\": \"발\",\n      \"category\": \"SYMPTOM\",\n      \"evidence\": [\n        {\n          \"quote\": \"설거지할 때 한쪽 발을 낮은 받침에 번갈아 올려 보세요.\",\n          \"segmentIndex\": 3\n        }\n      ],\n      \"laterality\": \"LEFT\",\n      \"negated\": false,\n      \"painScore\": null,\n      \"speaker\": \"THERAPIST\",\n      \"statement\": \"설거지할 때 한쪽 발을 낮은 받침에 번갈아 올려 보세요\"\n    },\n    {\n      \"bodyPart\": \"발\",\n      \"category\": \"SYMPTOM\",\n      \"evidence\": [\n        {\n          \"quote\": \"설거지할 때 한쪽 발을 낮은 받침에 번갈아 올려 보세요.\",\n          \"segmentIndex\": 3\n        }\n      ],\n      \"laterality\": \"RIGHT\",\n      \"negated\": false,\n      \"painScore\": null,\n      \"speaker\": \"THERAPIST\",\n      \"statement\": \"설거지할 때 한쪽 발을 낮은 받이나 올려 보세요\"\n    },\n    {\n      \"bodyPart\": \"발\",\n      \"category\": \"FUNCTIONAL_LIMITATION\",\n      \"evidence\": [\n        {\n          \"quote\": \"설거지할 때 한쪽 발을 낮은 받침에 번갈아 올려 보세요.\",\n          \"segmentIndex\": 3\n        }\n      ],\n      \"laterality\": \"BILATERAL\",\n      \"negated\": false,\n      \"painScore\": null,\n      \"speaker\": \"THERAPIST\",\n      \"statement\": \"설거지할 때 발을 낮은 받침에 번갈아 올려 보세요\"\n    },\n    {\n      \"bodyPart\": \"설거지\",\n      \"category\": \"DAILY_ACTIVITY\",\n      \"evidence\": [\n        {\n          \"quote\": \"설거지는 십 분쯤 서서 할 수 있게 됐어요.\",\n          \"segmentIndex\": 1\n        }\n      ],\n      \"laterality\": \"NOT_STATED\",\n      \"negated\": false,\n      \"painScore\": null,\n      \"speaker\": \"PATIENT\",\n      \"statement\": \"설거지는 십 분쯤 서서 할 수 있게 됐어요\"\n    },\n    {\n      \"bodyPart\": \"진통제\",\n      \"category\": \"MEDICATION_MENTIONED\",\n      \"evidence\": [\n        {\n          \"quote\": \"진통제는 이틀 전부터 안 먹고 있어요.\",\n          \"segmentIndex\": 0\n        }\n      ],\n      \"laterality\": \"NOT_STATED\",\n      \"negated\": true,\n      \"painScore\": null,\n      \"speaker\": \"PATIENT\",\n      \"statement\": \"진통제를 두 날 전부터 먹지 않았어요\"\n    },\n    {\n      \"bodyPart\": \"서는 시간\",\n      \"category\": \"FUNCTIONAL_LIMITATION\",\n      \"evidence\": [\n        {\n          \"quote\": \"서 있는 시간이 늘었네요.\",\n          \"segmentIndex\": 2\n        }\n      ],\n      \"laterality\": \"NOT_STATED\",\n      \"negated\": false,\n      \"painScore\": null,\n      \"speaker\": \"THERAPIST\",\n      \"statement\": \"서는 시간이 늘었어요\"\n    },\n    {\n      \"bodyPart\": \"다음 예약\",\n      \"category\": \"FOLLOW_UP\",\n      \"evidence\": [\n        {\n          \"quote\": \"다음 예약은 15일입니다.\",\n          \"segmentIndex\": 4\n        }\n      ],\n      \"laterality\": \"NOT_STATED\",\n      \"negated\": false,\n      \"painScore\": null,\n      \"speaker\": \"THERAPIST\",\n      \"statement\": \"다음 예약은 15일입니다\"\n    }\n  ]\n}",
+     "ms": 98804.6,
+     "promptTokens": 908,
+     "completionTokens": 851,
+     "doneReason": "stop"
+    }
+   ]
+  },
+  "v4-independent:V09": {
+   "responses": [
+    {
+     "text": "{\n  \"facts\": [\n    {\n      \"bodyPart\": \"무릎\",\n      \"category\": \"SYMPTOM\",\n      \"evidence\": [\n        {\n          \"quote\": \"마지막 세트에서 오른쪽 무릎이 떨렸어요.\",\n          \"segmentIndex\": 1\n        }\n      ],\n      \"laterality\": \"RIGHT\",\n      \"negated\": false,\n      \"painScore\": null,\n      \"speaker\": \"PATIENT\",\n      \"statement\": \"오른쪽 무릎이 떨렸다\"\n    },\n    {\n      \"bodyPart\": \"무릎\",\n      \"category\": \"EXERCISE_PERFORMED\",\n      \"evidence\": [\n        {\n          \"quote\": \"앉아서 무릎 펴기를 열다섯 번씩 세 세트 하셨고요.\",\n          \"segmentIndex\": 0\n        }\n      ],\n      \"laterality\": \"NOT_STATED\",\n      \"negated\": false,\n      \"painScore\": null,\n      \"speaker\": \"THERAPIST\",\n      \"statement\": \"무릎 펴기 운동을 세 세트 수행\"\n    },\n    {\n      \"bodyPart\": \"무릎\",\n      \"category\": \"MEDICATION_MENTIONED\",\n      \"evidence\": [\n        {\n          \"quote\": \"무릎이 부으면 얼음찜질을 하고 쉬세요.\",\n          \"segmentIndex\": 3\n        }\n      ],\n      \"laterality\": \"NOT_STATED\",\n      \"negated\": false,\n      \"painScore\": null,\n\"speaker\": \"THERAPIST\",\n      \"statement\": \"무릎이 부면 얼음찜질을 하고 쉬는 것을 권장\"\n    },\n    {\n      \"bodyPart\": \"무릎\",\n      \"category\": \"FUNCTIONAL_LIMITATION\",\n      \"evidence\": [\n        {\n          \"quote\": \"계단 내려갈 때는 여전히 난간을 잡아요.\",\n          \"segmentIndex\": 4\n        }\n      ],\n      \"laterality\": \"NOT_STATED\",\n      \"negated\": false,\n      \"painScore\": null,\n      \"speaker\": \"PATIENT\",\n      \"statement\": \"계단 내려갈 때 난간을 잡는다\"\n    },\n    {\n      \"bodyPart\": \"무릎\",\n      \"category\": \"HOME_EXERCISE_ADHERENCE\",\n      \"evidence\": [\n        {\n          \"quote\": \"집에서는 두 세트까지만 하시면 됩니다.\",\n          \"segmentIndex\": 2\n        }\n      ],\n      \"laterality\": \"NOT_STATED\",\n      \"negated\": false,\n      \"painScore\": null,\n      \"speaker\": \"THERAPIST\",\n      \"statement\": \"집에서 무릎 펴기 운동은 두 세트까지만 하라\"\n    }\n  ]\n}",
+     "ms": 68835.6,
+     "promptTokens": 919,
+     "completionTokens": 607,
+     "doneReason": "stop"
+    }
+   ]
+  },
+  "v4-independent:V10": {
+   "responses": [
+    {
+     "text": "{\n  \"facts\": [\n    {\n      \"bodyPart\": \"엉덩이 근육\",\n      \"category\": \"SYMPTOM\",\n      \"evidence\": [\n        {\n          \"quote\": \"제가 보기에는 엉덩이 근육 힘이 아직 부족합니다.\",\n          \"segmentIndex\": 0\n        }\n      ],\n      \"laterality\": \"NOT_STATED\",\n      \"negated\": false,\n      \"painScore\": null,\n      \"speaker\": \"THERAPIST\",\n      \"statement\": \"치료사가 엉덩이 근육의 힘이 부족하다고 말함\"\n    },\n    {\n      \"bodyPart\": \"허리\",\n      \"category\": \"SYMPTOM\",\n      \"evidence\": [\n        {\n          \"quote\": \"한 시간 앉아 있으면 허리가 뻐근해요.\",\n          \"segmentIndex\": 1\n        }\n      ],\n      \"laterality\": \"NOT_STATED\",\n      \"negated\": false,\n      \"painScore\": null,\n      \"speaker\": \"PATIENT\",\n      \"statement\": \"환자가 한 시간 앉아 있으면 허리가 뻐근하다고 말함\"\n    },\n    {\n      \"bodyPart\": \"의자에 앉는 행동\",\n      \"category\": \"FUNCTIONAL_LIMITATION\",\n      \"evidence\": [\n        {\n          \"quote\": \"의자에 깊숙이 앉고 사십 분마다 일어나 주세요.\",\n          \"segmentIndex\": 2\n        }\n      ],\n      \"laterality\": \"NOT_STATED\",\n      \"negated\": false,\n      \"painScore\": null,\n      \"speaker\": \"THERAPIST\",\n      \"statement\": \"치료사는 의자에 깊숙이 앉고 사십 분마다 일어나라고 지시함\"\n    },\n    {\n      \"bodyPart\": \"회사에서의 행동\",\n      \"category\": \"DAILY_ACTIVITY\",\n      \"evidence\": [\n        {\n          \"quote\": \"회사에서 해볼게요.\",\n          \"segmentIndex\": 3\n        }\n      ],\n      \"laterality\": \"NOT_STATED\",\n      \"negated\": false,\n      \"painScore\": null,\n      \"speaker\": \"PATIENT\",\n      \"statement\": \"환자는 회사에서 해당 행동을 해볼 것이라고 말함\"\n    }\n  ]\n}",
+     "ms": 57070.6,
+     "promptTokens": 891,
+     "completionTokens": 510,
+     "doneReason": "stop"
+    }
+   ]
+  },
+  "v4-independent:V11": {
+   "responses": [
+    {
+     "text": "{\n  \"facts\": [\n    {\n      \"bodyPart\": \"손목\",\n      \"category\": \"SYMPTOM\",\n      \"evidence\": [\n        {\n          \"quote\": \"양쪽 손목이 아침에 뻣뻣해요.\",\n          \"segmentIndex\": 0\n        }\n      ],\n      \"laterality\": \"BILATERAL\",\n      \"negated\": false,\n      \"painScore\": null,\n      \"speaker\": \"PATIENT\",\n      \"statement\": \"양쪽 손목이 아침에 뻣뻣함을 겪고 있음\"\n    },\n    {\n      \"bodyPart\": \"손목\",\n      \"category\": \"PAIN\",\n      \"evidence\": [\n        {\n          \"quote\": \"지난주에는 7점이었는데 오늘은 4점이에요.\",\n          \"segmentIndex\": 0\n        }\n      ],\n      \"laterality\": \"BILATERAL\",\n      \"negated\": false,\n      \"painScore\": 4,\n      \"speaker\": \"PATIENT\",\n      \"statement\": \"손목 통증 점수는 지난주 7점에서 오늘 4점으로 감소함\"\n    },\n    {\n      \"bodyPart\": \"손목\",\n      \"category\": \"THERAPIST_INSTRUCTION\",\n      \"evidence\": [\n        {\n          \"quote\": \"손목 보호대는 잘 때 빼고 주무세요.\",\n          \"segmentIndex\": 2\n        }\n      ],\n      \"laterality\": \"BILATERAL\",\n      \"negated\": false,\n      \"painScore\": null,\n      \"speaker\": \"THERAPIST\",\n      \"statement\": \"손목 보호대는 잘 때 빼고 주무는 것이 권장됨\"\n    },\n    {\n      \"bodyPart\": \"손목\",\n      \"category\": \"HOME_EXERCISE_ADHERENCE\",\n      \"evidence\": [\n        {\n          \"quote\": \"따뜻한 물에 오 분 담그는 것도 아침마다 하시고요.\",\n          \"segmentIndex\": 3\n        }\n      ],\n      \"laterality\": \"BILATERAL\",\n      \"negated\": false,\n      \"painScore\": null,\n      \"speaker\": \"THERAPIST\",\n      \"statement\": \"아침마다 따뜻한 물에 오 분 담그는 습관을 유지하고 있음\"\n    }\n  ]\n}",
+     "ms": 57745.7,
+     "promptTokens": 897,
+     "completionTokens": 518,
+     "doneReason": "stop"
+    }
+   ]
+  },
+  "v4-independent:V12": {
+   "responses": [
+    {
+     "text": "{\n  \"facts\": [\n    {\n      \"bodyPart\": \"목\",\n      \"category\": \"SYMPTOM\",\n      \"evidence\": [\n        {\n          \"quote\": \"목은 왼쪽으로 돌릴 때만 당겨요.\",\n          \"segmentIndex\": 2\n        }\n      ],\n      \"laterality\": \"LEFT\",\n      \"negated\": false,\n      \"painScore\": null,\n      \"speaker\": \"PATIENT\",\n      \"statement\": \"목을 왼쪽으로 돌릴 때만 당겨요\"\n    },\n    {\n      \"bodyPart\": \"목\",\n      \"category\": \"EXERCISE_PERFORMED\",\n      \"evidence\": [\n        {\n          \"quote\": \"왼쪽으로 돌리는 스트레칭은 아프지 않은 데까지만 하세요.\",\n          \"segmentIndex\": 3\n        }\n      ],\n      \"laterality\": \"LEFT\",\n      \"negated\": false,\n      \"painScore\": null,\n      \"speaker\": \"THERAPIST\",\n      \"statement\": \"왼쪽으로 돌리는 스트레칭은 아프지 않은 데까지만 하세요\"\n    }\n  ]\n}",
+     "ms": 27395.0,
+     "promptTokens": 890,
+     "completionTokens": 247,
+     "doneReason": "stop"
+    }
+   ]
+  }
+ }
+}

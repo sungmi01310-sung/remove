@@ -5,7 +5,7 @@
   "payload": {
     "schemaVersion": "1.0",
     "engineName": "therapy-note-generation",
-    "engineVersion": "1.1.0",
+    "engineVersion": "1.2.0",
     "consultationId": "01940000-0000-7000-8000-0000000015a1",
     "transcriptId": "01940000-0000-7000-8000-0000000015b1",
     "transcriptRevision": 2,
@@ -19,8 +19,8 @@
       "isMock": true
     },
     "promptTemplateId": "therapy-note-extraction",
-    "promptVersion": "tn-extract-v1",
-    "promptHash": "7bcf2c98acaa772612df6a4f79e3b300f4988352c4d2e6340435775a7e6ca350",
+    "promptVersion": "tn-extract-v2",
+    "promptHash": "fe500fa08cff38fd863649630cbee2a2d9bed003d314d4ca19a2f90d3076c38e",
     "generationConfig": {
       "temperature": 0.0,
       "seed": 42,

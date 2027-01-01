@@ -186,7 +186,7 @@ describe('AI 치료 일지 초안(STEP 15)', () => {
     const w = await generated();
     expect(w.run.llmQueued).toBeGreaterThanOrEqual(1);
     const inp = w.run.seen!.noteGenerationInput!;
-    expect(inp).toMatchObject({ reviewStatus: 'FINALIZED', transcriptId: w.tid, modelId: MOCK_MODEL, promptVersion: 'tn-extract-v1' });
+    expect(inp).toMatchObject({ reviewStatus: 'FINALIZED', transcriptId: w.tid, modelId: MOCK_MODEL, promptVersion: 'tn-extract-v2' });
     expect(inp.inputHash).toMatch(/^[0-9a-f]{64}$/);
     expect(JSON.stringify(inp)).not.toMatch(/@|010-/); // 이름·연락처 없음(세그먼트 번호·화자·문장·시간만)
     const d = (await t1.get(`/therapy-notes/${w.noteId}`)).body.data;

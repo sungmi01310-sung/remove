@@ -28,7 +28,7 @@ export type NoteLaterality = 'LEFT' | 'RIGHT' | 'BILATERAL' | 'NOT_STATED';
 export type NoteFactSpeaker = 'PATIENT' | 'THERAPIST' | 'UNKNOWN';
 export type NoteSectionStatus = 'DOCUMENTED' | 'NOT_DOCUMENTED';
 /** 기본 Prompt 버전(AI 서버 app/llm/prompts.py와 같아야 한다) */
-export const DEFAULT_NOTE_PROMPT_VERSION = 'tn-extract-v1';
+export const DEFAULT_NOTE_PROMPT_VERSION = 'tn-extract-v2';
 
 // ── 내부 계약(Worker ↔ AI 서버) ──
 

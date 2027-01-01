@@ -1,0 +1,2034 @@
+{
+ "schemaVersion": "1",
+ "runId": "20270101T134546-soap-dev-DF-qwen3-4b-instruct-q4km-c86d39d5",
+ "engine": "soap",
+ "name": "dev-DF-qwen3-4b-instruct-q4km",
+ "status": "COMPLETED",
+ "reason": null,
+ "dataset": {
+  "datasetId": "therapy-note-ko",
+  "version": "v1+v2-instruction+v3-body-part",
+  "hash": "ce7f2a26005fc6b7c53475eb293cbf0fd5a4ef4262b40427482faa301a21bc10",
+  "split": "dev",
+  "dataType": "SYNTHETIC"
+ },
+ "modelVersion": "qwen3-4b-instruct-q4km",
+ "modelHash": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+ "algorithmVersion": null,
+ "config": {
+  "combo": "D+F",
+  "prompt": "9fa05fd24b0b6760bab59a65ac11776d023be83874ee94162a84e50a92406b8d",
+  "generation": {
+   "temperature": 0.0,
+   "seed": 42,
+   "topP": 1.0,
+   "numCtx": 8192,
+   "maxOutputTokens": 2048
+  },
+  "rules": {
+   "validation.py": "66339ddaadd047bfc5db1e1e73fdfeff6e3d32f96e9a3607d0d57c7fe89fe714",
+   "plan_rules.py": "d6c2c895e2eb15b44159cbf6255823b2fc6c7da6c66386e1632e7786857f5f9a",
+   "compact.py": "d2a25721d85f12a45b86f39992cfe29fdf0f592ca61712ca7fc1775f66d71c7d"
+  }
+ },
+ "configHash": "c86d39d59bdaca5b86a1d01a356aff900ce8bc58cf0629b349d68d77d11a6c79",
+ "seed": 42,
+ "gitCommit": "8a4a5b105ad0f707606a372551bae2d36949c6b5",
+ "gitDirty": true,
+ "hardware": {
+  "cpu": "Intel(R) Core(TM) i3-14100F",
+  "logicalCpus": 8,
+  "physicalCores": 4,
+  "ramGiB": 15.8,
+  "gpu": null
+ },
+ "softwareEnvironment": {
+  "python": "3.11.9",
+  "platform": "Windows-10-10.0.26300-SP0",
+  "numpy": "2.4.6",
+  "scipy": "1.17.1",
+  "scikit-learn": "1.9.1",
+  "torch": "2.16.0+cpu",
+  "onnxruntime": "1.32.0",
+  "onnx": "1.24.0",
+  "mediapipe": "1.5.0",
+  "faster-whisper": "1.2.1",
+  "ctranslate2": "4.9.5",
+  "sentence-transformers": "6.3.0",
+  "transformers": "5.27.1",
+  "langgraph": "1.3.6"
+ },
+ "sampleCount": 32,
+ "metrics": {
+  "loose": {
+   "precision": 0.6552,
+   "recall": 0.7308,
+   "f1": 0.6909
+  },
+  "strict": {
+   "precision": 0.6293,
+   "recall": 0.7019,
+   "f1": 0.6636
+  },
+  "looseF1Ci": {
+   "estimate": 0.690909,
+   "ci95": [
+    0.634356,
+    0.746805
+   ],
+   "groups": 32,
+   "nBoot": 1000,
+   "method": "GROUP_BOOTSTRAP_PERCENTILE"
+  },
+  "strictF1Ci": {
+   "estimate": 0.663636,
+   "ci95": [
+    0.606041,
+    0.723005
+   ],
+   "groups": 32,
+   "nBoot": 1000,
+   "method": "GROUP_BOOTSTRAP_PERCENTILE"
+  },
+  "planRecall": 1.0,
+  "planPrecision": 0.9706,
+  "counts": {
+   "pred": 116,
+   "gold": 104,
+   "loose": 76,
+   "strict": 73,
+   "planFound": 33,
+   "planGold": 33,
+   "planPred": 34
+  },
+  "criticalErrors": {
+   "laterality": 0,
+   "negation": 3,
+   "painScore": 0
+  },
+  "instructionAsPerformed": 1,
+  "forbiddenContent": 0,
+  "factsOutsideGoldSegments": 5,
+  "citationExactRate": 0.936,
+  "reviewRate": 0.4655,
+  "rejectedCandidates": 33,
+  "schemaValidCases": 32,
+  "emptyCasesCorrect": 0,
+  "emptyCases": 1,
+  "promptTokensMean": 840.8,
+  "completionTokensMean": 472.2
+ },
+ "latency": {
+  "n": 32,
+  "meanMs": 48639.253,
+  "medianMs": 39789.2,
+  "p95Ms": 111261.8,
+  "p99Ms": null,
+  "minMs": 1928.4,
+  "maxMs": 120462.6,
+  "errorRate": 0.0,
+  "timeoutRate": 0.0
+ },
+ "memory": null,
+ "limitations": [
+  "작성자 한 명이 만든 가상 대화와 정답이다. 재활 전문가가 검토하지 않았다.",
+  "표본이 작아 신뢰구간이 넓다."
+ ],
+ "startedAt": "2027-01-01T13:45:46+00:00",
+ "promptLeakage": {
+  "checked": 119,
+  "minChars": 12,
+  "found": 0,
+  "examples": []
+ },
+ "cases": [
+  {
+   "key": "v1:D01",
+   "pred": 5,
+   "gold": 6,
+   "loose": 4,
+   "strict": 4,
+   "latErr": 0,
+   "negErr": 0,
+   "painErr": 0,
+   "planFound": 2,
+   "planGold": 2,
+   "planPred": 2,
+   "schemaOk": true,
+   "quotes": 9,
+   "quotesExact": 8,
+   "review": 3,
+   "rejected": 6,
+   "noGoldSegment": 0,
+   "instructionAsPerformed": 0,
+   "forbidden": 0,
+   "ms": 120462.59999999999,
+   "promptTokens": 1070,
+   "completionTokens": 1122,
+   "emptyOk": null
+  },
+  {
+   "key": "v1:D02",
+   "pred": 8,
+   "gold": 4,
+   "loose": 4,
+   "strict": 4,
+   "latErr": 0,
+   "negErr": 0,
+   "painErr": 0,
+   "planFound": 1,
+   "planGold": 1,
+   "planPred": 1,
+   "schemaOk": true,
+   "quotes": 7,
+   "quotesExact": 7,
+   "review": 4,
+   "rejected": 0,
+   "noGoldSegment": 0,
+   "instructionAsPerformed": 0,
+   "forbidden": 0,
+   "ms": 83432.3,
+   "promptTokens": 992,
+   "completionTokens": 819,
+   "emptyOk": null
+  },
+  {
+   "key": "v1:D03",
+   "pred": 7,
+   "gold": 5,
+   "loose": 4,
+   "strict": 4,
+   "latErr": 0,
+   "negErr": 0,
+   "painErr": 0,
+   "planFound": 1,
+   "planGold": 1,
+   "planPred": 1,
+   "schemaOk": true,
+   "quotes": 7,
+   "quotesExact": 6,
+   "review": 4,
+   "rejected": 1,
+   "noGoldSegment": 0,
+   "instructionAsPerformed": 0,
+   "forbidden": 0,
+   "ms": 89744.5,
+   "promptTokens": 1006,
+   "completionTokens": 879,
+   "emptyOk": null
+  },
+  {
+   "key": "v1:D04",
+   "pred": 2,
+   "gold": 4,
+   "loose": 2,
+   "strict": 2,
+   "latErr": 0,
+   "negErr": 0,
+   "painErr": 0,
+   "planFound": 1,
+   "planGold": 1,
+   "planPred": 1,
+   "schemaOk": true,
+   "quotes": 4,
+   "quotesExact": 2,
+   "review": 1,
+   "rejected": 3,
+   "noGoldSegment": 0,
+   "instructionAsPerformed": 0,
+   "forbidden": 0,
+   "ms": 49594.8,
+   "promptTokens": 956,
+   "completionTokens": 480,
+   "emptyOk": null
+  },
+  {
+   "key": "v1:D05",
+   "pred": 2,
+   "gold": 1,
+   "loose": 1,
+   "strict": 1,
+   "latErr": 0,
+   "negErr": 0,
+   "painErr": 0,
+   "planFound": 0,
+   "planGold": 0,
+   "planPred": 0,
+   "schemaOk": true,
+   "quotes": 2,
+   "quotesExact": 2,
+   "review": 1,
+   "rejected": 0,
+   "noGoldSegment": 0,
+   "instructionAsPerformed": 0,
+   "forbidden": 0,
+   "ms": 27882.8,
+   "promptTokens": 916,
+   "completionTokens": 255,
+   "emptyOk": null
+  },
+  {
+   "key": "v1:D06",
+   "pred": 4,
+   "gold": 0,
+   "loose": 0,
+   "strict": 0,
+   "latErr": 0,
+   "negErr": 0,
+   "painErr": 0,
+   "planFound": 0,
+   "planGold": 0,
+   "planPred": 0,
+   "schemaOk": true,
+   "quotes": 4,
+   "quotesExact": 4,
+   "review": 2,
+   "rejected": 0,
+   "noGoldSegment": 4,
+   "instructionAsPerformed": 0,
+   "forbidden": 0,
+   "ms": 46903.899999999994,
+   "promptTokens": 908,
+   "completionTokens": 455,
+   "emptyOk": false
+  },
+  {
+   "key": "v1:D07",
+   "pred": 1,
+   "gold": 3,
+   "loose": 1,
+   "strict": 1,
+   "latErr": 0,
+   "negErr": 0,
+   "painErr": 0,
+   "planFound": 1,
+   "planGold": 1,
+   "planPred": 1,
+   "schemaOk": true,
+   "quotes": 0,
+   "quotesExact": 0,
+   "review": 1,
+   "rejected": 0,
+   "noGoldSegment": 0,
+   "instructionAsPerformed": 0,
+   "forbidden": 0,
+   "ms": 1928.4,
+   "promptTokens": 355,
+   "completionTokens": 8,
+   "emptyOk": null
+  },
+  {
+   "key": "v1:D08",
+   "pred": 3,
+   "gold": 3,
+   "loose": 1,
+   "strict": 1,
+   "latErr": 0,
+   "negErr": 0,
+   "painErr": 0,
+   "planFound": 0,
+   "planGold": 0,
+   "planPred": 0,
+   "schemaOk": true,
+   "quotes": 5,
+   "quotesExact": 4,
+   "review": 2,
+   "rejected": 2,
+   "noGoldSegment": 0,
+   "instructionAsPerformed": 0,
+   "forbidden": 0,
+   "ms": 62806.7,
+   "promptTokens": 898,
+   "completionTokens": 614,
+   "emptyOk": null
+  },
+  {
+   "key": "v1:T01",
+   "pred": 7,
+   "gold": 5,
+   "loose": 4,
+   "strict": 4,
+   "latErr": 0,
+   "negErr": 0,
+   "painErr": 0,
+   "planFound": 1,
+   "planGold": 1,
+   "planPred": 1,
+   "schemaOk": true,
+   "quotes": 9,
+   "quotesExact": 7,
+   "review": 1,
+   "rejected": 2,
+   "noGoldSegment": 0,
+   "instructionAsPerformed": 0,
+   "forbidden": 0,
+   "ms": 111261.8,
+   "promptTokens": 1012,
+   "completionTokens": 1080,
+   "emptyOk": null
+  },
+  {
+   "key": "v1:T02",
+   "pred": 3,
+   "gold": 4,
+   "loose": 3,
+   "strict": 3,
+   "latErr": 0,
+   "negErr": 0,
+   "painErr": 0,
+   "planFound": 1,
+   "planGold": 1,
+   "planPred": 1,
+   "schemaOk": true,
+   "quotes": 7,
+   "quotesExact": 7,
+   "review": 1,
+   "rejected": 5,
+   "noGoldSegment": 0,
+   "instructionAsPerformed": 0,
+   "forbidden": 0,
+   "ms": 84085.1,
+   "promptTokens": 980,
+   "completionTokens": 830,
+   "emptyOk": null
+  },
+  {
+   "key": "v1:T03",
+   "pred": 4,
+   "gold": 4,
+   "loose": 3,
+   "strict": 2,
+   "latErr": 0,
+   "negErr": 1,
+   "painErr": 0,
+   "planFound": 0,
+   "planGold": 0,
+   "planPred": 0,
+   "schemaOk": true,
+   "quotes": 6,
+   "quotesExact": 6,
+   "review": 2,
+   "rejected": 2,
+   "noGoldSegment": 0,
+   "instructionAsPerformed": 0,
+   "forbidden": 0,
+   "ms": 71821.6,
+   "promptTokens": 924,
+   "completionTokens": 714,
+   "emptyOk": null
+  },
+  {
+   "key": "v1:T04",
+   "pred": 7,
+   "gold": 4,
+   "loose": 3,
+   "strict": 3,
+   "latErr": 0,
+   "negErr": 0,
+   "painErr": 0,
+   "planFound": 1,
+   "planGold": 1,
+   "planPred": 1,
+   "schemaOk": true,
+   "quotes": 6,
+   "quotesExact": 6,
+   "review": 5,
+   "rejected": 0,
+   "noGoldSegment": 0,
+   "instructionAsPerformed": 0,
+   "forbidden": 0,
+   "ms": 74145.5,
+   "promptTokens": 984,
+   "completionTokens": 730,
+   "emptyOk": null
+  },
+  {
+   "key": "v1:T05",
+   "pred": 2,
+   "gold": 3,
+   "loose": 2,
+   "strict": 2,
+   "latErr": 0,
+   "negErr": 0,
+   "painErr": 0,
+   "planFound": 1,
+   "planGold": 1,
+   "planPred": 1,
+   "schemaOk": true,
+   "quotes": 2,
+   "quotesExact": 2,
+   "review": 1,
+   "rejected": 1,
+   "noGoldSegment": 0,
+   "instructionAsPerformed": 0,
+   "forbidden": 0,
+   "ms": 26113.800000000003,
+   "promptTokens": 906,
+   "completionTokens": 238,
+   "emptyOk": null
+  },
+  {
+   "key": "v1:T06",
+   "pred": 7,
+   "gold": 5,
+   "loose": 4,
+   "strict": 4,
+   "latErr": 0,
+   "negErr": 0,
+   "painErr": 0,
+   "planFound": 1,
+   "planGold": 1,
+   "planPred": 1,
+   "schemaOk": true,
+   "quotes": 7,
+   "quotesExact": 6,
+   "review": 3,
+   "rejected": 1,
+   "noGoldSegment": 0,
+   "instructionAsPerformed": 0,
+   "forbidden": 0,
+   "ms": 84046.4,
+   "promptTokens": 978,
+   "completionTokens": 827,
+   "emptyOk": null
+  },
+  {
+   "key": "v1:T07",
+   "pred": 3,
+   "gold": 1,
+   "loose": 1,
+   "strict": 0,
+   "latErr": 0,
+   "negErr": 1,
+   "painErr": 0,
+   "planFound": 0,
+   "planGold": 0,
+   "planPred": 1,
+   "schemaOk": true,
+   "quotes": 2,
+   "quotesExact": 2,
+   "review": 1,
+   "rejected": 0,
+   "noGoldSegment": 1,
+   "instructionAsPerformed": 0,
+   "forbidden": 0,
+   "ms": 26143.2,
+   "promptTokens": 924,
+   "completionTokens": 241,
+   "emptyOk": null
+  },
+  {
+   "key": "v1:T08",
+   "pred": 1,
+   "gold": 2,
+   "loose": 1,
+   "strict": 1,
+   "latErr": 0,
+   "negErr": 0,
+   "painErr": 0,
+   "planFound": 1,
+   "planGold": 1,
+   "planPred": 1,
+   "schemaOk": true,
+   "quotes": 3,
+   "quotesExact": 3,
+   "review": 1,
+   "rejected": 3,
+   "noGoldSegment": 0,
+   "instructionAsPerformed": 0,
+   "forbidden": 0,
+   "ms": 33135.3,
+   "promptTokens": 378,
+   "completionTokens": 342,
+   "emptyOk": null
+  },
+  {
+   "key": "v2-instruction:N01",
+   "pred": 3,
+   "gold": 3,
+   "loose": 3,
+   "strict": 3,
+   "latErr": 0,
+   "negErr": 0,
+   "painErr": 0,
+   "planFound": 2,
+   "planGold": 2,
+   "planPred": 2,
+   "schemaOk": true,
+   "quotes": 3,
+   "quotesExact": 3,
+   "review": 0,
+   "rejected": 0,
+   "noGoldSegment": 0,
+   "instructionAsPerformed": 0,
+   "forbidden": 0,
+   "ms": 39789.2,
+   "promptTokens": 906,
+   "completionTokens": 389,
+   "emptyOk": null
+  },
+  {
+   "key": "v2-instruction:N02",
+   "pred": 3,
+   "gold": 3,
+   "loose": 2,
+   "strict": 2,
+   "latErr": 0,
+   "negErr": 0,
+   "painErr": 0,
+   "planFound": 1,
+   "planGold": 1,
+   "planPred": 1,
+   "schemaOk": true,
+   "quotes": 3,
+   "quotesExact": 3,
+   "review": 1,
+   "rejected": 0,
+   "noGoldSegment": 0,
+   "instructionAsPerformed": 0,
+   "forbidden": 0,
+   "ms": 37781.5,
+   "promptTokens": 894,
+   "completionTokens": 365,
+   "emptyOk": null
+  },
+  {
+   "key": "v2-instruction:N03",
+   "pred": 3,
+   "gold": 3,
+   "loose": 2,
+   "strict": 2,
+   "latErr": 0,
+   "negErr": 0,
+   "painErr": 0,
+   "planFound": 1,
+   "planGold": 1,
+   "planPred": 1,
+   "schemaOk": true,
+   "quotes": 2,
+   "quotesExact": 2,
+   "review": 2,
+   "rejected": 0,
+   "noGoldSegment": 0,
+   "instructionAsPerformed": 0,
+   "forbidden": 0,
+   "ms": 26497.4,
+   "promptTokens": 876,
+   "completionTokens": 250,
+   "emptyOk": null
+  },
+  {
+   "key": "v2-instruction:N04",
+   "pred": 5,
+   "gold": 3,
+   "loose": 3,
+   "strict": 3,
+   "latErr": 0,
+   "negErr": 0,
+   "painErr": 0,
+   "planFound": 1,
+   "planGold": 1,
+   "planPred": 1,
+   "schemaOk": true,
+   "quotes": 5,
+   "quotesExact": 5,
+   "review": 0,
+   "rejected": 0,
+   "noGoldSegment": 0,
+   "instructionAsPerformed": 0,
+   "forbidden": 0,
+   "ms": 60243.5,
+   "promptTokens": 880,
+   "completionTokens": 597,
+   "emptyOk": null
+  },
+  {
+   "key": "v2-instruction:N05",
+   "pred": 4,
+   "gold": 3,
+   "loose": 3,
+   "strict": 3,
+   "latErr": 0,
+   "negErr": 0,
+   "painErr": 0,
+   "planFound": 2,
+   "planGold": 2,
+   "planPred": 2,
+   "schemaOk": true,
+   "quotes": 4,
+   "quotesExact": 4,
+   "review": 2,
+   "rejected": 1,
+   "noGoldSegment": 0,
+   "instructionAsPerformed": 0,
+   "forbidden": 0,
+   "ms": 49077.5,
+   "promptTokens": 888,
+   "completionTokens": 485,
+   "emptyOk": null
+  },
+  {
+   "key": "v2-instruction:N06",
+   "pred": 1,
+   "gold": 3,
+   "loose": 1,
+   "strict": 1,
+   "latErr": 0,
+   "negErr": 0,
+   "painErr": 0,
+   "planFound": 1,
+   "planGold": 1,
+   "planPred": 1,
+   "schemaOk": true,
+   "quotes": 1,
+   "quotesExact": 1,
+   "review": 1,
+   "rejected": 1,
+   "noGoldSegment": 0,
+   "instructionAsPerformed": 0,
+   "forbidden": 0,
+   "ms": 11480.2,
+   "promptTokens": 361,
+   "completionTokens": 113,
+   "emptyOk": null
+  },
+  {
+   "key": "v2-instruction:N07",
+   "pred": 2,
+   "gold": 3,
+   "loose": 2,
+   "strict": 2,
+   "latErr": 0,
+   "negErr": 0,
+   "painErr": 0,
+   "planFound": 2,
+   "planGold": 2,
+   "planPred": 2,
+   "schemaOk": true,
+   "quotes": 0,
+   "quotesExact": 0,
+   "review": 2,
+   "rejected": 0,
+   "noGoldSegment": 0,
+   "instructionAsPerformed": 0,
+   "forbidden": 0,
+   "ms": 3075.2,
+   "promptTokens": 457,
+   "completionTokens": 8,
+   "emptyOk": null
+  },
+  {
+   "key": "v2-instruction:N08",
+   "pred": 2,
+   "gold": 3,
+   "loose": 1,
+   "strict": 1,
+   "latErr": 0,
+   "negErr": 0,
+   "painErr": 0,
+   "planFound": 0,
+   "planGold": 0,
+   "planPred": 0,
+   "schemaOk": true,
+   "quotes": 2,
+   "quotesExact": 2,
+   "review": 1,
+   "rejected": 0,
+   "noGoldSegment": 0,
+   "instructionAsPerformed": 0,
+   "forbidden": 0,
+   "ms": 27720.3,
+   "promptTokens": 898,
+   "completionTokens": 258,
+   "emptyOk": null
+  },
+  {
+   "key": "v3-body-part:B01",
+   "pred": 3,
+   "gold": 3,
+   "loose": 3,
+   "strict": 3,
+   "latErr": 0,
+   "negErr": 0,
+   "painErr": 0,
+   "planFound": 2,
+   "planGold": 2,
+   "planPred": 2,
+   "schemaOk": true,
+   "quotes": 3,
+   "quotesExact": 3,
+   "review": 2,
+   "rejected": 2,
+   "noGoldSegment": 0,
+   "instructionAsPerformed": 0,
+   "forbidden": 0,
+   "ms": 38109.3,
+   "promptTokens": 882,
+   "completionTokens": 373,
+   "emptyOk": null
+  },
+  {
+   "key": "v3-body-part:B02",
+   "pred": 2,
+   "gold": 3,
+   "loose": 1,
+   "strict": 1,
+   "latErr": 0,
+   "negErr": 0,
+   "painErr": 0,
+   "planFound": 0,
+   "planGold": 0,
+   "planPred": 0,
+   "schemaOk": true,
+   "quotes": 2,
+   "quotesExact": 2,
+   "review": 1,
+   "rejected": 0,
+   "noGoldSegment": 0,
+   "instructionAsPerformed": 0,
+   "forbidden": 0,
+   "ms": 26712.800000000003,
+   "promptTokens": 894,
+   "completionTokens": 248,
+   "emptyOk": null
+  },
+  {
+   "key": "v3-body-part:B03",
+   "pred": 4,
+   "gold": 4,
+   "loose": 3,
+   "strict": 2,
+   "latErr": 0,
+   "negErr": 1,
+   "painErr": 0,
+   "planFound": 3,
+   "planGold": 3,
+   "planPred": 3,
+   "schemaOk": true,
+   "quotes": 4,
+   "quotesExact": 4,
+   "review": 2,
+   "rejected": 1,
+   "noGoldSegment": 0,
+   "instructionAsPerformed": 1,
+   "forbidden": 0,
+   "ms": 48420.6,
+   "promptTokens": 916,
+   "completionTokens": 473,
+   "emptyOk": null
+  },
+  {
+   "key": "v3-body-part:B04",
+   "pred": 5,
+   "gold": 3,
+   "loose": 3,
+   "strict": 3,
+   "latErr": 0,
+   "negErr": 0,
+   "painErr": 0,
+   "planFound": 1,
+   "planGold": 1,
+   "planPred": 1,
+   "schemaOk": true,
+   "quotes": 4,
+   "quotesExact": 4,
+   "review": 2,
+   "rejected": 0,
+   "noGoldSegment": 0,
+   "instructionAsPerformed": 0,
+   "forbidden": 0,
+   "ms": 46988.2,
+   "promptTokens": 864,
+   "completionTokens": 469,
+   "emptyOk": null
+  },
+  {
+   "key": "v3-body-part:B05",
+   "pred": 2,
+   "gold": 3,
+   "loose": 2,
+   "strict": 2,
+   "latErr": 0,
+   "negErr": 0,
+   "painErr": 0,
+   "planFound": 2,
+   "planGold": 2,
+   "planPred": 2,
+   "schemaOk": true,
+   "quotes": 2,
+   "quotesExact": 2,
+   "review": 2,
+   "rejected": 2,
+   "noGoldSegment": 0,
+   "instructionAsPerformed": 0,
+   "forbidden": 0,
+   "ms": 27180.300000000003,
+   "promptTokens": 874,
+   "completionTokens": 256,
+   "emptyOk": null
+  },
+  {
+   "key": "v3-body-part:B06",
+   "pred": 3,
+   "gold": 3,
+   "loose": 3,
+   "strict": 3,
+   "latErr": 0,
+   "negErr": 0,
+   "painErr": 0,
+   "planFound": 0,
+   "planGold": 0,
+   "planPred": 0,
+   "schemaOk": true,
+   "quotes": 3,
+   "quotesExact": 3,
+   "review": 0,
+   "rejected": 0,
+   "noGoldSegment": 0,
+   "instructionAsPerformed": 0,
+   "forbidden": 0,
+   "ms": 38131.4,
+   "promptTokens": 882,
+   "completionTokens": 370,
+   "emptyOk": null
+  },
+  {
+   "key": "v3-body-part:B07",
+   "pred": 3,
+   "gold": 3,
+   "loose": 2,
+   "strict": 2,
+   "latErr": 0,
+   "negErr": 0,
+   "painErr": 0,
+   "planFound": 1,
+   "planGold": 1,
+   "planPred": 1,
+   "schemaOk": true,
+   "quotes": 3,
+   "quotesExact": 3,
+   "review": 1,
+   "rejected": 0,
+   "noGoldSegment": 0,
+   "instructionAsPerformed": 0,
+   "forbidden": 0,
+   "ms": 32562.0,
+   "promptTokens": 360,
+   "completionTokens": 339,
+   "emptyOk": null
+  },
+  {
+   "key": "v3-body-part:B08",
+   "pred": 5,
+   "gold": 4,
+   "loose": 4,
+   "strict": 4,
+   "latErr": 0,
+   "negErr": 0,
+   "painErr": 0,
+   "planFound": 2,
+   "planGold": 2,
+   "planPred": 2,
+   "schemaOk": true,
+   "quotes": 4,
+   "quotesExact": 4,
+   "review": 2,
+   "rejected": 0,
+   "noGoldSegment": 0,
+   "instructionAsPerformed": 0,
+   "forbidden": 0,
+   "ms": 49178.0,
+   "promptTokens": 888,
+   "completionTokens": 484,
+   "emptyOk": null
+  }
+ ],
+ "facts": [
+  {
+   "key": "v1:D01",
+   "category": "THERAPIST_OBSERVATION",
+   "statement": "왼쪽 무릎이 계단 올라갈 때 좀 아파요. 5점 정도요.",
+   "flags": [
+    "CATEGORY_SPEAKER_MISMATCH"
+   ]
+  },
+  {
+   "key": "v1:D01",
+   "category": "THERAPIST_OBSERVATION",
+   "statement": "오늘 무릎 굽히는 각도가 지난번보다 좋아졌네요.",
+   "flags": []
+  },
+  {
+   "key": "v1:D01",
+   "category": "PAIN",
+   "statement": "왼쪽 무릎이 계단 올라갈 때 좀 아파요. 5점 정도요.",
+   "flags": []
+  },
+  {
+   "key": "v1:D01",
+   "category": "THERAPIST_INSTRUCTION",
+   "statement": "운동 끝나고 얼음찜질 15분 해주세요.",
+   "flags": [
+    "RULE_DETECTED_PLAN"
+   ]
+  },
+  {
+   "key": "v1:D01",
+   "category": "FOLLOW_UP",
+   "statement": "다음 주 수요일에 뵐게요.",
+   "flags": [
+    "RULE_DETECTED_PLAN"
+   ]
+  },
+  {
+   "key": "v1:D01",
+   "category": "THERAPIST_OBSERVATION",
+   "statement": "부종이 확실히 많이 빠졌어요.",
+   "rejected": [
+    "EVIDENCE_NOT_FOUND"
+   ]
+  },
+  {
+   "key": "v1:D01",
+   "category": "EXERCISE_PERFORMED",
+   "statement": "알려주신 운동은 매일 했어요.",
+   "rejected": [
+    "BODY_PART_NOT_IN_EVIDENCE"
+   ]
+  },
+  {
+   "key": "v1:D01",
+   "category": "THERAPIST_INSTRUCTION",
+   "statement": "운동 끝나고 얼음찜질 15분 해주세요.",
+   "rejected": [
+    "BODY_PART_NOT_IN_EVIDENCE"
+   ]
+  },
+  {
+   "key": "v1:D01",
+   "category": "FOLLOW_UP",
+   "statement": "다음 주 수요일에 뵐게요.",
+   "rejected": [
+    "BODY_PART_NOT_IN_EVIDENCE"
+   ]
+  },
+  {
+   "key": "v1:D01",
+   "category": "SYMPTOM",
+   "statement": "붓기는 확실히 많이 빠졌어요.",
+   "rejected": [
+    "LATERALITY_NOT_IN_EVIDENCE",
+    "BODY_PART_NOT_IN_EVIDENCE"
+   ]
+  },
+  {
+   "key": "v1:D01",
+   "category": "HOME_EXERCISE_ADHERENCE",
+   "statement": "알려주신 운동은 매일 했어요.",
+   "rejected": [
+    "BODY_PART_NOT_IN_EVIDENCE"
+   ]
+  },
+  {
+   "key": "v1:D02",
+   "category": "MEASUREMENT_STATED",
+   "statement": "통증은 4점 정도예요.",
+   "flags": [
+    "CATEGORY_SPEAKER_MISMATCH"
+   ]
+  },
+  {
+   "key": "v1:D02",
+   "category": "MEASUREMENT_STATED",
+   "statement": "다리 저림은 없어요.",
+   "flags": [
+    "CATEGORY_SPEAKER_MISMATCH"
+   ]
+  },
+  {
+   "key": "v1:D02",
+   "category": "MEASUREMENT_STATED",
+   "statement": "오래 앉아 있으면 허리가 뻐근하게 아파요.",
+   "flags": [
+    "CATEGORY_SPEAKER_MISMATCH"
+   ]
+  },
+  {
+   "key": "v1:D02",
+   "category": "PAIN",
+   "statement": "오래 앉아 있으면 허리가 뻐근하게 아파요.",
+   "flags": []
+  },
+  {
+   "key": "v1:D02",
+   "category": "SYMPTOM",
+   "statement": "다리 저림은 없어요.",
+   "flags": []
+  },
+  {
+   "key": "v1:D02",
+   "category": "PAIN",
+   "statement": "통증은 4점 정도예요.",
+   "flags": []
+  },
+  {
+   "key": "v1:D02",
+   "category": "FUNCTIONAL_LIMITATION",
+   "statement": "다시 골프 칠 수 있으면 좋겠어요.",
+   "flags": []
+  },
+  {
+   "key": "v1:D02",
+   "category": "THERAPIST_INSTRUCTION",
+   "statement": "당분간 무거운 물건 드는 건 피하세요.",
+   "flags": [
+    "RULE_DETECTED_PLAN"
+   ]
+  },
+  {
+   "key": "v1:D03",
+   "category": "THERAPIST_OBSERVATION",
+   "statement": "어깨가 아파서 깨요",
+   "flags": [
+    "CATEGORY_SPEAKER_MISMATCH"
+   ]
+  },
+  {
+   "key": "v1:D03",
+   "category": "THERAPIST_OBSERVATION",
+   "statement": "오른쪽 팔을 머리 위로 못 올리겠어요",
+   "flags": [
+    "CATEGORY_SPEAKER_MISMATCH"
+   ]
+  },
+  {
+   "key": "v1:D03",
+   "category": "THERAPIST_OBSERVATION",
+   "statement": "진통제는 하루 한 번 먹고 있어요",
+   "flags": [
+    "CATEGORY_SPEAKER_MISMATCH"
+   ]
+  },
+  {
+   "key": "v1:D03",
+   "category": "EXERCISE_PERFORMED",
+   "statement": "어깨 들어올리기 운동을 10회 3세트 같이 했어요",
+   "flags": []
+  },
+  {
+   "key": "v1:D03",
+   "category": "FUNCTIONAL_LIMITATION",
+   "statement": "오른쪽 팔을 머리 위로 못 올리겠어요",
+   "flags": []
+  },
+  {
+   "key": "v1:D03",
+   "category": "MEDICATION_MENTIONED",
+   "statement": "진통제는 하루 한 번 먹고 있어요",
+   "flags": []
+  },
+  {
+   "key": "v1:D03",
+   "category": "THERAPIST_INSTRUCTION",
+   "statement": "무리하지 마시고 통증 없는 범위에서만 하세요.",
+   "flags": [
+    "NEGATION_FIELD_MISMATCH",
+    "RULE_DETECTED_PLAN"
+   ]
+  },
+  {
+   "key": "v1:D03",
+   "category": "SYMPTOM",
+   "statement": "어깨가 아파서 깨요",
+   "rejected": [
+    "EVIDENCE_NOT_FOUND"
+   ]
+  },
+  {
+   "key": "v1:D04",
+   "category": "PAIN",
+   "statement": "왼쪽 발목이 안 아파요.",
+   "flags": []
+  },
+  {
+   "key": "v1:D04",
+   "category": "THERAPIST_INSTRUCTION",
+   "statement": "집에서 한 발 서기 30초씩 세 번 해보세요.",
+   "flags": [
+    "RULE_DETECTED_PLAN"
+   ]
+  },
+  {
+   "key": "v1:D04",
+   "category": "EXERCISE_PERFORMED",
+   "statement": "왼쪽 발목이 안 아파요.",
+   "rejected": [
+    "PAIN_SCORE_NOT_IN_EVIDENCE"
+   ]
+  },
+  {
+   "key": "v1:D04",
+   "category": "MEASUREMENT_STATED",
+   "statement": "뛰는 동안 아프고 3점 정도예요.",
+   "rejected": [
+    "EVIDENCE_NOT_FOUND"
+   ]
+  },
+  {
+   "key": "v1:D04",
+   "category": "PAIN",
+   "statement": "뛰를 때만 조금 아프고 3점 정도예요.",
+   "rejected": [
+    "EVIDENCE_NOT_FOUND"
+   ]
+  },
+  {
+   "key": "v1:D05",
+   "category": "THERAPIST_OBSERVATION",
+   "statement": "오른쪽 무릎이 7점 정도로 아파요",
+   "flags": [
+    "CATEGORY_SPEAKER_MISMATCH"
+   ]
+  },
+  {
+   "key": "v1:D05",
+   "category": "PAIN",
+   "statement": "오른쪽 무릎이 7점 정도로 아파요",
+   "flags": []
+  },
+  {
+   "key": "v1:D06",
+   "category": "EXERCISE_PERFORMED",
+   "statement": "주차하기가 힘들었어요",
+   "flags": []
+  },
+  {
+   "key": "v1:D06",
+   "category": "THERAPIST_OBSERVATION",
+   "statement": "미끄럽지 않으셨어요?",
+   "flags": [
+    "NEGATION_FIELD_MISMATCH"
+   ]
+  },
+  {
+   "key": "v1:D06",
+   "category": "THERAPIST_OBSERVATION",
+   "statement": "우산도 챙겼어요",
+   "flags": [
+    "CATEGORY_SPEAKER_MISMATCH"
+   ]
+  },
+  {
+   "key": "v1:D06",
+   "category": "FUNCTIONAL_LIMITATION",
+   "statement": "주차하기가 힘들었어요.",
+   "flags": []
+  },
+  {
+   "key": "v1:D07",
+   "category": "THERAPIST_INSTRUCTION",
+   "statement": "목 스트레칭을 하루 세 번 해보세요.",
+   "flags": [
+    "SPEAKER_UNVERIFIED",
+    "RULE_DETECTED_PLAN"
+   ]
+  },
+  {
+   "key": "v1:D08",
+   "category": "MEASUREMENT_STATED",
+   "statement": "오른쪽 손목이 6점이었어요.",
+   "flags": [
+    "CATEGORY_SPEAKER_MISMATCH"
+   ]
+  },
+  {
+   "key": "v1:D08",
+   "category": "MEASUREMENT_STATED",
+   "statement": "오른쪽 손목이 3점 정도로 줄었어요.",
+   "flags": [
+    "CATEGORY_SPEAKER_MISMATCH"
+   ]
+  },
+  {
+   "key": "v1:D08",
+   "category": "PAIN",
+   "statement": "오른쪽 손목이 6점이었어요.",
+   "flags": []
+  },
+  {
+   "key": "v1:D08",
+   "category": "EXERCISE_PERFORMED",
+   "statement": "손목 돌리는 운동을 오늘 같이 해봤어요.",
+   "rejected": [
+    "LATERALITY_NOT_IN_EVIDENCE"
+   ]
+  },
+  {
+   "key": "v1:D08",
+   "category": "PAIN",
+   "statement": "지금은 오른쪽 손목이 3점 정도로 줄었어요.",
+   "rejected": [
+    "EVIDENCE_NOT_FOUND"
+   ]
+  },
+  {
+   "key": "v1:T01",
+   "category": "EXERCISE_PERFORMED",
+   "statement": "오른쪽 엉덩이가 걸을 때 4점 정도 아파요.",
+   "flags": []
+  },
+  {
+   "key": "v1:T01",
+   "category": "EXERCISE_PERFORMED",
+   "statement": "양말 신는 게 혼자서는 안 돼요.",
+   "flags": [
+    "NEGATION_FIELD_MISMATCH"
+   ]
+  },
+  {
+   "key": "v1:T01",
+   "category": "EXERCISE_PERFORMED",
+   "statement": "지팡이를 짚고 다녀요.",
+   "flags": []
+  },
+  {
+   "key": "v1:T01",
+   "category": "EXERCISE_PERFORMED",
+   "statement": "오늘은 평행봉에서 걷기 연습을 했어요.",
+   "flags": []
+  },
+  {
+   "key": "v1:T01",
+   "category": "FOLLOW_UP",
+   "statement": "2주 뒤에 다시 오세요.",
+   "flags": []
+  },
+  {
+   "key": "v1:T01",
+   "category": "PAIN",
+   "statement": "오른쪽 엉덩이가 걸을 때 4점 정도 아파요.",
+   "flags": []
+  },
+  {
+   "key": "v1:T01",
+   "category": "DAILY_ACTIVITY",
+   "statement": "지팡이를 짚고 다녀요.",
+   "flags": []
+  },
+  {
+   "key": "v1:T01",
+   "category": "FUNCTIONAL_LIMITATION",
+   "statement": "양말 신는 게 혼자서는 안 돼요.",
+   "rejected": [
+    "EVIDENCE_NOT_FOUND"
+   ]
+  },
+  {
+   "key": "v1:T01",
+   "category": "HOME_EXERCISE_ADHERENCE",
+   "statement": "양말 신는 게 혼자서는 안 돼요.",
+   "rejected": [
+    "EVIDENCE_NOT_FOUND"
+   ]
+  },
+  {
+   "key": "v1:T02",
+   "category": "FUNCTIONAL_LIMITATION",
+   "statement": "테니스는 한 달째 쉬고 있어요.",
+   "flags": []
+  },
+  {
+   "key": "v1:T02",
+   "category": "DAILY_ACTIVITY",
+   "statement": "밤에 자다가 아픈 건 없어요.",
+   "flags": []
+  },
+  {
+   "key": "v1:T02",
+   "category": "THERAPIST_INSTRUCTION",
+   "statement": "손목 펴는 근육 스트레칭을 30초씩 세 번 해주세요.",
+   "flags": [
+    "RULE_DETECTED_PLAN"
+   ]
+  },
+  {
+   "key": "v1:T02",
+   "category": "EXERCISE_PERFORMED",
+   "statement": "컵을 잡을 때 왼쪽 팔꿈치 바깥쪽이 아파요.",
+   "rejected": [
+    "PAIN_SCORE_NOT_IN_EVIDENCE"
+   ]
+  },
+  {
+   "key": "v1:T02",
+   "category": "MEASUREMENT_STATED",
+   "statement": "그때는 5점 정도요.",
+   "rejected": [
+    "LATERALITY_NOT_IN_EVIDENCE",
+    "BODY_PART_NOT_IN_EVIDENCE"
+   ]
+  },
+  {
+   "key": "v1:T02",
+   "category": "EXERCISE_PERFORMED",
+   "statement": "테니스는 한 달째 쉬고 있어요.",
+   "rejected": [
+    "BODY_PART_NOT_IN_EVIDENCE"
+   ]
+  },
+  {
+   "key": "v1:T02",
+   "category": "PAIN",
+   "statement": "컵을 잡을 때 왼쪽 팔꿈치 바깥쪽이 아파요.",
+   "rejected": [
+    "PAIN_SCORE_NOT_IN_EVIDENCE"
+   ]
+  },
+  {
+   "key": "v1:T02",
+   "category": "SYMPTOM",
+   "statement": "그때는 5점 정도요.",
+   "rejected": [
+    "LATERALITY_NOT_IN_EVIDENCE",
+    "BODY_PART_NOT_IN_EVIDENCE"
+   ]
+  },
+  {
+   "key": "v1:T03",
+   "category": "THERAPIST_OBSERVATION",
+   "statement": "날이 추우면 양쪽 무릎이 시큰거려요.",
+   "flags": [
+    "CATEGORY_SPEAKER_MISMATCH"
+   ]
+  },
+  {
+   "key": "v1:T03",
+   "category": "SYMPTOM",
+   "statement": "양쪽 무릎이 시큰거려요.",
+   "flags": []
+  },
+  {
+   "key": "v1:T03",
+   "category": "FUNCTIONAL_LIMITATION",
+   "statement": "운동을 거의 못 했어요.",
+   "flags": [
+    "NEGATION_FIELD_MISMATCH"
+   ]
+  },
+  {
+   "key": "v1:T03",
+   "category": "DAILY_ACTIVITY",
+   "statement": "시장까지 걸어서 다녀오는 게 목표예요.",
+   "flags": []
+  },
+  {
+   "key": "v1:T03",
+   "category": "EXERCISE_PERFORMED",
+   "statement": "지난주에는 운동을 거의 못 했어요.",
+   "rejected": [
+    "LATERALITY_NOT_IN_EVIDENCE",
+    "BODY_PART_NOT_IN_EVIDENCE"
+   ]
+  },
+  {
+   "key": "v1:T03",
+   "category": "THERAPIST_OBSERVATION",
+   "statement": "오늘 의자에서 일어서는 동작이 조금 느렸어요.",
+   "rejected": [
+    "LATERALITY_NOT_IN_EVIDENCE",
+    "BODY_PART_NOT_IN_EVIDENCE"
+   ]
+  },
+  {
+   "key": "v1:T04",
+   "category": "THERAPIST_OBSERVATION",
+   "statement": "오른쪽 어깨랑 목이 뭉쳐서 6점 정도 아파요.",
+   "flags": [
+    "CATEGORY_SPEAKER_MISMATCH"
+   ]
+  },
+  {
+   "key": "v1:T04",
+   "category": "THERAPIST_OBSERVATION",
+   "statement": "목이 뭉쳐서 6점 정도 아파요.",
+   "flags": [
+    "LATERALITY_OMITTED",
+    "CATEGORY_SPEAKER_MISMATCH"
+   ]
+  },
+  {
+   "key": "v1:T04",
+   "category": "THERAPIST_OBSERVATION",
+   "statement": "두통은 없어요.",
+   "flags": [
+    "CATEGORY_SPEAKER_MISMATCH"
+   ]
+  },
+  {
+   "key": "v1:T04",
+   "category": "SYMPTOM",
+   "statement": "오른쪽 어깨랑 목이 뭉쳐서 6점 정도 아파요",
+   "flags": []
+  },
+  {
+   "key": "v1:T04",
+   "category": "SYMPTOM",
+   "statement": "오른쪽 어깨랑 목이 뭉쳐서 ",
+   "flags": [
+    "LATERALITY_OMITTED"
+   ]
+  },
+  {
+   "key": "v1:T04",
+   "category": "SYMPTOM",
+   "statement": "두통은 없어요",
+   "flags": []
+  },
+  {
+   "key": "v1:T04",
+   "category": "THERAPIST_INSTRUCTION",
+   "statement": "모니터 높이를 눈높이로 맞추고 턱 당기기를 10회씩 해보세요.",
+   "flags": [
+    "RULE_DETECTED_PLAN"
+   ]
+  },
+  {
+   "key": "v1:T05",
+   "category": "SYMPTOM",
+   "statement": "왼쪽 발목 붓기가 지난주보다 줄었어요.",
+   "flags": []
+  },
+  {
+   "key": "v1:T05",
+   "category": "THERAPIST_INSTRUCTION",
+   "statement": "발목 펌핑 운동을 계속해 주세요.",
+   "flags": [
+    "RULE_DETECTED_PLAN"
+   ]
+  },
+  {
+   "key": "v1:T05",
+   "category": "PAIN",
+   "statement": "아픈 건 2점 정도예요.",
+   "rejected": [
+    "LATERALITY_NOT_IN_EVIDENCE",
+    "BODY_PART_NOT_IN_EVIDENCE"
+   ]
+  },
+  {
+   "key": "v1:T06",
+   "category": "MEASUREMENT_STATED",
+   "statement": "허리를 앞으로 숙일 때 8점까지 아파요.",
+   "flags": [
+    "CATEGORY_SPEAKER_MISMATCH"
+   ]
+  },
+  {
+   "key": "v1:T06",
+   "category": "THERAPIST_OBSERVATION",
+   "statement": "오른쪽 다리가 가끔 저려요.",
+   "flags": [
+    "CATEGORY_SPEAKER_MISMATCH"
+   ]
+  },
+  {
+   "key": "v1:T06",
+   "category": "EXERCISE_PERFORMED",
+   "statement": "소염제를 하루 두 번 먹고 있어요.",
+   "flags": []
+  },
+  {
+   "key": "v1:T06",
+   "category": "PAIN",
+   "statement": "허리를 앞으로 숙일 때 8점까지 아파요.",
+   "flags": []
+  },
+  {
+   "key": "v1:T06",
+   "category": "SYMPTOM",
+   "statement": "오른쪽 다리가 가끔 저려요.",
+   "flags": []
+  },
+  {
+   "key": "v1:T06",
+   "category": "MEDICATION_MENTIONED",
+   "statement": "소염제를 하루 두 번 먹고 있어요.",
+   "flags": []
+  },
+  {
+   "key": "v1:T06",
+   "category": "FOLLOW_UP",
+   "statement": "금요일에 다시 확인할게요.",
+   "flags": [
+    "RULE_DETECTED_PLAN"
+   ]
+  },
+  {
+   "key": "v1:T06",
+   "category": "FOLLOW_UP",
+   "statement": "금요일에 다시 확인할게요.",
+   "rejected": [
+    "EVIDENCE_NOT_FOUND"
+   ]
+  },
+  {
+   "key": "v1:T07",
+   "category": "EXERCISE_PERFORMED",
+   "statement": "어깨는 요즘 괜찮아요.",
+   "flags": []
+  },
+  {
+   "key": "v1:T07",
+   "category": "SYMPTOM",
+   "statement": "어깨는 요즘 괜찮아요.",
+   "flags": []
+  },
+  {
+   "key": "v1:T07",
+   "category": "THERAPIST_INSTRUCTION",
+   "statement": "다행이네요. 다음에 사진 보여주세요.",
+   "flags": [
+    "RULE_DETECTED_PLAN"
+   ]
+  },
+  {
+   "key": "v1:T08",
+   "category": "THERAPIST_INSTRUCTION",
+   "statement": "당분간 쪼그려 앉는 자세는 피해주세요.",
+   "flags": [
+    "SPEAKER_UNVERIFIED",
+    "RULE_DETECTED_PLAN"
+   ]
+  },
+  {
+   "key": "v1:T08",
+   "category": "SYMPTOM",
+   "statement": "오른쪽 무릎이요",
+   "rejected": [
+    "NEGATION_DROPPED"
+   ]
+  },
+  {
+   "key": "v1:T08",
+   "category": "SYMPTOM",
+   "statement": "쪼그려 앉을 때 5점 정도 아파요",
+   "rejected": [
+    "LATERALITY_NOT_IN_EVIDENCE",
+    "BODY_PART_NOT_IN_EVIDENCE"
+   ]
+  },
+  {
+   "key": "v1:T08",
+   "category": "PAIN",
+   "statement": "쪼그려 앉는 자세는 피해주세요",
+   "rejected": [
+    "LATERALITY_NOT_IN_EVIDENCE",
+    "BODY_PART_NOT_IN_EVIDENCE"
+   ]
+  },
+  {
+   "key": "v2-instruction:N01",
+   "category": "THERAPIST_INSTRUCTION",
+   "statement": "브릿지 운동을 열두 번씩 두 세트 해주세요.",
+   "flags": []
+  },
+  {
+   "key": "v2-instruction:N01",
+   "category": "THERAPIST_INSTRUCTION",
+   "statement": "고양이 자세 스트레칭도 자기 전에 꼭 하시고요.",
+   "flags": []
+  },
+  {
+   "key": "v2-instruction:N01",
+   "category": "SYMPTOM",
+   "statement": "허리가 아침에 제일 뻣뻣해요.",
+   "flags": []
+  },
+  {
+   "key": "v2-instruction:N02",
+   "category": "EXERCISE_PERFORMED",
+   "statement": "왼쪽 어깨가 조금 당겼어요.",
+   "flags": []
+  },
+  {
+   "key": "v2-instruction:N02",
+   "category": "THERAPIST_INSTRUCTION",
+   "statement": "집에서는 밴드 없이 벽 밀기를 해보세요.",
+   "flags": [
+    "NEGATION_FIELD_MISMATCH"
+   ]
+  },
+  {
+   "key": "v2-instruction:N02",
+   "category": "SYMPTOM",
+   "statement": "왼쪽 어깨가 조금 당겼어요.",
+   "flags": []
+  },
+  {
+   "key": "v2-instruction:N03",
+   "category": "MEASUREMENT_STATED",
+   "statement": "오른쪽 무릎은 지금 2점 정도예요.",
+   "flags": [
+    "CATEGORY_SPEAKER_MISMATCH"
+   ]
+  },
+  {
+   "key": "v2-instruction:N03",
+   "category": "SYMPTOM",
+   "statement": "오른쪽 무릎은 지금 2점 정도예요.",
+   "flags": []
+  },
+  {
+   "key": "v2-instruction:N03",
+   "category": "THERAPIST_INSTRUCTION",
+   "statement": "오늘 레그 프레스를 세 세트 했으니까 집에서는 의자에서 일어나기를 매일 하세요.",
+   "flags": [
+    "RULE_DETECTED_PLAN"
+   ]
+  },
+  {
+   "key": "v2-instruction:N04",
+   "category": "EXERCISE_PERFORMED",
+   "statement": "까치발 들기는 닷새 동안 했어요.",
+   "flags": []
+  },
+  {
+   "key": "v2-instruction:N04",
+   "category": "EXERCISE_PERFORMED",
+   "statement": "주말에는 못 했어요.",
+   "flags": []
+  },
+  {
+   "key": "v2-instruction:N04",
+   "category": "THERAPIST_INSTRUCTION",
+   "statement": "이번 주부터는 계단에서 까치발 들기를 하시면 됩니다.",
+   "flags": []
+  },
+  {
+   "key": "v2-instruction:N04",
+   "category": "FUNCTIONAL_LIMITATION",
+   "statement": "주말에는 못 했어요.",
+   "flags": []
+  },
+  {
+   "key": "v2-instruction:N04",
+   "category": "HOME_EXERCISE_ADHERENCE",
+   "statement": "까치발 들기는 닷새 동안 했어요.",
+   "flags": []
+  },
+  {
+   "key": "v2-instruction:N05",
+   "category": "MEASUREMENT_STATED",
+   "statement": "허리 숙이면 6점 정도 아파요.",
+   "flags": [
+    "CATEGORY_SPEAKER_MISMATCH"
+   ]
+  },
+  {
+   "key": "v2-instruction:N05",
+   "category": "THERAPIST_INSTRUCTION",
+   "statement": "윗몸 일으키기는 하지 마세요.",
+   "flags": []
+  },
+  {
+   "key": "v2-instruction:N05",
+   "category": "PAIN",
+   "statement": "허리 숙이면 6점 정도 아파요.",
+   "flags": []
+  },
+  {
+   "key": "v2-instruction:N05",
+   "category": "THERAPIST_INSTRUCTION",
+   "statement": "대신 옆으로 누워서 다리 들기를 해주세요.",
+   "flags": [
+    "RULE_DETECTED_PLAN"
+   ]
+  },
+  {
+   "key": "v2-instruction:N05",
+   "category": "EXERCISE_PERFORMED",
+   "statement": "다리 들기를 해주세요.",
+   "rejected": [
+    "INSTRUCTION_AS_PERFORMED"
+   ]
+  },
+  {
+   "key": "v2-instruction:N06",
+   "category": "THERAPIST_INSTRUCTION",
+   "statement": "수건 짜기 운동은 하루 두 번 하세요.",
+   "flags": [
+    "SPEAKER_UNVERIFIED",
+    "RULE_DETECTED_PLAN"
+   ]
+  },
+  {
+   "key": "v2-instruction:N06",
+   "category": "PAIN",
+   "statement": "손목이 가끔 시큰거려요.",
+   "rejected": [
+    "LATERALITY_NOT_IN_EVIDENCE"
+   ]
+  },
+  {
+   "key": "v2-instruction:N07",
+   "category": "THERAPIST_INSTRUCTION",
+   "statement": "옆으로 걷기 운동을 하루에 10분씩 하셔야 해요.",
+   "flags": [
+    "RULE_DETECTED_PLAN"
+   ]
+  },
+  {
+   "key": "v2-instruction:N07",
+   "category": "FOLLOW_UP",
+   "statement": "2주 뒤 월요일에 다시 오세요.",
+   "flags": [
+    "RULE_DETECTED_PLAN"
+   ]
+  },
+  {
+   "key": "v2-instruction:N08",
+   "category": "THERAPIST_OBSERVATION",
+   "statement": "왼쪽 발목이 편해졌어요",
+   "flags": [
+    "CATEGORY_SPEAKER_MISMATCH"
+   ]
+  },
+  {
+   "key": "v2-instruction:N08",
+   "category": "SYMPTOM",
+   "statement": "왼쪽 발목이 편해졌어요",
+   "flags": []
+  },
+  {
+   "key": "v3-body-part:B01",
+   "category": "PAIN",
+   "statement": "오른쪽 어깨가 팔 들 때 5점 정도 아파요.",
+   "flags": []
+  },
+  {
+   "key": "v3-body-part:B01",
+   "category": "THERAPIST_INSTRUCTION",
+   "statement": "집에서 추 운동을 하루 세 번 해주세요.",
+   "flags": [
+    "RULE_DETECTED_PLAN"
+   ]
+  },
+  {
+   "key": "v3-body-part:B01",
+   "category": "THERAPIST_INSTRUCTION",
+   "statement": "아픈 날은 쉬셔도 됩니다.",
+   "flags": [
+    "RULE_DETECTED_PLAN"
+   ]
+  },
+  {
+   "key": "v3-body-part:B01",
+   "category": "THERAPIST_INSTRUCTION",
+   "statement": "집에서 추 운동을 하루 세 번 해주세요.",
+   "rejected": [
+    "LATERALITY_NOT_IN_EVIDENCE",
+    "PAIN_SCORE_NOT_IN_EVIDENCE",
+    "BODY_PART_NOT_IN_EVIDENCE"
+   ]
+  },
+  {
+   "key": "v3-body-part:B01",
+   "category": "THERAPIST_INSTRUCTION",
+   "statement": "아픈 날은 쉬셔도 됩니다.",
+   "rejected": [
+    "LATERALITY_NOT_IN_EVIDENCE",
+    "PAIN_SCORE_NOT_IN_EVIDENCE",
+    "BODY_PART_NOT_IN_EVIDENCE"
+   ]
+  },
+  {
+   "key": "v3-body-part:B02",
+   "category": "THERAPIST_OBSERVATION",
+   "statement": "왼쪽 무릎이 조금 뻐근해요.",
+   "flags": [
+    "CATEGORY_SPEAKER_MISMATCH"
+   ]
+  },
+  {
+   "key": "v3-body-part:B02",
+   "category": "SYMPTOM",
+   "statement": "왼쪽 무릎이 조금 뻐근해요.",
+   "flags": []
+  },
+  {
+   "key": "v3-body-part:B03",
+   "category": "THERAPIST_INSTRUCTION",
+   "statement": "무거운 물건은 당분간 들지 마세요.",
+   "flags": [
+    "NEGATION_FIELD_MISMATCH"
+   ]
+  },
+  {
+   "key": "v3-body-part:B03",
+   "category": "EXERCISE_PERFORMED",
+   "statement": "걷기는 하루 便분씩 하시고요.",
+   "flags": []
+  },
+  {
+   "key": "v3-body-part:B03",
+   "category": "FOLLOW_UP",
+   "statement": "다음 주 목요일에 뵙겠습니다.",
+   "flags": []
+  },
+  {
+   "key": "v3-body-part:B03",
+   "category": "THERAPIST_INSTRUCTION",
+   "statement": "걷기는 하루 20분씩 하시고요.",
+   "flags": [
+    "RULE_DETECTED_PLAN"
+   ]
+  },
+  {
+   "key": "v3-body-part:B03",
+   "category": "PAIN",
+   "statement": "허리는 지난주보다 덜 아파요.",
+   "rejected": [
+    "PAIN_SCORE_NOT_IN_EVIDENCE"
+   ]
+  },
+  {
+   "key": "v3-body-part:B04",
+   "category": "EXERCISE_PERFORMED",
+   "statement": "고무줄 운동은 나흘 했어요.",
+   "flags": []
+  },
+  {
+   "key": "v3-body-part:B04",
+   "category": "THERAPIST_OBSERVATION",
+   "statement": "오른쪽 발이나 부어요.",
+   "flags": [
+    "CATEGORY_SPEAKER_MISMATCH"
+   ]
+  },
+  {
+   "key": "v3-body-part:B04",
+   "category": "HOME_EXERCISE_ADHERENCE",
+   "statement": "고무줄 운동은 나흘 했어요.",
+   "flags": []
+  },
+  {
+   "key": "v3-body-part:B04",
+   "category": "SYMPTOM",
+   "statement": "오른쪽 발이 이제 안 부어요.",
+   "flags": []
+  },
+  {
+   "key": "v3-body-part:B04",
+   "category": "THERAPIST_INSTRUCTION",
+   "statement": "이번 주는 한 발 서기를 추가해 주세요.",
+   "flags": [
+    "RULE_DETECTED_PLAN"
+   ]
+  },
+  {
+   "key": "v3-body-part:B05",
+   "category": "THERAPIST_INSTRUCTION",
+   "statement": "목 스트레칭은 아침저녁으로 해주세요.",
+   "flags": [
+    "RULE_DETECTED_PLAN"
+   ]
+  },
+  {
+   "key": "v3-body-part:B05",
+   "category": "THERAPIST_INSTRUCTION",
+   "statement": "컴퓨터 볼 때는 한 시간마다 일어나세요.",
+   "flags": [
+    "RULE_DETECTED_PLAN"
+   ]
+  },
+  {
+   "key": "v3-body-part:B05",
+   "category": "EXERCISE_PERFORMED",
+   "statement": "목 스트레칭은 아침저녁으로 해주세요.",
+   "rejected": [
+    "INSTRUCTION_AS_PERFORMED"
+   ]
+  },
+  {
+   "key": "v3-body-part:B05",
+   "category": "EXERCISE_PERFORMED",
+   "statement": "컴퓨터 볼 때는 한 시간마다 일어나세요.",
+   "rejected": [
+    "INSTRUCTION_AS_PERFORMED"
+   ]
+  },
+  {
+   "key": "v3-body-part:B06",
+   "category": "EXERCISE_PERFORMED",
+   "statement": "오늘 평행봉에서 네 번 왕복했습니다.",
+   "flags": []
+  },
+  {
+   "key": "v3-body-part:B06",
+   "category": "THERAPIST_OBSERVATION",
+   "statement": "걸음 속도가 지난번보다 빨라졌어요.",
+   "flags": []
+  },
+  {
+   "key": "v3-body-part:B06",
+   "category": "SYMPTOM",
+   "statement": "끝나고 숨이 좀 찼어요.",
+   "flags": []
+  },
+  {
+   "key": "v3-body-part:B07",
+   "category": "PAIN",
+   "statement": "왼쪽 손목이 문 열 때 4점쯤 아파요.",
+   "flags": []
+  },
+  {
+   "key": "v3-body-part:B07",
+   "category": "PAIN",
+   "statement": "공 쥐기는 스무 번 했습니다.",
+   "flags": []
+  },
+  {
+   "key": "v3-body-part:B07",
+   "category": "THERAPIST_INSTRUCTION",
+   "statement": "찜질은 자기 전에 해주세요.",
+   "flags": [
+    "SPEAKER_UNVERIFIED",
+    "RULE_DETECTED_PLAN"
+   ]
+  },
+  {
+   "key": "v3-body-part:B08",
+   "category": "EXERCISE_PERFORMED",
+   "statement": "브릿지를 세 세트 했으니 집에서는 한 세트만 하세요.",
+   "flags": [
+    "INSTRUCTION_MIXED"
+   ]
+  },
+  {
+   "key": "v3-body-part:B08",
+   "category": "THERAPIST_INSTRUCTION",
+   "statement": "계단은 난간을 잡고 오르세요.",
+   "flags": []
+  },
+  {
+   "key": "v3-body-part:B08",
+   "category": "EXERCISE_PERFORMED",
+   "statement": "고관절은 안 아팠어요.",
+   "flags": []
+  },
+  {
+   "key": "v3-body-part:B08",
+   "category": "SYMPTOM",
+   "statement": "고관절은 안 아팠어요.",
+   "flags": []
+  },
+  {
+   "key": "v3-body-part:B08",
+   "category": "THERAPIST_INSTRUCTION",
+   "statement": "오늘 브릿지를 세 세트 했으니 집에서는 한 세트만 하세요.",
+   "flags": [
+    "RULE_DETECTED_PLAN"
+   ]
+  }
+ ]
+}

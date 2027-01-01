@@ -2,7 +2,8 @@
 
 - 근거는 언제나 상담 문장 전체다. 좌우·부정·통증 점수·부위는 그 문장에 실제로 있는 표현에서만 나온다.
 - 만든 후보도 기존 검증(validate_fact)을 똑같이 거친다. 검증 기준은 느슨하게 하지 않는다.
-- 규칙은 DEV(therapy-note-ko v1~v3)에서만 정했다.
+- 규칙은 DEV(therapy-note-ko v1~v3)에서 정했다.
+- 점수가 둘일 때 비우는 것과 "마시고요"는 v4 평가를 마친 뒤 더했다(v4 점수에 반영하지 않음).
 """
 
 from __future__ import annotations
@@ -48,8 +49,9 @@ _PATIENT_PAIN = {"PAIN", "SYMPTOM", "CHIEF_COMPLAINT", "MEASUREMENT_STATED"}
 
 
 def pain_score(text: str) -> int | None:
-    m = _SCORE.search(SCALE_RE.sub(" ", text))
-    return int(m.group(1)) if m else None
+    """다른 점수가 둘이면("7점이었는데 오늘은 4점") 비운다. 검증이 PAIN_SCORE_OMITTED로 표시하고 치료사가 정한다."""
+    found = {int(x) for x in _SCORE.findall(SCALE_RE.sub(" ", text))}
+    return found.pop() if len(found) == 1 else None
 
 
 def _cited(s: int, statement: str, by: dict[int, NoteSegmentIn]) -> int | None:
@@ -82,7 +84,7 @@ def fill(s: int, category: str, statement: str, by: dict[int, NoteSegmentIn]) ->
         n = _follow_up_score(seg, by)
         if n is not None:
             score, evidence = pain_score(n.text), [seg, n]
-    if category in ("SYMPTOM", "MEASUREMENT_STATED") and patient and (score is not None or _PAIN.search(statement)):
+    if category in ("SYMPTOM", "MEASUREMENT_STATED") and patient and (_SCORE.search(t) or _PAIN.search(statement)):
         category = "PAIN"
     fixed = _CORRECTION.search(t)
     lat = {"왼쪽": "LEFT", "오른쪽": "RIGHT"}[fixed.group(1)] if fixed else laterality_of(t)
