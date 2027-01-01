@@ -144,6 +144,19 @@ def classifiers() -> None:
            [[n, x, *c] for (n, _), x, c in zip(names, v, ci, strict=True)])  # fmt: skip
 
 
+def soap() -> None:
+    names = [("A 이전 방식", "A"), ("A + 부위만 비우기", "AC"), ("A + 지시 규칙", "AF"), ("B 다시 쓴 지시문 + 규칙", "BF"),
+             ("D 화자별 두 번 호출 + 규칙", "DF"), ("E 짧은 형식", "E"), ("E + 지시 규칙(선택)", "EF")]  # fmt: skip
+    runs = [get(f"soap/dev-{k}-qwen3-4b-instruct-q4km") for _, k in names]
+    v = [r["metrics"]["strict"]["f1"] for r in runs]
+    ci = [r["metrics"]["strictF1Ci"]["ci95"] for r in runs]
+    fig, ax = plt.subplots(figsize=(9, 4.6))
+    hbars(ax, [n for n, _ in names], v, [BLUE if k == "EF" else MUTED for _, k in names], ci=ci, xmax=1.1)
+    ax.set_xlabel("DEV strict F1 (선은 상담 단위 95% 신뢰구간)")
+    finish(fig, "evaluation", "soap-variants", "치료 일지: LLM이 적을 칸을 줄이고 나머지를 규칙이 채우면 가장 높다", runs[::-1],
+           ["variant", "strictF1", "ciLow", "ciHigh"], [[n, x, *c] for (n, _), x, c in zip(names, v, ci, strict=True)])  # fmt: skip
+
+
 def confusion() -> None:
     r = get(CLS + SEL)
     cm = r["metrics"]["confusionMatrix"]
@@ -343,7 +356,7 @@ def soak() -> None:
            [[q["minute"], q["ackP95Ms"], *q["rssMb"], q["errors"]] for q in rows])  # fmt: skip
 
 
-CHARTS: list[Callable[[], None]] = [gait, classifiers, confusion, repetition, whisper, rag, agent, runtimes, websocket,
+CHARTS: list[Callable[[], None]] = [gait, classifiers, confusion, repetition, whisper, soap, rag, agent, runtimes, websocket,
                                     rest, pgvector, llm, soak]  # fmt: skip
 
 

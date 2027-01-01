@@ -183,6 +183,62 @@
    "regressionTest": "apps/backend/test/auth/03-jwt-session.auth-spec.ts",
    "before": "내 정보 조회 298건/초(동시 50)",
    "after": "438건/초"
+  },
+  {
+   "failureId": "F-014",
+   "engine": "therapy-note",
+   "status": "FIXED",
+   "title": "치료 일지가 지시와 다음 일정을 빠뜨림",
+   "reproduction": "python -m evaluation.soap.run score --sets dev --only A",
+   "expected": "치료사가 말한 지시와 일정이 초안에 들어간다.",
+   "actual": "DEV 33개 중 4개만 찾았다.",
+   "cause": "LLM이 한 번에 채울 칸이 많아 사실을 빠뜨렸다.",
+   "fix": "LLM은 문장 번호·종류·서술만 내고(tn-extract-v2), 빠진 지시는 규칙이 원문 그대로 더한다(app/llm/compact.py, plan_rules.py).",
+   "regressionTest": "apps/ai-server/tests/unit/test_therapy_note.py test_rule_adds_missing_plans_without_inventing_text",
+   "before": "v4 시험 17개 중 1개",
+   "after": "v4 시험 17개 중 17개"
+  },
+  {
+   "failureId": "F-015",
+   "engine": "therapy-note",
+   "status": "FIXED",
+   "title": "\"하지 마세요\"를 부정으로 알아보지 못함",
+   "reproduction": "지시 \"들지 마세요\"에 서술 \"들라고 안내함\"을 넣어 검증",
+   "expected": "뜻이 뒤집힌 사실은 버린다.",
+   "actual": "검증을 통과했다.",
+   "cause": "부정 규칙에 금지 표현이 없었다.",
+   "fix": "app/llm/validation.py NEGATION_RE에 추가했다. \"동안 했어요\"를 부정으로 읽던 것도 함께 고쳤다.",
+   "regressionTest": "apps/ai-server/tests/unit/test_therapy_note.py test_prohibition_cannot_be_reversed",
+   "before": null,
+   "after": null
+  },
+  {
+   "failureId": "F-016",
+   "engine": "therapy-note",
+   "status": "FIXED",
+   "title": "한 문장에 통증 점수가 둘이면 먼저 나온 점수를 씀",
+   "reproduction": "v4:V11 \"지난주에는 7점이었는데 오늘은 4점이에요\"",
+   "expected": "고르지 않고 치료사에게 확인을 맡긴다.",
+   "actual": "7점으로 적었다.",
+   "cause": "문장에서 처음 나온 점수를 썼다.",
+   "fix": "점수가 둘이면 비우고 확인 필요로 표시한다. v4 평가를 마친 뒤 고쳤으며 v4 점수에는 반영하지 않았다.",
+   "regressionTest": "apps/ai-server/tests/unit/test_therapy_note.py test_compact_leaves_two_pain_scores_to_the_therapist",
+   "before": null,
+   "after": null
+  },
+  {
+   "failureId": "F-017",
+   "engine": "therapy-note",
+   "status": "OPEN",
+   "title": "\"지팡이 없이 걸으셨어요\"를 하지 않은 일로 표시",
+   "reproduction": "v4:V02",
+   "expected": "걸은 사실이므로 부정이 아니다.",
+   "actual": "부정으로 표시했다.",
+   "cause": "\"없이\"를 부정 표현으로 센다.",
+   "fix": "없음. 서술과 근거는 원문 그대로라 치료사가 확인할 수 있다.",
+   "regressionTest": null,
+   "before": null,
+   "after": null
   }
  ]
 }

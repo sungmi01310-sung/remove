@@ -42,7 +42,8 @@ def check_results() -> tuple[int, list[str]]:
             if canonical_hash(r["config"]) != r["configHash"] and r["dataset"]["datasetId"] != SYNTHETIC_LOAD:
                 e.append("configHash")
             ds = r["dataset"]
-            if ds is not None and (ds["datasetId"], ds["version"]) not in reg:
+            # 여러 묶음을 합쳐 쓴 평가는 버전을 "+"로 잇는다. 묶음마다 등록돼 있어야 한다
+            if ds is not None and any((ds["datasetId"], v) not in reg for v in ds["version"].split("+")):
                 e.append(f"unregistered dataset {ds['datasetId']} {ds['version']}")
         bad += [f"{p.name}: {x}" for x in e]
     return n, bad

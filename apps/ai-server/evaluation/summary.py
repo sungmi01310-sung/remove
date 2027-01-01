@@ -36,6 +36,7 @@ class Row:
 SEL = "classification/test-dscnn-COORDS_ANGLES_VELOCITY-s42"
 V1 = "classification/test-baseline-v0.1.0"
 OLD = "이전 모델 v0.1.0"
+SOAP = "soap/test-{}-qwen3-4b-instruct-q4km"
 RUNTIME = "performance/classifier-runtime"
 ROWS = [
     Row("자세 좌표", "어깨 기울기 오차(알려진 회전각 대비)", "pose/photo-variants-full",
@@ -59,6 +60,10 @@ ROWS = [
         "metrics/cerNoSpace/microRate", "Whisper base"),
     Row("음성 인식", "단어 오류율(WER)", "speech/fleurs-test-whisper-small-default", "metrics/wer/microRate", "LOWER", "",
         "speech/fleurs-test-whisper-base-default", "metrics/wer/microRate", "Whisper base"),
+    Row("치료 일지", "사실 추출 strict F1(독립 시험)", SOAP.format("EF"), "metrics/strict/f1", "HIGHER", "",
+        SOAP.format("A"), "metrics/strict/f1", "이전 방식"),
+    Row("치료 일지", "지시·다음 일정을 찾은 비율", SOAP.format("EF"), "metrics/planRecall", "HIGHER", "",
+        SOAP.format("A"), "metrics/planRecall", "이전 방식"),
     Row("문서 검색", "Recall@1", "rag/retrieval-test-hybrid-rrf-rerank", "metrics/recall@1", "HIGHER", "",
         "rag/retrieval-test-dense-only", "metrics/recall@1", "벡터 검색만"),
     Row("문서 검색", "Recall@3", "rag/retrieval-test-hybrid-rrf-rerank", "metrics/recall@3", "HIGHER", "",

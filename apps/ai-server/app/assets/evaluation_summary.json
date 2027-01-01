@@ -203,6 +203,44 @@
    "measuredAt": "2027-01-01T10:23:41+00:00"
   },
   {
+   "area": "치료 일지",
+   "label": "사실 추출 strict F1(독립 시험)",
+   "value": 0.8675,
+   "unit": "",
+   "betterIs": "HIGHER",
+   "baseline": {
+    "label": "이전 방식",
+    "value": 0.4262,
+    "runId": "20270101T135930-soap-test-A-qwen3-4b-instruct-q4km-53cafbae"
+   },
+   "sampleCount": 12,
+   "dataset": "therapy-note-ko",
+   "split": "test",
+   "dataType": "SYNTHETIC",
+   "modelVersion": "qwen3-4b-instruct-q4km",
+   "runId": "20270101T135930-soap-test-EF-qwen3-4b-instruct-q4km-bc27e0f3",
+   "measuredAt": "2027-01-01T13:59:30+00:00"
+  },
+  {
+   "area": "치료 일지",
+   "label": "지시·다음 일정을 찾은 비율",
+   "value": 1.0,
+   "unit": "",
+   "betterIs": "HIGHER",
+   "baseline": {
+    "label": "이전 방식",
+    "value": 0.0588,
+    "runId": "20270101T135930-soap-test-A-qwen3-4b-instruct-q4km-53cafbae"
+   },
+   "sampleCount": 12,
+   "dataset": "therapy-note-ko",
+   "split": "test",
+   "dataType": "SYNTHETIC",
+   "modelVersion": "qwen3-4b-instruct-q4km",
+   "runId": "20270101T135930-soap-test-EF-qwen3-4b-instruct-q4km-bc27e0f3",
+   "measuredAt": "2027-01-01T13:59:30+00:00"
+  },
+  {
    "area": "문서 검색",
    "label": "Recall@1",
    "value": 0.963,
