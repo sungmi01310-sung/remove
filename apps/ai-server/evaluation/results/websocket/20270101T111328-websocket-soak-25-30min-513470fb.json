@@ -1,0 +1,580 @@
+{
+ "schemaVersion": "1",
+ "runId": "20270101T111328-websocket-soak-25-30min-513470fb",
+ "engine": "websocket",
+ "name": "soak-25-30min",
+ "status": "COMPLETED",
+ "reason": null,
+ "dataset": {
+  "datasetId": "synthetic-load",
+  "version": "1",
+  "hash": null,
+  "split": null,
+  "dataType": "SYNTHETIC"
+ },
+ "modelVersion": null,
+ "modelHash": null,
+ "algorithmVersion": null,
+ "config": {
+  "scenario": "soak",
+  "connections": 25,
+  "instances": 2,
+  "store": "redis",
+  "fps": 10,
+  "framesPerBatch": 5,
+  "minutes": 30,
+  "alongside": null
+ },
+ "configHash": "513470fbd46eb5ade567f65842bc532a2131b56daa9d9727f03bc0cbfc86105c",
+ "seed": null,
+ "gitCommit": "8d149cb3c5bbe620cb1d0ad462c10da55bddc75c",
+ "gitDirty": false,
+ "hardware": {
+  "cpu": "Intel(R) Core(TM) i3-14100F",
+  "logicalCpus": 8,
+  "physicalCores": null,
+  "ramGiB": 15.8,
+  "gpu": null
+ },
+ "softwareEnvironment": {
+  "node": "v24.14.1",
+  "platform": "win32"
+ },
+ "sampleCount": 89995,
+ "metrics": {
+  "connections": 25,
+  "batchesSent": 89995,
+  "accepted": 89995,
+  "timeouts": 0,
+  "rejected": {},
+  "errorRate": 0,
+  "batchesPerSecond": 50,
+  "targetBatchesPerSecond": 50,
+  "actualMinutes": 30.01,
+  "perMinute": [
+   {
+    "minute": 1,
+    "accepted": 2994,
+    "errors": 0,
+    "ackP95Ms": 15.52,
+    "acrossP95Ms": 16.33,
+    "rssMb": [
+     203.8,
+     198.3
+    ],
+    "heapUsedMb": [
+     90.1,
+     86.9
+    ]
+   },
+   {
+    "minute": 2,
+    "accepted": 3001,
+    "errors": 0,
+    "ackP95Ms": 15.53,
+    "acrossP95Ms": 17.94,
+    "rssMb": [
+     229.8,
+     223.9
+    ],
+    "heapUsedMb": [
+     89.5,
+     104
+    ]
+   },
+   {
+    "minute": 3,
+    "accepted": 2999,
+    "errors": 0,
+    "ackP95Ms": 14.41,
+    "acrossP95Ms": 15.5,
+    "rssMb": [
+     198.2,
+     203.1
+    ],
+    "heapUsedMb": [
+     98.4,
+     83.8
+    ]
+   },
+   {
+    "minute": 4,
+    "accepted": 3000,
+    "errors": 0,
+    "ackP95Ms": 12.3,
+    "acrossP95Ms": 13.75,
+    "rssMb": [
+     203.7,
+     199.5
+    ],
+    "heapUsedMb": [
+     97.8,
+     100.6
+    ]
+   },
+   {
+    "minute": 5,
+    "accepted": 3000,
+    "errors": 0,
+    "ackP95Ms": 15.64,
+    "acrossP95Ms": 19.37,
+    "rssMb": [
+     207.5,
+     208.2
+    ],
+    "heapUsedMb": [
+     97.7,
+     81.7
+    ]
+   },
+   {
+    "minute": 6,
+    "accepted": 3000,
+    "errors": 0,
+    "ackP95Ms": 13.61,
+    "acrossP95Ms": 14.86,
+    "rssMb": [
+     212.4,
+     212.8
+    ],
+    "heapUsedMb": [
+     100.8,
+     109.6
+    ]
+   },
+   {
+    "minute": 7,
+    "accepted": 3001,
+    "errors": 0,
+    "ackP95Ms": 13.58,
+    "acrossP95Ms": 15.87,
+    "rssMb": [
+     212.1,
+     211.3
+    ],
+    "heapUsedMb": [
+     93.8,
+     86.3
+    ]
+   },
+   {
+    "minute": 8,
+    "accepted": 3000,
+    "errors": 0,
+    "ackP95Ms": 13.31,
+    "acrossP95Ms": 14.59,
+    "rssMb": [
+     214.9,
+     209.9
+    ],
+    "heapUsedMb": [
+     132.1,
+     103.6
+    ]
+   },
+   {
+    "minute": 9,
+    "accepted": 3000,
+    "errors": 0,
+    "ackP95Ms": 12.55,
+    "acrossP95Ms": 13.94,
+    "rssMb": [
+     212.7,
+     211.9
+    ],
+    "heapUsedMb": [
+     123.4,
+     121.3
+    ]
+   },
+   {
+    "minute": 10,
+    "accepted": 3000,
+    "errors": 0,
+    "ackP95Ms": 12.52,
+    "acrossP95Ms": 13.19,
+    "rssMb": [
+     211.2,
+     210.5
+    ],
+    "heapUsedMb": [
+     106.2,
+     90.3
+    ]
+   },
+   {
+    "minute": 11,
+    "accepted": 3000,
+    "errors": 0,
+    "ackP95Ms": 12.15,
+    "acrossP95Ms": 13.78,
+    "rssMb": [
+     211.4,
+     210
+    ],
+    "heapUsedMb": [
+     95.9,
+     106.4
+    ]
+   },
+   {
+    "minute": 12,
+    "accepted": 3000,
+    "errors": 0,
+    "ackP95Ms": 12.84,
+    "acrossP95Ms": 14.3,
+    "rssMb": [
+     212.6,
+     210.2
+    ],
+    "heapUsedMb": [
+     129.8,
+     123.2
+    ]
+   },
+   {
+    "minute": 13,
+    "accepted": 3001,
+    "errors": 0,
+    "ackP95Ms": 11.67,
+    "acrossP95Ms": 12.41,
+    "rssMb": [
+     212.5,
+     209.6
+    ],
+    "heapUsedMb": [
+     119.5,
+     89.7
+    ]
+   },
+   {
+    "minute": 14,
+    "accepted": 2999,
+    "errors": 0,
+    "ackP95Ms": 11.06,
+    "acrossP95Ms": 11.9,
+    "rssMb": [
+     212,
+     209.8
+    ],
+    "heapUsedMb": [
+     101.7,
+     105.3
+    ]
+   },
+   {
+    "minute": 15,
+    "accepted": 3000,
+    "errors": 0,
+    "ackP95Ms": 12.09,
+    "acrossP95Ms": 14.16,
+    "rssMb": [
+     210.6,
+     210.6
+    ],
+    "heapUsedMb": [
+     92,
+     122.7
+    ]
+   },
+   {
+    "minute": 16,
+    "accepted": 3001,
+    "errors": 0,
+    "ackP95Ms": 11.71,
+    "acrossP95Ms": 13.09,
+    "rssMb": [
+     213,
+     210.5
+    ],
+    "heapUsedMb": [
+     130.3,
+     85
+    ]
+   },
+   {
+    "minute": 17,
+    "accepted": 3000,
+    "errors": 0,
+    "ackP95Ms": 11.44,
+    "acrossP95Ms": 12.82,
+    "rssMb": [
+     212.2,
+     210.5
+    ],
+    "heapUsedMb": [
+     113.7,
+     100.9
+    ]
+   },
+   {
+    "minute": 18,
+    "accepted": 3000,
+    "errors": 0,
+    "ackP95Ms": 11.2,
+    "acrossP95Ms": 12.94,
+    "rssMb": [
+     211.1,
+     210.6
+    ],
+    "heapUsedMb": [
+     102.9,
+     115.4
+    ]
+   },
+   {
+    "minute": 19,
+    "accepted": 3001,
+    "errors": 0,
+    "ackP95Ms": 12.16,
+    "acrossP95Ms": 13.59,
+    "rssMb": [
+     211.1,
+     211.3
+    ],
+    "heapUsedMb": [
+     86.2,
+     130.9
+    ]
+   },
+   {
+    "minute": 20,
+    "accepted": 3000,
+    "errors": 0,
+    "ackP95Ms": 12.12,
+    "acrossP95Ms": 13.23,
+    "rssMb": [
+     212,
+     209.4
+    ],
+    "heapUsedMb": [
+     124.2,
+     96.3
+    ]
+   },
+   {
+    "minute": 21,
+    "accepted": 3000,
+    "errors": 0,
+    "ackP95Ms": 12.14,
+    "acrossP95Ms": 14.02,
+    "rssMb": [
+     210.9,
+     209.9
+    ],
+    "heapUsedMb": [
+     108,
+     112.4
+    ]
+   },
+   {
+    "minute": 22,
+    "accepted": 3000,
+    "errors": 0,
+    "ackP95Ms": 12.3,
+    "acrossP95Ms": 13.23,
+    "rssMb": [
+     211.5,
+     211
+    ],
+    "heapUsedMb": [
+     96.5,
+     127.8
+    ]
+   },
+   {
+    "minute": 23,
+    "accepted": 3000,
+    "errors": 0,
+    "ackP95Ms": 11.41,
+    "acrossP95Ms": 12.34,
+    "rssMb": [
+     212.1,
+     209.7
+    ],
+    "heapUsedMb": [
+     135.2,
+     95.9
+    ]
+   },
+   {
+    "minute": 24,
+    "accepted": 3001,
+    "errors": 0,
+    "ackP95Ms": 11.78,
+    "acrossP95Ms": 13.15,
+    "rssMb": [
+     212.1,
+     209.9
+    ],
+    "heapUsedMb": [
+     117.1,
+     110.7
+    ]
+   },
+   {
+    "minute": 25,
+    "accepted": 2999,
+    "errors": 0,
+    "ackP95Ms": 12,
+    "acrossP95Ms": 13.79,
+    "rssMb": [
+     211.4,
+     210.8
+    ],
+    "heapUsedMb": [
+     106.3,
+     126
+    ]
+   },
+   {
+    "minute": 26,
+    "accepted": 2999,
+    "errors": 0,
+    "ackP95Ms": 12.75,
+    "acrossP95Ms": 13.95,
+    "rssMb": [
+     211.2,
+     209.7
+    ],
+    "heapUsedMb": [
+     88.4,
+     92.7
+    ]
+   },
+   {
+    "minute": 27,
+    "accepted": 3000,
+    "errors": 0,
+    "ackP95Ms": 11.38,
+    "acrossP95Ms": 12.83,
+    "rssMb": [
+     211.5,
+     209.6
+    ],
+    "heapUsedMb": [
+     126.9,
+     107.4
+    ]
+   },
+   {
+    "minute": 28,
+    "accepted": 3000,
+    "errors": 0,
+    "ackP95Ms": 11.78,
+    "acrossP95Ms": 13.01,
+    "rssMb": [
+     211.7,
+     209.9
+    ],
+    "heapUsedMb": [
+     110.4,
+     123.6
+    ]
+   },
+   {
+    "minute": 29,
+    "accepted": 3000,
+    "errors": 0,
+    "ackP95Ms": 12.02,
+    "acrossP95Ms": 13.7,
+    "rssMb": [
+     211.4,
+     209
+    ],
+    "heapUsedMb": [
+     99.4,
+     90.4
+    ]
+   },
+   {
+    "minute": 30,
+    "accepted": 2994,
+    "errors": 0,
+    "ackP95Ms": 12.1,
+    "acrossP95Ms": 14.42,
+    "rssMb": [
+     212.8,
+     209.6
+    ],
+    "heapUsedMb": [
+     136.1,
+     104.7
+    ]
+   },
+   {
+    "minute": 30,
+    "accepted": 0,
+    "errors": 0,
+    "ackP95Ms": null,
+    "acrossP95Ms": null,
+    "rssMb": [
+     213.7,
+     209.9
+    ],
+    "heapUsedMb": [
+     138.1,
+     105.3
+    ]
+   }
+  ],
+  "stillConnected": 25
+ },
+ "latency": {
+  "ackRtt": {
+   "n": 89995,
+   "meanMs": 3.69,
+   "p50Ms": 1.54,
+   "p95Ms": 12.54,
+   "p99Ms": 23.13,
+   "minMs": 0.46,
+   "maxMs": 143.1
+  },
+  "serverProcessing": {
+   "n": 89995,
+   "meanMs": 0.05,
+   "p50Ms": 0.04,
+   "p95Ms": 0.13,
+   "p99Ms": 0.22,
+   "minMs": 0.02,
+   "maxMs": 4.85
+  },
+  "metricsSameInstance": {
+   "n": 89995,
+   "meanMs": 3.59,
+   "p50Ms": 1.43,
+   "p95Ms": 12.49,
+   "p99Ms": 23.05,
+   "minMs": 0.44,
+   "maxMs": 143.09
+  },
+  "metricsAcrossInstances": {
+   "n": 36000,
+   "meanMs": 5.42,
+   "p50Ms": 3.44,
+   "p95Ms": 14.05,
+   "p99Ms": 24.26,
+   "minMs": 1.03,
+   "maxMs": 131.46
+  }
+ },
+ "memory": {
+  "rssMbFirstMinute": [
+   203.8,
+   198.3
+  ],
+  "rssMbLastMinute": [
+   213.7,
+   209.9
+  ],
+  "rssMbAfterDisconnect": [
+   219,
+   213
+  ]
+ },
+ "limitations": [
+  "자동화 클라이언트와 합성 좌표. 실제 사용자·카메라·외부 네트워크가 아니다(loopback).",
+  "서버 2개, 부하 생성기, PostgreSQL, Redis가 같은 PC(4코어)를 나눠 쓴다. 서버 한 대의 최대 처리량이 아니다."
+ ],
+ "startedAt": "2027-01-01T11:13:28.663Z"
+}

@@ -1,0 +1,138 @@
+{
+ "schemaVersion": "1",
+ "runId": "20270101T115916-performance-concurrent-stt-llm-6d78b217",
+ "engine": "performance",
+ "name": "concurrent-stt-llm",
+ "status": "COMPLETED",
+ "reason": null,
+ "dataset": null,
+ "modelVersion": null,
+ "modelHash": null,
+ "algorithmVersion": null,
+ "config": {
+  "a": "stt",
+  "b": "llm",
+  "secondsPerPhase": 45.0,
+  "llm": "qwen3-4b-instruct-q4km"
+ },
+ "configHash": "6d78b2178302a8912f6b0743f06c220ca654de21bd18c02f07dc364d24e0c8bc",
+ "seed": null,
+ "gitCommit": "8d149cb3c5bbe620cb1d0ad462c10da55bddc75c",
+ "gitDirty": false,
+ "hardware": {
+  "cpu": "Intel(R) Core(TM) i3-14100F",
+  "logicalCpus": 8,
+  "physicalCores": 4,
+  "ramGiB": 15.8,
+  "gpu": null
+ },
+ "softwareEnvironment": {
+  "python": "3.11.9",
+  "platform": "Windows-10-10.0.26300-SP0",
+  "numpy": "2.4.6",
+  "scipy": "1.17.1",
+  "scikit-learn": "1.9.1",
+  "torch": "2.16.0+cpu",
+  "onnxruntime": "1.32.0",
+  "onnx": "1.24.0",
+  "mediapipe": "1.5.0",
+  "faster-whisper": "1.2.1",
+  "ctranslate2": "4.9.5",
+  "sentence-transformers": "6.3.0",
+  "transformers": "5.27.1",
+  "langgraph": "1.3.6"
+ },
+ "sampleCount": 14,
+ "metrics": {
+  "aAlone": {
+   "stt": {
+    "n": 14,
+    "meanMs": 3242.543,
+    "medianMs": 3190.5,
+    "p95Ms": null,
+    "p99Ms": null,
+    "minMs": 2687.3,
+    "maxMs": 3844.3,
+    "errorRate": 0.0,
+    "timeoutRate": 0.0
+   },
+   "host": {
+    "cpuPercent": 53.0,
+    "minAvailableMiB": 1100
+   }
+  },
+  "bAlone": {
+   "llm": {
+    "n": 7,
+    "meanMs": 7282.129,
+    "medianMs": 6895.8,
+    "p95Ms": null,
+    "p99Ms": null,
+    "minMs": 6541.4,
+    "maxMs": 9165.8,
+    "errorRate": 0.0,
+    "timeoutRate": 0.0
+   },
+   "host": {
+    "cpuPercent": 77.1,
+    "minAvailableMiB": 1140
+   }
+  },
+  "together": {
+   "stt": {
+    "n": 10,
+    "meanMs": 4658.14,
+    "medianMs": 4537.5,
+    "p95Ms": null,
+    "p99Ms": null,
+    "minMs": 3847.9,
+    "maxMs": 5537.5,
+    "errorRate": 0.0,
+    "timeoutRate": 0.0
+   },
+   "llm": {
+    "n": 4,
+    "meanMs": 12283.425,
+    "medianMs": 10881.5,
+    "p95Ms": null,
+    "p99Ms": null,
+    "minMs": 8126.6,
+    "maxMs": 16940.7,
+    "errorRate": 0.0,
+    "timeoutRate": 0.0
+   },
+   "host": {
+    "cpuPercent": 94.0,
+    "minAvailableMiB": 1370
+   }
+  },
+  "aAloneAgain": {
+   "stt": {
+    "n": 14,
+    "meanMs": 3319.55,
+    "medianMs": 3315.8,
+    "p95Ms": null,
+    "p99Ms": null,
+    "minMs": 2820.1,
+    "maxMs": 3823.0,
+    "errorRate": 0.0,
+    "timeoutRate": 0.0
+   },
+   "host": {
+    "cpuPercent": 55.8,
+    "minAvailableMiB": 1467
+   }
+  },
+  "medianSlowdown": {
+   "stt": 1.42,
+   "llm": 1.58
+  }
+ },
+ "latency": null,
+ "memory": null,
+ "limitations": [
+  "개발 PC 한 대(4코어)에서 작업마다 프로세스 하나로 쟀다.",
+  "서비스에서는 음성 인식과 검색이 AI 서버 프로세스 하나 안에서 돈다."
+ ],
+ "startedAt": "2027-01-01T11:59:16+00:00"
+}
