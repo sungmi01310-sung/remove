@@ -515,7 +515,9 @@ jobs:
           E2E_AGENT_GATEWAY_TOKEN: ${{ env.CI_AGENT_TOKEN }}
         run: |
           mkdir -p "$RUNNER_TEMP/step-shots"
-          E2E_SCREENSHOT_DIR="$RUNNER_TEMP/step-shots" yarn workspace @remove/frontend exec playwright test --project=pose --project=pose-nopose --project=live --project=consultation --project=knowledge --project=copilot --project=analytics --project=reports
+          E2E_SCREENSHOT_DIR="$RUNNER_TEMP/step-shots" yarn workspace @remove/frontend exec playwright test --project=pose --project=pose-nopose --project=live --project=consultation --project=knowledge --project=copilot
+          # 실행마다 DB를 비우고 시작한다. 통계 시험이 넣는 확정 기록과 동의가 위 시험의 "기록·동의 없음" 시작 상태를 바꾸므로 나눠 실행한다
+          E2E_SCREENSHOT_DIR="$RUNNER_TEMP/step-shots" yarn workspace @remove/frontend exec playwright test --project=analytics --project=reports
       - uses: actions/upload-artifact@v7
         if: always()
         with:
