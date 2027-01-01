@@ -14,21 +14,18 @@ E  LLM은 문장 번호·종류·짧은 서술만 내고, 근거·좌우·부정
 from __future__ import annotations
 
 import hashlib
-import json
-import re
 from pathlib import Path
 from string import Template
 from typing import Any
 
+from app.llm.compact import COMPACT_SCHEMA, parse_compact
 from app.llm.extraction import LlmExtraction, extraction_json_schema
 from app.llm.pipeline import _merge
-from app.llm.plan_rules import add_rule_plans, laterality_of
+from app.llm.plan_rules import add_rule_plans
 from app.llm.prompts import PromptTemplate, get_prompt, render_messages, render_transcript
 from app.llm.providers import GenerationConfig, LlmProvider
 from app.llm.soap import SECTION_OF
 from app.llm.validation import (
-    NEGATION_RE,
-    SCALE_RE,
     THERAPIST_CATEGORIES,
     FactVerdict,
     detect_contradictions,
@@ -57,27 +54,6 @@ def _enum_schema(cats: list[str]) -> dict[str, Any]:
 
 _THERAPIST = [*sorted(THERAPIST_CATEGORIES), "EXERCISE_PERFORMED"]
 _PATIENT = [c for c in SECTION_OF if c not in THERAPIST_CATEGORIES]
-E_SCHEMA = {
-    "type": "object",
-    "additionalProperties": False,
-    "required": ["facts"],
-    "properties": {
-        "facts": {
-            "type": "array",
-            "maxItems": 40,
-            "items": {
-                "type": "object",
-                "additionalProperties": False,
-                "required": ["s", "c", "t"],
-                "properties": {
-                    "s": {"type": "integer", "minimum": 0},
-                    "c": {"type": "string", "enum": list(SECTION_OF)},
-                    "t": {"type": "string", "minLength": 1, "maxLength": 300},
-                },
-            },
-        }
-    },
-}
 D_TURNS = {
     "THERAPIST": (
         _THERAPIST,
@@ -111,7 +87,7 @@ def calls(name: str, segs: list[NoteSegmentIn]) -> list[tuple[list[dict[str, str
         ]
     system, user = render_messages(t, segs)
     msgs = [{"role": "system", "content": system}, {"role": "user", "content": user}]
-    return [(msgs, E_SCHEMA if name == "E" else extraction_json_schema())]
+    return [(msgs, COMPACT_SCHEMA if name == "E" else extraction_json_schema())]
 
 
 def run(name: str, segs: list[NoteSegmentIn], provider: LlmProvider, cfg: GenerationConfig) -> dict[str, Any]:
@@ -130,40 +106,13 @@ def run(name: str, segs: list[NoteSegmentIn], provider: LlmProvider, cfg: Genera
     return {"responses": out}
 
 
-_BODY = re.compile(
-    r"어깨|무릎|팔꿈치|손목|발목|허리|목|엉덩이|고관절|골반|종아리|허벅지|손가락|발가락|등|팔|다리|손|발"
-)
-_SCORE = re.compile(r"(?<![\d.])(10|[0-9])\s?점")
-
-
-def fill_attributes(category: str, statement: str, seg: NoteSegmentIn) -> dict[str, Any]:
-    """E: 좌우·부정·점수·부위를 원문 문장에서 규칙으로 채운다. 부정은 서술에 남아 있을 때만 true(사라지면 검증이 버린다)."""
-    t = seg.text
-    score = _SCORE.search(SCALE_RE.sub(" ", t)) if category == "PAIN" else None
-    body = _BODY.search(statement)
-    return {
-        "category": category,
-        "statement": statement,
-        "bodyPart": body.group(0) if body and body.group(0) in t else None,
-        "laterality": laterality_of(t),
-        "negated": bool(NEGATION_RE.search(statement)),
-        "painScore": int(score.group(1)) if score else None,
-        "speaker": seg.speaker_label if seg.speaker_label in ("PATIENT", "THERAPIST") else "UNKNOWN",
-        "evidence": [{"segmentIndex": seg.segment_index, "quote": t[:500]}],
-    }
-
-
 def parse(name: str, raw: dict[str, Any], segs: list[NoteSegmentIn]) -> list[Any] | None:
     """LLM 출력 → 사실 후보. 스키마를 통과하지 못하면 None(실패로 센다)."""
-    by = {s.segment_index: s for s in segs}
     cands: list[Any] = []
     for r in raw["responses"]:
         try:
             if name == "E":
-                facts = [
-                    fill_attributes(f["c"], f["t"], by[f["s"]]) for f in json.loads(r["text"])["facts"] if f["s"] in by
-                ]
-                cands += LlmExtraction.model_validate({"facts": facts}).facts
+                cands += parse_compact(r["text"], segs)
             else:
                 cands += LlmExtraction.model_validate_json(r["text"]).facts
         except (ValueError, KeyError, TypeError):

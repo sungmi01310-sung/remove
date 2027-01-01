@@ -1,0 +1,357 @@
+{
+ "promptHash": "fe500fa08cff38fd863649630cbee2a2d9bed003d314d4ca19a2f90d3076c38e",
+ "cases": {
+  "v1:D01": {
+   "responses": [
+    {
+     "text": "{\n  \"facts\": [\n    {\n      \"c\": \"SYMPTOM\",\n      \"s\": 1,\n      \"t\": \"왼쪽 무릎이 계단 올라갈 때 좀 아파요. 5점 정도요.\"\n    },\n    {\n      \"c\": \"SYMPTOM\",\n      \"s\": 1,\n      \"t\": \"5점 정도요\"\n    },\n    {\n      \"c\": \"THERAPIST_OBSERVATION\",\n      \"s\": 4,\n      \"t\": \"오늘 무릎 굽히는 각도가 지난번보다 좋아졌네요.\"\n    },\n    {\n      \"c\": \"THERAPIST_INSTRUCTION\",\n      \"s\": 5,\n      \"t\": \"얼음찜질 15분 해주세요.\"\n    },\n    {\n      \"c\": \"FOLLOW_UP\",\n      \"s\": 6,\n      \"t\": \"다음 주 수요일에 뵐게요.\"\n    }\n  ]\n}",
+     "ms": 29212.8,
+     "promptTokens": 665,
+     "completionTokens": 212,
+     "doneReason": "stop"
+    }
+   ]
+  },
+  "v1:D02": {
+   "responses": [
+    {
+     "text": "{\n  \"facts\": [\n    {\n      \"c\": \"CHIEF_COMPLAINT\",\n      \"s\": 0,\n      \"t\": \"오래 앉아 있으면 허리가 뻐근하게 아파요.\"\n    },\n    {\n      \"c\": \"SYMPTOM\",\n      \"s\": 2,\n      \"t\": \"통증은 4점 정도예요.\"\n    },\n    {\n      \"c\": \"PATIENT_GOAL\",\n      \"s\": 4,\n      \"t\": \"다시 골프 칠 수 있으면 좋겠어요.\"\n    },\n    {\n      \"c\": \"THERAPIST_INSTRUCTION\",\n      \"s\": 5,\n      \"t\": \"당분간 무거운 물건 드는 건 피하세요.\"\n    }\n  ]\n}",
+     "ms": 19071.2,
+     "promptTokens": 626,
+     "completionTokens": 178,
+     "doneReason": "stop"
+    }
+   ]
+  },
+  "v1:D03": {
+   "responses": [
+    {
+     "text": "{\n  \"facts\": [\n    {\n      \"c\": \"PAIN\",\n      \"s\": 1,\n      \"t\": \"오른쪽으로 누워서 자면 어깨가 아파서 깨요\"\n    },\n    {\n      \"c\": \"PAIN\",\n      \"s\": 0,\n      \"t\": \"오른쪽 팔을 머리 위로 못 올리겠어요\"\n    },\n    {\n      \"c\": \"MEDICATION_MENTIONED\",\n      \"s\": 2,\n      \"t\": \"진통제는 하루 한 번 먹고 있어요\"\n    },\n    {\n      \"c\": \"EXERCISE_PERFORMED\",\n      \"s\": 3,\n      \"t\": \"어깨 들어올리기 운동을 10회 3세트 같이 했어요\"\n    },\n    {\n      \"c\": \"THERAPIST_INSTRUCTION\",\n      \"s\": 4,\n      \"t\": \"무리하지 마시고 통증 없는 범위에서만 하세요\"\n    }\n  ]\n}",
+     "ms": 24592.6,
+     "promptTokens": 633,
+     "completionTokens": 232,
+     "doneReason": "stop"
+    }
+   ]
+  },
+  "v1:D04": {
+   "responses": [
+    {
+     "text": "{\n  \"facts\": [\n    {\n      \"c\": \"SYMPTOM\",\n      \"s\": 1,\n      \"t\": \"뛰를 때만 조금 아프고 3점 정도예요\"\n    },\n    {\n      \"c\": \"THERAPIST_OBSERVATION\",\n      \"s\": 2,\n      \"t\": \"한 발 서기 해보니 균형 잡는 게 지난주보다 좋아졌다고 봐요\"\n    },\n    {\n      \"c\": \"THERAPIST_INSTRUCTION\",\n      \"s\": 3,\n      \"t\": \"집에서 한 발 서기 30초씩 세 번 해보세요\"\n    }\n  ]\n}",
+     "ms": 15933.3,
+     "promptTokens": 608,
+     "completionTokens": 149,
+     "doneReason": "stop"
+    }
+   ]
+  },
+  "v1:D05": {
+   "responses": [
+    {
+     "text": "{\n  \"facts\": [\n    {\n      \"c\": \"PAIN\",\n      \"s\": 0,\n      \"t\": \"오른쪽 무릎이 7점 정도로 아파요\"\n    },\n    {\n      \"c\": \"CHIEF_COMPLAINT\",\n      \"s\": 0,\n      \"t\": \"아침에 일어나면 오른쪽 무릎이 7점 정도로 아파요\"\n    }\n  ]\n}",
+     "ms": 10939.7,
+     "promptTokens": 588,
+     "completionTokens": 100,
+     "doneReason": "stop"
+    }
+   ]
+  },
+  "v1:D06": {
+   "responses": [
+    {
+     "text": "{\n  \"facts\": []\n}",
+     "ms": 2590.8,
+     "promptTokens": 584,
+     "completionTokens": 12,
+     "doneReason": "stop"
+    }
+   ]
+  },
+  "v1:D07": {
+   "responses": [
+    {
+     "text": "{\n  \"facts\": [\n    {\n      \"c\": \"SYMPTOM\",\n      \"s\": 0,\n      \"t\": \"목이 아침마다 뻣뻣해요\"\n    },\n    {\n      \"c\": \"PAIN\",\n      \"s\": 1,\n      \"t\": \"아픈 건 2점 정도고요\"\n    },\n    {\n      \"c\": \"THERAPIST_INSTRUCTION\",\n      \"s\": 2,\n      \"t\": \"목 스트레칭을 하루 세 번 해보세요\"\n    }\n  ]\n}",
+     "ms": 12531.3,
+     "promptTokens": 556,
+     "completionTokens": 122,
+     "doneReason": "stop"
+    }
+   ]
+  },
+  "v1:D08": {
+   "responses": [
+    {
+     "text": "{\n  \"facts\": [\n    {\n      \"c\": \"MEASUREMENT_STATED\",\n      \"s\": 0,\n      \"t\": \"오른쪽 손목이 6점이었어요\"\n    },\n    {\n      \"c\": \"MEASUREMENT_STATED\",\n      \"s\": 1,\n      \"t\": \"오른쪽 손목이 3점 정도로 줄었어요\"\n    },\n    {\n      \"c\": \"EXERCISE_PERFORMED\",\n      \"s\": 2,\n      \"t\": \"손목 돌리는 운동을 오늘 같이 해봤어요\"\n    }\n  ]\n}",
+     "ms": 14160.4,
+     "promptTokens": 579,
+     "completionTokens": 136,
+     "doneReason": "stop"
+    }
+   ]
+  },
+  "v1:T01": {
+   "responses": [
+    {
+     "text": "{\n  \"facts\": [\n    {\n      \"c\": \"PAIN\",\n      \"s\": 1,\n      \"t\": \"오른쪽 엉덩이가 걸을 때 4점 정도 아파요\"\n    },\n    {\n      \"c\": \"DAILY_ACTIVITY\",\n      \"s\": 2,\n      \"t\": \"지팡이를 짚고 다녀요\"\n    },\n    {\n      \"c\": \"FUNCTIONAL_LIMITATION\",\n      \"s\": 3,\n      \"t\": \"양말 신는 게 혼자서는 안 돼요\"\n    },\n    {\n      \"c\": \"EXERCISE_PERFORMED\",\n      \"s\": 4,\n      \"t\": \"평행봉에서 걷기 연습을 했어요\"\n    },\n    {\n      \"c\": \"FOLLOW_UP\",\n      \"s\": 5,\n      \"t\": \"2주 뒤에 다시 오세요\"\n    }\n  ]\n}",
+     "ms": 22150.3,
+     "promptTokens": 636,
+     "completionTokens": 208,
+     "doneReason": "stop"
+    }
+   ]
+  },
+  "v1:T02": {
+   "responses": [
+    {
+     "text": "{\n  \"facts\": [\n    {\n      \"c\": \"PAIN\",\n      \"s\": 0,\n      \"t\": \"컵을 잡을 때 왼쪽 팔꿈치 바깥쪽이 아파요.\"\n    },\n    {\n      \"c\": \"SYMPTOM\",\n      \"s\": 1,\n      \"t\": \"그때는 5점 정도요.\"\n    },\n    {\n      \"c\": \"FUNCTIONAL_LIMITATION\",\n      \"s\": 3,\n      \"t\": \"테니스는 한 달째 쉬고 있어요.\"\n    },\n    {\n      \"c\": \"THERAPIST_INSTRUCTION\",\n      \"s\": 4,\n      \"t\": \"손목 펴는 근육 스트레칭을 30초씩 세 번 해주세요.\"\n    }\n  ]\n}",
+     "ms": 19348.8,
+     "promptTokens": 620,
+     "completionTokens": 181,
+     "doneReason": "stop"
+    }
+   ]
+  },
+  "v1:T03": {
+   "responses": [
+    {
+     "text": "{\n  \"facts\": [\n    {\n      \"c\": \"SYMPTOM\",\n      \"s\": 0,\n      \"t\": \"날이 추우면 양쪽 무릎이 시큰거려요.\"\n    },\n    {\n      \"c\": \"HOME_EXERCISE_ADHERENCE\",\n      \"s\": 1,\n      \"t\": \"운동을 거의 못 했어요.\"\n    },\n    {\n      \"c\": \"DAILY_ACTIVITY\",\n      \"s\": 2,\n      \"t\": \"시장까지 걸어서 다녀오는 게 목표예요.\"\n    },\n    {\n      \"c\": \"THERAPIST_OBSERVATION\",\n      \"s\": 3,\n      \"t\": \"오늘 의자에서 일어서는 동작이 조금 느렸어요.\"\n    }\n  ]\n}",
+     "ms": 18032.6,
+     "promptTokens": 592,
+     "completionTokens": 173,
+     "doneReason": "stop"
+    }
+   ]
+  },
+  "v1:T04": {
+   "responses": [
+    {
+     "text": "{\n  \"facts\": [\n    {\n      \"c\": \"CHIEF_COMPLAINT\",\n      \"s\": 0,\n      \"t\": \"퇴근하고 나면 오른쪽 어깨랑 목이 뭉쳐서 6점 정도 아파요\"\n    },\n    {\n      \"c\": \"SYMPTOM\",\n      \"s\": 0,\n      \"t\": \"두통은 없어요\"\n    },\n    {\n      \"c\": \"THERAPIST_OBSERVATION\",\n      \"s\": 2,\n      \"t\": \"일할 때 어깨가 올라가는 자세가 습관이 된 것 같아요\"\n    },\n    {\n      \"c\": \"THERAPIST_INSTRUCTION\",\n      \"s\": 3,\n      \"t\": \"모니터 높이를 눈높이로 맞추고 턱 당기기를 10회씩 해보세요\"\n    }\n  ]\n}",
+     "ms": 21584.7,
+     "promptTokens": 622,
+     "completionTokens": 207,
+     "doneReason": "stop"
+    }
+   ]
+  },
+  "v1:T05": {
+   "responses": [
+    {
+     "text": "{\n  \"facts\": [\n    {\n      \"c\": \"SYMPTOM\",\n      \"s\": 0,\n      \"t\": \"왼쪽 발목 붓기가 지난주보다 줄었어요\"\n    },\n    {\n      \"c\": \"PAIN\",\n      \"s\": 2,\n      \"t\": \"아픈 건 2점 정도예요\"\n    },\n    {\n      \"c\": \"THERAPIST_INSTRUCTION\",\n      \"s\": 3,\n      \"t\": \"발목 펌핑 운동을 계속해 주세요\"\n    }\n  ]\n}",
+     "ms": 13108.1,
+     "promptTokens": 583,
+     "completionTokens": 126,
+     "doneReason": "stop"
+    }
+   ]
+  },
+  "v1:T06": {
+   "responses": [
+    {
+     "text": "{\n  \"facts\": [\n    {\n      \"c\": \"PAIN\",\n      \"s\": 0,\n      \"t\": \"허리를 앞으로 숙일 때 8점까지 아파요\"\n    },\n    {\n      \"c\": \"MEDICATION_MENTIONED\",\n      \"s\": 1,\n      \"t\": \"소염제를 하루 두 번 먹고 있어요\"\n    },\n    {\n      \"c\": \"SYMPTOM\",\n      \"s\": 2,\n      \"t\": \"오른쪽 다리가 가끔 저려요\"\n    },\n    {\n      \"c\": \"MEASUREMENT_STATED\",\n      \"s\": 3,\n      \"t\": \"손끝이 무릎 아래 10센티 정도까지 내려가네요\"\n    },\n    {\n      \"c\": \"FOLLOW_UP\",\n      \"s\": 4,\n      \"t\": \"금요일에 다시 확인할게요\"\n    }\n  ]\n}",
+     "ms": 21906.5,
+     "promptTokens": 619,
+     "completionTokens": 207,
+     "doneReason": "stop"
+    }
+   ]
+  },
+  "v1:T07": {
+   "responses": [
+    {
+     "text": "{\n  \"facts\": [\n    {\n      \"c\": \"CHIEF_COMPLAINT\",\n      \"s\": 2,\n      \"t\": \"어깨는 요즘 괜찮아요\"\n    },\n    {\n      \"c\": \"FOLLOW_UP\",\n      \"s\": 3,\n      \"t\": \"다음에 사진 보여주세요\"\n    }\n  ]\n}",
+     "ms": 9421.4,
+     "promptTokens": 592,
+     "completionTokens": 84,
+     "doneReason": "stop"
+    }
+   ]
+  },
+  "v1:T08": {
+   "responses": [
+    {
+     "text": "{\n  \"facts\": [\n    {\n      \"c\": \"CHIEF_COMPLAINT\",\n      \"s\": 1,\n      \"t\": \"왼쪽 아니고 오른쪽 무릎이요.\"\n    },\n    {\n      \"c\": \"SYMPTOM\",\n      \"s\": 2,\n      \"t\": \"쪼그려 앉을 때 5점 정도 아파요.\"\n    },\n    {\n      \"c\": \"FUNCTIONAL_LIMITATION\",\n      \"s\": 3,\n      \"t\": \"쪼그려 앉는 자세는 피해주세요.\"\n    }\n  ]\n}",
+     "ms": 13427.0,
+     "promptTokens": 579,
+     "completionTokens": 129,
+     "doneReason": "stop"
+    }
+   ]
+  },
+  "v2-instruction:N01": {
+   "responses": [
+    {
+     "text": "{\n  \"facts\": [\n    {\n      \"c\": \"THERAPIST_INSTRUCTION\",\n      \"s\": 1,\n      \"t\": \"브릿지 운동을 열두 번씩 두 세트 해주세요.\"\n    },\n    {\n      \"c\": \"THERAPIST_INSTRUCTION\",\n      \"s\": 2,\n      \"t\": \"고양이 자세 스트레칭도 자기 전에 꼭 하시고요.\"\n    },\n    {\n      \"c\": \"CHIEF_COMPLAINT\",\n      \"s\": 0,\n      \"t\": \"허리가 아침에 제일 뻣뻣해요.\"\n    }\n  ]\n}",
+     "ms": 15184.6,
+     "promptTokens": 583,
+     "completionTokens": 146,
+     "doneReason": "stop"
+    }
+   ]
+  },
+  "v2-instruction:N02": {
+   "responses": [
+    {
+     "text": "{\n  \"facts\": [\n    {\n      \"c\": \"EXERCISE_PERFORMED\",\n      \"s\": 0,\n      \"t\": \"방금 밴드 당기기를 15회씩 두 세트 마쳤습니다.\"\n    },\n    {\n      \"c\": \"SYMPTOM\",\n      \"s\": 1,\n      \"t\": \"왼쪽 어깨가 조금 당겼어요.\"\n    },\n    {\n      \"c\": \"THERAPIST_INSTRUCTION\",\n      \"s\": 2,\n      \"t\": \"집에서는 밴드 없이 벽 밀기를 해보세요.\"\n    }\n  ]\n}",
+     "ms": 14178.8,
+     "promptTokens": 577,
+     "completionTokens": 137,
+     "doneReason": "stop"
+    }
+   ]
+  },
+  "v2-instruction:N03": {
+   "responses": [
+    {
+     "text": "{\n  \"facts\": [\n    {\n      \"c\": \"THERAPIST_INSTRUCTION\",\n      \"s\": 0,\n      \"t\": \"집에서는 의자에서 일어나기를 매일 하세요\"\n    },\n    {\n      \"c\": \"PAIN\",\n      \"s\": 1,\n      \"t\": \"오른쪽 무릎은 지금 2점 정도예요\"\n    }\n  ]\n}",
+     "ms": 9750.0,
+     "promptTokens": 568,
+     "completionTokens": 90,
+     "doneReason": "stop"
+    }
+   ]
+  },
+  "v2-instruction:N04": {
+   "responses": [
+    {
+     "text": "{\n  \"facts\": [\n    {\n      \"c\": \"HOME_EXERCISE_ADHERENCE\",\n      \"s\": 0,\n      \"t\": \"까치발 들기는 닷새 동안 했어요.\"\n    },\n    {\n      \"c\": \"FUNCTIONAL_LIMITATION\",\n      \"s\": 1,\n      \"t\": \"주말에는 못 했어요.\"\n    },\n    {\n      \"c\": \"THERAPIST_INSTRUCTION\",\n      \"s\": 2,\n      \"t\": \"이번 주부터는 계단에서 까치발 들기를 하시면 됩니다.\"\n    }\n  ]\n}",
+     "ms": 14205.4,
+     "promptTokens": 570,
+     "completionTokens": 137,
+     "doneReason": "stop"
+    }
+   ]
+  },
+  "v2-instruction:N05": {
+   "responses": [
+    {
+     "text": "{\n  \"facts\": [\n    {\n      \"c\": \"PAIN\",\n      \"s\": 0,\n      \"t\": \"허리 숙이면 6점 정도 아파요\"\n    },\n    {\n      \"c\": \"THERAPIST_INSTRUCTION\",\n      \"s\": 1,\n      \"t\": \"윗몸 일으키기는 하지 마세요\"\n    },\n    {\n      \"c\": \"THERAPIST_INSTRUCTION\",\n      \"s\": 2,\n      \"t\": \"다리 들기를 해주세요\"\n    }\n  ]\n}",
+     "ms": 12723.0,
+     "promptTokens": 574,
+     "completionTokens": 122,
+     "doneReason": "stop"
+    }
+   ]
+  },
+  "v2-instruction:N06": {
+   "responses": [
+    {
+     "text": "{\n  \"facts\": [\n    {\n      \"c\": \"EXERCISE_PERFORMED\",\n      \"s\": 0,\n      \"t\": \"손목 굽히기를 스무 번 했습니다.\"\n    },\n    {\n      \"c\": \"THERAPIST_INSTRUCTION\",\n      \"s\": 1,\n      \"t\": \"수건 짜기 운동은 하루 두 번 하세요.\"\n    },\n    {\n      \"c\": \"SYMPTOM\",\n      \"s\": 2,\n      \"t\": \"손목이 가끔 시큰거려요.\"\n    }\n  ]\n}",
+     "ms": 13514.0,
+     "promptTokens": 562,
+     "completionTokens": 130,
+     "doneReason": "stop"
+    }
+   ]
+  },
+  "v2-instruction:N07": {
+   "responses": [
+    {
+     "text": "{\n  \"facts\": [\n    {\n      \"c\": \"THERAPIST_OBSERVATION\",\n      \"s\": 0,\n      \"t\": \"걸을 때 골반이 덜 흔들리네요.\"\n    },\n    {\n      \"c\": \"THERAPIST_INSTRUCTION\",\n      \"s\": 1,\n      \"t\": \"옆으로 걷기 운동을 하루에 10분씩 하셔야 해요.\"\n    },\n    {\n      \"c\": \"FOLLOW_UP\",\n      \"s\": 2,\n      \"t\": \"2주 뒤 월요일에 다시 오세요.\"\n    }\n  ]\n}",
+     "ms": 14858.2,
+     "promptTokens": 584,
+     "completionTokens": 144,
+     "doneReason": "stop"
+    }
+   ]
+  },
+  "v2-instruction:N08": {
+   "responses": [
+    {
+     "text": "{\n  \"facts\": [\n    {\n      \"c\": \"EXERCISE_PERFORMED\",\n      \"s\": 0,\n      \"t\": \"균형판 서기를 1분씩 네 번 진행했어요\"\n    },\n    {\n      \"c\": \"EXERCISE_PERFORMED\",\n      \"s\": 1,\n      \"t\": \"발목 돌리기도 같이 했습니다\"\n    },\n    {\n      \"c\": \"THERAPIST_OBSERVATION\",\n      \"s\": 2,\n      \"t\": \"왼쪽 발목이 편해졌어요\"\n    }\n  ]\n}",
+     "ms": 13759.9,
+     "promptTokens": 579,
+     "completionTokens": 133,
+     "doneReason": "stop"
+    }
+   ]
+  },
+  "v3-body-part:B01": {
+   "responses": [
+    {
+     "text": "{\n  \"facts\": [\n    {\n      \"c\": \"PAIN\",\n      \"s\": 0,\n      \"t\": \"오른쪽 어깨가 팔 들 때 5점 정도 아파요\"\n    },\n    {\n      \"c\": \"THERAPIST_INSTRUCTION\",\n      \"s\": 1,\n      \"t\": \"집에서 추 운동을 하루 세 번 해주세요\"\n    },\n    {\n      \"c\": \"FUNCTIONAL_LIMITATION\",\n      \"s\": 2,\n      \"t\": \"쉬셔도 됩니다\"\n    }\n  ]\n}",
+     "ms": 13081.0,
+     "promptTokens": 571,
+     "completionTokens": 125,
+     "doneReason": "stop"
+    }
+   ]
+  },
+  "v3-body-part:B02": {
+   "responses": [
+    {
+     "text": "{\n  \"facts\": [\n    {\n      \"c\": \"EXERCISE_PERFORMED\",\n      \"s\": 0,\n      \"t\": \"자전거를 15분 탔습니다.\"\n    },\n    {\n      \"c\": \"EXERCISE_PERFORMED\",\n      \"s\": 1,\n      \"t\": \"미니 스쿼트를 열 번씩 두 세트 했어요.\"\n    },\n    {\n      \"c\": \"PAIN\",\n      \"s\": 2,\n      \"t\": \"왼쪽 무릎이 조금 뻐근해요.\"\n    }\n  ]\n}",
+     "ms": 13692.0,
+     "promptTokens": 577,
+     "completionTokens": 132,
+     "doneReason": "stop"
+    }
+   ]
+  },
+  "v3-body-part:B03": {
+   "responses": [
+    {
+     "text": "{\n  \"facts\": [\n    {\n      \"c\": \"SYMPTOM\",\n      \"s\": 0,\n      \"t\": \"허리는 지난주보다 덜 아파요\"\n    },\n    {\n      \"c\": \"THERAPIST_INSTRUCTION\",\n      \"s\": 1,\n      \"t\": \"무거운 물건은 당분간 들지 마세요\"\n    },\n    {\n      \"c\": \"THERAPIST_INSTRUCTION\",\n      \"s\": 2,\n      \"t\": \"걷기는 하루 20분씩 하시고요\"\n    },\n    {\n      \"c\": \"FOLLOW_UP\",\n      \"s\": 3,\n      \"t\": \"다음 주 목요일에 뵙겠습니다\"\n    }\n  ]\n}",
+     "ms": 17152.4,
+     "promptTokens": 588,
+     "completionTokens": 166,
+     "doneReason": "stop"
+    }
+   ]
+  },
+  "v3-body-part:B04": {
+   "responses": [
+    {
+     "text": "{\n  \"facts\": [\n    {\n      \"c\": \"HOME_EXERCISE_ADHERENCE\",\n      \"s\": 0,\n      \"t\": \"고무줄 운동은 나흘 했어요\"\n    },\n    {\n      \"c\": \"SYMPTOM\",\n      \"s\": 1,\n      \"t\": \"오른쪽 발목은 이제 안 부어요\"\n    },\n    {\n      \"c\": \"THERAPIST_INSTRUCTION\",\n      \"s\": 2,\n      \"t\": \"이번 주는 한 발 서기를 추가해 주세요\"\n    }\n  ]\n}",
+     "ms": 13353.0,
+     "promptTokens": 562,
+     "completionTokens": 129,
+     "doneReason": "stop"
+    }
+   ]
+  },
+  "v3-body-part:B05": {
+   "responses": [
+    {
+     "text": "{\n  \"facts\": [\n    {\n      \"c\": \"THERAPIST_INSTRUCTION\",\n      \"s\": 1,\n      \"t\": \"목 스트레칭은 아침저녁으로 해주세요.\"\n    },\n    {\n      \"c\": \"THERAPIST_INSTRUCTION\",\n      \"s\": 2,\n      \"t\": \"컴퓨터 볼 때는 한 시간마다 일어나세요.\"\n    },\n    {\n      \"c\": \"CHIEF_COMPLAINT\",\n      \"s\": 0,\n      \"t\": \"목을 돌리면 뻣뻣해요.\"\n    }\n  ]\n}",
+     "ms": 13803.1,
+     "promptTokens": 567,
+     "completionTokens": 136,
+     "doneReason": "stop"
+    }
+   ]
+  },
+  "v3-body-part:B06": {
+   "responses": [
+    {
+     "text": "{\n  \"facts\": [\n    {\n      \"c\": \"EXERCISE_PERFORMED\",\n      \"s\": 0,\n      \"t\": \"오늘 평행봉에서 네 번 왕복했습니다.\"\n    },\n    {\n      \"c\": \"THERAPIST_OBSERVATION\",\n      \"s\": 1,\n      \"t\": \"걸음 속도가 지난번보다 빨라졌어요.\"\n    },\n    {\n      \"c\": \"SYMPTOM\",\n      \"s\": 2,\n      \"t\": \"끝나고 숨이 좀 찼어요.\"\n    }\n  ]\n}",
+     "ms": 13854.0,
+     "promptTokens": 571,
+     "completionTokens": 134,
+     "doneReason": "stop"
+    }
+   ]
+  },
+  "v3-body-part:B07": {
+   "responses": [
+    {
+     "text": "{\n  \"facts\": [\n    {\n      \"c\": \"PAIN\",\n      \"s\": 0,\n      \"t\": \"왼쪽 손목이 문 열 때 4점쯤 아파요\"\n    },\n    {\n      \"c\": \"EXERCISE_PERFORMED\",\n      \"s\": 1,\n      \"t\": \"공 쥐기는 스무 번 했습니다\"\n    },\n    {\n      \"c\": \"THERAPIST_INSTRUCTION\",\n      \"s\": 2,\n      \"t\": \"찜질은 자기 전에 해주세요\"\n    }\n  ]\n}",
+     "ms": 13594.5,
+     "promptTokens": 561,
+     "completionTokens": 128,
+     "doneReason": "stop"
+    }
+   ]
+  },
+  "v3-body-part:B08": {
+   "responses": [
+    {
+     "text": "{\n  \"facts\": [\n    {\n      \"c\": \"THERAPIST_INSTRUCTION\",\n      \"s\": 0,\n      \"t\": \"오늘 브릿지를 세 세트 했으니 집에서는 한 세트만 하세요\"\n    },\n    {\n      \"c\": \"PAIN\",\n      \"s\": 1,\n      \"t\": \"고관절은 안 아팠어요\"\n    },\n    {\n      \"c\": \"THERAPIST_INSTRUCTION\",\n      \"s\": 2,\n      \"t\": \"계단은 난간을 잡고 오르세요\"\n    }\n  ]\n}",
+     "ms": 14112.0,
+     "promptTokens": 574,
+     "completionTokens": 137,
+     "doneReason": "stop"
+    }
+   ]
+  }
+ }
+}
