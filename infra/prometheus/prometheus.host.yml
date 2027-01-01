@@ -1,0 +1,19 @@
+# RE:MOVE 로컬 지표 수집 — 서버를 Docker 밖(호스트)에서 실행할 때(PROMETHEUS_CONFIG=prometheus.host.yml)
+# 지표 label에는 환자·사용자·작업 ID가 없다(docs/41).
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+scrape_configs:
+  - job_name: remove-backend
+    static_configs:
+      - targets: ["host.docker.internal:9464"]
+  - job_name: remove-worker
+    static_configs:
+      - targets: ["host.docker.internal:9465"]
+  - job_name: remove-ai-server
+    metrics_path: /internal/metrics
+    authorization:
+      credentials_file: /run/secrets/ai-internal-token
+    static_configs:
+      - targets: ["host.docker.internal:18000"]

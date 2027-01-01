@@ -11,10 +11,10 @@ scrape_configs:
   - job_name: remove-worker
     static_configs:
       - targets: ["worker:9464"]
-  # FastAPI 지표는 내부 서비스 Token이 필요하다(Bearer). 로컬에서는 credentials_file로 주입한다.
-  # - job_name: remove-ai-server
-  #   metrics_path: /internal/metrics
-  #   authorization:
-  #     credentials_file: /etc/prometheus/ai-token
-  #   static_configs:
-  #     - targets: ["ai-server:8000"]
+  # FastAPI 지표는 내부 서비스 Token이 필요하다(Compose secret으로 전달)
+  - job_name: remove-ai-server
+    metrics_path: /internal/metrics
+    authorization:
+      credentials_file: /run/secrets/ai-internal-token
+    static_configs:
+      - targets: ["ai-server:8000"]
