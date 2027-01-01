@@ -279,11 +279,12 @@ def test_no_pose_and_version_mismatch_and_concurrency(trained: dict, monkeypatch
         codes.append(c.post(URL, json=req).status_code)
 
     ts = [threading.Thread(target=call) for _ in range(4)]
-    for t in ts:
-        t.start()
-    for t in ts:
-        t.join()
-    assert set(codes) <= {200, 503} and 200 in codes
+    with c:  # 요청이 모두 같은 이벤트 루프에서 돌게 한다(실제 서버와 같다). 없으면 일부 스레드가 예외로 조용히 끝난다
+        for t in ts:
+            t.start()
+        for t in ts:
+            t.join()
+    assert len(codes) == 4 and set(codes) <= {200, 503} and 200 in codes
 
 
 def test_model_unavailable_when_checksum_tampered(
