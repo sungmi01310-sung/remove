@@ -13,6 +13,7 @@ import {
   GAIT_ALGORITHM_VERSION,
   POSTURE_ALGORITHM_VERSION,
 } from '@remove/shared-types';
+import { LANDMARK_RESULT_CONSENTS } from '../analysis-results/analysis-result-access.service.js';
 import { AuditService, auditActor } from '../audit/audit.service.js';
 import { logAnalysisEvent } from '../common/logging/analysis-events.js';
 import type { AuthContext } from '../auth/interfaces/auth-context.interface.js';
@@ -700,6 +701,14 @@ export class AiJobsService {
     }
     const result = await this.prisma.analysisResult.findFirst({ where: { aiJobId: job.id, organizationId: ctx.organizationId } });
     if (!result) throw AiJobErrors.resultNotReady();
+    // 좌표로 계산한 결과는 결과 조회 API와 같은 동의가 있어야 한다(철회 → 404)
+    if (result.motionSessionId) {
+      for (const c of LANDMARK_RESULT_CONSENTS) {
+        if (await this.consents.hasActive(ctx.organizationId, result.patientId, c)) continue;
+        await this.policy.deny(ctx, result.id, 'VIEW_ANALYSIS_RESULT', requestId, 'AnalysisResult');
+        throw AuthErrors.notFound();
+      }
+    }
     await this.audit.record({
       ...auditActor(ctx, requestId),
       action: 'AI_RESULT_VIEWED',

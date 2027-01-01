@@ -15,6 +15,15 @@ STEP 05~08 규칙 유지: HttpOnly Cookie, 변경 요청 CSRF, **역할이 허�
 | POST | `/api/v1/posture-results/:resultId/publish` | THERAPIST | 최근 검토 REVIEWED일 때만(409 `POSTURE_REVIEW_REQUIRED`), 멱등 |
 | GET | `/api/v1/posture-results/compare?currentId&previousId?` | PATIENT·THERAPIST | 비교(문서 60) |
 
+## 결과 조회 시 동의 확인
+
+`AI_PROCESSING`·`LANDMARK_DATA_STORAGE` 동의는 분석할 때뿐 아니라 결과를 볼 때도 다시 확인한다(운동·운동 분류·보행 결과와 같은 기준).
+- 상세·비교·검토: 철회하면 환자와 치료사 모두 404. 공개는 403 `CONSENT_REQUIRED`
+- 환자 목록은 비어 있다. 치료사 목록은 기록만 보이고 측정값(`metrics`)은 빈 배열이다
+- 작업 결과 API(`GET /analysis/jobs/:jobId/result`)도 404다
+- 다시 동의하면 저장돼 있던 결과가 다시 보인다(철회가 결과를 삭제하지는 않는다)
+- 이미 공개된 결과에 공개를 다시 요청해도 담당 여부와 동의를 확인한다
+
 ## 작업 생성 규칙
 
 1. 담당 치료사(활성 담당 관계) — 비담당·다른 기관 404, PATIENT·ADMIN 403

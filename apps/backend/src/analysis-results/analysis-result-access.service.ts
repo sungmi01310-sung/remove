@@ -96,7 +96,11 @@ export class AnalysisResultAccess {
   /** 마지막 검토가 REVIEWED인 결과만 공개한다. 이미 공개된 결과는 그대로 둔다(멱등) */
   async publish(ctx: AuthContext, id: string, r: ResultRow | null, kind: ResultKind, requestId?: string): Promise<void> {
     if (!r || ctx.role !== 'THERAPIST') return this.deny(ctx, id, `PUBLISH_${kind.name}`, requestId);
-    if (r.publication) return;
+    if (r.publication) {
+      // 재요청에도 결과를 돌려주므로 담당 여부·동의를 조회와 똑같이 확인한다
+      await this.assertViewable(ctx, id, r, kind, requestId);
+      return;
+    }
     try {
       await this.prisma.$transaction(async (tx) => {
         await this.policy.lockForWrite(tx, ctx, r.patientId, 'WRITE_CLINICAL');

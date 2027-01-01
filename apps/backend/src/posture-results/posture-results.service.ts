@@ -9,7 +9,7 @@ import type {
   PostureReviewDecision,
   SessionQualityStatus,
 } from '@remove/shared-types';
-import { AnalysisResultAccess, type ResultKind } from '../analysis-results/analysis-result-access.service.js';
+import { AnalysisResultAccess, LANDMARK_RESULT_CONSENTS, type ResultKind } from '../analysis-results/analysis-result-access.service.js';
 import { AuditService, auditActor } from '../audit/audit.service.js';
 import type { AuthContext } from '../auth/interfaces/auth-context.interface.js';
 import { PatientAccessPolicy } from '../authorization/patient-access.policy.js';
@@ -44,7 +44,7 @@ const COMPARISON_NOTE =
 
 const KIND: ResultKind = {
   name: 'POSTURE_RESULT',
-  consents: [],
+  consents: LANDMARK_RESULT_CONSENTS,
   reviewedAction: 'POSTURE_RESULT_REVIEWED',
   publishedAction: 'POSTURE_RESULT_PUBLISHED',
   reviewRequired: () => new AppException('POSTURE_REVIEW_REQUIRED', '치료사 검토가 끝난 결과만 공개할 수 있습니다.', HttpStatus.CONFLICT),
@@ -54,6 +54,8 @@ const KIND: ResultKind = {
  * STEP 09 자세 측정 결과 — 조회·치료사 검토·환자 공개·과거 결과 비교.
  * - 결과(analysis_results)는 불변. 검토·공개는 별도 이력(analysis_result_reviews·publications)에 추가만 한다.
  * - 치료사: 활성 담당 환자만(VIEW_CLINICAL / WRITE_CLINICAL). 환자: 본인 결과 중 공개된 것만. ADMIN: 역할 가드에서 403.
+ * - 동의(AI_PROCESSING·LANDMARK_DATA_STORAGE)는 조회·비교·검토·공개 시점에 다시 확인한다(철회 → 404, 공개는 403).
+ *   동의가 없으면 환자 목록은 비고, 치료사 목록은 측정값 없이 기록만 보인다.
  * - 검토 완료는 임상적 유효성 인증이 아니다. 비교는 수치 차이만 제공하고 의료적 해석을 만들지 않는다.
  */
 @Injectable()
@@ -67,17 +69,19 @@ export class PostureResultsService {
 
   async forPatient(ctx: AuthContext, patientId: string, requestId?: string): Promise<PostureResultSummary[]> {
     await this.policy.assert(ctx, patientId, 'VIEW_CLINICAL', requestId);
+    const consented = await this.access.consentsActive(ctx, patientId, KIND);
     const rows = await this.prisma.analysisResult.findMany({
       where: { organizationId: ctx.organizationId, patientId, analysisType: 'POSTURE_ANALYSIS', motionSessionId: { not: null } },
       orderBy: { createdAt: 'desc' },
       take: 50,
       select: RESULT_SELECT,
     });
-    return rows.map((r) => this.summary(r));
+    return rows.map((r) => (consented ? this.summary(r) : { ...this.summary(r), metrics: [] }));
   }
 
   async mine(ctx: AuthContext): Promise<PostureResultSummary[]> {
     if (!ctx.patientId) throw AuthErrors.roleForbidden();
+    if (!(await this.access.consentsActive(ctx, ctx.patientId, KIND))) return [];
     const rows = await this.prisma.analysisResult.findMany({
       where: { organizationId: ctx.organizationId, patientId: ctx.patientId, analysisType: 'POSTURE_ANALYSIS', motionSessionId: { not: null }, publication: { isNot: null } },
       orderBy: { createdAt: 'desc' },

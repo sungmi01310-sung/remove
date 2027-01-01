@@ -265,6 +265,41 @@ describe('자세 분석(POSTURE_ANALYSIS) 작업·결과', () => {
       expect((await t1.get(`/patients/${W.p1.patientId}/posture-results`)).body.data.some((r: { id: string }) => r.id === id)).toBe(true);
     });
 
+    it.each(['AI_PROCESSING', 'LANDMARK_DATA_STORAGE'])('%s 동의 철회: 조회·비교·검토 404, 공개 403, 환자 목록 비움, 측정값 숨김 → 재동의하면 다시 보임', async (consent) => {
+      const open = await analyzedResult();
+      await t1.post(`/posture-results/${open}/review`, { decision: 'REVIEWED' });
+      await t1.post(`/posture-results/${open}/publish`, {});
+      const id = await analyzedResult();
+      await t1.post(`/posture-results/${id}/review`, { decision: 'REVIEWED' });
+      const { aiJobId } = await t.prisma.analysisResult.findUniqueOrThrow({ where: { id } });
+      const listed = async () => (await t1.get(`/patients/${W.p1.patientId}/posture-results`)).body.data.find((r: { id: string }) => r.id === id);
+      expect((await listed()).metrics.length).toBeGreaterThan(0);
+      expect((await t1.get(`/analysis/jobs/${aiJobId}/result`)).status).toBe(200);
+      await p1.post(`/patients/me/consents/${consent}/revoke`, {});
+      try {
+        for (const c of [t1, p1]) expect((await c.get(`/posture-results/${open}`)).status).toBe(404);
+        expect((await t1.get(`/posture-results/compare?currentId=${id}&previousId=${open}`)).status).toBe(404);
+        expect((await t1.post(`/posture-results/${id}/review`, { decision: 'REJECTED' })).status).toBe(404);
+        expect((await t1.post(`/posture-results/${id}/publish`, {})).status).toBe(403); // 공개 시점 동의 재확인
+        expect((await t1.post(`/posture-results/${open}/publish`, {})).status).toBe(404); // 이미 공개된 결과의 재요청도 내용을 주지 않는다
+        expect((await t1.get(`/analysis/jobs/${aiJobId}/result`)).status).toBe(404);
+        expect((await p1.get('/patients/me/posture-results')).body.data).toEqual([]);
+        expect((await listed()).metrics).toEqual([]); // 치료사 목록: 기록이 있다는 것만
+        expect(await t.prisma.analysisResultPublication.count({ where: { analysisResultId: id } })).toBe(0);
+      } finally {
+        await grantAll(p1, [consent]);
+      }
+      expect((await p1.get(`/posture-results/${open}`)).status).toBe(200);
+      expect((await listed()).metrics.length).toBeGreaterThan(0);
+    });
+
+    it('이미 공개된 결과에 비담당 치료사가 공개를 다시 요청해도 404', async () => {
+      const id = await analyzedResult();
+      await t1.post(`/posture-results/${id}/review`, { decision: 'REVIEWED' });
+      await t1.post(`/posture-results/${id}/publish`, {});
+      expect((await t2.post(`/posture-results/${id}/publish`, {})).status).toBe(404);
+    });
+
     it('비교: 같은 조건의 직전 결과와 비교(delta = current − previous), 의료적 해석 없음', async () => {
       const a = await analyzedResult();
       const b = await analyzedResult();
