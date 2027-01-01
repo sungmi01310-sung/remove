@@ -1,0 +1,104 @@
+{
+ "schemaVersion": "1",
+ "runId": "20270101T095552-classification-onnx-parity-41aaca4a",
+ "engine": "classification",
+ "name": "onnx-parity",
+ "status": "COMPLETED",
+ "reason": null,
+ "dataset": {
+  "datasetId": "synthetic-motion",
+  "version": "syn-v0.2.0",
+  "hash": "dd8be64eb28339abcc189e623eef5a0def66a511cdf27558a5dd3fb78d798cdb",
+  "split": "validation",
+  "dataType": "SYNTHETIC"
+ },
+ "modelVersion": "dscnn-COORDS_ANGLES_VELOCITY-s42",
+ "modelHash": "4561db7769c70c32ecc5e28b95ff56b1f7af8f14d73d10397ba4807dbfd19795",
+ "algorithmVersion": null,
+ "config": {
+  "arch": "dscnn",
+  "features": "COORDS_ANGLES_VELOCITY",
+  "seed": 42,
+  "calibrationWindows": 512,
+  "calibrationSplit": "train",
+  "static": "QDQ S8S8 per-channel",
+  "dynamic": "weights U8"
+ },
+ "configHash": "41aaca4af6ffdbf609f4d2e19b3c0cde05a4ce0a1a75dc90cbff0f4d385ac2e0",
+ "seed": 0,
+ "gitCommit": "392a757cadaab007a3d15863a09933596f015abd",
+ "gitDirty": true,
+ "hardware": {
+  "cpu": "Intel(R) Core(TM) i3-14100F",
+  "logicalCpus": 8,
+  "physicalCores": 4,
+  "ramGiB": 15.8,
+  "gpu": null
+ },
+ "softwareEnvironment": {
+  "python": "3.11.9",
+  "platform": "Windows-10-10.0.26300-SP0",
+  "numpy": "2.4.6",
+  "scipy": "1.17.1",
+  "scikit-learn": "1.9.1",
+  "torch": "2.16.0+cpu",
+  "onnxruntime": "1.32.0",
+  "onnx": "1.24.0",
+  "mediapipe": "1.5.0",
+  "faster-whisper": "1.2.1",
+  "ctranslate2": "4.9.5",
+  "sentence-transformers": "6.3.0",
+  "transformers": "5.27.1",
+  "langgraph": "1.3.6"
+ },
+ "sampleCount": 477,
+ "metrics": {
+  "PYTORCH_FP32": {
+   "sizeBytes": 54313,
+   "validationMacroF1": 0.92857,
+   "validationEce": 0.040192,
+   "unknownAuroc": 0.79343,
+   "maxAbsLogitDifference": 0.0,
+   "maxAbsEmbeddingDifference": 0.0,
+   "labelAgreement": 1.0
+  },
+  "ORT_FP32": {
+   "sizeBytes": 82930,
+   "validationMacroF1": 0.92857,
+   "validationEce": 0.040192,
+   "unknownAuroc": 0.79343,
+   "maxAbsLogitDifference": 4.76837158203125e-06,
+   "maxAbsEmbeddingDifference": 3.814697265625e-06,
+   "labelAgreement": 1.0
+  },
+  "ORT_INT8_STATIC": {
+   "sizeBytes": 64674,
+   "validationMacroF1": 0.928167,
+   "validationEce": 0.041719,
+   "unknownAuroc": 0.792381,
+   "maxAbsLogitDifference": 2.520627021789551,
+   "maxAbsEmbeddingDifference": 8.190074920654297,
+   "labelAgreement": 0.9790356394129979
+  },
+  "ORT_INT8_DYNAMIC": {
+   "sizeBytes": 47328,
+   "validationMacroF1": 0.918928,
+   "validationEce": 0.036971,
+   "unknownAuroc": 0.788736,
+   "maxAbsLogitDifference": 0.5175659656524658,
+   "maxAbsEmbeddingDifference": 0.8477210998535156,
+   "labelAgreement": 0.9853249475890985
+  }
+ },
+ "latency": null,
+ "memory": null,
+ "limitations": [
+  "합성 데이터 Validation에서만 비교했다."
+ ],
+ "startedAt": "2027-01-01T09:55:52+00:00",
+ "onnxHash": {
+  "ORT_FP32": "01d55b3122f4562d532640ad8ced40f51732e89720d7168ebd7c67e323999564",
+  "ORT_INT8_STATIC": "ad945880388dcd0fc5b7382b025f13f1458c2f92e0703e7dcdebb634e39eb454",
+  "ORT_INT8_DYNAMIC": "656ee6d02516bafc796adb40fa83df2456f3f6dbe3a645db11bdb18bf2b699f5"
+ }
+}

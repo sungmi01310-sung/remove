@@ -22,3 +22,4 @@ ignore = ["B008"]
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["S101"]
 "scripts/**" = ["S101", "E501"]  # CLI 점검 스크립트: assert로 즉시 실패, Markdown 표 출력
+"evaluation/**" = ["E501"]  # 평가 실행 코드: 콘솔 표와 한국어 설명(폭 2칸으로 계산됨)

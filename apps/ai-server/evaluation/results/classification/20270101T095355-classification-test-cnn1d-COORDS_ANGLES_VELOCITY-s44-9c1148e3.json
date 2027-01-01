@@ -1,0 +1,618 @@
+{
+ "schemaVersion": "1",
+ "runId": "20270101T095355-classification-test-cnn1d-COORDS_ANGLES_VELOCITY-s44-9c1148e3",
+ "engine": "classification",
+ "name": "test-cnn1d-COORDS_ANGLES_VELOCITY-s44",
+ "status": "COMPLETED",
+ "reason": null,
+ "dataset": {
+  "datasetId": "synthetic-motion",
+  "version": "syn-v0.2.0",
+  "hash": "dd8be64eb28339abcc189e623eef5a0def66a511cdf27558a5dd3fb78d798cdb",
+  "split": "test",
+  "dataType": "SYNTHETIC"
+ },
+ "modelVersion": "cnn1d-COORDS_ANGLES_VELOCITY-s44",
+ "modelHash": "7b69ff23caf7d1976264268bf6241d82b3485832f13425b09aa5a5ae433d347f",
+ "algorithmVersion": null,
+ "config": {
+  "arch": "cnn1d",
+  "features": "COORDS_ANGLES_VELOCITY",
+  "seed": 44,
+  "selected": false,
+  "unknownMethod": "MAHALANOBIS"
+ },
+ "configHash": "9c1148e36259fe9baa5090a4a8e0cd99f9bd9d69e3a2af156ead623d948c2b10",
+ "seed": 44,
+ "gitCommit": "392a757cadaab007a3d15863a09933596f015abd",
+ "gitDirty": false,
+ "hardware": {
+  "cpu": "Intel(R) Core(TM) i3-14100F",
+  "logicalCpus": 8,
+  "physicalCores": 4,
+  "ramGiB": 15.8,
+  "gpu": null
+ },
+ "softwareEnvironment": {
+  "python": "3.11.9",
+  "platform": "Windows-10-10.0.26300-SP0",
+  "numpy": "2.4.6",
+  "scipy": "1.17.1",
+  "scikit-learn": "1.9.1",
+  "torch": "2.16.0+cpu",
+  "onnxruntime": "1.32.0",
+  "onnx": null,
+  "mediapipe": "1.5.0",
+  "faster-whisper": "1.2.1",
+  "ctranslate2": "4.9.5",
+  "sentence-transformers": "6.3.0",
+  "transformers": "5.27.1",
+  "langgraph": "1.3.6"
+ },
+ "sampleCount": 662,
+ "metrics": {
+  "macroF1": 0.886148,
+  "macroF1Ci": {
+   "estimate": 0.886148,
+   "ci95": [
+    0.84997,
+    0.919249
+   ],
+   "groups": 22,
+   "nBoot": 500,
+   "method": "GROUP_BOOTSTRAP_PERCENTILE"
+  },
+  "accuracy": 0.877644,
+  "balancedAccuracy": 0.887755,
+  "perClass": {
+   "ELBOW_FLEXION_EXTENSION": {
+    "precision": 0.955752,
+    "recall": 0.878049,
+    "f1": 0.915254,
+    "support": 123
+   },
+   "KNEE_FLEXION_EXTENSION": {
+    "precision": 0.753521,
+    "recall": 0.91453,
+    "f1": 0.826255,
+    "support": 117
+   },
+   "LATERAL_ARM_RAISE": {
+    "precision": 0.974576,
+    "recall": 0.927419,
+    "f1": 0.950413,
+    "support": 124
+   },
+   "IDLE": {
+    "precision": 0.809524,
+    "recall": 0.768362,
+    "f1": 0.788406,
+    "support": 177
+   },
+   "OTHER_MOTION": {
+    "precision": 0.950413,
+    "recall": 0.950413,
+    "f1": 0.950413,
+    "support": 121
+   }
+  },
+  "confusionMatrix": {
+   "labels": [
+    "ELBOW_FLEXION_EXTENSION",
+    "KNEE_FLEXION_EXTENSION",
+    "LATERAL_ARM_RAISE",
+    "IDLE",
+    "OTHER_MOTION"
+   ],
+   "rows": "actual",
+   "columns": "predicted",
+   "counts": [
+    [
+     108,
+     0,
+     0,
+     15,
+     0
+    ],
+    [
+     0,
+     107,
+     2,
+     6,
+     2
+    ],
+    [
+     0,
+     3,
+     115,
+     6,
+     0
+    ],
+    [
+     5,
+     32,
+     0,
+     136,
+     4
+    ],
+    [
+     0,
+     0,
+     1,
+     5,
+     115
+    ]
+   ],
+   "rowNormalized": [
+    [
+     0.878049,
+     0.0,
+     0.0,
+     0.121951,
+     0.0
+    ],
+    [
+     0.0,
+     0.91453,
+     0.017094,
+     0.051282,
+     0.017094
+    ],
+    [
+     0.0,
+     0.024194,
+     0.927419,
+     0.048387,
+     0.0
+    ],
+    [
+     0.028249,
+     0.180791,
+     0.0,
+     0.768362,
+     0.022599
+    ],
+    [
+     0.0,
+     0.0,
+     0.008264,
+     0.041322,
+     0.950413
+    ]
+   ]
+  },
+  "ece": 0.038158,
+  "nll": 0.282541,
+  "brier": 0.163539,
+  "reliability": [
+   {
+    "binLow": 0.3333,
+    "binHigh": 0.4,
+    "count": 4,
+    "accuracy": 0.25,
+    "meanScore": 0.373348
+   },
+   {
+    "binLow": 0.4,
+    "binHigh": 0.4667,
+    "count": 5,
+    "accuracy": 0.2,
+    "meanScore": 0.424171
+   },
+   {
+    "binLow": 0.4667,
+    "binHigh": 0.5333,
+    "count": 7,
+    "accuracy": 0.428571,
+    "meanScore": 0.509785
+   },
+   {
+    "binLow": 0.5333,
+    "binHigh": 0.6,
+    "count": 20,
+    "accuracy": 0.25,
+    "meanScore": 0.565675
+   },
+   {
+    "binLow": 0.6,
+    "binHigh": 0.6667,
+    "count": 26,
+    "accuracy": 0.576923,
+    "meanScore": 0.632394
+   },
+   {
+    "binLow": 0.6667,
+    "binHigh": 0.7333,
+    "count": 27,
+    "accuracy": 0.592593,
+    "meanScore": 0.696118
+   },
+   {
+    "binLow": 0.7333,
+    "binHigh": 0.8,
+    "count": 32,
+    "accuracy": 0.65625,
+    "meanScore": 0.770178
+   },
+   {
+    "binLow": 0.8,
+    "binHigh": 0.8667,
+    "count": 41,
+    "accuracy": 0.731707,
+    "meanScore": 0.834432
+   },
+   {
+    "binLow": 0.8667,
+    "binHigh": 0.9333,
+    "count": 35,
+    "accuracy": 0.771429,
+    "meanScore": 0.894926
+   },
+   {
+    "binLow": 0.9333,
+    "binHigh": 1.0,
+    "count": 465,
+    "accuracy": 0.993548,
+    "meanScore": 0.992803
+   }
+  ],
+  "recordingMacroF1": 0.883298,
+  "recordingAccuracy": 0.881818,
+  "byView": {
+   "FRONT": {
+    "windowCount": 223,
+    "accuracy": 0.96861,
+    "macroF1": 0.971613
+   },
+   "LEFT_SIDE": {
+    "windowCount": 220,
+    "accuracy": 0.818182,
+    "macroF1": 0.834218
+   },
+   "RIGHT_SIDE": {
+    "windowCount": 219,
+    "accuracy": 0.844749,
+    "macroF1": 0.852209
+   }
+  },
+  "byPosture": {
+   "SEATED": {
+    "windowCount": 335,
+    "accuracy": 0.847761,
+    "macroF1": 0.874916
+   },
+   "STANDING": {
+    "windowCount": 327,
+    "accuracy": 0.908257,
+    "macroF1": 0.726216
+   }
+  },
+  "byParticipant": {
+   "accuracyMin": 0.703704,
+   "accuracyMax": 1.0,
+   "accuracyStd": 0.09047
+  },
+  "temperature": 1.5315028917710933,
+  "uncalibrated": {
+   "ece": 0.073036,
+   "nll": 0.3334721326828003,
+   "brier": 0.18005855492981682
+  },
+  "unknownDetection": {
+   "MAX_SCORE": {
+    "auroc": 0.663436,
+    "auprc": 0.265143,
+    "unknownPrevalence": 0.151282,
+    "knownRejection": 0.1404833836858006,
+    "unknownAcceptance": 0.652542372881356,
+    "riskCoverage": {
+     "aurc": 0.017031,
+     "points": [
+      {
+       "coverage": 0.5,
+       "risk": 0.0
+      },
+      {
+       "coverage": 0.7,
+       "risk": 0.006479
+      },
+      {
+       "coverage": 0.8,
+       "risk": 0.037807
+      },
+      {
+       "coverage": 0.9,
+       "risk": 0.070588
+      },
+      {
+       "coverage": 1,
+       "risk": 0.122356
+      }
+     ]
+    }
+   },
+   "MARGIN": {
+    "auroc": 0.66327,
+    "auprc": 0.260193,
+    "unknownPrevalence": 0.151282,
+    "knownRejection": 0.13595166163141995,
+    "unknownAcceptance": 0.6610169491525424,
+    "riskCoverage": {
+     "aurc": 0.017127,
+     "points": [
+      {
+       "coverage": 0.5,
+       "risk": 0.0
+      },
+      {
+       "coverage": 0.7,
+       "risk": 0.00432
+      },
+      {
+       "coverage": 0.8,
+       "risk": 0.037807
+      },
+      {
+       "coverage": 0.9,
+       "risk": 0.070588
+      },
+      {
+       "coverage": 1,
+       "risk": 0.122356
+      }
+     ]
+    }
+   },
+   "ENTROPY": {
+    "auroc": 0.659814,
+    "auprc": 0.262411,
+    "unknownPrevalence": 0.151282,
+    "knownRejection": 0.10876132930513595,
+    "unknownAcceptance": 0.7542372881355932,
+    "riskCoverage": {
+     "aurc": 0.017101,
+     "points": [
+      {
+       "coverage": 0.5,
+       "risk": 0.0
+      },
+      {
+       "coverage": 0.7,
+       "risk": 0.008639
+      },
+      {
+       "coverage": 0.8,
+       "risk": 0.034026
+      },
+      {
+       "coverage": 0.9,
+       "risk": 0.070588
+      },
+      {
+       "coverage": 1,
+       "risk": 0.122356
+      }
+     ]
+    }
+   },
+   "ENERGY": {
+    "auroc": 0.543717,
+    "auprc": 0.210131,
+    "unknownPrevalence": 0.151282,
+    "knownRejection": 0.1042296072507553,
+    "unknownAcceptance": 0.8220338983050848,
+    "riskCoverage": {
+     "aurc": 0.02195,
+     "points": [
+      {
+       "coverage": 0.5,
+       "risk": 0.003021
+      },
+      {
+       "coverage": 0.7,
+       "risk": 0.019438
+      },
+      {
+       "coverage": 0.8,
+       "risk": 0.041588
+      },
+      {
+       "coverage": 0.9,
+       "risk": 0.082353
+      },
+      {
+       "coverage": 1,
+       "risk": 0.122356
+      }
+     ]
+    }
+   },
+   "PROTOTYPE": {
+    "auroc": 0.591428,
+    "auprc": 0.331801,
+    "unknownPrevalence": 0.151282,
+    "knownRejection": 0.11782477341389729,
+    "unknownAcceptance": 0.7542372881355932,
+    "riskCoverage": {
+     "aurc": 0.137227,
+     "points": [
+      {
+       "coverage": 0.5,
+       "risk": 0.169184
+      },
+      {
+       "coverage": 0.7,
+       "risk": 0.161987
+      },
+      {
+       "coverage": 0.8,
+       "risk": 0.149338
+      },
+      {
+       "coverage": 0.9,
+       "risk": 0.136134
+      },
+      {
+       "coverage": 1,
+       "risk": 0.122356
+      }
+     ]
+    }
+   },
+   "MAHALANOBIS": {
+    "auroc": 0.586167,
+    "auprc": 0.38261,
+    "unknownPrevalence": 0.151282,
+    "knownRejection": 0.12235649546827794,
+    "unknownAcceptance": 0.6864406779661016,
+    "riskCoverage": {
+     "aurc": 0.178245,
+     "points": [
+      {
+       "coverage": 0.5,
+       "risk": 0.193353
+      },
+      {
+       "coverage": 0.7,
+       "risk": 0.161987
+      },
+      {
+       "coverage": 0.8,
+       "risk": 0.145558
+      },
+      {
+       "coverage": 0.9,
+       "risk": 0.136134
+      },
+      {
+       "coverage": 1,
+       "risk": 0.122356
+      }
+     ]
+    }
+   }
+  },
+  "decisionThresholdOnly": {
+   "knownRejectionRate": 0.132931,
+   "knownCoverage": 0.867069,
+   "acceptedAccuracy": 0.939024,
+   "unknownAcceptedAsExerciseRate": 0.322034,
+   "unknownAcceptedAsOtherMotionRate": 0.372881
+  },
+  "decision": {
+   "knownRejectionRate": 0.255287,
+   "knownCoverage": 0.744713,
+   "acceptedAccuracy": 0.929006,
+   "unknownAcceptedAsExerciseRate": 0.254237,
+   "unknownAcceptedAsOtherMotionRate": 0.177966
+  },
+  "session": {
+   "known": {
+    "recordings": 220,
+    "classifiedRate": 0.7818181818181819,
+    "classifiedAsExerciseRate": 0.65,
+    "classifiedAccuracy": 0.936046511627907
+   },
+   "unknown": {
+    "recordings": 44,
+    "classifiedRate": 0.4772727272727273,
+    "classifiedAsExerciseRate": 0.29545454545454547
+   }
+  },
+  "sessionThresholdOnly": {
+   "known": {
+    "recordings": 220,
+    "classifiedRate": 0.8954545454545455,
+    "classifiedAsExerciseRate": 0.7045454545454546,
+    "classifiedAccuracy": 0.9441624365482234
+   },
+   "unknown": {
+    "recordings": 44,
+    "classifiedRate": 0.7272727272727273,
+    "classifiedAsExerciseRate": 0.36363636363636365
+   }
+  },
+  "thresholds": {
+   "minTop1Score": 0.4,
+   "minScoreMargin": 0.5,
+   "unknownBelowScore": 0.4,
+   "minWindowAgreement": 0.6,
+   "mixedMinShare": 0.3,
+   "source": "VALIDATION"
+  },
+  "stress": {
+   "noise4px": {
+    "windows": 662,
+    "macroF1": 0.884885
+   },
+   "noise8px": {
+    "windows": 662,
+    "macroF1": 0.789171
+   },
+   "dropout8frames": {
+    "windows": 644,
+    "macroF1": 0.884736
+   },
+   "rotation15deg": {
+    "windows": 662,
+    "macroF1": 0.859734
+   }
+  },
+  "byLength": {
+   "first1": {
+    "recordings": 220,
+    "classified": 196,
+    "classifiedAccuracy": 0.9387755102040817
+   },
+   "first2": {
+    "recordings": 220,
+    "classified": 196,
+    "classifiedAccuracy": 0.9438775510204082
+   },
+   "first3": {
+    "recordings": 220,
+    "classified": 197,
+    "classifiedAccuracy": 0.9441624365482234
+   },
+   "all": {
+    "recordings": 220,
+    "classified": 197,
+    "classifiedAccuracy": 0.9441624365482234
+   }
+  }
+ },
+ "latency": null,
+ "memory": null,
+ "limitations": [
+  "합성 데이터 결과다. 실제 사람의 운동을 맞히는 성능이 아니다.",
+  "합성 생성기의 동작 정의가 Train과 같다(참여자·녹화만 다르다)."
+ ],
+ "startedAt": "2027-01-01T09:53:55+00:00",
+ "unknownTestWindows": 118,
+ "leakage": {
+  "intersections": {
+   "train/validation Participant intersection": 0,
+   "train/validation Recording intersection": 0,
+   "train/validation ParentSample intersection": 0,
+   "train/validation SourceChecksum intersection": 0,
+   "train/test Participant intersection": 0,
+   "train/test Recording intersection": 0,
+   "train/test ParentSample intersection": 0,
+   "train/test SourceChecksum intersection": 0,
+   "validation/test Participant intersection": 0,
+   "validation/test Recording intersection": 0,
+   "validation/test ParentSample intersection": 0,
+   "validation/test SourceChecksum intersection": 0,
+   "unknownEval/train+validation Participant intersection": 0,
+   "unknownValidation/unknownTest Participant intersection": 0,
+   "unknownValidation/unknownTest Subtype intersection": 0,
+   "unknownValidation/unknownTest Checksum intersection": 0,
+   "unknownValidation/train Participant intersection": 0
+  },
+  "windowIntersections": 0,
+  "augmentedOutsideTrain": 0,
+  "nearDuplicatePairs": 0,
+  "nearDuplicateThreshold": 0.001,
+  "normalizerFittedOn": "TRAIN"
+ }
+}

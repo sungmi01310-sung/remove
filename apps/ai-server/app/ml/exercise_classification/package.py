@@ -47,6 +47,7 @@ PACKAGE_FILES = (
 ONNX_FILE = "model.onnx"  # 선택 파일. weights.pt에서 변환하며 있으면 checksums.json에 함께 기록한다
 SUPPORTED_ARCHITECTURE_VERSIONS = ("1.0.0",)
 STATUSES = ("TRAINED", "EVALUATED", "EXPERIMENTAL", "DEMO_APPROVED", "ACTIVE", "DEPRECATED", "REJECTED")
+CURRENT = "registry:current"
 SERVABLE = ("ACTIVE", "DEMO_APPROVED")
 REAL_SOURCES = ("CONSENTED_DEMO", "LICENSED_PUBLIC_DATASET")
 
@@ -202,6 +203,10 @@ def resolve_model(registry_path: Path, model_id: str | None, allow_experimental:
     if not model_id:
         raise ModelUnavailable("MODEL_NOT_CONFIGURED")
     reg = load_registry(registry_path)
+    if model_id == CURRENT:  # 승격·되돌리기 CLI가 바꾸는 값(cli model:activate, model:rollback)
+        model_id = (reg.get("deployment") or {}).get("current")
+        if not model_id:
+            raise ModelUnavailable("MODEL_NOT_CONFIGURED")
     entry = next((m for m in reg.get("models", []) if m.get("modelId") == model_id), None)
     if entry is None:
         raise ModelUnavailable("MODEL_NOT_REGISTERED", model_id)

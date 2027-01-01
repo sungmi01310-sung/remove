@@ -9,12 +9,19 @@ from __future__ import annotations
 
 import datetime as dt
 import json
+import shutil
 from pathlib import Path
 
 import torch
 
 from app.ml.exercise_classification.constants import CLASS_CODES, CLASS_MAPPING_HASH, FEATURE_VERSION
-from app.ml.exercise_classification.package import PACKAGE_FILES, is_synthetic_only, sha256_file, verify_package
+from app.ml.exercise_classification.package import (
+    ONNX_FILE,
+    PACKAGE_FILES,
+    is_synthetic_only,
+    sha256_file,
+    verify_package,
+)
 from app.ml.exercise_classification.sequences import feature_schema
 
 MODELS_ROOT = Path(__file__).resolve().parents[3] / "models" / "exercise_classification"
@@ -33,11 +40,21 @@ CURVE_KEYS = (
 
 
 def _w(path: Path, obj: object) -> None:
-    path.write_text(json.dumps(obj, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    path.write_text(json.dumps(obj, ensure_ascii=False, indent=1) + "\n", encoding="utf-8", newline="\n")
 
 
 def write_package(
-    cfg: dict, sel: dict, evaluation: dict, summary: dict, data, temperature: float, thresholds, env: dict
+    cfg: dict,
+    sel: dict,
+    evaluation: dict,
+    summary: dict,
+    data,
+    temperature: float,
+    thresholds,
+    env: dict,
+    *,
+    unknown_detector: dict | None = None,
+    onnx: Path | None = None,
 ) -> dict:  # type: ignore[no-untyped-def]
     pcfg = cfg["package"]
     model_id = pcfg["modelId"]
@@ -69,6 +86,7 @@ def write_package(
             "temperature": round(temperature, 6),
             "calibrationStatus": "TEMPERATURE_SCALED_ON_VALIDATION",
             "aggregationRule": "MEAN_WINDOW_PROBABILITY_WITH_MAJORITY_AGREEMENT",
+            **({"unknownDetector": unknown_detector} if unknown_detector else {}),
         },
     )
     m = data.manifest
@@ -146,7 +164,11 @@ def write_package(
         else "",
     }
     _w(out / "evaluation-summary.json", ev)
-    _w(out / "checksums.json", {name: sha256_file(out / name) for name in PACKAGE_FILES})
+    files = list(PACKAGE_FILES)
+    if onnx is not None:
+        shutil.copyfile(onnx, out / ONNX_FILE)
+        files.append(ONNX_FILE)
+    _w(out / "checksums.json", {name: sha256_file(out / name) for name in files})
     pkg_sum = sha256_file(out / "checksums.json")
     verify_package(out, pkg_sum)  # 쓴 직후 검증
     reg = (

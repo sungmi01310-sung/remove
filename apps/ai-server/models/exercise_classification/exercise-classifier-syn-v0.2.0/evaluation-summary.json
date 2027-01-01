@@ -1,0 +1,451 @@
+{
+ "selectedExperiment": "dscnn-COORDS_ANGLES_VELOCITY-s42",
+ "selectionMetric": "validation macroF1 (seed 3개 평균)",
+ "testWindow": {
+  "sampleCount": 662,
+  "accuracy": 0.886707,
+  "macroPrecision": 0.905257,
+  "macroRecall": 0.889279,
+  "macroF1": 0.895031,
+  "weightedF1": 0.889528,
+  "perClass": {
+   "ELBOW_FLEXION_EXTENSION": {
+    "precision": 0.964286,
+    "recall": 0.878049,
+    "f1": 0.919149,
+    "support": 123
+   },
+   "KNEE_FLEXION_EXTENSION": {
+    "precision": 0.774436,
+    "recall": 0.880342,
+    "f1": 0.824,
+    "support": 117
+   },
+   "LATERAL_ARM_RAISE": {
+    "precision": 1.0,
+    "recall": 0.887097,
+    "f1": 0.940171,
+    "support": 124
+   },
+   "IDLE": {
+    "precision": 0.787565,
+    "recall": 0.858757,
+    "f1": 0.821622,
+    "support": 177
+   },
+   "OTHER_MOTION": {
+    "precision": 1.0,
+    "recall": 0.942149,
+    "f1": 0.970213,
+    "support": 121
+   }
+  },
+  "confusionMatrix": {
+   "labels": [
+    "ELBOW_FLEXION_EXTENSION",
+    "KNEE_FLEXION_EXTENSION",
+    "LATERAL_ARM_RAISE",
+    "IDLE",
+    "OTHER_MOTION"
+   ],
+   "rows": "actual",
+   "columns": "predicted",
+   "counts": [
+    [
+     108,
+     0,
+     0,
+     15,
+     0
+    ],
+    [
+     0,
+     103,
+     0,
+     14,
+     0
+    ],
+    [
+     4,
+     3,
+     110,
+     7,
+     0
+    ],
+    [
+     0,
+     25,
+     0,
+     152,
+     0
+    ],
+    [
+     0,
+     2,
+     0,
+     5,
+     114
+    ]
+   ],
+   "rowNormalized": [
+    [
+     0.878049,
+     0.0,
+     0.0,
+     0.121951,
+     0.0
+    ],
+    [
+     0.0,
+     0.880342,
+     0.0,
+     0.119658,
+     0.0
+    ],
+    [
+     0.032258,
+     0.024194,
+     0.887097,
+     0.056452,
+     0.0
+    ],
+    [
+     0.0,
+     0.141243,
+     0.0,
+     0.858757,
+     0.0
+    ],
+    [
+     0.0,
+     0.016529,
+     0.0,
+     0.041322,
+     0.942149
+    ]
+   ]
+  },
+  "missingClasses": []
+ },
+ "testRecording": {
+  "recordingCount": 220,
+  "accuracy": 0.886364,
+  "macroF1": 0.890541
+ },
+ "testParticipant": {
+  "accuracyMin": 0.75,
+  "accuracyMax": 1.0,
+  "accuracyStd": 0.074447
+ },
+ "testCaptureView": {
+  "FRONT": {
+   "windowCount": 223,
+   "accuracy": 0.964126,
+   "macroF1": 0.967514
+  },
+  "LEFT_SIDE": {
+   "windowCount": 220,
+   "accuracy": 0.840909,
+   "macroF1": 0.858331
+  },
+  "RIGHT_SIDE": {
+   "windowCount": 219,
+   "accuracy": 0.853881,
+   "macroF1": 0.860423
+  }
+ },
+ "calibration": {
+  "method": "TEMPERATURE_SCALING_ON_VALIDATION",
+  "temperature": 0.949271,
+  "test": {
+   "eceBefore": 0.032422,
+   "eceAfter": 0.034776,
+   "nllBefore": 0.3022289574146271,
+   "nllAfter": 0.304673,
+   "brierBefore": 0.16712115958317647,
+   "brierAfter": 0.16795
+  }
+ },
+ "thresholds": {
+  "minTop1Score": 0.4,
+  "minScoreMargin": 0.4,
+  "unknownBelowScore": 0.4,
+  "minWindowAgreement": 0.6,
+  "mixedMinShare": 0.3,
+  "source": "VALIDATION"
+ },
+ "acceptance": {
+  "acceptedCoverage": 0.808157,
+  "acceptedAccuracy": 0.91028,
+  "knownMotionRejectionRate": 0.191843
+ },
+ "unknownMotion": {
+  "status": "EVALUATED",
+  "windowCount": 118,
+  "falseAcceptanceRate": 0.338983,
+  "acceptedAsOtherMotionRate": 0.245763,
+  "rejectedRate": 0.415254,
+  "heldOutSubtypes": [
+   "ALTERNATING_PUNCH",
+   "HEEL_RAISE",
+   "HIP_EXTENSION",
+   "LUNGE",
+   "OVERHEAD_PRESS",
+   "SHOULDER_SHRUG"
+  ],
+  "detector": "MAHALANOBIS"
+ },
+ "reproducibility": {
+  "sameWeights": false,
+  "maxAbsLogitDifferenceValidation": 9.5367431640625e-07
+ },
+ "learningCurve": [
+  {
+   "epoch": 1,
+   "trainLoss": 1.285127,
+   "validationLoss": 0.85611,
+   "trainAccuracy": 0.439141,
+   "validationAccuracy": 0.681342,
+   "trainMacroF1": 0.440445,
+   "validationMacroF1": 0.693696,
+   "learningRate": 0.001,
+   "elapsedTimeSeconds": 1.8871
+  },
+  {
+   "epoch": 2,
+   "trainLoss": 0.724486,
+   "validationLoss": 0.55093,
+   "trainAccuracy": 0.708838,
+   "validationAccuracy": 0.746331,
+   "trainMacroF1": 0.719318,
+   "validationMacroF1": 0.764269,
+   "learningRate": 0.001,
+   "elapsedTimeSeconds": 1.981
+  },
+  {
+   "epoch": 3,
+   "trainLoss": 0.471215,
+   "validationLoss": 0.362667,
+   "trainAccuracy": 0.814341,
+   "validationAccuracy": 0.863732,
+   "trainMacroF1": 0.824582,
+   "validationMacroF1": 0.871316,
+   "learningRate": 0.001,
+   "elapsedTimeSeconds": 1.8735
+  },
+  {
+   "epoch": 4,
+   "trainLoss": 0.321391,
+   "validationLoss": 0.282585,
+   "trainAccuracy": 0.880795,
+   "validationAccuracy": 0.901468,
+   "trainMacroF1": 0.886925,
+   "validationMacroF1": 0.908061,
+   "learningRate": 0.001,
+   "elapsedTimeSeconds": 2.0597
+  },
+  {
+   "epoch": 5,
+   "trainLoss": 0.262003,
+   "validationLoss": 0.288993,
+   "trainAccuracy": 0.903403,
+   "validationAccuracy": 0.878407,
+   "trainMacroF1": 0.908374,
+   "validationMacroF1": 0.887162,
+   "learningRate": 0.001,
+   "elapsedTimeSeconds": 2.1263
+  },
+  {
+   "epoch": 6,
+   "trainLoss": 0.2237,
+   "validationLoss": 0.241271,
+   "trainAccuracy": 0.913679,
+   "validationAccuracy": 0.922432,
+   "trainMacroF1": 0.917892,
+   "validationMacroF1": 0.92857,
+   "learningRate": 0.001,
+   "elapsedTimeSeconds": 1.8492
+  },
+  {
+   "epoch": 7,
+   "trainLoss": 0.179492,
+   "validationLoss": 0.250679,
+   "trainAccuracy": 0.934688,
+   "validationAccuracy": 0.888889,
+   "trainMacroF1": 0.93778,
+   "validationMacroF1": 0.895718,
+   "learningRate": 0.001,
+   "elapsedTimeSeconds": 1.7662
+  },
+  {
+   "epoch": 8,
+   "trainLoss": 0.16098,
+   "validationLoss": 0.222598,
+   "trainAccuracy": 0.939256,
+   "validationAccuracy": 0.907757,
+   "trainMacroF1": 0.942098,
+   "validationMacroF1": 0.914244,
+   "learningRate": 0.001,
+   "elapsedTimeSeconds": 1.9252
+  },
+  {
+   "epoch": 9,
+   "trainLoss": 0.12759,
+   "validationLoss": 0.239148,
+   "trainAccuracy": 0.953871,
+   "validationAccuracy": 0.918239,
+   "trainMacroF1": 0.956316,
+   "validationMacroF1": 0.923613,
+   "learningRate": 0.001,
+   "elapsedTimeSeconds": 1.9947
+  },
+  {
+   "epoch": 10,
+   "trainLoss": 0.110165,
+   "validationLoss": 0.235757,
+   "trainAccuracy": 0.96095,
+   "validationAccuracy": 0.90566,
+   "trainMacroF1": 0.962369,
+   "validationMacroF1": 0.911327,
+   "learningRate": 0.0005,
+   "elapsedTimeSeconds": 2.0073
+  },
+  {
+   "epoch": 11,
+   "trainLoss": 0.098844,
+   "validationLoss": 0.24057,
+   "trainAccuracy": 0.965061,
+   "validationAccuracy": 0.920335,
+   "trainMacroF1": 0.966807,
+   "validationMacroF1": 0.925626,
+   "learningRate": 0.0005,
+   "elapsedTimeSeconds": 1.9638
+  },
+  {
+   "epoch": 12,
+   "trainLoss": 0.081668,
+   "validationLoss": 0.247443,
+   "trainAccuracy": 0.970998,
+   "validationAccuracy": 0.916143,
+   "trainMacroF1": 0.972204,
+   "validationMacroF1": 0.921047,
+   "learningRate": 0.0005,
+   "elapsedTimeSeconds": 1.8191
+  }
+ ],
+ "testRecordingConfusion": null,
+ "experiments": [
+  {
+   "id": "dummy",
+   "kind": "DUMMY",
+   "featureSet": "WINDOW_SUMMARY_STATISTICS",
+   "testMacroF1": 0.084386,
+   "testAccuracy": 0.267372,
+   "parameterCount": null,
+   "validationMacroF1": null
+  },
+  {
+   "id": "random-forest",
+   "kind": "RANDOM_FOREST",
+   "featureSet": "WINDOW_SUMMARY_STATISTICS",
+   "testMacroF1": 0.949168,
+   "testAccuracy": 0.94713,
+   "parameterCount": null,
+   "validationMacroF1": null
+  },
+  {
+   "id": "baseline-v0.1.0",
+   "kind": "BASELINE",
+   "featureSet": "WINDOW_SUMMARY_STATISTICS",
+   "testMacroF1": 0.74154,
+   "testAccuracy": 0.738671,
+   "parameterCount": null,
+   "validationMacroF1": null
+  },
+  {
+   "id": "cnn1d-COORDS_ANGLES_VELOCITY-s42",
+   "kind": "CNN1D",
+   "featureSet": "COORDS_ANGLES_VELOCITY",
+   "testMacroF1": 0.891265,
+   "testAccuracy": 0.883686,
+   "parameterCount": 60997,
+   "validationMacroF1": 0.93165
+  },
+  {
+   "id": "cnn1d-COORDS_ANGLES_VELOCITY-s43",
+   "kind": "CNN1D",
+   "featureSet": "COORDS_ANGLES_VELOCITY",
+   "testMacroF1": 0.887921,
+   "testAccuracy": 0.879154,
+   "parameterCount": 60997,
+   "validationMacroF1": 0.930555
+  },
+  {
+   "id": "cnn1d-COORDS_ANGLES_VELOCITY-s44",
+   "kind": "CNN1D",
+   "featureSet": "COORDS_ANGLES_VELOCITY",
+   "testMacroF1": 0.886148,
+   "testAccuracy": 0.877644,
+   "parameterCount": 60997,
+   "validationMacroF1": 0.929808
+  },
+  {
+   "id": "dscnn-COORDS_ANGLES_VELOCITY-s42",
+   "kind": "DSCNN",
+   "featureSet": "COORDS_ANGLES_VELOCITY",
+   "testMacroF1": 0.895031,
+   "testAccuracy": 0.886707,
+   "parameterCount": 11477,
+   "validationMacroF1": 0.92857
+  },
+  {
+   "id": "dscnn-COORDS_ANGLES_VELOCITY-s43",
+   "kind": "DSCNN",
+   "featureSet": "COORDS_ANGLES_VELOCITY",
+   "testMacroF1": 0.899264,
+   "testAccuracy": 0.891239,
+   "parameterCount": 11477,
+   "validationMacroF1": 0.933222
+  },
+  {
+   "id": "dscnn-COORDS_ANGLES_VELOCITY-s44",
+   "kind": "DSCNN",
+   "featureSet": "COORDS_ANGLES_VELOCITY",
+   "testMacroF1": 0.893048,
+   "testAccuracy": 0.885196,
+   "parameterCount": 11477,
+   "validationMacroF1": 0.916011
+  },
+  {
+   "id": "lstm-FULL-s42",
+   "kind": "LSTM",
+   "featureSet": "FULL",
+   "testMacroF1": 0.892558,
+   "testAccuracy": 0.883686,
+   "parameterCount": 76101,
+   "validationMacroF1": 0.90133
+  },
+  {
+   "id": "lstm-FULL-s43",
+   "kind": "LSTM",
+   "featureSet": "FULL",
+   "testMacroF1": 0.884771,
+   "testAccuracy": 0.876133,
+   "parameterCount": 76101,
+   "validationMacroF1": 0.919265
+  },
+  {
+   "id": "lstm-FULL-s44",
+   "kind": "LSTM",
+   "featureSet": "FULL",
+   "testMacroF1": 0.83508,
+   "testAccuracy": 0.818731,
+   "parameterCount": 76101,
+   "validationMacroF1": 0.880438
+  }
+ ],
+ "dataSources": [
+  "SYNTHETIC"
+ ],
+ "note": "평가 수치는 Synthetic 데이터에서 측정한 값이며 실제 사람 운동 분류 성능이 아니다."
+}

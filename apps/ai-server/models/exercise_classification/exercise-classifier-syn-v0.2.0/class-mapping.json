@@ -1,0 +1,10 @@
+{
+ "classes": [
+  "ELBOW_FLEXION_EXTENSION",
+  "KNEE_FLEXION_EXTENSION",
+  "LATERAL_ARM_RAISE",
+  "IDLE",
+  "OTHER_MOTION"
+ ],
+ "classMappingHash": "8614e4c225598a2cab633126acd52c59d131121907f807fecbdc76444cf1314a"
+}

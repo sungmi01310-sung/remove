@@ -1,0 +1,344 @@
+{
+ "schemaVersion": "1",
+ "runId": "20270101T095216-classification-test-random-forest-720ab00a",
+ "engine": "classification",
+ "name": "test-random-forest",
+ "status": "COMPLETED",
+ "reason": null,
+ "dataset": {
+  "datasetId": "synthetic-motion",
+  "version": "syn-v0.2.0",
+  "hash": "dd8be64eb28339abcc189e623eef5a0def66a511cdf27558a5dd3fb78d798cdb",
+  "split": "test",
+  "dataType": "SYNTHETIC"
+ },
+ "modelVersion": "random-forest",
+ "modelHash": null,
+ "algorithmVersion": null,
+ "config": {
+  "kind": "RANDOM_FOREST",
+  "nEstimators": 200,
+  "minSamplesLeaf": 2,
+  "classWeight": "balanced"
+ },
+ "configHash": "720ab00aa41d2e2f734b239a8214b2d2136d87a7d014e95eeed8bae7923db24b",
+ "seed": 42,
+ "gitCommit": "392a757cadaab007a3d15863a09933596f015abd",
+ "gitDirty": false,
+ "hardware": {
+  "cpu": "Intel(R) Core(TM) i3-14100F",
+  "logicalCpus": 8,
+  "physicalCores": 4,
+  "ramGiB": 15.8,
+  "gpu": null
+ },
+ "softwareEnvironment": {
+  "python": "3.11.9",
+  "platform": "Windows-10-10.0.26300-SP0",
+  "numpy": "2.4.6",
+  "scipy": "1.17.1",
+  "scikit-learn": "1.9.1",
+  "torch": "2.16.0+cpu",
+  "onnxruntime": "1.32.0",
+  "onnx": null,
+  "mediapipe": "1.5.0",
+  "faster-whisper": "1.2.1",
+  "ctranslate2": "4.9.5",
+  "sentence-transformers": "6.3.0",
+  "transformers": "5.27.1",
+  "langgraph": "1.3.6"
+ },
+ "sampleCount": 662,
+ "metrics": {
+  "macroF1": 0.949168,
+  "macroF1Ci": {
+   "estimate": 0.949168,
+   "ci95": [
+    0.916227,
+    0.976195
+   ],
+   "groups": 22,
+   "nBoot": 500,
+   "method": "GROUP_BOOTSTRAP_PERCENTILE"
+  },
+  "accuracy": 0.94713,
+  "balancedAccuracy": 0.944528,
+  "perClass": {
+   "ELBOW_FLEXION_EXTENSION": {
+    "precision": 0.964286,
+    "recall": 0.878049,
+    "f1": 0.919149,
+    "support": 123
+   },
+   "KNEE_FLEXION_EXTENSION": {
+    "precision": 0.942623,
+    "recall": 0.982906,
+    "f1": 0.962343,
+    "support": 117
+   },
+   "LATERAL_ARM_RAISE": {
+    "precision": 1.0,
+    "recall": 0.895161,
+    "f1": 0.944681,
+    "support": 124
+   },
+   "IDLE": {
+    "precision": 0.878788,
+    "recall": 0.983051,
+    "f1": 0.928,
+    "support": 177
+   },
+   "OTHER_MOTION": {
+    "precision": 1.0,
+    "recall": 0.983471,
+    "f1": 0.991667,
+    "support": 121
+   }
+  },
+  "confusionMatrix": {
+   "labels": [
+    "ELBOW_FLEXION_EXTENSION",
+    "KNEE_FLEXION_EXTENSION",
+    "LATERAL_ARM_RAISE",
+    "IDLE",
+    "OTHER_MOTION"
+   ],
+   "rows": "actual",
+   "columns": "predicted",
+   "counts": [
+    [
+     108,
+     0,
+     0,
+     15,
+     0
+    ],
+    [
+     0,
+     115,
+     0,
+     2,
+     0
+    ],
+    [
+     4,
+     4,
+     111,
+     5,
+     0
+    ],
+    [
+     0,
+     3,
+     0,
+     174,
+     0
+    ],
+    [
+     0,
+     0,
+     0,
+     2,
+     119
+    ]
+   ],
+   "rowNormalized": [
+    [
+     0.878049,
+     0.0,
+     0.0,
+     0.121951,
+     0.0
+    ],
+    [
+     0.0,
+     0.982906,
+     0.0,
+     0.017094,
+     0.0
+    ],
+    [
+     0.032258,
+     0.032258,
+     0.895161,
+     0.040323,
+     0.0
+    ],
+    [
+     0.0,
+     0.016949,
+     0.0,
+     0.983051,
+     0.0
+    ],
+    [
+     0.0,
+     0.0,
+     0.0,
+     0.016529,
+     0.983471
+    ]
+   ]
+  },
+  "ece": 0.107902,
+  "nll": 0.226539,
+  "brier": 0.095689,
+  "reliability": [
+   {
+    "binLow": 0.3333,
+    "binHigh": 0.4,
+    "count": 8,
+    "accuracy": 0.5,
+    "meanScore": 0.380529
+   },
+   {
+    "binLow": 0.4,
+    "binHigh": 0.4667,
+    "count": 7,
+    "accuracy": 0.285714,
+    "meanScore": 0.442692
+   },
+   {
+    "binLow": 0.4667,
+    "binHigh": 0.5333,
+    "count": 20,
+    "accuracy": 0.65,
+    "meanScore": 0.500946
+   },
+   {
+    "binLow": 0.5333,
+    "binHigh": 0.6,
+    "count": 28,
+    "accuracy": 0.464286,
+    "meanScore": 0.563213
+   },
+   {
+    "binLow": 0.6,
+    "binHigh": 0.6667,
+    "count": 34,
+    "accuracy": 0.941176,
+    "meanScore": 0.640993
+   },
+   {
+    "binLow": 0.6667,
+    "binHigh": 0.7333,
+    "count": 31,
+    "accuracy": 0.935484,
+    "meanScore": 0.70773
+   },
+   {
+    "binLow": 0.7333,
+    "binHigh": 0.8,
+    "count": 62,
+    "accuracy": 1.0,
+    "meanScore": 0.771901
+   },
+   {
+    "binLow": 0.8,
+    "binHigh": 0.8667,
+    "count": 75,
+    "accuracy": 1.0,
+    "meanScore": 0.836454
+   },
+   {
+    "binLow": 0.8667,
+    "binHigh": 0.9333,
+    "count": 131,
+    "accuracy": 1.0,
+    "meanScore": 0.900793
+   },
+   {
+    "binLow": 0.9333,
+    "binHigh": 1.0,
+    "count": 266,
+    "accuracy": 1.0,
+    "meanScore": 0.973855
+   }
+  ],
+  "recordingMacroF1": 0.941888,
+  "recordingAccuracy": 0.940909,
+  "byView": {
+   "FRONT": {
+    "windowCount": 223,
+    "accuracy": 1.0,
+    "macroF1": 1.0
+   },
+   "LEFT_SIDE": {
+    "windowCount": 220,
+    "accuracy": 0.9,
+    "macroF1": 0.90287
+   },
+   "RIGHT_SIDE": {
+    "windowCount": 219,
+    "accuracy": 0.940639,
+    "macroF1": 0.947217
+   }
+  },
+  "byPosture": {
+   "SEATED": {
+    "windowCount": 335,
+    "accuracy": 0.973134,
+    "macroF1": 0.979063
+   },
+   "STANDING": {
+    "windowCount": 327,
+    "accuracy": 0.920489,
+    "macroF1": 0.731607
+   }
+  },
+  "byParticipant": {
+   "accuracyMin": 0.758621,
+   "accuracyMax": 1.0,
+   "accuracyStd": 0.072306
+  },
+  "decision": {
+   "knownRejectionRate": 0.012085,
+   "knownCoverage": 0.987915,
+   "acceptedAccuracy": 0.952599,
+   "unknownAcceptedAsExerciseRate": 0.466102,
+   "unknownAcceptedAsOtherMotionRate": 0.432203
+  },
+  "unknownDetection": {
+   "MAX_SCORE": {
+    "auroc": 0.923358,
+    "auprc": 0.605196,
+    "unknownPrevalence": 0.151282
+   }
+  },
+  "modelSizeBytes": 7343004
+ },
+ "latency": null,
+ "memory": null,
+ "limitations": [
+  "합성 데이터 결과다. 실제 사람의 운동을 맞히는 성능이 아니다.",
+  "합성 생성기의 동작 정의가 Train과 같다(참여자·녹화만 다르다)."
+ ],
+ "startedAt": "2027-01-01T09:52:16+00:00",
+ "unknownTestWindows": 118,
+ "leakage": {
+  "intersections": {
+   "train/validation Participant intersection": 0,
+   "train/validation Recording intersection": 0,
+   "train/validation ParentSample intersection": 0,
+   "train/validation SourceChecksum intersection": 0,
+   "train/test Participant intersection": 0,
+   "train/test Recording intersection": 0,
+   "train/test ParentSample intersection": 0,
+   "train/test SourceChecksum intersection": 0,
+   "validation/test Participant intersection": 0,
+   "validation/test Recording intersection": 0,
+   "validation/test ParentSample intersection": 0,
+   "validation/test SourceChecksum intersection": 0,
+   "unknownEval/train+validation Participant intersection": 0,
+   "unknownValidation/unknownTest Participant intersection": 0,
+   "unknownValidation/unknownTest Subtype intersection": 0,
+   "unknownValidation/unknownTest Checksum intersection": 0,
+   "unknownValidation/train Participant intersection": 0
+  },
+  "windowIntersections": 0,
+  "augmentedOutsideTrain": 0,
+  "nearDuplicatePairs": 0,
+  "nearDuplicateThreshold": 0.001,
+  "normalizerFittedOn": "TRAIN"
+ }
+}

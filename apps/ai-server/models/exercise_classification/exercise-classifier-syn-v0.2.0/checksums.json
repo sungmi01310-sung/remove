@@ -1,0 +1,12 @@
+{
+ "weights.pt": "d632c1ed7d3f92c4ee50999043bcd8f4f1400577971c154dffbafe414ba62355",
+ "model-config.json": "3adac705beee434e470bcc9297f160d951a095e1b75477e135e3afcab5365c59",
+ "class-mapping.json": "e76361a5f1ef1f8e89b47b4925a9d984a8b94f22b1238071ccddbb368567ab7a",
+ "feature-schema.json": "346945d1840b1d2b01f29a8991d0414081f2a201d34bdd2ab5228eb0db8965d7",
+ "preprocessing-config.json": "e08a81980a716aef115520f22001ec5bd07ec033c2c5586d90c921d47f9cb9f4",
+ "normalization-statistics.json": "0fbd40a5b5fbe74238706ce75ecd6eae9a27b1163eaa97588cf52f9e6a289a6e",
+ "decision-config.json": "6dd72f8502e9f615185505c715fb0434b69eea2c3c5b6fffcadfee31d55a60c7",
+ "model-metadata.json": "f374f5af0f61e624d1872362ad854f5c516dc69f57f1fb4de0a14cdfcd058feb",
+ "evaluation-summary.json": "b34eaf09cd3f0cecd9114679830d3a002ad78b5d8d060720e67ac4709c257042",
+ "model.onnx": "01d55b3122f4562d532640ad8ced40f51732e89720d7168ebd7c67e323999564"
+}

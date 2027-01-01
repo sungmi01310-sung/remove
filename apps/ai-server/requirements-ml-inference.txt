@@ -2,3 +2,5 @@
 # CPU 전용 PyTorch(CUDA 미포함). 설치: python -m pip install -r requirements-ml-inference.txt
 --extra-index-url https://download.pytorch.org/whl/cpu
 torch==2.16.0+cpu
+# STEP 20: model.onnx 추론(AI_EXERCISE_CLASSIFICATION_RUNTIME=ONNXRUNTIME)
+onnxruntime==1.32.0

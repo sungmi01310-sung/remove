@@ -134,7 +134,7 @@ def main() -> None:
         print("RESULT" + json.dumps(worker(sys.argv[1])))
         return
     for v in ("LITE", "FULL"):
-        p = subprocess.run(
+        p = subprocess.run(  # noqa: S603 - 고정 인자
             [sys.executable, "-m", "evaluation.pose.run", v],
             capture_output=True,
             text=True,

@@ -93,6 +93,7 @@ apps/ai-server/datasets/splits/*
 apps/ai-server/experiments/
 # STEP 11: Synthetic 전용 EXPERIMENTAL 테스트 모델 가중치만 예외(개인정보 없음, 약 270KB — CI 실제 추론 E2E용)
 !apps/ai-server/models/exercise_classification/*/weights.pt
+!apps/ai-server/models/exercise_classification/*/model.onnx
 
 # STEP 14: Whisper STT 모델은 scripts/setup-stt-models.mjs 로 내려받는다(고정 Revision·SHA-256 검증, 커밋 금지)
 apps/ai-server/models/stt/

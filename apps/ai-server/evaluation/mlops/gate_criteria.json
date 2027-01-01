@@ -1,0 +1,12 @@
+{
+ "version": "1",
+ "note": "운동 분류 모델용. 2027-01-01에 작성했다. 첫 후보(v0.2.0)의 Test 결과를 본 뒤 만든 기준이라 그 후보에는 사전 등록 기준이 아니다. 다음 후보부터 사전 기준으로 쓴다.",
+ "metrics": [
+  { "metric": "macroF1", "direction": "min", "maxDrop": 0.01 },
+  { "metric": "balancedAccuracy", "direction": "min", "maxDrop": 0.02 },
+  { "metric": "ece", "direction": "max", "limit": 0.1 },
+  { "metric": "decision.unknownAcceptedAsExerciseRate", "direction": "max", "maxIncrease": 0.02 },
+  { "metric": "decision.knownRejectionRate", "direction": "max", "limit": 0.25 },
+  { "metric": "stress.noise4px.macroF1", "direction": "min", "maxDrop": 0.03 }
+ ]
+}

@@ -1,0 +1,14 @@
+{
+ "featureSet": "COORDS_ANGLES_VELOCITY",
+ "featureVersion": "1.0.0",
+ "sequence": {
+  "targetFps": 10,
+  "windowSize": 40,
+  "strideSize": 20,
+  "maxInterpolationGapMs": 250,
+  "maxFrameGapMs": 500,
+  "minObservedRatio": 0.7,
+  "minReferenceValidRatio": 0.7
+ },
+ "coordinate": "2D image landmarks (World Landmark 미사용)"
+}

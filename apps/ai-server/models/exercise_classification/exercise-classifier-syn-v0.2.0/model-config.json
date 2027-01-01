@@ -1,0 +1,14 @@
+{
+ "architecture": "DSCNN1D",
+ "architectureVersion": "1.0.0",
+ "inputSize": 60,
+ "numClasses": 5,
+ "channels": 48,
+ "kernelSize": 5,
+ "dilations": [
+  1,
+  2,
+  4
+ ],
+ "dropout": 0.2
+}

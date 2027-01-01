@@ -13,6 +13,9 @@
   model:verify                --model-id exercise-classifier-syn-v0.1.0
   model:promote               --model-id ... --to DEMO_APPROVED   (정책 검사 — Synthetic 전용 모델은 거부)
   model:benchmark             --model-id ... [--repeats 50]
+  model:gate                  --model-id ...   (STEP 20: 평가 결과 파일로 승격 기준 확인)
+  model:activate              --model-id ...   (통과 시 registry:current를 바꿈, 상태는 그대로)
+  model:rollback                               (registry:current를 직전 모델로 되돌림)
 각 명령은 데이터셋 버전·설정·처리 수·결과 위치·소요 시간을 출력한다. 실패하면 사유와 함께 exit 1.
 """
 
@@ -218,6 +221,38 @@ def cmd_promote(a: argparse.Namespace) -> dict:
     return {"modelId": a.model_id, "promotionStatus": a.to}
 
 
+def _gate(model_id: str) -> dict:
+    """Test 결과 파일끼리 비교한다. 결과의 modelHash가 패키지 가중치와 같은 것만 인정한다."""
+    from app.ml.exercise_classification.package import load_registry
+    from evaluation.common.result import RESULTS, load_results
+    from evaluation.mlops.gate import REGISTRY, evaluate_gate
+
+    reg = load_registry(REGISTRY)
+    runs = [r for r in load_results(RESULTS / "classification") if r["name"].startswith("test-")]
+    meta = json.loads((REGISTRY.parent / model_id / "model-metadata.json").read_text(encoding="utf-8"))
+    exp = meta["trainingRunId"].rsplit("/", 1)[-1]
+    cand = next(r for r in runs if r["name"] == f"test-{exp}")
+    current = (reg.get("deployment") or {}).get("current") or "exercise-classifier-syn-v0.1.0"
+    base = next(r for r in runs if r["modelVersion"] == current)
+    return evaluate_gate(base, cand)
+
+
+def cmd_gate(a: argparse.Namespace) -> dict:
+    return _gate(a.model_id)
+
+
+def cmd_activate(a: argparse.Namespace) -> dict:
+    from evaluation.mlops.gate import activate
+
+    return activate(a.model_id, _gate(a.model_id))
+
+
+def cmd_rollback(a: argparse.Namespace) -> dict:
+    from evaluation.mlops.gate import rollback
+
+    return rollback()
+
+
 def cmd_benchmark(a: argparse.Namespace) -> dict:
     from training.exercise_classification.train.benchmark import run_benchmark
 
@@ -269,6 +304,11 @@ def main(argv: list[str] | None = None) -> int:
     pr.add_argument("--model-id", required=True)
     pr.add_argument("--to", required=True)
     pr.set_defaults(fn=cmd_promote)
+    for name, fn in (("model:gate", cmd_gate), ("model:activate", cmd_activate)):
+        ga = sub.add_parser(name)
+        ga.add_argument("--model-id", required=True)
+        ga.set_defaults(fn=fn)
+    sub.add_parser("model:rollback").set_defaults(fn=cmd_rollback)
     b = sub.add_parser("model:benchmark")
     b.add_argument("--model-id", required=True)
     b.add_argument("--repeats", type=int, default=50)

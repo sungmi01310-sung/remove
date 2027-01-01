@@ -13,6 +13,61 @@
     "SYNTHETIC"
    ],
    "registeredAt": "2026-12-30T02:39:39+00:00"
+  },
+  {
+   "modelId": "exercise-classifier-syn-v0.2.0",
+   "modelVersion": "0.2.0",
+   "path": "exercise-classifier-syn-v0.2.0",
+   "architecture": "DSCNN1D",
+   "packageChecksum": "b91626b91e2ca61a6b82d69f4557e8507748ad1d1fa0f68823a8781f62da27b2",
+   "weightsChecksum": "d632c1ed7d3f92c4ee50999043bcd8f4f1400577971c154dffbafe414ba62355",
+   "promotionStatus": "EXPERIMENTAL",
+   "trainingDataSource": [
+    "SYNTHETIC"
+   ],
+   "registeredAt": "2027-01-01T09:57:45+00:00"
   }
- ]
+ ],
+ "deployment": {
+  "current": "exercise-classifier-syn-v0.2.0",
+  "previous": "exercise-classifier-syn-v0.1.0",
+  "history": [
+   {
+    "at": "2027-01-01T09:58:54+00:00",
+    "action": "INITIAL",
+    "from": null,
+    "to": "exercise-classifier-syn-v0.1.0",
+    "gate": null
+   },
+   {
+    "at": "2027-01-01T09:58:55+00:00",
+    "action": "ACTIVATE",
+    "from": "exercise-classifier-syn-v0.1.0",
+    "to": "exercise-classifier-syn-v0.2.0",
+    "gate": {
+     "criteriaVersion": "1",
+     "baselineRun": "20270101T095342-classification-test-baseline-v0.1.0-e93f2343",
+     "candidateRun": "20270101T095359-classification-test-dscnn-COORDS_ANGLES_VELOCITY-s42-afcd8a06"
+    }
+   },
+   {
+    "at": "2027-01-01T09:58:56+00:00",
+    "action": "ROLLBACK",
+    "from": "exercise-classifier-syn-v0.2.0",
+    "to": "exercise-classifier-syn-v0.1.0",
+    "gate": null
+   },
+   {
+    "at": "2027-01-01T09:58:56+00:00",
+    "action": "ACTIVATE",
+    "from": "exercise-classifier-syn-v0.1.0",
+    "to": "exercise-classifier-syn-v0.2.0",
+    "gate": {
+     "criteriaVersion": "1",
+     "baselineRun": "20270101T095342-classification-test-baseline-v0.1.0-e93f2343",
+     "candidateRun": "20270101T095359-classification-test-dscnn-COORDS_ANGLES_VELOCITY-s42-afcd8a06"
+    }
+   }
+  ]
+ }
 }

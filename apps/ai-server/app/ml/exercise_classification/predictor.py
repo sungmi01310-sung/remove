@@ -135,6 +135,8 @@ class Predictor:
         """(logits, embedding). Window가 없으면 빈 배열."""
         lm = self.load()
         x = x.astype(np.float32, copy=False)
+        if not np.isfinite(x).all():
+            raise ValueError("model input must be finite")
         parts = [self._forward(lm.model, lm.device, x[k : k + BATCH_SIZE]) for k in range(0, x.shape[0], BATCH_SIZE)]
         if not parts:
             return np.zeros((0, len(CLASS_CODES))), None

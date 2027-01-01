@@ -2,3 +2,6 @@
 # python -m pip install -r requirements.txt -r requirements-dev.txt -r requirements-train.txt
 -r requirements-ml-inference.txt
 scikit-learn==1.9.1
+# STEP 20 ONNX 변환·양자화(학습 PC 전용, 서비스 실행에는 필요 없음)
+onnx==1.24.0
+onnxscript==0.7.2

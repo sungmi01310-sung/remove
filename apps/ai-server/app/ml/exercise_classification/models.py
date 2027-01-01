@@ -32,7 +32,8 @@ def _check_input(x: torch.Tensor, lengths: torch.Tensor | None, feature_dim: int
         raise ValueError(f"expected [B, T, F], got {tuple(x.shape)}")
     if x.shape[2] != feature_dim:
         raise ValueError(f"feature dimension {x.shape[2]} != {feature_dim}")
-    if not torch.isfinite(x).all():
+    # ONNX로 변환할 때는 값에 따른 분기를 그래프에 넣을 수 없다. 그 검사는 Predictor가 추론 전에 한다
+    if not torch.compiler.is_exporting() and not torch.isfinite(x).all():
         raise ValueError("non-finite input")
     b, t = x.shape[0], x.shape[1]
     if lengths is None:

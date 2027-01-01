@@ -1,0 +1,393 @@
+{
+ "schemaVersion": "1",
+ "runId": "20270101T095342-classification-test-baseline-v0.1.0-e93f2343",
+ "engine": "classification",
+ "name": "test-baseline-v0.1.0",
+ "status": "COMPLETED",
+ "reason": null,
+ "dataset": {
+  "datasetId": "synthetic-motion",
+  "version": "syn-v0.2.0",
+  "hash": "dd8be64eb28339abcc189e623eef5a0def66a511cdf27558a5dd3fb78d798cdb",
+  "split": "test",
+  "dataType": "SYNTHETIC"
+ },
+ "modelVersion": "exercise-classifier-syn-v0.1.0",
+ "modelHash": "3182ac2b92744134d983d3c25003b6abb9c96c2ecf855b0a2240d7f805504a7d",
+ "algorithmVersion": null,
+ "config": {
+  "package": "exercise-classifier-syn-v0.1.0"
+ },
+ "configHash": "e93f2343522565a96a6113a8a1617927da211d697adeeaea61526e3362bfe7a6",
+ "seed": null,
+ "gitCommit": "392a757cadaab007a3d15863a09933596f015abd",
+ "gitDirty": false,
+ "hardware": {
+  "cpu": "Intel(R) Core(TM) i3-14100F",
+  "logicalCpus": 8,
+  "physicalCores": 4,
+  "ramGiB": 15.8,
+  "gpu": null
+ },
+ "softwareEnvironment": {
+  "python": "3.11.9",
+  "platform": "Windows-10-10.0.26300-SP0",
+  "numpy": "2.4.6",
+  "scipy": "1.17.1",
+  "scikit-learn": "1.9.1",
+  "torch": "2.16.0+cpu",
+  "onnxruntime": "1.32.0",
+  "onnx": null,
+  "mediapipe": "1.5.0",
+  "faster-whisper": "1.2.1",
+  "ctranslate2": "4.9.5",
+  "sentence-transformers": "6.3.0",
+  "transformers": "5.27.1",
+  "langgraph": "1.3.6"
+ },
+ "sampleCount": 662,
+ "metrics": {
+  "macroF1": 0.74154,
+  "macroF1Ci": {
+   "estimate": 0.74154,
+   "ci95": [
+    0.683625,
+    0.795075
+   ],
+   "groups": 22,
+   "nBoot": 500,
+   "method": "GROUP_BOOTSTRAP_PERCENTILE"
+  },
+  "accuracy": 0.738671,
+  "balancedAccuracy": 0.746415,
+  "perClass": {
+   "ELBOW_FLEXION_EXTENSION": {
+    "precision": 0.871795,
+    "recall": 0.829268,
+    "f1": 0.85,
+    "support": 123
+   },
+   "KNEE_FLEXION_EXTENSION": {
+    "precision": 0.707692,
+    "recall": 0.786325,
+    "f1": 0.744939,
+    "support": 117
+   },
+   "LATERAL_ARM_RAISE": {
+    "precision": 0.955882,
+    "recall": 0.524194,
+    "f1": 0.677083,
+    "support": 124
+   },
+   "IDLE": {
+    "precision": 0.670455,
+    "recall": 0.666667,
+    "f1": 0.668555,
+    "support": 177
+   },
+   "OTHER_MOTION": {
+    "precision": 0.654971,
+    "recall": 0.92562,
+    "f1": 0.767123,
+    "support": 121
+   }
+  },
+  "confusionMatrix": {
+   "labels": [
+    "ELBOW_FLEXION_EXTENSION",
+    "KNEE_FLEXION_EXTENSION",
+    "LATERAL_ARM_RAISE",
+    "IDLE",
+    "OTHER_MOTION"
+   ],
+   "rows": "actual",
+   "columns": "predicted",
+   "counts": [
+    [
+     102,
+     2,
+     3,
+     13,
+     3
+    ],
+    [
+     0,
+     92,
+     0,
+     25,
+     0
+    ],
+    [
+     5,
+     0,
+     65,
+     11,
+     43
+    ],
+    [
+     10,
+     36,
+     0,
+     118,
+     13
+    ],
+    [
+     0,
+     0,
+     0,
+     9,
+     112
+    ]
+   ],
+   "rowNormalized": [
+    [
+     0.829268,
+     0.01626,
+     0.02439,
+     0.105691,
+     0.02439
+    ],
+    [
+     0.0,
+     0.786325,
+     0.0,
+     0.213675,
+     0.0
+    ],
+    [
+     0.040323,
+     0.0,
+     0.524194,
+     0.08871,
+     0.346774
+    ],
+    [
+     0.056497,
+     0.20339,
+     0.0,
+     0.666667,
+     0.073446
+    ],
+    [
+     0.0,
+     0.0,
+     0.0,
+     0.07438,
+     0.92562
+    ]
+   ]
+  },
+  "ece": 0.136702,
+  "nll": 1.149874,
+  "brier": 0.420435,
+  "reliability": [
+   {
+    "binLow": 0.3333,
+    "binHigh": 0.4,
+    "count": 2,
+    "accuracy": 0.5,
+    "meanScore": 0.381583
+   },
+   {
+    "binLow": 0.4,
+    "binHigh": 0.4667,
+    "count": 13,
+    "accuracy": 0.307692,
+    "meanScore": 0.441401
+   },
+   {
+    "binLow": 0.4667,
+    "binHigh": 0.5333,
+    "count": 26,
+    "accuracy": 0.5,
+    "meanScore": 0.498066
+   },
+   {
+    "binLow": 0.5333,
+    "binHigh": 0.6,
+    "count": 27,
+    "accuracy": 0.555556,
+    "meanScore": 0.564574
+   },
+   {
+    "binLow": 0.6,
+    "binHigh": 0.6667,
+    "count": 28,
+    "accuracy": 0.607143,
+    "meanScore": 0.621104
+   },
+   {
+    "binLow": 0.6667,
+    "binHigh": 0.7333,
+    "count": 39,
+    "accuracy": 0.692308,
+    "meanScore": 0.703181
+   },
+   {
+    "binLow": 0.7333,
+    "binHigh": 0.8,
+    "count": 39,
+    "accuracy": 0.487179,
+    "meanScore": 0.771647
+   },
+   {
+    "binLow": 0.8,
+    "binHigh": 0.8667,
+    "count": 55,
+    "accuracy": 0.563636,
+    "meanScore": 0.835284
+   },
+   {
+    "binLow": 0.8667,
+    "binHigh": 0.9333,
+    "count": 63,
+    "accuracy": 0.809524,
+    "meanScore": 0.906179
+   },
+   {
+    "binLow": 0.9333,
+    "binHigh": 1.0,
+    "count": 370,
+    "accuracy": 0.840541,
+    "meanScore": 0.989969
+   }
+  ],
+  "recordingMacroF1": 0.745489,
+  "recordingAccuracy": 0.745455,
+  "byView": {
+   "FRONT": {
+    "windowCount": 223,
+    "accuracy": 0.753363,
+    "macroF1": 0.680694
+   },
+   "LEFT_SIDE": {
+    "windowCount": 220,
+    "accuracy": 0.740909,
+    "macroF1": 0.754545
+   },
+   "RIGHT_SIDE": {
+    "windowCount": 219,
+    "accuracy": 0.721461,
+    "macroF1": 0.727112
+   }
+  },
+  "byPosture": {
+   "SEATED": {
+    "windowCount": 335,
+    "accuracy": 0.749254,
+    "macroF1": 0.774219
+   },
+   "STANDING": {
+    "windowCount": 327,
+    "accuracy": 0.727829,
+    "macroF1": 0.569642
+   }
+  },
+  "byParticipant": {
+   "accuracyMin": 0.44,
+   "accuracyMax": 1.0,
+   "accuracyStd": 0.142223
+  },
+  "decision": {
+   "knownRejectionRate": 0.122356,
+   "knownCoverage": 0.877644,
+   "acceptedAccuracy": 0.767642,
+   "unknownAcceptedAsExerciseRate": 0.466102,
+   "unknownAcceptedAsOtherMotionRate": 0.5
+  },
+  "unknownDetection": {
+   "MAX_SCORE": {
+    "auroc": 0.431026,
+    "auprc": 0.12745,
+    "unknownPrevalence": 0.151282
+   }
+  },
+  "session": {
+   "known": {
+    "recordings": 220,
+    "classifiedRate": 0.8681818181818182,
+    "classifiedAsExerciseRate": 0.6090909090909091,
+    "classifiedAccuracy": 0.7801047120418848
+   },
+   "unknown": {
+    "recordings": 44,
+    "classifiedRate": 0.9772727272727273,
+    "classifiedAsExerciseRate": 0.4772727272727273
+   }
+  },
+  "stress": {
+   "noise4px": {
+    "windows": 662,
+    "macroF1": 0.713148
+   },
+   "noise8px": {
+    "windows": 662,
+    "macroF1": 0.64777
+   },
+   "dropout8frames": {
+    "windows": 644,
+    "macroF1": 0.74142
+   },
+   "rotation15deg": {
+    "windows": 662,
+    "macroF1": 0.719418
+   }
+  },
+  "byLength": {
+   "first1": {
+    "recordings": 220,
+    "classified": 195,
+    "classifiedAccuracy": 0.764102564102564
+   },
+   "first2": {
+    "recordings": 220,
+    "classified": 190,
+    "classifiedAccuracy": 0.7736842105263158
+   },
+   "first3": {
+    "recordings": 220,
+    "classified": 190,
+    "classifiedAccuracy": 0.7789473684210526
+   },
+   "all": {
+    "recordings": 220,
+    "classified": 191,
+    "classifiedAccuracy": 0.7801047120418848
+   }
+  }
+ },
+ "latency": null,
+ "memory": null,
+ "limitations": [
+  "합성 데이터 결과다. 실제 사람의 운동을 맞히는 성능이 아니다.",
+  "합성 생성기의 동작 정의가 Train과 같다(참여자·녹화만 다르다)."
+ ],
+ "startedAt": "2027-01-01T09:53:42+00:00",
+ "unknownTestWindows": 118,
+ "leakage": {
+  "intersections": {
+   "train/validation Participant intersection": 0,
+   "train/validation Recording intersection": 0,
+   "train/validation ParentSample intersection": 0,
+   "train/validation SourceChecksum intersection": 0,
+   "train/test Participant intersection": 0,
+   "train/test Recording intersection": 0,
+   "train/test ParentSample intersection": 0,
+   "train/test SourceChecksum intersection": 0,
+   "validation/test Participant intersection": 0,
+   "validation/test Recording intersection": 0,
+   "validation/test ParentSample intersection": 0,
+   "validation/test SourceChecksum intersection": 0,
+   "unknownEval/train+validation Participant intersection": 0,
+   "unknownValidation/unknownTest Participant intersection": 0,
+   "unknownValidation/unknownTest Subtype intersection": 0,
+   "unknownValidation/unknownTest Checksum intersection": 0,
+   "unknownValidation/train Participant intersection": 0
+  },
+  "windowIntersections": 0,
+  "augmentedOutsideTrain": 0,
+  "nearDuplicatePairs": 0,
+  "nearDuplicateThreshold": 0.001,
+  "normalizerFittedOn": "TRAIN"
+ }
+}

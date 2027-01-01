@@ -261,7 +261,7 @@ def generate_synthetic_dataset_v2(
     duration_range: tuple[float, float] = (8.0, 14.0),
     workers: int = 4,
 ) -> dict:
-    """STEP 20: 참여자마다 학습 클래스 + Unknown 개발용 2건 + Unknown 시험용 2건. 시험용 종류는 기준을 정할 때 쓰지 않는다."""
+    """STEP 20: 참여자마다 학습 클래스 + Unknown 개발용 2건 + 시험용 2건. 시험용 종류는 기준을 정할 때 쓰지 않는다."""
     from concurrent.futures import ProcessPoolExecutor
 
     root = root or DATASETS_ROOT
