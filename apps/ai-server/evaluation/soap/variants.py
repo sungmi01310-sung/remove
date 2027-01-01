@@ -6,7 +6,8 @@ D  화자별로 나눠 두 번 호출(화자마다 고를 수 있는 종류를 �
 E  LLM은 문장 번호·종류·짧은 서술만 내고, 근거·좌우·부정·점수·부위는 서버 규칙이 원문에서 채움
 접미사
 +C 부위 칸이 근거에 없으면 칸만 비움(문서 138의 B 방식)
-+F 치료사의 지시·일정 문장을 규칙으로 찾아, 빠졌으면 원문 그대로 '확인 필요'로 추가
++F 치료사의 지시·일정 문장을 규칙으로 찾아, 빠졌으면 원문 그대로 '확인 필요'로 추가(app/llm/plan_rules.py)
+   규칙과 v4 문장을 쓴 사람이 같으므로, DEV에 근거가 없는 표현(예: "~는 게 좋겠습니다")은 넣지 않았다
 검증 규칙(근거, 좌우, 부정, 숫자)은 어느 방식에서도 느슨하게 하지 않는다.
 """
 
@@ -21,21 +22,16 @@ from typing import Any
 
 from app.llm.extraction import LlmExtraction, extraction_json_schema
 from app.llm.pipeline import _merge
+from app.llm.plan_rules import add_rule_plans, laterality_of
 from app.llm.prompts import PromptTemplate, get_prompt, render_messages, render_transcript
 from app.llm.providers import GenerationConfig, LlmProvider
 from app.llm.soap import SECTION_OF
 from app.llm.validation import (
-    BILATERAL_RE,
-    INSTRUCTION_RE,
-    LEFT_RE,
     NEGATION_RE,
-    PLAN_CATEGORIES,
-    RIGHT_RE,
     SCALE_RE,
     THERAPIST_CATEGORIES,
     FactVerdict,
     detect_contradictions,
-    has_past_tense,
     injection_flags,
     normalize_for_match,
     validate_fact,
@@ -143,15 +139,13 @@ _SCORE = re.compile(r"(?<![\d.])(10|[0-9])\s?점")
 def fill_attributes(category: str, statement: str, seg: NoteSegmentIn) -> dict[str, Any]:
     """E: 좌우·부정·점수·부위를 원문 문장에서 규칙으로 채운다. 부정은 서술에 남아 있을 때만 true(사라지면 검증이 버린다)."""
     t = seg.text
-    both = BILATERAL_RE.search(t) or (LEFT_RE.search(t) and RIGHT_RE.search(t))
-    lat = "BILATERAL" if both else "LEFT" if LEFT_RE.search(t) else "RIGHT" if RIGHT_RE.search(t) else "NOT_STATED"
     score = _SCORE.search(SCALE_RE.sub(" ", t)) if category == "PAIN" else None
     body = _BODY.search(statement)
     return {
         "category": category,
         "statement": statement,
         "bodyPart": body.group(0) if body and body.group(0) in t else None,
-        "laterality": lat,
+        "laterality": laterality_of(t),
         "negated": bool(NEGATION_RE.search(statement)),
         "painScore": int(score.group(1)) if score else None,
         "speaker": seg.speaker_label if seg.speaker_label in ("PATIENT", "THERAPIST") else "UNKNOWN",
@@ -175,44 +169,6 @@ def parse(name: str, raw: dict[str, Any], segs: list[NoteSegmentIn]) -> list[Any
         except (ValueError, KeyError, TypeError):
             return None
     return cands
-
-
-# F: 지시·일정 표현. DEV(v1~v3)에 실제로 나온 표현만 넣었다. v4를 쓴 사람과 규칙을 쓴 사람이 같으므로,
-# DEV에 근거가 없는 표현(예: "~는 게 좋겠습니다")은 떠올랐더라도 넣지 않았다.
-PLAN_RE = re.compile(r"시고요|쉬셔도")
-FOLLOW_RE = re.compile(
-    r"(?:다음\s?(?:주|시간|번|진료|치료)|[월화수목금토일]요일).{0,20}(?:뵐|뵙|봬요|오세요|오시|확인할)"
-)
-QUESTION_RE = re.compile(r"\?\s*$|(?:나요|까요|세요\?)")
-POLITE_RE = re.compile(r"안녕|(?:천천히\s)?(?:앉으|누우|들어오)세요|드릴까요|조심히\s?가")
-
-
-def rule_plan(seg: NoteSegmentIn) -> str | None:
-    t = seg.text.strip()
-    if seg.speaker_label == "PATIENT" or QUESTION_RE.search(t) or POLITE_RE.search(t):
-        return None
-    if FOLLOW_RE.search(t) and not has_past_tense(t):
-        return "FOLLOW_UP"
-    if INSTRUCTION_RE.search(t) or PLAN_RE.search(t):
-        return "THERAPIST_INSTRUCTION"
-    return None
-
-
-def add_rule_plans(kept: list[FactVerdict], segs: list[NoteSegmentIn], injected: set[int]) -> list[FactVerdict]:
-    from app.llm.extraction import LlmFactCandidate
-
-    covered = {e.segmentIndex for v in kept if v.candidate.category in PLAN_CATEGORIES for e in v.evidence}
-    out = [v for v in kept if "INSTRUCTION_CATEGORY_MISMATCH" not in v.review_flags]
-    for s in segs:
-        cat = rule_plan(s)
-        if cat is None or s.segment_index in covered or s.segment_index in injected:
-            continue
-        cand = LlmFactCandidate.model_validate(fill_attributes(cat, s.text[:300], s))
-        v = validate_fact(cand, {s.segment_index: s}, injected)
-        if not v.rejected:
-            v.review_flags.append("RULE_DETECTED_PLAN")
-            out.append(v)
-    return out
 
 
 def drop_body_part(cand: Any, by: dict[int, NoteSegmentIn], injected: set[int]) -> FactVerdict:

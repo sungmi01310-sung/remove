@@ -47,7 +47,10 @@ def lexical_support(statement: str, evidence_text: str) -> float:
 LEFT_RE = re.compile(r"왼쪽|왼(?=\s?[가-힣])|좌측")
 RIGHT_RE = re.compile(r"오른쪽|오른(?=\s?[가-힣])|우측")
 BILATERAL_RE = re.compile(r"양쪽|양측|두\s?쪽\s?다|양\s?(?:무릎|어깨|다리|팔|발목|손목|발|손)")
-NEGATION_RE = re.compile(r"않|없|못|아니|안\s(?=[가-힣])|안(?=아프|아파|아팠|저리|저려|돼|되|했|해요|먹)|말고")
+NEGATION_RE = re.compile(
+    r"않|없|못|아니|안\s(?=[가-힣])|안(?=아프|아파|아팠|저리|저려|돼|되|했|해요|먹)|말고"
+    r"|지\s?(?:마(?:세요|시고|십시오|셔야|요)|말(?:아|라|도록))"  # "가지 마사지", "두 가지 말씀"은 아니다
+)
 NUMBER_RE = re.compile(r"\d+(?:\.\d+)?")
 MEDICAL_CLAIM_RE = re.compile(
     r"진단|처방|예후|완치|회복될|회복 ?가능|파열|골절|염증|디스크|협착|질환|증후군|관절염"

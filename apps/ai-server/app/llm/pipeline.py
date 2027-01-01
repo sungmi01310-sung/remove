@@ -4,7 +4,7 @@
 2. Prompt Injection 의심 세그먼트 표시(데이터로만 취급, 지시는 따르지 않음)
 3. Token 예산에 맞춰 세그먼트 단위 Chunk 분할(조용한 잘라내기 없음)
 4. Chunk별 LLM 구조화 추출 — 스키마 실패 시 최대 N회(≤2) 재시도, 초과 시 LLM_OUTPUT_INVALID
-5. 사실 검증 → 중복 병합 → 모순 표시 → factId 부여 → SOAP 결정적 조립
+5. 사실 검증 → 중복 병합 → 빠진 지시·일정 규칙 보완 → 모순 표시 → factId 부여 → SOAP 결정적 조립
 """
 
 from __future__ import annotations
@@ -20,6 +20,7 @@ from pydantic import ValidationError
 from app.llm.budget import Budget, chunk_segments, estimate_tokens
 from app.llm.errors import LlmInputInvalid, LlmOutputInvalid
 from app.llm.extraction import LlmExtraction, LlmFactCandidate, extraction_json_schema
+from app.llm.plan_rules import add_rule_plans
 from app.llm.prompts import REPAIR_MESSAGE, PromptTemplate, render_messages
 from app.llm.providers import GenerationConfig, LlmProvider
 from app.llm.soap import build_soap
@@ -34,7 +35,8 @@ from app.llm.validation import (
 from app.schemas.therapy_note import NoteGenerationInput, NoteSegmentIn
 
 ENGINE_NAME = "therapy-note-generation"
-ENGINE_VERSION = "1.1.0"  # 1.1.0: 지시·수행 구분 검증 추가
+# 1.1.0: 지시·수행 구분 검증 추가. 1.2.0: 빠진 지시·일정을 규칙으로 보완, "하지 마세요"를 부정으로 인식
+ENGINE_VERSION = "1.2.0"
 
 
 def canonical_input(segments: list[NoteSegmentIn]) -> str:
@@ -140,7 +142,7 @@ def generate_note(
     t_llm = time.perf_counter()
 
     verdicts = [validate_fact(c, seg_map, injected) for c in candidates]
-    accepted = _merge([v for v in verdicts if not v.rejected])
+    accepted = add_rule_plans(_merge([v for v in verdicts if not v.rejected]), list(inp.segments), injected)
     rejected = [v for v in verdicts if v.rejected]
     contradictions = detect_contradictions(accepted)
     accepted.sort(key=lambda v: (min(e.segmentIndex for e in v.evidence), v.candidate.category))
@@ -222,7 +224,7 @@ def generate_note(
         "inputFlags": flags,
         "warnings": warnings,
         "validationSummary": {
-            "candidateFactCount": len(candidates),
+            "candidateFactCount": len(candidates) + sum("RULE_DETECTED_PLAN" in f["validationFlags"] for f in facts),
             "acceptedFactCount": sum(1 for f in facts if f["validationStatus"] == "ACCEPTED"),
             "needsReviewFactCount": sum(1 for f in facts if f["validationStatus"] == "NEEDS_REVIEW"),
             "rejectedFactCount": len(rejected),

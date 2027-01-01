@@ -126,4 +126,5 @@ export const NOTE_VALIDATION_FLAG_LABEL: Record<string, string> = {
   INSTRUCTION_MIXED: "지시와 수행이 섞인 발화",
   INSTRUCTION_STATED_AS_PERFORMED: "지시를 이미 한 것처럼 서술",
   INSTRUCTION_CATEGORY_MISMATCH: "지시문이 다른 항목으로 분류됨",
+  RULE_DETECTED_PLAN: "AI가 빠뜨린 지시·일정을 상담 문장 그대로 추가",
 };
