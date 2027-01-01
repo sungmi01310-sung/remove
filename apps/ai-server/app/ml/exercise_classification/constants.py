@@ -26,7 +26,6 @@ CLASS_CODES: Final[tuple[str, ...]] = tuple(
 CLASS_INDEX: Final[dict[str, int]] = {c: i for i, c in enumerate(CLASS_CODES)}
 NUM_CLASSES: Final = len(CLASS_CODES)
 CLASS_MAPPING_HASH: Final = sha256_text(canonical_json([[i, c] for i, c in enumerate(CLASS_CODES)]))
-EXERCISE_CLASSES: Final = ("ELBOW_FLEXION_EXTENSION", "KNEE_FLEXION_EXTENSION", "LATERAL_ARM_RAISE")
 
 FEATURE_VERSION: Final = "1.0.0"
 
@@ -59,7 +58,6 @@ ANGLES: Final[tuple[tuple[str, tuple[int, int, int], str], ...]] = (
     ("L_SHOULDER_ELEVATION_PROXY", (23, 11, 13), "INTERIOR_ANGLE"),
     ("R_SHOULDER_ELEVATION_PROXY", (24, 12, 14), "INTERIOR_ANGLE"),
 )
-ANGLE_FLIP_PERMUTATION: Final = (1, 0, 3, 2, 5, 4)
 
 # 측정 가능 판정(STEP 10 데모 정의와 같은 값 — 임상 기준 아님)
 MIN_VISIBILITY: Final = 0.5

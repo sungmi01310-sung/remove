@@ -11,6 +11,7 @@ from __future__ import annotations
 import gzip
 import io
 import json
+from collections.abc import Iterable
 from dataclasses import dataclass
 
 import numpy as np
@@ -65,6 +66,21 @@ def _tuples(value: object) -> NDArray[np.float64] | None:
                 raise EngineInputError("landmark values must be numbers or null")
             arr[i, j] = float(v)
     return arr
+
+
+def read_chunks(
+    chunks: Iterable[tuple[int, bytes]], *, max_chunk_bytes: int, max_total_bytes: int, max_frames: int
+) -> FrameArrays:
+    """gzip 좌표 묶음 → FrameArrays. 묶음 하나와 전체의 압축 해제 크기를 제한한다."""
+    total = 0
+    payloads: list[tuple[int, bytes]] = []
+    for seq, gz in chunks:
+        raw = gunzip_limited(gz, max_chunk_bytes)
+        total += len(raw)
+        if total > max_total_bytes:
+            raise EngineInputError("decompressed input exceeds size limit")
+        payloads.append((seq, raw))
+    return parse_batches(payloads, max_frames)
 
 
 def parse_batches(payloads: list[tuple[int, bytes]], max_frames: int) -> FrameArrays:

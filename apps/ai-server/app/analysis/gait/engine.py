@@ -20,7 +20,7 @@ from typing import Any
 import numpy as np
 
 from app.analysis.exercise.dtw import DtwInputError, dtw
-from app.analysis.exercise.time_series import segment_series, validate_timestamps
+from app.analysis.exercise.time_series import Segment, segment_series, validate_timestamps
 from app.analysis.gait.constants import (
     ALGORITHM_VERSION,
     COMMON_LIMITATIONS,
@@ -178,6 +178,120 @@ def _step_summary(accepted: list[Ev], cands: list[Candidate], *, determined: boo
     }
 
 
+def _prepare_segment(s: Segment, gf: GaitFrames, cfg: GaitConfig, sign: int) -> _SegWork:
+    """관측 구간 하나의 균일 격자 Signal·보행 구간·주기."""
+
+    def grid(values: np.ndarray, valid: np.ndarray) -> GridSignal:
+        return build_grid_signal(
+            s.t,
+            values[s.frame_idx],
+            valid[s.frame_idx],
+            max_interp_ms=cfg.max_interpolation_gap_ms,
+            interval_ms=cfg.resample_interval_ms,
+            support_ms=cfg.peak_support_ms,
+            smoothing=cfg.smoothing(),
+        )
+
+    hip = grid(gf.hip_center[:, 0], gf.hip_center_valid)
+    heel = {side: grid(gf.sides[side].heel_rel, gf.sides[side].heel_valid) for side in SIDES}
+    toe = {side: grid(gf.sides[side].toe_rel, gf.sides[side].toe_valid) for side in SIDES}
+    spans, valid_walk = detect_walking_segments(
+        s.segment_id,
+        hip.t,
+        hip.smooth,
+        heel["LEFT"].smooth,
+        heel["RIGHT"].smooth,
+        gf.representative_scale_px,
+        sign,
+        cfg,
+    )
+    if s.started_by != "START":
+        for sp in spans:
+            if sp.start_index == 0 and sp.label == "VALID_WALKING_SEGMENT":
+                sp.evidence = (sp.evidence or "") + ";STARTS_AFTER_" + s.started_by
+    periods: list[PeriodEstimate] = []
+    for side in SIDES:
+        sig = np.where(valid_walk, heel[side].smooth, np.nan)
+        periods.append(autocorr_period(sig, cfg.resample_interval_ms, cfg))
+        periods.append(fft_period(sig, cfg.resample_interval_ms, cfg))
+    return _SegWork(
+        s.segment_id,
+        s.started_by,
+        s.frame_idx,
+        s.t,
+        hip,
+        heel,
+        toe,
+        spans,
+        valid_walk,
+        periods,
+        combined_period(periods),
+    )
+
+
+def _detect_events(works: list[_SegWork], valid_spans: list[Span], method: str, cfg: GaitConfig) -> list[Candidate]:
+    """구간·발·이벤트별 후보. segment_id는 보행 구간 번호로 바꾸고, 보행 구간 밖이면 음수로 둔다."""
+    cands: list[Candidate] = []
+    for w in works:
+        walks = [(k, sp) for k, sp in enumerate(valid_spans) if sp.segment_id == w.seg_id]
+        min_dist = max(cfg.min_event_interval_ms, 0.5 * w.period_ms) if w.period_ms else cfg.min_event_interval_ms
+        for side in SIDES:
+            for et, grid in (("INITIAL_CONTACT_PROXY", w.heel[side]), ("FOOT_OFF_PROXY", w.toe[side])):
+                found = detect_candidates(
+                    grid,
+                    event_type=et,  # type: ignore[arg-type]
+                    side=side,
+                    segment_id=w.seg_id,
+                    method=method,
+                    cfg=cfg,
+                    min_distance_ms=min_dist,
+                    valid_walking=w.valid_walk if method == "D_FULL" else None,
+                    frame_t=w.t,
+                    frame_idx=w.frame_idx,
+                )
+                for c in found:
+                    c.segment_id = next(
+                        (k for k, sp in walks if sp.start_index <= c.grid_index < sp.end_index), -1 - w.seg_id
+                    )
+                cands.extend(found)
+    return cands
+
+
+def _number_events(cands: list[Candidate]) -> tuple[list[Ev], dict[tuple[str, str, float], str]]:
+    """확정 이벤트에 시간순 번호(L-IC-001 …)를 붙인다."""
+    counters: Counter[str] = Counter()
+    events: list[Ev] = []
+    for c in sorted((c for c in cands if c.accepted), key=lambda c: (c.t_ms, c.side, c.event_type)):
+        key = f"{c.side[0]}-{'IC' if c.event_type == 'INITIAL_CONTACT_PROXY' else 'FO'}"
+        counters[key] += 1
+        events.append(Ev(f"{key}-{counters[key]:03d}", c.event_type, c.side, c.segment_id, c.t_ms))
+    return events, {(e.side, e.event_type, e.t_ms): e.event_id for e in events}
+
+
+def _periodicity_dict(w: _SegWork) -> dict[str, Any]:
+    return {
+        "segmentId": w.seg_id,
+        "estimates": [
+            {
+                "method": p.method,
+                "signal": f"{side}_HEEL_RELATIVE",
+                "stridePeriodMs": _f(p.stride_period_ms),
+                "strideFrequencyHz": _f(p.stride_frequency_hz),
+                "stepPeriodAssumingAlternationMs": _f(p.stride_period_ms / 2) if p.stride_period_ms else None,
+                "strength": _f(p.strength),
+                "harmonicCorrected": p.harmonic_corrected,
+                "frequencyResolutionHz": _f(p.frequency_resolution_hz),
+                "nyquistHz": _f(p.nyquist_hz),
+                "sampleCount": p.sample_count,
+                "reason": p.reason,
+            }
+            for p, side in zip(w.periods, ("LEFT", "LEFT", "RIGHT", "RIGHT"), strict=True)
+        ],
+        "selectedStridePeriodMs": _f(w.period_ms),
+        "usage": "AUXILIARY_PEAK_DISTANCE_ONLY",
+    }
+
+
 def analyze_gait(
     frames: FrameArrays,
     req: GaitRequest,
@@ -296,79 +410,11 @@ def analyze_gait(
     if dstatus == "TURN_DETECTED":
         flags.add("TURN_DETECTED")
     if dstatus in ("STATIONARY", "DIRECTION_UNCERTAIN", "DIRECTION_MISMATCH"):
-        flags.add(
-            {
-                "STATIONARY": "STATIONARY",
-                "DIRECTION_UNCERTAIN": "DIRECTION_UNCERTAIN",
-                "DIRECTION_MISMATCH": "DIRECTION_MISMATCH",
-            }[dstatus]
-        )
+        flags.add(dstatus)
         insufficient.append(dstatus)
 
     scale = gf.representative_scale_px
-    smoothing = cfg.smoothing()
-    works: list[_SegWork] = []
-    for s in seg_rep.segments:
-        idx = s.frame_idx
-        tt = s.t
-        hip_grid = build_grid_signal(
-            tt,
-            hip_x[idx],
-            gf.hip_center_valid[idx],
-            max_interp_ms=cfg.max_interpolation_gap_ms,
-            interval_ms=cfg.resample_interval_ms,
-            support_ms=cfg.peak_support_ms,
-            smoothing=smoothing,
-        )
-        heel: dict[str, GridSignal] = {}
-        toe: dict[str, GridSignal] = {}
-        for side in SIDES:
-            sd = gf.sides[side]
-            heel[side] = build_grid_signal(
-                tt,
-                sd.heel_rel[idx],
-                sd.heel_valid[idx],
-                max_interp_ms=cfg.max_interpolation_gap_ms,
-                interval_ms=cfg.resample_interval_ms,
-                support_ms=cfg.peak_support_ms,
-                smoothing=smoothing,
-            )
-            toe[side] = build_grid_signal(
-                tt,
-                sd.toe_rel[idx],
-                sd.toe_valid[idx],
-                max_interp_ms=cfg.max_interpolation_gap_ms,
-                interval_ms=cfg.resample_interval_ms,
-                support_ms=cfg.peak_support_ms,
-                smoothing=smoothing,
-            )
-        spans, valid_walk = detect_walking_segments(
-            s.segment_id, hip_grid.t, hip_grid.smooth, heel["LEFT"].smooth, heel["RIGHT"].smooth, scale, sign or 1, cfg
-        )
-        if s.started_by != "START":
-            for sp in spans:
-                if sp.start_index == 0 and sp.label == "VALID_WALKING_SEGMENT":
-                    sp.evidence = (sp.evidence or "") + ";STARTS_AFTER_" + s.started_by
-        periods: list[PeriodEstimate] = []
-        for side in SIDES:
-            sig = np.where(valid_walk, heel[side].smooth, np.nan)
-            periods.append(autocorr_period(sig, cfg.resample_interval_ms, cfg))
-            periods.append(fft_period(sig, cfg.resample_interval_ms, cfg))
-        works.append(
-            _SegWork(
-                s.segment_id,
-                s.started_by,
-                idx,
-                tt,
-                hip_grid,
-                heel,
-                toe,
-                spans,
-                valid_walk,
-                periods,
-                combined_period(periods),
-            )
-        )
+    works = [_prepare_segment(s, gf, cfg, sign or 1) for s in seg_rep.segments]
     t0 = lap("signalPreprocessingMs", t0)
     all_spans = [sp for w in works for sp in w.spans]
     valid_spans = [sp for sp in all_spans if sp.label == "VALID_WALKING_SEGMENT"]
@@ -389,41 +435,13 @@ def analyze_gait(
             flags.add("FOOT_OCCLUSION")
     obs["footObservationCoverageInValidWalking"] = foot_cov
 
-    span_ids: dict[tuple[int, int], int] = {}
-    for k, sp in enumerate(valid_spans):
-        span_ids[(sp.segment_id, sp.start_index)] = k
-
-    def walk_id(w: _SegWork, gi: int) -> int | None:
-        for sp in w.spans:
-            if sp.label == "VALID_WALKING_SEGMENT" and sp.start_index <= gi < sp.end_index:
-                return span_ids[(sp.segment_id, sp.start_index)]
-        return None
-
     cands: list[Candidate] = []
     transitions: list[StateTransition] = []
     mismatch: dict[str, int] = {}
     accepted: list[Ev] = []
+    id_of: dict[tuple[str, str, float], str] = {}
     if not insufficient:
-        for w in works:
-            min_dist = max(cfg.min_event_interval_ms, 0.5 * w.period_ms) if w.period_ms else cfg.min_event_interval_ms
-            for side in SIDES:
-                for et, grid in (("INITIAL_CONTACT_PROXY", w.heel[side]), ("FOOT_OFF_PROXY", w.toe[side])):
-                    found = detect_candidates(
-                        grid,
-                        event_type=et,  # type: ignore[arg-type]
-                        side=side,
-                        segment_id=w.seg_id,
-                        method=method,
-                        cfg=cfg,
-                        min_distance_ms=min_dist,
-                        valid_walking=w.valid_walk if method == "D_FULL" else None,
-                        frame_t=w.t,
-                        frame_idx=w.frame_idx,
-                    )
-                    for c in found:
-                        wid = walk_id(w, c.grid_index)
-                        c.segment_id = wid if wid is not None else -1 - w.seg_id
-                    cands.extend(found)
+        cands = _detect_events(works, valid_spans, method, cfg)
         t0 = lap("eventDetectionMs", t0)
         if method == "D_FULL":
             for side in SIDES:
@@ -433,15 +451,7 @@ def analyze_gait(
             if sum(mismatch.values()):
                 flags.add("EVENT_SEQUENCE_MISMATCH")
         t0 = lap("stateMachineMs", t0)
-        ordered = sorted([c for c in cands if c.accepted], key=lambda c: (c.t_ms, c.side, c.event_type))
-        counters: Counter[str] = Counter()
-        for c in ordered:
-            key = f"{c.side[0]}-{'IC' if c.event_type == 'INITIAL_CONTACT_PROXY' else 'FO'}"
-            counters[key] += 1
-            accepted.append(Ev(f"{key}-{counters[key]:03d}", c.event_type, c.side, c.segment_id, c.t_ms))
-        id_of = {(c.side, c.event_type, c.t_ms): e.event_id for c, e in zip(ordered, accepted, strict=True)}
-    else:
-        id_of = {}
+        accepted, id_of = _number_events(cands)
 
     # ── 시간 Metric ──
     walk_segments = [(k, sp.start_ms, sp.end_ms, "START") for k, sp in enumerate(valid_spans)]
@@ -511,30 +521,7 @@ def analyze_gait(
         "insufficientReasons": insufficient,
         "walkingSegments": [sp.to_dict() for sp in all_spans],
         "directionSummary": direction,
-        "periodicitySummary": [
-            {
-                "segmentId": w.seg_id,
-                "estimates": [
-                    {
-                        "method": p.method,
-                        "signal": f"{side}_HEEL_RELATIVE",
-                        "stridePeriodMs": _f(p.stride_period_ms),
-                        "strideFrequencyHz": _f(p.stride_frequency_hz),
-                        "stepPeriodAssumingAlternationMs": _f(p.stride_period_ms / 2) if p.stride_period_ms else None,
-                        "strength": _f(p.strength),
-                        "harmonicCorrected": p.harmonic_corrected,
-                        "frequencyResolutionHz": _f(p.frequency_resolution_hz),
-                        "nyquistHz": _f(p.nyquist_hz),
-                        "sampleCount": p.sample_count,
-                        "reason": p.reason,
-                    }
-                    for p, side in zip(w.periods, ("LEFT", "LEFT", "RIGHT", "RIGHT"), strict=True)
-                ],
-                "selectedStridePeriodMs": _f(w.period_ms),
-                "usage": "AUXILIARY_PEAK_DISTANCE_ONLY",
-            }
-            for w in works
-        ],
+        "periodicitySummary": [_periodicity_dict(w) for w in works],
         "eventSummary": _event_summary(cands, accepted, mismatch),
         "events": events_out,
         "stepSummary": _step_summary(accepted, cands, determined=determined),

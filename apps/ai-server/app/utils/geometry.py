@@ -94,16 +94,6 @@ def midpoint(a: Sequence[float] | FloatArray, b: Sequence[float] | FloatArray) -
     return (pa + pb) / 2.0
 
 
-def dot_product(u: Sequence[float] | FloatArray, v: Sequence[float] | FloatArray) -> float:
-    a, b = as_point(u), as_point(v)
-    if a.shape != b.shape:
-        raise GeometryError("vectors must have the same dimension")
-    return float(np.dot(a, b))
-
-
-angle_between_vectors = angle_between
-
-
 def signed_angle_2d(u: Sequence[float] | FloatArray, v: Sequence[float] | FloatArray) -> float:
     """u에서 v로의 부호 있는 각도(도, (-180, 180]). 반시계 방향(+). theta = atan2(cross(u, v), dot(u, v))."""
     a, b = as_point(u), as_point(v)

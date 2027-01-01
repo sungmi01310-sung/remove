@@ -16,7 +16,7 @@ from app.analysis.posture.analyzer import AnalysisMeta, analyze
 from app.analysis.posture.config import ALGORITHM_VERSION, DEFAULT_CONFIG, SUPPORTED_ALGORITHM_VERSIONS, PostureConfig
 from app.core.config import Settings
 from app.engines.base import AnalysisEngine, EngineInfo, EngineInputError, EngineMetric, EngineOutput
-from app.preprocessing.landmark_reader import FrameArrays, gunzip_limited, parse_batches
+from app.preprocessing.landmark_reader import FrameArrays, read_chunks
 from app.schemas.posture import PostureAnalysisInput
 
 ENGINE_INFO = EngineInfo(
@@ -70,15 +70,13 @@ class PostureAnalysisEngine(AnalysisEngine):
         return payload
 
     def preprocess(self, validated: PostureJob) -> _Prepared:
-        total = 0
-        payloads: list[tuple[int, bytes]] = []
-        for seq, gz in validated.chunks:
-            raw = gunzip_limited(gz, self._cfg.max_chunk_uncompressed_bytes)
-            total += len(raw)
-            if total > self._cfg.max_total_uncompressed_bytes:
-                raise EngineInputError("decompressed input exceeds size limit")
-            payloads.append((seq, raw))
-        return _Prepared(validated, parse_batches(payloads, self._cfg.max_frames))
+        frames = read_chunks(
+            validated.chunks,
+            max_chunk_bytes=self._cfg.max_chunk_uncompressed_bytes,
+            max_total_bytes=self._cfg.max_total_uncompressed_bytes,
+            max_frames=self._cfg.max_frames,
+        )
+        return _Prepared(validated, frames)
 
     def execute(self, processed: _Prepared) -> dict[str, object]:
         inp = processed.job.input

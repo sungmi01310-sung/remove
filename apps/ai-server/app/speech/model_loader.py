@@ -86,8 +86,3 @@ def drop_model(model_id: str) -> None:
     with _lock:
         for key in [k for k in _cache if k[0] == model_id]:
             del _cache[key]
-
-
-def clear_cache() -> None:
-    with _lock:
-        _cache.clear()

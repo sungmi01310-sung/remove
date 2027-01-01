@@ -36,7 +36,6 @@ from app.rag.validation.conflicts import SourceConflict, detect_numeric_conflict
 from app.rag.validation.grounding import ClaimVerdict, validate_claim  # noqa: E402
 from app.rag.validation.question import unsupported_reason  # noqa: E402
 
-PIPELINE_NAME = "knowledge-answer-generation"
 PIPELINE_VERSION = "1.0.0"
 _MESSAGE_OVERHEAD = 64
 _SAFETY = 128

@@ -13,13 +13,16 @@ from __future__ import annotations
 import asyncio
 import logging
 import time
+from dataclasses import dataclass
 from datetime import UTC, datetime
+
+from prometheus_client import Counter, Gauge
 
 from app.analysis.exercise.exceptions import ExerciseAnalysisError
 from app.core.config import Settings
 from app.core.exceptions import AppError
 from app.core.metrics import AiMetrics
-from app.engines.base import AnalysisEngine, EngineInputError, EngineOutput
+from app.engines.base import AnalysisEngine, EngineInfo, EngineInputError, EngineOutput
 from app.engines.exercise_classification import ClassificationJob, ModelVersionMismatch
 from app.engines.exercise_motion import ExerciseJob
 from app.engines.gait_analysis import GaitJob
@@ -50,6 +53,18 @@ from app.speech.exceptions import AudioInvalid
 logger = logging.getLogger("app.inference")
 
 
+_ENGINE_ERRORS = (
+    TimeoutError,
+    ModelCapacityExceeded,
+    ModelUnavailable,
+    ModelVersionMismatch,
+    ExerciseAnalysisError,
+    AudioInvalid,
+    LlmError,
+    EngineInputError,
+    AppError,
+)
+
 _LLM_PUBLIC_CODE = {
     "LlmUnavailable": "LLM_PROVIDER_UNAVAILABLE",
     "LlmModelInvalid": "LLM_MODEL_NOT_ALLOWED",
@@ -60,6 +75,53 @@ _LLM_PUBLIC_CODE = {
 
 def _iso(ts: float) -> str:
     return datetime.fromtimestamp(ts, UTC).isoformat(timespec="milliseconds").replace("+00:00", "Z")
+
+
+@dataclass(frozen=True)
+class _Lane:
+    """분석 유형이 쓰는 실행 슬롯·제한 시간·지표."""
+
+    slot: asyncio.Semaphore
+    timeout: float
+    active: Gauge | None = None
+    failed: Counter | None = None
+
+
+def _failure(exc: Exception) -> tuple[str, str, AppError]:
+    """엔진 예외 → (지표 결과, 사유 코드, 응답 오류). 세부 사유는 지표·로그에만 남긴다."""
+
+    def rejected(outcome: str, code: str) -> tuple[str, str, AppError]:
+        return outcome, code, AppError(code, status_code=422, retryable=False)  # type: ignore[arg-type]
+
+    match exc:
+        case TimeoutError():
+            return "timeout", "INFERENCE_TIMEOUT", AppError("INFERENCE_TIMEOUT", status_code=504, retryable=True)
+        case ModelCapacityExceeded():
+            # 메모리 상한: 사용 중인 다른 모델을 내릴 수 없다. 잠시 뒤 다시 시도하면 된다
+            return (
+                "capacity_exceeded",
+                "CAPACITY_EXCEEDED",
+                AppError("CAPACITY_EXCEEDED", status_code=503, retryable=True),
+            )
+        case ModelUnavailable():
+            # 모델 없음·검증 실패(랜덤 가중치로 대체하지 않음)
+            return rejected("model_unavailable", "MODEL_UNAVAILABLE")
+        case ModelVersionMismatch():
+            return rejected("model_version_mismatch", "MODEL_VERSION_MISMATCH")
+        case ExerciseAnalysisError():
+            # 운동 분석 전용 코드(정의 해시 불일치·Reference 체크섬 불일치·불변식 위반)
+            return rejected("input_invalid", exc.code)
+        case AudioInvalid():
+            return rejected("input_invalid", "AUDIO_INVALID")
+        case LlmError():
+            # LLM 사유 코드(Provider 장애·모델 불일치·출력 스키마 실패). 다른 Provider로 전환하지 않는다
+            public = _LLM_PUBLIC_CODE.get(type(exc).__name__, "LLM_OUTPUT_INVALID")
+            return "llm_error", exc.code, AppError(public, status_code=exc.status_code, retryable=exc.retryable)  # type: ignore[arg-type]
+        case EngineInputError():
+            return rejected("input_invalid", "INPUT_INVALID")
+        case AppError():
+            return exc.code.lower(), exc.code, exc
+    raise exc
 
 
 class InferenceService:
@@ -84,6 +146,45 @@ class InferenceService:
     def _fail(self, analysis_type: str, code: str) -> None:
         self._metrics.execution_errors.labels(analysis_type, code).inc()
 
+    def _lane(self, analysis_type: str) -> _Lane:
+        s, m = self._settings, self._metrics
+        if analysis_type == "TRANSCRIPTION":
+            return _Lane(
+                self._stt_semaphore, s.stt_inference_timeout_seconds, m.stt_active_jobs, m.stt_jobs_failed_total
+            )
+        if analysis_type == "NOTE_GENERATION":
+            return _Lane(
+                self._llm_semaphore, s.llm_timeout_seconds, m.llm_active_generations, m.llm_generation_failed_total
+            )
+        failed = {"POSTURE_ANALYSIS": m.posture_analysis_failed, "MOTION_ANALYSIS": m.exercise_analysis_failed}
+        return _Lane(self._semaphore, s.inference_timeout_seconds, failed=failed.get(analysis_type))
+
+    def _note_failure(self, exc: Exception, job_id: str) -> None:
+        """응답에 싣지 않는 세부 사유를 지표·로그에 남긴다(음성 내용·파일명·문장 없음)."""
+        if isinstance(exc, ModelCapacityExceeded):
+            self._metrics.capacity_rejections.inc()
+        elif isinstance(exc, ModelUnavailable):
+            logger.warning(
+                "model_unavailable", extra={"event": "MODEL_UNAVAILABLE", "reason": exc.code, "jobId": job_id}
+            )
+        elif isinstance(exc, AudioInvalid):
+            self._metrics.stt_audio_validation_rejections_total.labels(exc.code).inc()
+            logger.warning("audio_invalid", extra={"event": "AUDIO_INVALID", "reason": exc.code, "jobId": job_id})
+        elif isinstance(exc, LlmError):
+            logger.warning("llm_failed", extra={"event": "LLM_FAILED", "reason": exc.code, "jobId": job_id})
+
+    def _model_identity(self, info: EngineInfo, output: EngineOutput) -> tuple[str | None, str | None, str]:
+        """(모델 이름, 버전, 장치). 학습 모델 엔진은 실제 실행한 모델을 기록한다(STEP 11)."""
+        if cls := output.exercise_classification:
+            return str(cls["classificationModelId"]), str(cls["classificationModelVersion"]), cls["inferenceDevice"]
+        if stt := output.transcription:
+            return str(stt["model"]["modelId"]), str(stt["model"]["modelRevision"])[:40], stt["inferenceDevice"]
+        if note := output.therapy_note:
+            # 실제 Ollama digest 앞 40자. Mock은 null(실제 모델 버전을 붙이지 않음)
+            digest = note["provider"]["modelDigest"]
+            return str(note["provider"]["modelId"]), str(digest)[:40] if digest else None, self._settings.device
+        return info.model_name, info.model_version, self._settings.device
+
     async def execute(self, req: AnalysisExecuteRequest) -> AnalysisExecuteResponse:
         analysis_type = req.analysis_type
         engine, available, _reason = self._registry.status(analysis_type)
@@ -96,16 +197,9 @@ class InferenceService:
         if options and options.simulation != "NONE" and not self._settings.failure_simulation_allowed:
             raise AppError("INPUT_INVALID", status_code=422, retryable=False)
 
-        is_stt = analysis_type == "TRANSCRIPTION"
-        is_llm = analysis_type == "NOTE_GENERATION"
-        slot = self._stt_semaphore if is_stt else (self._llm_semaphore if is_llm else self._semaphore)
-        timeout = (
-            self._settings.stt_inference_timeout_seconds
-            if is_stt
-            else (self._settings.llm_timeout_seconds if is_llm else self._settings.inference_timeout_seconds)
-        )
+        lane = self._lane(analysis_type)
         try:
-            await asyncio.wait_for(slot.acquire(), timeout=self._settings.concurrency_wait_seconds)
+            await asyncio.wait_for(lane.slot.acquire(), timeout=self._settings.concurrency_wait_seconds)
         except TimeoutError as exc:
             self._metrics.capacity_rejections.inc()
             self._metrics.execution_total.labels(analysis_type, "capacity_exceeded").inc()
@@ -115,77 +209,31 @@ class InferenceService:
         started = time.time()
         perf = time.perf_counter()
         self._metrics.in_flight.inc()
-        if is_stt:
-            self._metrics.stt_active_jobs.inc()
-        if is_llm:
-            self._metrics.llm_active_generations.inc()
+        if lane.active:
+            lane.active.inc()
         outcome = "error"
         error_code: str | None = None
         try:
-            output = await asyncio.wait_for(self._run(req, engine), timeout=timeout)
+            output = await asyncio.wait_for(self._run(req, engine), timeout=lane.timeout)
             outcome = "success"
-        except TimeoutError as exc:
-            outcome, error_code = "timeout", "INFERENCE_TIMEOUT"
-            raise AppError("INFERENCE_TIMEOUT", status_code=504, retryable=True) from exc
-        except ModelCapacityExceeded as exc:
-            # 메모리 상한: 사용 중인 다른 모델을 내릴 수 없다. 잠시 뒤 다시 시도하면 된다
-            outcome, error_code = "capacity_exceeded", "CAPACITY_EXCEEDED"
-            self._metrics.capacity_rejections.inc()
-            raise AppError("CAPACITY_EXCEEDED", status_code=503, retryable=True) from exc
-        except ModelUnavailable as exc:
-            # 모델 없음·검증 실패(랜덤 가중치로 대체하지 않음) — 재시도 불가, 세부 사유는 로그에만
-            outcome, error_code = "model_unavailable", "MODEL_UNAVAILABLE"
-            logger.warning(
-                "model_unavailable", extra={"event": "MODEL_UNAVAILABLE", "reason": exc.code, "jobId": str(req.job_id)}
-            )
-            raise AppError("MODEL_UNAVAILABLE", status_code=422, retryable=False) from exc
-        except ModelVersionMismatch as exc:
-            outcome, error_code = "model_version_mismatch", "MODEL_VERSION_MISMATCH"
-            raise AppError("MODEL_VERSION_MISMATCH", status_code=422, retryable=False) from exc
-        except ExerciseAnalysisError as exc:
-            # 운동 분석 전용 코드(정의 해시 불일치·Reference 체크섬 불일치·불변식 위반) — 재시도 불가
-            outcome, error_code = "input_invalid", exc.code
-            raise AppError(exc.code, status_code=422, retryable=False) from exc  # type: ignore[arg-type]
-        except AudioInvalid as exc:
-            # 음성 거부 사유(AUDIO_*)는 지표·로그에만 남긴다(음성 내용·파일명 없음)
-            outcome, error_code = "input_invalid", "AUDIO_INVALID"
-            self._metrics.stt_audio_validation_rejections_total.labels(exc.code).inc()
-            logger.warning(
-                "audio_invalid", extra={"event": "AUDIO_INVALID", "reason": exc.code, "jobId": str(req.job_id)}
-            )
-            raise AppError("AUDIO_INVALID", status_code=422, retryable=False) from exc
-        except LlmError as exc:
-            # LLM 사유 코드(Provider 장애·모델 불일치·출력 스키마 실패). 다른 Provider로 전환하지 않는다
-            public = _LLM_PUBLIC_CODE.get(type(exc).__name__, "LLM_OUTPUT_INVALID")
-            outcome, error_code = "llm_error", exc.code
-            logger.warning("llm_failed", extra={"event": "LLM_FAILED", "reason": exc.code, "jobId": str(req.job_id)})
-            raise AppError(public, status_code=exc.status_code, retryable=exc.retryable) from exc  # type: ignore[arg-type]
-        except EngineInputError as exc:
-            outcome, error_code = "input_invalid", "INPUT_INVALID"
-            raise AppError("INPUT_INVALID", status_code=422, retryable=False) from exc
-        except AppError as exc:
-            outcome, error_code = exc.code.lower(), exc.code
-            raise
+        except _ENGINE_ERRORS as exc:
+            outcome, error_code, error = _failure(exc)
+            self._note_failure(exc, str(req.job_id))
+            if error is exc:
+                raise
+            raise error from exc
         finally:
             elapsed = time.perf_counter() - perf
             self._metrics.in_flight.dec()
+            if lane.active:
+                lane.active.dec()
             self._metrics.execution_duration.labels(analysis_type).observe(elapsed)
             self._metrics.execution_total.labels(analysis_type, outcome).inc()
             if error_code:
                 self._fail(analysis_type, error_code)
-                if analysis_type == "POSTURE_ANALYSIS":
-                    self._metrics.posture_analysis_failed.labels(error_code).inc()
-                if analysis_type == "MOTION_ANALYSIS":
-                    self._metrics.exercise_analysis_failed.labels(error_code).inc()
-            if is_llm:
-                self._metrics.llm_active_generations.dec()
-                if error_code:
-                    self._metrics.llm_generation_failed_total.labels(error_code).inc()
-            if is_stt:
-                self._metrics.stt_active_jobs.dec()
-                if error_code:
-                    self._metrics.stt_jobs_failed_total.labels(error_code).inc()
-            slot.release()
+                if lane.failed:
+                    lane.failed.labels(error_code).inc()
+            lane.slot.release()
             logger.info(
                 "analysis_executed",
                 extra={
@@ -202,7 +250,7 @@ class InferenceService:
 
         finished = time.time()
         info = engine.info
-        cls = output.exercise_classification
+        model_name, model_version, device = self._model_identity(info, output)
         stt = output.transcription
         note = output.therapy_note
         if stt is not None:
@@ -223,27 +271,9 @@ class InferenceService:
                 name=info.engine_name,
                 version=info.engine_version,
                 kind=info.kind,
-                # 학습 모델 엔진은 실제 실행한 모델 ID·버전·장치를 기록(STEP 11)
-                model_name=str(cls["classificationModelId"])
-                if cls
-                else (
-                    str(stt["model"]["modelId"])
-                    if stt
-                    else (str(note["provider"]["modelId"]) if note else info.model_name)
-                ),
-                # LLM: 실제 Ollama digest 앞 40자. Mock은 null(실제 모델 버전을 붙이지 않음)
-                model_version=str(cls["classificationModelVersion"])
-                if cls
-                else (
-                    str(stt["model"]["modelRevision"])[:40]
-                    if stt
-                    else (
-                        (str(note["provider"]["modelDigest"])[:40] if note["provider"]["modelDigest"] else None)
-                        if note
-                        else info.model_version
-                    )
-                ),
-                device=cls["inferenceDevice"] if cls else (stt["inferenceDevice"] if stt else self._settings.device),  # type: ignore[arg-type]
+                model_name=model_name,
+                model_version=model_version,
+                device=device,  # type: ignore[arg-type]
             ),
             metrics=[AnalysisMetric(code=m.code, value=m.value, unit=m.unit) for m in output.metrics],  # type: ignore[arg-type]
             quality_flags=output.quality_flags,

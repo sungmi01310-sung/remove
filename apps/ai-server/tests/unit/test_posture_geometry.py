@@ -23,7 +23,7 @@ def test_distance_and_midpoint() -> None:
     [((1, 0), (1, 0), 0.0), ((1, 0), (1, 1), 45.0), ((1, 0), (0, 1), 90.0), ((1, 0), (-1, 0), 180.0)],
 )
 def test_angle_between_vectors(u: tuple[float, float], v: tuple[float, float], expected: float) -> None:
-    assert g.angle_between_vectors(u, v) == pytest.approx(expected)
+    assert g.angle_between(u, v) == pytest.approx(expected)
 
 
 def test_signed_angle_2d_counterclockwise_positive() -> None:

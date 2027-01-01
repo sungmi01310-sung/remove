@@ -192,14 +192,6 @@ class Settings(BaseSettings):
         return self.environment != "production"
 
     @property
-    def pipeline_check_available(self) -> bool:
-        return self.pipeline_check_enabled and self.environment != "production"
-
-    @property
-    def pose_engine_available(self) -> bool:
-        return self.pose_engine_enabled and self.environment != "production"
-
-    @property
     def failure_simulation_allowed(self) -> bool:
         """장애 시뮬레이션(지연·일시 오류)은 개발·테스트 환경에서만 허용한다."""
         return self.environment != "production"

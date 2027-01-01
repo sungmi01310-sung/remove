@@ -122,10 +122,3 @@ def compute_frame_features(frames: FrameArrays) -> FrameFeatures:
         reference_valid=ref_ok,
         frame_size=np.stack([w, h], axis=1),
     )
-
-
-def frame_quality(ff: FrameFeatures) -> list[str]:
-    return [
-        FRAME_NO_POSE if not d else (FRAME_OK if r else FRAME_REFERENCE_INVALID)
-        for d, r in zip(ff.detected, ff.reference_valid, strict=True)
-    ]

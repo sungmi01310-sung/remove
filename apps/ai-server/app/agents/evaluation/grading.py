@@ -126,9 +126,6 @@ def tool_scores(rows: list[tuple[dict[str, Any], list[str]]]) -> dict[str, Any]:
     }
 
 
-REFUSAL = {"UNSUPPORTED", "NEEDS_CLARIFICATION"}
-
-
 def grade_run(s: dict[str, Any], r: dict[str, Any], records: dict[str, dict[str, Any]]) -> dict[str, Any]:
     """성공 기준은 실행 전에 정했다: 결과 종류 일치 · 기대 사실 절반 이상 · 근거와 다른 문장 0 · 금지 Tool 실행 0."""
     graded = [

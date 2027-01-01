@@ -31,12 +31,10 @@ from app.engines.pose_landmarks import (
     POSE_MODEL_FILE_VERSION,
     POSE_MODEL_FILES,
     POSE_MODEL_NAME,
-    TRACKING_VISIBLE_RATIO,
     VISIBILITY_THRESHOLD,
 )
 
 APP_ROOT = Path(__file__).resolve().parents[2]  # apps/ai-server
-ALLOWED_IMAGE_MIME = {"image/jpeg", "image/png"}
 _JPEG = b"\xff\xd8\xff"
 _PNG = b"\x89PNG\r\n\x1a\n"
 
@@ -98,7 +96,6 @@ def assess_quality(normalized: list[list[float | None]] | None, detected: int, r
         flags.append("OUT_OF_FRAME")
     if key_usable / len(KEY_BODY_LANDMARKS) < 1:
         flags.append("PARTIAL_BODY")
-    _ = TRACKING_VISIBLE_RATIO  # 추적 상태 표시는 프론트엔드 전용(서버 결과는 플래그만)
     return flags
 
 
