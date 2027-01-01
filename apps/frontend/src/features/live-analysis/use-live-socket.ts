@@ -58,6 +58,7 @@ export interface LiveWriterControls {
 export function useLiveSocket(liveSessionId: string | null, mode: "WRITER" | "MONITOR"): LiveWriterControls {
   const socketRef = useRef<Socket | null>(null);
   const grantRef = useRef<{ gen: number; epoch: number; seq: number } | null>(null);
+  const acquireRef = useRef<(() => Promise<void>) | null>(null);
   const bufRef = useRef<LiveFrame[]>([]);
   const lastSentTsRef = useRef(-Infinity);
   const inflightRef = useRef(0);
@@ -90,13 +91,16 @@ export function useLiveSocket(liveSessionId: string | null, mode: "WRITER" | "MO
       .emitWithAck(LIVE_CLIENT_EVENTS.frameBatch, payload)
       .then((a: LiveAck<LiveBatchAckData>) => {
         const st = useLiveStore.getState();
-        if (a.status === "ACCEPTED") st.bump("acceptedBatches");
+        if (a.status === "ACCEPTED") {
+          st.bump("acceptedBatches");
+          if (st.error === "LIVE_STORE_UNAVAILABLE") st.patch({ error: null }); // 저장소가 돌아와 다시 받기 시작했다
+        }
         if (a.status === "DUPLICATE") st.bump("duplicateBatches");
         if (a.data) st.pushNet({ t: (performance.now() - startRef.current) / 1000, rtt: Math.round((performance.now() - a.data.echoSentAt) * 10) / 10, server: a.data.serverProcessingMs, dropped: st.counters.clientDroppedFrames });
         if (a.status === "REJECTED") {
           if (a.errorCode === "WRITER_LEASE_EXPIRED" || a.errorCode === "WRITER_LEASE_REQUIRED") {
             grantRef.current = null;
-            st.patch({ error: "WRITER_LEASE_EXPIRED" });
+            void acquireRef.current?.();
           } else if (a.errorCode === "RATE_LIMIT_EXCEEDED" || a.errorCode === "SERVER_PRESSURE") {
             st.bump("clientDroppedFrames", frames.length);
           } else if (a.errorCode) st.patch({ error: a.errorCode });
@@ -167,6 +171,25 @@ export function useLiveSocket(liveSessionId: string | null, mode: "WRITER" | "MO
     socketRef.current = socket;
     const st = () => useLiveStore.getState();
 
+    /** 측정 권한 요청. 인수(takeover)는 하지 않는다 — 다른 창이 갖고 있으면 그대로 두고 알린다 */
+    let acquiring = false;
+    const acquire = async () => {
+      if (acquiring || !socket.connected) return;
+      acquiring = true;
+      try {
+        const g = (await socket.timeout(5000).emitWithAck(LIVE_CLIENT_EVENTS.acquireWriter, { schemaVersion: "1.0", eventId: eventId(), liveSessionId })) as LiveAck<LiveWriterGrant>;
+        if (g.status === "OK" && g.data) {
+          grantRef.current = { gen: g.data.sessionGeneration, epoch: g.data.streamEpoch, seq: g.data.nextSequenceNumber };
+          st().patch({ generation: g.data.sessionGeneration, error: null });
+        } else st().patch({ error: g.errorCode ?? "WRITER_LEASE_HELD" });
+      } catch {
+        st().patch({ connection: "STALE" });
+      } finally {
+        acquiring = false;
+      }
+    };
+    acquireRef.current = acquire;
+
     socket.on("connect", async () => {
       st().patch({ connection: "CONNECTED", error: null });
       grantRef.current = null;
@@ -179,11 +202,7 @@ export function useLiveSocket(liveSessionId: string | null, mode: "WRITER" | "MO
       }
       st().patch({ snapshot: sub.data.snapshot, count: sub.data.snapshot.provisionalRepetitionCount, motionState: sub.data.snapshot.motionState, generation: sub.data.snapshot.sessionGeneration });
       if (mode === "WRITER") {
-        const g = (await socket.timeout(5000).emitWithAck(LIVE_CLIENT_EVENTS.acquireWriter, { schemaVersion: "1.0", eventId: eventId(), liveSessionId })) as LiveAck<LiveWriterGrant>;
-        if (g.status === "OK" && g.data) {
-          grantRef.current = { gen: g.data.sessionGeneration, epoch: g.data.streamEpoch, seq: g.data.nextSequenceNumber };
-          st().patch({ generation: g.data.sessionGeneration });
-        } else st().patch({ error: g.errorCode ?? "WRITER_LEASE_HELD" });
+        await acquire();
       }
     });
     socket.on("disconnect", (reason) => {
@@ -207,7 +226,10 @@ export function useLiveSocket(liveSessionId: string | null, mode: "WRITER" | "MO
       socket.close();
     });
     socket.on(LIVE_SERVER_EVENTS.error, (e: { code: string }) => {
-      if (e.code === "WRITER_LEASE_EXPIRED") grantRef.current = null;
+      if (e.code === "WRITER_LEASE_EXPIRED") {
+        grantRef.current = null;
+        if (mode === "WRITER") return void acquire();
+      }
       st().patch({ error: e.code });
     });
     const hb = setInterval(() => {
@@ -225,6 +247,7 @@ export function useLiveSocket(liveSessionId: string | null, mode: "WRITER" | "MO
       if (flushTimerRef.current) clearTimeout(flushTimerRef.current);
       bufRef.current = [];
       grantRef.current = null;
+      acquireRef.current = null;
       socket.removeAllListeners();
       socket.close();
       socketRef.current = null;

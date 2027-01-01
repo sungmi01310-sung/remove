@@ -59,6 +59,7 @@ export const ERROR_TEXT: Record<string, string> = {
   LIVE_SESSION_EXPIRED: "실시간 세션 시간이 끝났습니다.",
   WRITER_LEASE_HELD: "다른 창(기기)에서 이미 측정 중입니다.",
   WRITER_LEASE_EXPIRED: "다른 창에서 측정을 넘겨받았습니다.",
+  LIVE_STORE_UNAVAILABLE: "서버가 연결을 확인하지 못해 잠시 기록을 멈췄습니다. 자동으로 다시 시도합니다.",
   RATE_LIMIT_EXCEEDED: "전송이 너무 잦아 일부 프레임을 건너뛰었습니다.",
   SERVER_PRESSURE: "서버가 바빠 일부 프레임을 건너뛰었습니다.",
   INSECURE_TRANSPORT: "보안 연결(HTTPS/WSS)이 아니어서 실시간 분석을 시작하지 않습니다.",

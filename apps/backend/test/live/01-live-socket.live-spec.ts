@@ -1,3 +1,5 @@
+import { LiveAnalysisGateway } from '../../src/live-analysis/live-analysis.gateway.js';
+import type { LiveStore } from '../../src/live-analysis/live-store.js';
 import { LIVE_SERVER_EVENTS } from '@remove/shared-types';
 import { PASSWORD } from '../auth/helpers.js';
 import { batch as poseBatch } from '../pose/helpers.js';
@@ -238,6 +240,32 @@ describe('실시간 분석 Socket.IO', () => {
     expect(row.sessionGeneration).toBe(2);
     a.socket.close();
     b.socket.close();
+  });
+
+  it('16-1 저장소가 잠시 응답하지 않으면 그동안의 Batch만 거부하고 Writer는 유지, 다른 연결이 넘겨받았으면 복구 뒤 회수(STEP 20)', async () => {
+    const { c } = await freshPatient();
+    const { liveSessionId } = await liveSession(c, w.templateId);
+    const a = await connectAs(base, c);
+    await subscribe(a.socket, liveSessionId);
+    await acquire(a.socket, liveSessionId);
+    const gw = t.app.get(LiveAnalysisGateway) as unknown as { store: LiveStore; runtimes: Map<string, { lastRenewAt: number }> };
+    const [x, y, z] = frameBatches(() => 15, 1400, 10, 5);
+    const due = () => { gw.runtimes.get(liveSessionId)!.lastRenewAt = 0; }; // 다음 Batch에서 권한을 다시 확인하게 한다
+    const down = vi.spyOn(gw.store, 'renewWriter').mockRejectedValue(new Error('down'));
+    due();
+    expect((await emit(a.socket, 'live:frame-batch', batchPayload(liveSessionId, 1, 1, 1, x!))).errorCode).toBe('LIVE_STORE_UNAVAILABLE');
+    expect(gw.runtimes.has(liveSessionId)).toBe(true);
+    down.mockRestore();
+    expect((await emit(a.socket, 'live:frame-batch', batchPayload(liveSessionId, 1, 1, 1, x!))).status).toBe('ACCEPTED'); // 거부된 Batch는 처리되지 않았다
+    // 확인할 수 없던 사이에 다른 소유자가 넘겨받은 경우: 확인되자마자 회수, 그동안 받은 Batch 없음
+    await gw.store.acquireWriter(liveSessionId, 'other:owner', 10_000, true, 0);
+    const again = vi.spyOn(gw.store, 'renewWriter').mockRejectedValue(new Error('down'));
+    due();
+    expect((await emit(a.socket, 'live:frame-batch', batchPayload(liveSessionId, 1, 1, 2, y!))).errorCode).toBe('LIVE_STORE_UNAVAILABLE');
+    again.mockRestore();
+    expect((await emit(a.socket, 'live:frame-batch', batchPayload(liveSessionId, 1, 1, 2, z!))).errorCode).toBe('WRITER_LEASE_EXPIRED');
+    expect(gw.runtimes.has(liveSessionId)).toBe(false);
+    a.socket.close();
   });
 
   // ── 치료사 모니터링 ──────────────────────────────────────────────────────

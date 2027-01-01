@@ -302,7 +302,11 @@ export class LiveAnalysisGateway implements OnGatewayInit, OnGatewayConnection, 
       return ack(cb, rej(b.eventId, 'LIVE_SESSION_EXPIRED'));
     }
     if (now - rt.lastRenewAt > this.config.liveWriterLeaseMs / 3) {
-      const renewed = await this.store.renewWriter(rt.liveSessionId, rt.owner, rt.generation, this.config.liveWriterLeaseMs).catch(() => false);
+      const renewed = await this.confirmWriter(rt);
+      if (renewed === null) {
+        this.metrics.liveBatchesRejected.inc({ reason: 'LIVE_STORE_UNAVAILABLE' });
+        return ack(cb, rej(b.eventId, 'LIVE_STORE_UNAVAILABLE'));
+      }
       if (!renewed) {
         this.fence(rt, s);
         return ack(cb, rej(b.eventId, 'WRITER_LEASE_EXPIRED'));
@@ -349,7 +353,8 @@ export class LiveAnalysisGateway implements OnGatewayInit, OnGatewayConnection, 
     let version: number | null = null;
     const rt = v.value.liveSessionId ? this.runtimes.get(v.value.liveSessionId) : undefined;
     if (rt && rt.owner === this.owner(s)) {
-      const renewed = await this.store.renewWriter(rt.liveSessionId, rt.owner, rt.generation, this.config.liveWriterLeaseMs).catch(() => false);
+      const renewed = await this.confirmWriter(rt);
+      if (renewed === null) return ack(cb, rej(v.value.eventId, 'LIVE_STORE_UNAVAILABLE'));
       if (!renewed) {
         this.fence(rt, s);
         return ack(cb, rej(v.value.eventId, 'WRITER_LEASE_EXPIRED'));
@@ -429,6 +434,14 @@ export class LiveAnalysisGateway implements OnGatewayInit, OnGatewayConnection, 
     // 세션 메타 캐시는 런타임과 수명을 같이한다(연결 종료 후 남지 않게)
     this.defCache.delete(id);
     this.metrics.liveActiveSessions.set(this.runtimes.size);
+  }
+
+  /**
+   * Writer 권한 확인·연장. false = 저장소가 아니라고 답함(회수), null = 저장소에 물어보지 못함.
+   * null이면 그 요청만 거부하고 Writer는 남긴다. 확인되지 않은 동안 Batch를 받지 않으므로 인수(takeover) 뒤 이전 Writer가 쓰는 일은 없다.
+   */
+  private confirmWriter(rt: LiveStreamRuntime): Promise<boolean | null> {
+    return this.store.renewWriter(rt.liveSessionId, rt.owner, rt.generation, this.config.liveWriterLeaseMs).catch(() => null);
   }
 
   /** Fencing: 이 인스턴스의 Writer가 더 이상 유효하지 않음(다른 연결이 넘겨받았거나 Lease 만료) */
@@ -572,9 +585,9 @@ export class LiveAnalysisGateway implements OnGatewayInit, OnGatewayConnection, 
         await this.endExpired(rt, row);
         continue;
       }
-      const renewed = await this.store.renewWriter(rt.liveSessionId, rt.owner, rt.generation, this.config.liveWriterLeaseMs).catch(() => false);
+      const renewed = await this.confirmWriter(rt);
       if (renewed) rt.lastRenewAt = now;
-      else this.fence(rt);
+      else if (renewed === false) this.fence(rt);
     }
   }
 
