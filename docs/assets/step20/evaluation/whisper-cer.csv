@@ -1,0 +1,4 @@
+model,cer,ciLow,ciHigh,runIds=20270101T102341-speech-fleurs-test-whisper-small-default-07c33de3 20270101T101512-speech-fleurs-test-whisper-base-default-7c25359b 20270101T100448-speech-fleurs-test-whisper-tiny-default-75ac1b34
+tiny,0.1627,0.148977,0.177683
+base,0.1161,0.104347,0.128924
+small,0.0734,0.062173,0.085383

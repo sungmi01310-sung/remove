@@ -1,0 +1,6 @@
+connections,p50Ms,p95Ms,errorRate,runIds=20270101T103118-websocket-levels-100-47b7f99e 20270101T103037-websocket-levels-50-0f540955 20270101T103000-websocket-levels-25-db71a0b2 20270101T102926-websocket-levels-10-a41a21f6 20270101T102855-websocket-levels-1-8d1561e3
+1,2.64,16.39,0
+10,2.23,17.85,0
+25,1.93,14.79,0
+50,1.99,18.15,0
+100,2.73,18.59,0

@@ -1,0 +1,5 @@
+structure,taskSuccess,runIds=20270101T102216-agent-structure-c-current_code-test-d378bee9 20270101T102215-agent-structure-a-step17_recorded-test-30cc3458 20270101T102215-agent-structure-b-step17_recorded-test-8317ee2f 20270101T102215-agent-structure-d-step17_recorded-test-d8d8455b
+A 단일 LLM,0.4286
+B 도구 쓰는 LLM,0.5238
+C 고정 절차,0.9524
+D 다중 에이전트,0.9048

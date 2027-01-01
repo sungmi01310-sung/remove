@@ -1,0 +1,7 @@
+model,macroF1,ciLow,ciHigh,runIds=20270101T095359-classification-test-dscnn-COORDS_ANGLES_VELOCITY-s42-afcd8a06 20270101T095210-classification-test-dummy-162b81ed 20270101T095342-classification-test-baseline-v0.1.0-e93f2343 20270101T095414-classification-test-lstm-FULL-s42-138bf9ab 20270101T095346-classification-test-cnn1d-COORDS_ANGLES_VELOCITY-s42-822f0377 20270101T095216-classification-test-random-forest-720ab00a
+기준: 항상 한 가지,0.084386,0.080621,0.088176
+이전 모델 v0.1.0,0.74154,0.683625,0.795075
+LSTM,0.892558,0.858132,0.925658
+1D CNN,0.891265,0.853559,0.924328
+선택: DS-CNN v0.2.0,0.895031,0.865289,0.921984
+Random Forest,0.949168,0.916227,0.976195

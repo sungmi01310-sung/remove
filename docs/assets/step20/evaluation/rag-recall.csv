@@ -1,0 +1,5 @@
+method,recall@1,recall@3,mrr,runIds=20270101T102345-rag-retrieval-test-hybrid-rrf-rerank-6551e155 20270101T102302-rag-retrieval-test-hybrid-rrf-25e3c672 20270101T102302-rag-retrieval-test-dense-only-2d33ab92 20270101T102302-rag-retrieval-test-lexical-only-84e48682
+낱말 검색,0.787,0.9259,0.8709
+벡터 검색,0.8981,0.9907,0.9599
+둘을 합침,0.8611,0.9815,0.9383
+합친 뒤 재순위(서비스),0.963,1.0,1.0
