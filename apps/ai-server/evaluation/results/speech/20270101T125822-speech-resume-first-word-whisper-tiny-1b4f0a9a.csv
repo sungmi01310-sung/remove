@@ -1,0 +1,17 @@
+metric,value
+metrics.before0ms-novad.kept,12
+metrics.before0ms-novad.pairs,20
+metrics.before0ms-vad.kept,12
+metrics.before0ms-vad.pairs,20
+metrics.before300ms-novad.kept,12
+metrics.before300ms-novad.pairs,20
+metrics.before300ms-vad.kept,13
+metrics.before300ms-vad.pairs,20
+metrics.gap1000ms-novad.kept,15
+metrics.gap1000ms-novad.pairs,20
+metrics.gap1000ms-vad.kept,13
+metrics.gap1000ms-vad.pairs,20
+metrics.inside150ms-novad.kept,6
+metrics.inside150ms-novad.pairs,20
+metrics.inside150ms-vad.kept,7
+metrics.inside150ms-vad.pairs,20
