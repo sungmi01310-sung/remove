@@ -1,0 +1,8 @@
+metric,value
+metrics.allLoadedPrivateMiB,4915.9
+metrics.basePrivateMiB,265.4
+metrics.budget.budgetMiB,2702
+metrics.budget.loads.mmarco-mminilmv2-l12,2
+metrics.budget.loads.multilingual-e5-small,2
+metrics.budget.loads.whisper-small,2
+metrics.budget.peakManagedMiB,2218.2

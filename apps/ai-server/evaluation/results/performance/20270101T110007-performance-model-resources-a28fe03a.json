@@ -1,0 +1,181 @@
+{
+ "schemaVersion": "1",
+ "runId": "20270101T110007-performance-model-resources-a28fe03a",
+ "engine": "performance",
+ "name": "model-resources",
+ "status": "COMPLETED",
+ "reason": null,
+ "dataset": null,
+ "modelVersion": null,
+ "modelHash": null,
+ "algorithmVersion": null,
+ "config": {
+  "models": [
+   "multilingual-e5-small",
+   "mmarco-mminilmv2-l12",
+   "whisper-small"
+  ],
+  "cycles": 2
+ },
+ "configHash": "a28fe03ad48367290e0786d77c326a4d2d5dd955fe73c24e2a37777b858b9cfa",
+ "seed": null,
+ "gitCommit": "432e4900e2e3ffbe0740e09e880d87c95f3afd22",
+ "gitDirty": true,
+ "hardware": {
+  "cpu": "Intel(R) Core(TM) i3-14100F",
+  "logicalCpus": 8,
+  "physicalCores": 4,
+  "ramGiB": 15.8,
+  "gpu": null
+ },
+ "softwareEnvironment": {
+  "python": "3.11.9",
+  "platform": "Windows-10-10.0.26300-SP0",
+  "numpy": "2.4.6",
+  "scipy": "1.17.1",
+  "scikit-learn": "1.9.1",
+  "torch": "2.16.0+cpu",
+  "onnxruntime": "1.32.0",
+  "onnx": "1.24.0",
+  "mediapipe": "1.5.0",
+  "faster-whisper": "1.2.1",
+  "ctranslate2": "4.9.5",
+  "sentence-transformers": "6.3.0",
+  "transformers": "5.27.1",
+  "langgraph": "1.3.6"
+ },
+ "sampleCount": 12,
+ "metrics": {
+  "basePrivateMiB": 265.4,
+  "allLoadedPrivateMiB": 4915.9,
+  "afterUnloadPrivateMiB": [
+   1188.9,
+   1313.9
+  ],
+  "steps": [
+   {
+    "cycle": 1,
+    "action": "load",
+    "model": "multilingual-e5-small",
+    "ms": 11892.0,
+    "privateMiB": 1904.4
+   },
+   {
+    "cycle": 1,
+    "action": "load",
+    "model": "mmarco-mminilmv2-l12",
+    "ms": 3102.9,
+    "privateMiB": 2691.7
+   },
+   {
+    "cycle": 1,
+    "action": "load",
+    "model": "whisper-small",
+    "ms": 2366.3,
+    "privateMiB": 4915.9
+   },
+   {
+    "cycle": 1,
+    "action": "unload",
+    "model": "multilingual-e5-small",
+    "ms": null,
+    "privateMiB": 4185.1
+   },
+   {
+    "cycle": 1,
+    "action": "unload",
+    "model": "mmarco-mminilmv2-l12",
+    "ms": null,
+    "privateMiB": 3399.1
+   },
+   {
+    "cycle": 1,
+    "action": "unload",
+    "model": "whisper-small",
+    "ms": null,
+    "privateMiB": 1188.9
+   },
+   {
+    "cycle": 2,
+    "action": "load",
+    "model": "multilingual-e5-small",
+    "ms": 2578.0,
+    "privateMiB": 1950.5
+   },
+   {
+    "cycle": 2,
+    "action": "load",
+    "model": "mmarco-mminilmv2-l12",
+    "ms": 2400.7,
+    "privateMiB": 2729.8
+   },
+   {
+    "cycle": 2,
+    "action": "load",
+    "model": "whisper-small",
+    "ms": 1254.8,
+    "privateMiB": 4940.6
+   },
+   {
+    "cycle": 2,
+    "action": "unload",
+    "model": "multilingual-e5-small",
+    "ms": null,
+    "privateMiB": 4356.5
+   },
+   {
+    "cycle": 2,
+    "action": "unload",
+    "model": "mmarco-mminilmv2-l12",
+    "ms": null,
+    "privateMiB": 3472.0
+   },
+   {
+    "cycle": 2,
+    "action": "unload",
+    "model": "whisper-small",
+    "ms": null,
+    "privateMiB": 1313.9
+   }
+  ],
+  "budget": {
+   "budgetMiB": 2702,
+   "peakManagedMiB": 2218.2,
+   "loads": {
+    "whisper-small": 2,
+    "multilingual-e5-small": 2,
+    "mmarco-mminilmv2-l12": 2
+   },
+   "readyAfterEachRequest": [
+    [
+     "multilingual-e5-small"
+    ],
+    [
+     "multilingual-e5-small",
+     "mmarco-mminilmv2-l12"
+    ],
+    [
+     "whisper-small"
+    ],
+    [
+     "multilingual-e5-small"
+    ],
+    [
+     "multilingual-e5-small",
+     "mmarco-mminilmv2-l12"
+    ],
+    [
+     "whisper-small"
+    ]
+   ],
+   "inUseModelKept": true,
+   "refusedWhileBigInUse": "mmarco-mminilmv2-l12"
+  }
+ },
+ "latency": null,
+ "memory": null,
+ "limitations": [
+  "해제한 뒤에도 PyTorch 같은 라이브러리 코드는 메모리에 남는다. 그래서 시작 값으로 돌아가지 않는다."
+ ],
+ "startedAt": "2027-01-01T11:00:07+00:00"
+}

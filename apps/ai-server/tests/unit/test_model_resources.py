@@ -130,3 +130,26 @@ def test_missing_files_are_reported_as_not_installed() -> None:
     m = manager()
     add(m, "a", Fake(), installed=False)
     assert state(m, "a")["state"] == "NOT_INSTALLED"
+
+
+def test_budget_is_checked_again_with_the_measured_size(monkeypatch: pytest.MonkeyPatch) -> None:
+    """파일은 100MB인데 실제로 300MB를 쓰는 모델을 올리면, 올린 뒤에 안 쓰는 모델을 내린다."""
+    used = [0]
+    monkeypatch.setattr("app.services.model_resources._process_bytes", lambda: used[0])
+    m = manager(budget_mb=350)
+    small, big = Fake(), Fake()
+
+    def load_big() -> object:
+        used[0] += 300 * MB
+        return big.load()
+
+    add(m, "small", small)
+    m.register("big", "TEST", estimate_bytes=100 * MB, installed=lambda: True, load=load_big, unload=big.unload)
+    with m.lease("small"):
+        pass
+    with m.lease("big"):
+        assert state(m, "small")["state"] == "UNLOADED"
+        assert state(m, "big")["state"] == "READY"
+    with m.lease("small") as again:  # 이제 big의 실제 크기를 알기 때문에 먼저 내린다
+        assert again.loaded_now
+    assert state(m, "big")["state"] == "UNLOADED"

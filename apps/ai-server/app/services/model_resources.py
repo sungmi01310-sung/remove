@@ -58,7 +58,7 @@ def _process_bytes() -> int:
     except ImportError:
         return 0
     info = psutil.Process().memory_info()
-    # Windows는 메모리가 모자라면 상주 메모리(rss)를 줄여 보고하므로 이 프로세스가 확보한 양(private)을 쓴다. Linux에는 rss만 있다
+    # Windows는 메모리가 모자라면 rss를 줄여 보고하므로 확보한 양(private)을 쓴다. Linux에는 rss만 있다
     return int(getattr(info, "private", info.rss))
 
 
@@ -138,6 +138,7 @@ class ModelResourceManager:
             e.state = "READY"
             e.ready.notify_all()
         self._on_event("loaded", e.key, took)
+        self._trim(e)
         return True
 
     def _used(self) -> int:
@@ -153,6 +154,20 @@ class ModelResourceManager:
                 victim = min(idle, key=lambda x: x.last_used, default=None)
                 if victim is None:
                     raise ModelCapacityExceeded(e.key)
+                self._unload(victim, "budget")
+
+    def _trim(self, keep: _Entry) -> None:
+        """첫 적재는 파일 크기로 어림하므로 상한을 넘을 수 있다. 잰 값으로 다시 확인해 안 쓰는 모델을 내린다."""
+        if not self._budget:
+            return
+        with self._lock:
+            while self._used() > self._budget:
+                idle = [x for x in self._entries.values() if x.state == "READY" and not x.in_use and x is not keep]
+                victim = min(idle, key=lambda x: x.last_used, default=None)
+                if victim is None:
+                    self._on_event("over_budget", keep.key, 0)
+                    logger.warning("model_over_budget", extra={"event": "MODEL_OVER_BUDGET", "modelId": keep.key})
+                    return
                 self._unload(victim, "budget")
 
     def _unload(self, e: _Entry, reason: str) -> bool:

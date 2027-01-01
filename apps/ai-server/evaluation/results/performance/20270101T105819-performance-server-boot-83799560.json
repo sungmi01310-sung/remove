@@ -1,0 +1,103 @@
+{
+ "schemaVersion": "1",
+ "runId": "20270101T105819-performance-server-boot-83799560",
+ "engine": "performance",
+ "name": "server-boot",
+ "status": "COMPLETED",
+ "reason": null,
+ "dataset": null,
+ "modelVersion": "exercise-classifier-syn-v0.2.0",
+ "modelHash": null,
+ "algorithmVersion": null,
+ "config": {
+  "runs": 5,
+  "model": "exercise-classifier-syn-v0.2.0",
+  "otherModelsLoaded": false
+ },
+ "configHash": "83799560a2598241b90dfd11159a6f320d80373f2783c1b5611652a3a93fc686",
+ "seed": null,
+ "gitCommit": "432e4900e2e3ffbe0740e09e880d87c95f3afd22",
+ "gitDirty": false,
+ "hardware": {
+  "cpu": "Intel(R) Core(TM) i3-14100F",
+  "logicalCpus": 8,
+  "physicalCores": 4,
+  "ramGiB": 15.8,
+  "gpu": null
+ },
+ "softwareEnvironment": {
+  "python": "3.11.9",
+  "platform": "Windows-10-10.0.26300-SP0",
+  "numpy": "2.4.6",
+  "scipy": "1.17.1",
+  "scikit-learn": "1.9.1",
+  "torch": "2.16.0+cpu",
+  "onnxruntime": "1.32.0",
+  "onnx": "1.24.0",
+  "mediapipe": "1.5.0",
+  "faster-whisper": "1.2.1",
+  "ctranslate2": "4.9.5",
+  "sentence-transformers": "6.3.0",
+  "transformers": "5.27.1",
+  "langgraph": "1.3.6"
+ },
+ "sampleCount": 10,
+ "metrics": {
+  "PYTORCH": {
+   "bootMs": {
+    "n": 5,
+    "meanMs": 5938.62,
+    "medianMs": 5673.031,
+    "p95Ms": null,
+    "p99Ms": null,
+    "minMs": 5656.318,
+    "maxMs": 7007.658,
+    "errorRate": 0.0,
+    "timeoutRate": 0.0
+   },
+   "firstModelRequestMs": {
+    "n": 5,
+    "meanMs": 226.741,
+    "medianMs": 224.59,
+    "p95Ms": null,
+    "p99Ms": null,
+    "minMs": 216.371,
+    "maxMs": 244.617,
+    "errorRate": 0.0,
+    "timeoutRate": 0.0
+   },
+   "serverRssMiB": 340.7
+  },
+  "ONNXRUNTIME": {
+   "bootMs": {
+    "n": 5,
+    "meanMs": 3909.664,
+    "medianMs": 3909.065,
+    "p95Ms": null,
+    "p99Ms": null,
+    "minMs": 3886.54,
+    "maxMs": 3942.024,
+    "errorRate": 0.0,
+    "timeoutRate": 0.0
+   },
+   "firstModelRequestMs": {
+    "n": 5,
+    "meanMs": 222.513,
+    "medianMs": 210.979,
+    "p95Ms": null,
+    "p99Ms": null,
+    "minMs": 205.584,
+    "maxMs": 244.674,
+    "errorRate": 0.0,
+    "timeoutRate": 0.0
+   },
+   "serverRssMiB": 180.0
+  }
+ },
+ "latency": null,
+ "memory": null,
+ "limitations": [
+  "파일이 디스크 캐시에 있는 상태다. PC를 켠 직후의 첫 기동은 더 느리다."
+ ],
+ "startedAt": "2027-01-01T10:58:19+00:00"
+}

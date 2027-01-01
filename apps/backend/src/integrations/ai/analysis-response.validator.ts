@@ -340,7 +340,7 @@ function validateClassification(p: unknown, exp: NonNullable<ExpectedAttempt['cl
     if (w.predictedClass !== null && (typeof w.predictedClass !== 'string' || !CLS_CLASSES.has(w.predictedClass))) return 'CLASSIFICATION_WINDOWS';
     if (w.score !== null && !score(w.score)) return 'CLASSIFICATION_WINDOWS';
   }
-  if (!['LSTM', 'CNN1D', 'DSCNN1D'].includes(p.modelArchitecture)) return 'CLASSIFICATION_MODEL';
+  if (!['LSTM', 'CNN1D', 'DSCNN1D'].includes(String(p.modelArchitecture))) return 'CLASSIFICATION_MODEL';
   if (!['EXPERIMENTAL', 'DEMO_APPROVED', 'ACTIVE'].includes(String(p.modelStatus))) return 'CLASSIFICATION_MODEL';
   if (findBannedKey(p, 0, CLS_BANNED_KEYS)) return 'CLASSIFICATION_BANNED_FIELD';
   return null;
