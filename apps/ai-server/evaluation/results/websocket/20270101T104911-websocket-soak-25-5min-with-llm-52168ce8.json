@@ -1,0 +1,206 @@
+{
+ "schemaVersion": "1",
+ "runId": "20270101T104911-websocket-soak-25-5min-with-llm-52168ce8",
+ "engine": "websocket",
+ "name": "soak-25-5min-with-llm",
+ "status": "COMPLETED",
+ "reason": null,
+ "dataset": {
+  "datasetId": "synthetic-load",
+  "version": "1",
+  "hash": null,
+  "split": null,
+  "dataType": "SYNTHETIC"
+ },
+ "modelVersion": null,
+ "modelHash": null,
+ "algorithmVersion": null,
+ "config": {
+  "scenario": "soak",
+  "connections": 25,
+  "instances": 2,
+  "store": "redis",
+  "fps": 10,
+  "framesPerBatch": 5,
+  "minutes": 5,
+  "alongside": "Ollama qwen3-4b CPU 추론(치료 일지 생성, 연속)"
+ },
+ "configHash": "52168ce8b93fc74547b5d9eac9d582017080f31666567088c1ce1beadd34a4c9",
+ "seed": null,
+ "gitCommit": "69f25a7b6326dc5656e4c034f9a5b4348bef0d4b",
+ "gitDirty": false,
+ "hardware": {
+  "cpu": "Intel(R) Core(TM) i3-14100F",
+  "logicalCpus": 8,
+  "physicalCores": null,
+  "ramGiB": 15.8,
+  "gpu": null
+ },
+ "softwareEnvironment": {
+  "node": "v24.14.1",
+  "platform": "win32"
+ },
+ "sampleCount": 14991,
+ "metrics": {
+  "connections": 25,
+  "batchesSent": 14991,
+  "accepted": 14991,
+  "timeouts": 0,
+  "rejected": {},
+  "errorRate": 0,
+  "batchesPerSecond": 49.9,
+  "targetBatchesPerSecond": 50,
+  "actualMinutes": 5.01,
+  "perMinute": [
+   {
+    "minute": 1,
+    "accepted": 2991,
+    "errors": 0,
+    "ackP95Ms": 18.46,
+    "acrossP95Ms": 19.78,
+    "rssMb": [
+     201.8,
+     212.3
+    ],
+    "heapUsedMb": [
+     95.6,
+     87.1
+    ]
+   },
+   {
+    "minute": 2,
+    "accepted": 3001,
+    "errors": 0,
+    "ackP95Ms": 18.01,
+    "acrossP95Ms": 19.36,
+    "rssMb": [
+     225.5,
+     193.9
+    ],
+    "heapUsedMb": [
+     103.4,
+     89.3
+    ]
+   },
+   {
+    "minute": 3,
+    "accepted": 3000,
+    "errors": 0,
+    "ackP95Ms": 17.71,
+    "acrossP95Ms": 20.25,
+    "rssMb": [
+     270.5,
+     206.3
+    ],
+    "heapUsedMb": [
+     126,
+     84.1
+    ]
+   },
+   {
+    "minute": 4,
+    "accepted": 3000,
+    "errors": 0,
+    "ackP95Ms": 18.35,
+    "acrossP95Ms": 21.7,
+    "rssMb": [
+     236,
+     251.4
+    ],
+    "heapUsedMb": [
+     111.2,
+     88.8
+    ]
+   },
+   {
+    "minute": 5,
+    "accepted": 2999,
+    "errors": 0,
+    "ackP95Ms": 17.95,
+    "acrossP95Ms": 20.49,
+    "rssMb": [
+     230.3,
+     239.1
+    ],
+    "heapUsedMb": [
+     114,
+     130.9
+    ]
+   },
+   {
+    "minute": 5,
+    "accepted": 0,
+    "errors": 0,
+    "ackP95Ms": null,
+    "acrossP95Ms": null,
+    "rssMb": [
+     230.4,
+     239.6
+    ],
+    "heapUsedMb": [
+     114.7,
+     131.4
+    ]
+   }
+  ],
+  "stillConnected": 25
+ },
+ "latency": {
+  "ackRtt": {
+   "n": 14991,
+   "meanMs": 4.83,
+   "p50Ms": 1.56,
+   "p95Ms": 18.09,
+   "p99Ms": 26.6,
+   "minMs": 0.55,
+   "maxMs": 103.6
+  },
+  "serverProcessing": {
+   "n": 14991,
+   "meanMs": 0.07,
+   "p50Ms": 0.07,
+   "p95Ms": 0.12,
+   "p99Ms": 0.2,
+   "minMs": 0.03,
+   "maxMs": 1.74
+  },
+  "metricsSameInstance": {
+   "n": 14991,
+   "meanMs": 4.75,
+   "p50Ms": 1.47,
+   "p95Ms": 17.98,
+   "p99Ms": 26.55,
+   "minMs": 0.5,
+   "maxMs": 103.35
+  },
+  "metricsAcrossInstances": {
+   "n": 6000,
+   "meanMs": 6.64,
+   "p50Ms": 3.27,
+   "p95Ms": 20.03,
+   "p99Ms": 33.15,
+   "minMs": 1.35,
+   "maxMs": 73.28
+  }
+ },
+ "memory": {
+  "rssMbFirstMinute": [
+   201.8,
+   212.3
+  ],
+  "rssMbLastMinute": [
+   230.4,
+   239.6
+  ],
+  "rssMbAfterDisconnect": [
+   233.7,
+   240.1
+  ]
+ },
+ "limitations": [
+  "측정하는 동안 같은 PC에서 함께 돌린 작업: Ollama qwen3-4b CPU 추론(치료 일지 생성, 연속)",
+  "자동화 클라이언트와 합성 좌표. 실제 사용자·카메라·외부 네트워크가 아니다(loopback).",
+  "서버 2개, 부하 생성기, PostgreSQL, Redis가 같은 PC(4코어)를 나눠 쓴다. 서버 한 대의 최대 처리량이 아니다."
+ ],
+ "startedAt": "2027-01-01T10:49:11.633Z"
+}

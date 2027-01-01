@@ -50,7 +50,9 @@ def boot_once(runtime: str) -> dict:
                 time.sleep(0.02)
         boot = (time.perf_counter() - t) * 1000
         t = time.perf_counter()
-        r = httpx.get(f"{base}/internal/v1/models/exercise-classification", headers=head, timeout=60).json()
+        r = httpx.get(f"{base}/internal/v1/models/exercise-classification", headers=head, timeout=60)
+        r.raise_for_status()
+        r = r.json()
         first = (time.perf_counter() - t) * 1000
         if not r["available"] or r["activeModelId"] != MODEL:
             raise RuntimeError(f"model not served: {r['unavailableReason']}")
@@ -95,10 +97,10 @@ def resources() -> None:
     from app.rag.embeddings.provider import LocalEmbeddingProvider
     from app.rag.model_registry import resolve
     from app.rag.reranking.provider import LocalReranker
-    from app.services.model_resources import ModelCapacityExceeded, ModelResourceManager
+    from app.services.model_resources import ModelCapacityExceeded, ModelResourceManager, _process_bytes
 
     s = Settings(AI_STT_ENABLED=True)  # type: ignore[call-arg]
-    rss = lambda: round(psutil.Process().memory_info().rss / MB, 1)  # noqa: E731
+    rss = lambda: round(_process_bytes() / MB, 1)  # noqa: E731
 
     def build(budget_mb: int = 0) -> tuple[ModelResourceManager, list[str], dict]:
         m = ModelResourceManager(budget_mb * MB)
@@ -117,10 +119,10 @@ def resources() -> None:
             with m.lease(k):
                 pass
             snap = next(x for x in m.snapshot()["models"] if x["modelId"] == k)
-            steps.append({"cycle": cycle, "action": "load", "model": k, "ms": snap["loadMs"], "rssMiB": rss()})
+            steps.append({"cycle": cycle, "action": "load", "model": k, "ms": snap["loadMs"], "privateMiB": rss()})
         for k in keys:
             m.unload(k)
-            steps.append({"cycle": cycle, "action": "unload", "model": k, "ms": None, "rssMiB": rss()})
+            steps.append({"cycle": cycle, "action": "unload", "model": k, "ms": None, "privateMiB": rss()})
     for x in steps:
         print(x)
 
@@ -146,9 +148,9 @@ def resources() -> None:
                 refused = k
         still = next(x["state"] for x in b.snapshot()["models"] if x["modelId"] == big)
     metrics = {
-        "baseRssMiB": base,
-        "allLoadedRssMiB": steps[len(keys) - 1]["rssMiB"],
-        "afterUnloadRssMiB": [steps[2 * len(keys) - 1]["rssMiB"], steps[-1]["rssMiB"]],
+        "basePrivateMiB": base,
+        "allLoadedPrivateMiB": steps[len(keys) - 1]["privateMiB"],
+        "afterUnloadPrivateMiB": [steps[2 * len(keys) - 1]["privateMiB"], steps[-1]["privateMiB"]],
         "steps": steps,
         "budget": {
             "budgetMiB": budget,

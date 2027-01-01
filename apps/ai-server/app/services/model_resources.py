@@ -52,12 +52,14 @@ class Lease:
     loaded_now: bool
 
 
-def _rss() -> int:
+def _process_bytes() -> int:
     try:
         import psutil
     except ImportError:
         return 0
-    return int(psutil.Process().memory_info().rss)
+    info = psutil.Process().memory_info()
+    # Windows는 메모리가 모자라면 상주 메모리(rss)를 줄여 보고하므로 이 프로세스가 확보한 양(private)을 쓴다. Linux에는 rss만 있다
+    return int(getattr(info, "private", info.rss))
 
 
 class ModelResourceManager:
@@ -116,12 +118,12 @@ class ModelResourceManager:
         try:
             with self._load_lock:
                 self._make_room(e)
-                before, t0 = _rss(), time.perf_counter()
+                before, t0 = _process_bytes(), time.perf_counter()
                 model = e.load()
                 took = time.perf_counter() - t0
                 with self._lock:
                     e.model = model  # type: ignore[attr-defined]
-                    e.bytes = max(_rss() - before, e.estimate)
+                    e.bytes = max(_process_bytes() - before, e.estimate)
                     e.load_ms, e.error = round(took * 1000, 1), None
                     e.loads += 1
                     e.last_used = self._clock()
