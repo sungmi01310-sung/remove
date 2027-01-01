@@ -1,0 +1,331 @@
+{
+ "schemaVersion": "1",
+ "runId": "20270101T110631-performance-pdf-d9ce28ba",
+ "engine": "performance",
+ "name": "pdf",
+ "status": "COMPLETED",
+ "reason": null,
+ "dataset": {
+  "datasetId": "synthetic-load",
+  "version": "1",
+  "hash": null,
+  "split": null,
+  "dataType": "SYNTHETIC"
+ },
+ "modelVersion": null,
+ "modelHash": null,
+ "algorithmVersion": null,
+ "config": {
+  "source": [
+   "report-bench.json"
+  ]
+ },
+ "configHash": "d9ce28bad919f99577b9c1ae2dbb3660509647892a8399f181318214b3bd0413",
+ "seed": null,
+ "gitCommit": "f954147da88f060e1909ea5ded7ab42230961736",
+ "gitDirty": false,
+ "hardware": {
+  "cpu": "Intel(R) Core(TM) i3-14100F",
+  "logicalCpus": 8,
+  "physicalCores": 4,
+  "ramGiB": 15.8,
+  "gpu": null
+ },
+ "softwareEnvironment": {
+  "python": "3.11.9",
+  "platform": "Windows-10-10.0.26300-SP0",
+  "numpy": "2.4.6",
+  "scipy": "1.17.1",
+  "scikit-learn": "1.9.1",
+  "torch": "2.16.0+cpu",
+  "onnxruntime": "1.32.0",
+  "onnx": "1.24.0",
+  "mediapipe": "1.5.0",
+  "faster-whisper": "1.2.1",
+  "ctranslate2": "4.9.5",
+  "sentence-transformers": "6.3.0",
+  "transformers": "5.27.1",
+  "langgraph": "1.3.6"
+ },
+ "sampleCount": 10,
+ "metrics": {
+  "at": "2027-01-01T11:05:50.641Z",
+  "samplesPerCase": 10,
+  "platform": "win32",
+  "byDocument": [
+   {
+    "name": "짧은 문서(측정 3회)",
+    "pages": 2,
+    "bytes": 91230,
+    "renderMs": {
+     "n": 10,
+     "p50": 444.6,
+     "p95": 683.1,
+     "min": 421.8,
+     "max": 683.1
+    },
+    "validateMs": {
+     "n": 10,
+     "p50": 21.1,
+     "p95": 835.9,
+     "min": 16.8,
+     "max": 835.9
+    }
+   },
+   {
+    "name": "보통(측정 30회·5항목)",
+    "pages": 5,
+    "bytes": 235916,
+    "renderMs": {
+     "n": 10,
+     "p50": 491.2,
+     "p95": 528,
+     "min": 470,
+     "max": 528
+    },
+    "validateMs": {
+     "n": 10,
+     "p50": 31.6,
+     "p95": 50.3,
+     "min": 23.5,
+     "max": 50.3
+    }
+   },
+   {
+    "name": "긴 문서(측정 200회·5항목)",
+    "pages": 13,
+    "bytes": 1028563,
+    "renderMs": {
+     "n": 10,
+     "p50": 686.7,
+     "p95": 735.4,
+     "min": 636.3,
+     "max": 735.4
+    },
+    "validateMs": {
+     "n": 10,
+     "p50": 98.5,
+     "p95": 134.5,
+     "min": 79.2,
+     "max": 134.5
+    }
+   },
+   {
+    "name": "긴 치료 일지 30건",
+    "pages": 7,
+    "bytes": 208347,
+    "renderMs": {
+     "n": 10,
+     "p50": 483.6,
+     "p95": 502.1,
+     "min": 462.1,
+     "max": 502.1
+    },
+    "validateMs": {
+     "n": 10,
+     "p50": 37.2,
+     "p95": 46.7,
+     "min": 31.9,
+     "max": 46.7
+    }
+   }
+  ],
+  "browser": {
+   "freshMs": {
+    "n": 10,
+    "p50": 1500.7,
+    "p95": 16550.6,
+    "min": 1428.5,
+    "max": 16550.6
+   },
+   "reuseMs": {
+    "n": 10,
+    "p50": 456.6,
+    "p95": 615.5,
+    "min": 419.3,
+    "max": 615.5
+   }
+  },
+  "concurrency": [
+   {
+    "concurrency": 1,
+    "documents": 24,
+    "totalMs": 12887,
+    "perMinute": 112,
+    "renderMs": {
+     "n": 24,
+     "p50": 491.1,
+     "p95": 534.9,
+     "min": 461.4,
+     "max": 574.7
+    },
+    "nodeRssMb": 255,
+    "nodeCpuMs": 3500,
+    "browser": {
+     "peakMb": 489,
+     "samples": 34
+    }
+   },
+   {
+    "concurrency": 2,
+    "documents": 24,
+    "totalMs": 8762,
+    "perMinute": 164,
+    "renderMs": {
+     "n": 24,
+     "p50": 664.5,
+     "p95": 753.1,
+     "min": 543,
+     "max": 810.2
+    },
+    "nodeRssMb": 303,
+    "nodeCpuMs": 2702,
+    "browser": {
+     "peakMb": 617,
+     "samples": 23
+    }
+   },
+   {
+    "concurrency": 1,
+    "documents": 24,
+    "totalMs": 12777,
+    "perMinute": 113,
+    "renderMs": {
+     "n": 24,
+     "p50": 489.7,
+     "p95": 550.4,
+     "min": 458.9,
+     "max": 554
+    },
+    "nodeRssMb": 374,
+    "nodeCpuMs": 2406,
+    "browser": {
+     "peakMb": 495,
+     "samples": 34
+    }
+   },
+   {
+    "concurrency": 2,
+    "documents": 24,
+    "totalMs": 8431,
+    "perMinute": 171,
+    "renderMs": {
+     "n": 24,
+     "p50": 647,
+     "p95": 707.5,
+     "min": 553.5,
+     "max": 720
+    },
+    "nodeRssMb": 320,
+    "nodeCpuMs": 2640,
+    "browser": {
+     "peakMb": 597,
+     "samples": 23
+    }
+   }
+  ],
+  "createMs": {
+   "n": 10,
+   "p50": 217.4,
+   "p95": 294.6,
+   "min": 111.5,
+   "max": 294.6
+  },
+  "upload220KbMs": {
+   "n": 10,
+   "p50": 28.3,
+   "p95": 62,
+   "min": 21.2,
+   "max": 62
+  },
+  "endToEnd": {
+   "outboxPollMs": 1000,
+   "oneByOne": {
+    "waitMs": {
+     "n": 10,
+     "p50": 1031,
+     "p95": 1071,
+     "min": 925,
+     "max": 1071
+    },
+    "workMs": {
+     "n": 10,
+     "p50": 645,
+     "p95": 720,
+     "min": 611,
+     "max": 720
+    },
+    "totalMs": {
+     "n": 10,
+     "p50": 1682,
+     "p95": 1737,
+     "min": 1581,
+     "max": 1737
+    },
+    "renderMs": {
+     "n": 10,
+     "p50": 499,
+     "p95": 558,
+     "min": 486,
+     "max": 558
+    },
+    "uploadMs": {
+     "n": 10,
+     "p50": 32,
+     "p95": 39,
+     "min": 29,
+     "max": 39
+    },
+    "pages": 6,
+    "bytes": 208312
+   },
+   "burst": {
+    "requests": 10,
+    "waitMs": {
+     "n": 10,
+     "p50": 2864,
+     "p95": 6260,
+     "min": 213,
+     "max": 6260
+    },
+    "workMs": {
+     "n": 10,
+     "p50": 647,
+     "p95": 677,
+     "min": 627,
+     "max": 677
+    },
+    "totalMs": {
+     "n": 10,
+     "p50": 3513,
+     "p95": 6894,
+     "min": 840,
+     "max": 6894
+    },
+    "renderMs": {
+     "n": 10,
+     "p50": 524,
+     "p95": 541,
+     "min": 506,
+     "max": 541
+    },
+    "uploadMs": {
+     "n": 10,
+     "p50": 31,
+     "p95": 49,
+     "min": 28,
+     "max": 49
+    },
+    "pages": 6,
+    "bytes": 208041
+   }
+  }
+ },
+ "latency": null,
+ "memory": null,
+ "limitations": [
+  "합성 기록으로 만든 문서다.",
+  "개발 PC에서 Edge로 그렸다. 운영 이미지의 Chromium이 아니다."
+ ],
+ "startedAt": "2027-01-01T11:06:31+00:00"
+}

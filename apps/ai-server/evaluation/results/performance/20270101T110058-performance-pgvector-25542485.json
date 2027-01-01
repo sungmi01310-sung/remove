@@ -1,0 +1,276 @@
+{
+ "schemaVersion": "1",
+ "runId": "20270101T110058-performance-pgvector-25542485",
+ "engine": "performance",
+ "name": "pgvector",
+ "status": "COMPLETED",
+ "reason": null,
+ "dataset": {
+  "datasetId": "synthetic-load",
+  "version": "1",
+  "hash": null,
+  "split": null,
+  "dataType": "SYNTHETIC"
+ },
+ "modelVersion": null,
+ "modelHash": null,
+ "algorithmVersion": null,
+ "config": {
+  "source": [
+   "pv.json",
+   "pv50.json"
+  ],
+  "dimension": 384,
+  "top": 20,
+  "queries": 100,
+  "efSearch": 100,
+  "postgres": "PostgreSQL 17.12 on x86_64-pc-linux-musl, compiled by gcc (Alpine 15.2.0) 15.2.0, 64-bit",
+  "pgvector": "1.0.0"
+ },
+ "configHash": "255424854b423302076d70b918cf8764928fb2c3f4490a479836590fa214b798",
+ "seed": null,
+ "gitCommit": "f954147da88f060e1909ea5ded7ab42230961736",
+ "gitDirty": false,
+ "hardware": {
+  "cpu": "Intel(R) Core(TM) i3-14100F",
+  "logicalCpus": 8,
+  "physicalCores": 4,
+  "ramGiB": 15.8,
+  "gpu": null
+ },
+ "softwareEnvironment": {
+  "python": "3.11.9",
+  "platform": "Windows-10-10.0.26300-SP0",
+  "numpy": "2.4.6",
+  "scipy": "1.17.1",
+  "scikit-learn": "1.9.1",
+  "torch": "2.16.0+cpu",
+  "onnxruntime": "1.32.0",
+  "onnx": "1.24.0",
+  "mediapipe": "1.5.0",
+  "faster-whisper": "1.2.1",
+  "ctranslate2": "4.9.5",
+  "sentence-transformers": "6.3.0",
+  "transformers": "5.27.1",
+  "langgraph": "1.3.6"
+ },
+ "sampleCount": 100,
+ "metrics": {
+  "vectors1000": {
+   "vectors": 1000,
+   "indexBuildMs": 246,
+   "embeddingTableBytes": 2080768,
+   "hnswIndexBytes": 2056192,
+   "broadScope": {
+    "visibleVectors": 980,
+    "exact": {
+     "p50Ms": 3.31,
+     "p95Ms": 4.67
+    },
+    "hnsw": {
+     "p50Ms": 5.4,
+     "p95Ms": 7.9,
+     "recallAt20": 1,
+     "minRecallAt20": 1,
+     "fewerThan20": 0,
+     "indexScans": 0,
+     "expectedScans": 105
+    },
+    "efSweep": [
+     {
+      "ef": 20,
+      "p50Ms": 5.45,
+      "p95Ms": 7.28,
+      "recallAt20": 1
+     },
+     {
+      "ef": 40,
+      "p50Ms": 5.01,
+      "p95Ms": 6.81,
+      "recallAt20": 1
+     },
+     {
+      "ef": 100,
+      "p50Ms": 5.04,
+      "p95Ms": 7.21,
+      "recallAt20": 1
+     },
+     {
+      "ef": 200,
+      "p50Ms": 5.22,
+      "p95Ms": 7.4,
+      "recallAt20": 1
+     },
+     {
+      "ef": 400,
+      "p50Ms": 4.97,
+      "p95Ms": 7.31,
+      "recallAt20": 1
+     }
+    ]
+   },
+   "narrowScope": {
+    "visibleVectors": 20,
+    "exact": {
+     "p50Ms": 3.08,
+     "p95Ms": 5.42
+    },
+    "hnsw": {
+     "p50Ms": 4.46,
+     "p95Ms": 6.55,
+     "recallAt20": 1,
+     "minRecallAt20": 1,
+     "fewerThan20": 0,
+     "indexScans": 0,
+     "expectedScans": 105
+    }
+   }
+  },
+  "vectors10000": {
+   "vectors": 10000,
+   "indexBuildMs": 3510,
+   "embeddingTableBytes": 20512768,
+   "hnswIndexBytes": 20488192,
+   "broadScope": {
+    "visibleVectors": 9800,
+    "exact": {
+     "p50Ms": 10.28,
+     "p95Ms": 12.18
+    },
+    "hnsw": {
+     "p50Ms": 6.07,
+     "p95Ms": 9.16,
+     "recallAt20": 1,
+     "minRecallAt20": 1,
+     "fewerThan20": 0,
+     "indexScans": 105,
+     "expectedScans": 105
+    },
+    "efSweep": [
+     {
+      "ef": 20,
+      "p50Ms": 4.45,
+      "p95Ms": 6.82,
+      "recallAt20": 1
+     },
+     {
+      "ef": 40,
+      "p50Ms": 4.46,
+      "p95Ms": 6.49,
+      "recallAt20": 1
+     },
+     {
+      "ef": 100,
+      "p50Ms": 5.81,
+      "p95Ms": 7.61,
+      "recallAt20": 1
+     },
+     {
+      "ef": 200,
+      "p50Ms": 6.52,
+      "p95Ms": 8.34,
+      "recallAt20": 1
+     },
+     {
+      "ef": 400,
+      "p50Ms": 12.52,
+      "p95Ms": 15.55,
+      "recallAt20": 1
+     }
+    ]
+   },
+   "narrowScope": {
+    "visibleVectors": 200,
+    "exact": {
+     "p50Ms": 5.35,
+     "p95Ms": 7.07
+    },
+    "hnsw": {
+     "p50Ms": 13.88,
+     "p95Ms": 16.37,
+     "recallAt20": 0.8495,
+     "minRecallAt20": 0.6,
+     "fewerThan20": 0,
+     "indexScans": 105,
+     "expectedScans": 105
+    }
+   }
+  },
+  "vectors50000": {
+   "vectors": 50000,
+   "indexBuildMs": 15732,
+   "embeddingTableBytes": 102465536,
+   "hnswIndexBytes": 102408192,
+   "broadScope": {
+    "visibleVectors": 49000,
+    "exact": {
+     "p50Ms": 60.48,
+     "p95Ms": 70.67
+    },
+    "hnsw": {
+     "p50Ms": 5.5,
+     "p95Ms": 7.31,
+     "recallAt20": 1,
+     "minRecallAt20": 1,
+     "fewerThan20": 0,
+     "indexScans": 105,
+     "expectedScans": 105
+    },
+    "efSweep": [
+     {
+      "ef": 20,
+      "p50Ms": 4.7,
+      "p95Ms": 6.85,
+      "recallAt20": 0.962
+     },
+     {
+      "ef": 40,
+      "p50Ms": 5.21,
+      "p95Ms": 9.94,
+      "recallAt20": 0.9785
+     },
+     {
+      "ef": 100,
+      "p50Ms": 4.86,
+      "p95Ms": 6.39,
+      "recallAt20": 1
+     },
+     {
+      "ef": 200,
+      "p50Ms": 4.99,
+      "p95Ms": 6.82,
+      "recallAt20": 1
+     },
+     {
+      "ef": 400,
+      "p50Ms": 7.28,
+      "p95Ms": 9.32,
+      "recallAt20": 1
+     }
+    ]
+   },
+   "narrowScope": {
+    "visibleVectors": 1000,
+    "exact": {
+     "p50Ms": 11.1,
+     "p95Ms": 13.12
+    },
+    "hnsw": {
+     "p50Ms": 19.15,
+     "p95Ms": 25.61,
+     "recallAt20": 0.702,
+     "minRecallAt20": 0.4,
+     "fewerThan20": 0,
+     "indexScans": 105,
+     "expectedScans": 105
+    }
+   }
+  }
+ },
+ "latency": null,
+ "memory": null,
+ "limitations": [
+  "벡터는 군집이 있는 합성 값이다. 검색 품질이 아니라 시간과 재현율 손실만 본다."
+ ],
+ "startedAt": "2027-01-01T11:00:58+00:00"
+}
