@@ -195,6 +195,8 @@ export interface TherapistAnalyticsOverview extends WithPeriod {
   recentPatients: { patientId: Uuid; displayName: string; patientCode: string; lastRecordAt: IsoDateTime; pendingReview: number }[];
 }
 export interface MeasurementAnalytics extends WithPeriod {
+  /** 동의가 없어 측정값(series 등)을 비웠다. 기록이 없는 것과 구분한다 */
+  valuesHidden?: boolean;
   source: MeasurementSource;
   includesUnreviewed: boolean;
   counts: MeasurementCounts;

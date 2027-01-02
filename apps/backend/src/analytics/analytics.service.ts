@@ -4,11 +4,13 @@ import {
   autoBucket, bucketStart, type ConsultationAnalytics, type DataQualityAnalytics, type ExerciseAnalytics, type GaitAnalytics, listBuckets, localDate, type MeasurementAnalytics, type MeasurementSource, type MetricDetailAnalytics, metricsOf, type MotionAnalytics, type MyAnalyticsOverview,
   type PatientAnalyticsOverview, type PeriodComparisonAnalytics, previousPeriod, resolvePeriod, type TherapistAnalyticsOverview,
 } from '@remove/shared-types';
+import { LANDMARK_RESULT_CONSENTS } from '../analysis-results/analysis-result-access.service.js';
 import type { AuthContext } from '../auth/interfaces/auth-context.interface.js';
 import { PatientAccessPolicy } from '../authorization/patient-access.policy.js';
 import { AuthErrors } from '../common/errors/auth-errors.js';
 import { DomainErrors } from '../common/errors/domain-errors.js';
 import { ClockService } from '../common/time/clock.service.js';
+import { ConsentPolicy } from '../consents/consent.policy.js';
 import { PrismaService } from '../database/prisma.service.js';
 import type { Prisma } from '../generated/prisma/client.js';
 import { computeAdherence } from '../rehab-plans/domain/adherence.js';
@@ -33,6 +35,7 @@ function decodeCursor(v: string): { at: Date; id: string } {
 /**
  * STEP 18 기록 통계. 저장된 기록을 세고 비교할 뿐, AI 추론·분석 작업을 만들지 않는다.
  * - 치료사: 활성 담당 환자만(기존 VIEW_CLINICAL). 환자: 본인에게 공개된 결과와 본인 운동 기록만.
+ * - 동의(AI_PROCESSING·LANDMARK_DATA_STORAGE)가 없으면 측정값을 비운다. 치료사에게는 기록 수만 남고, 환자에게는 공개 결과가 없는 것과 같다.
  * - 한 응답의 여러 조회는 같은 스냅샷(REPEATABLE READ, 읽기 전용)에서 읽어 숫자가 서로 맞는다.
  */
 @Injectable()
@@ -41,13 +44,14 @@ export class AnalyticsService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly policy: PatientAccessPolicy,
+    private readonly consents: ConsentPolicy,
     private readonly clock: ClockService,
     private readonly repo: AnalyticsRepository,
   ) {}
 
   async therapistOverview(ctx: AuthContext, q: PeriodQuery): Promise<TherapistAnalyticsOverview> {
     if (!ctx.therapistId) throw AuthErrors.forbidden();
-    const scope: AnalyticsScope = { organizationId: ctx.organizationId, patientId: null, therapistId: ctx.therapistId, membershipId: ctx.membershipId, publishedOnly: false };
+    const scope: AnalyticsScope = { organizationId: ctx.organizationId, patientId: null, therapistId: ctx.therapistId, membershipId: ctx.membershipId, publishedOnly: false, consented: false }; // 여러 환자의 기록 수만 센다
     return this.read(scope, q, async (tx, base) => ({ ...base, ...(await this.repo.therapistOverview(tx, scope, base.period)) }));
   }
 
@@ -86,7 +90,7 @@ export class AnalyticsService {
   private async measurementsIn(tx: Db, scope: AnalyticsScope, source: MeasurementSource, base: Base, includesUnreviewed: boolean): Promise<MeasurementAnalytics | MotionAnalytics | GaitAnalytics> {
     const { period } = base;
     const metrics = metricsOf(source);
-    const common: MeasurementAnalytics = { ...base, source, includesUnreviewed, counts: (await this.repo.counts(tx, scope, period))[source], metrics, series: await this.repo.series(tx, scope, source, metrics, period, includesUnreviewed) };
+    const common: MeasurementAnalytics = { ...base, valuesHidden: !scope.consented, source, includesUnreviewed, counts: (await this.repo.counts(tx, scope, period))[source], metrics, series: await this.repo.series(tx, scope, source, metrics, period, includesUnreviewed) };
     if (source === 'GAIT') {
       const c = await this.repo.gaitCycle(tx, scope, period);
       const sides = c ? (['LEFT', 'RIGHT'] as const).flatMap((side) => (c.knee[side] ? [{ side, cycleCount: c.knee[side].cycleCount, median: c.knee[side].median, q1: c.knee[side].q1, q3: c.knee[side].q3 }] : [])) : [];
@@ -231,7 +235,7 @@ export class AnalyticsService {
   // ── 환자 본인 ─────────────────────────────────────────
 
   async myOverview(ctx: AuthContext, q: PeriodQuery): Promise<MyAnalyticsOverview> {
-    const scope = this.own(ctx);
+    const scope = await this.own(ctx);
     return this.read(scope, q, async (tx, base) => {
       const c = await this.repo.counts(tx, scope, base.period);
       const e = await this.exerciseIn(tx, scope, base);
@@ -239,11 +243,11 @@ export class AnalyticsService {
     });
   }
   async myMeasurements(ctx: AuthContext, source: MeasurementSource, q: PeriodQuery) {
-    const scope = this.own(ctx);
+    const scope = await this.own(ctx);
     return this.read(scope, q, (tx, base) => this.measurementsIn(tx, scope, source, base, false));
   }
   async myExercise(ctx: AuthContext, q: PeriodQuery): Promise<ExerciseAnalytics> {
-    const scope = this.own(ctx);
+    const scope = await this.own(ctx);
     return this.read(scope, q, (tx, base) => this.exerciseIn(tx, scope, base));
   }
 
@@ -254,7 +258,8 @@ export class AnalyticsService {
    * 호출하는 쪽이 REPEATABLE READ 트랜잭션을 열고 권한을 먼저 확인해야 한다(담당 관계는 SQL에서도 다시 확인한다).
    */
   async reportInput(tx: Tx, who: { organizationId: string; patientId: string; therapistId: string; membershipId: string }, period: AnalyticsPeriod, sections: readonly AnalyticsReportSection[]): Promise<AnalyticsReportInput> {
-    const scope: AnalyticsScope = { ...who, publishedOnly: false };
+    // 동의는 호출하는 쪽이 근거를 보고 같은 트랜잭션에서 확인해 거부한다(여기서 비우면 동의 없이 빈 리포트가 만들어진다)
+    const scope: AnalyticsScope = { ...who, publishedOnly: false, consented: true };
     const base: Base = { period, generatedAt: this.clock.now().toISOString() };
     const has = (s: AnalyticsReportSection) => sections.includes(s);
     const sources = (['POSTURE', 'MOTION', 'GAIT'] as const).filter(has);
@@ -310,11 +315,14 @@ export class AnalyticsService {
   private async clinical(ctx: AuthContext, patientId: string, requestId?: string): Promise<AnalyticsScope> {
     await this.policy.assert(ctx, patientId, 'VIEW_CLINICAL', requestId);
     if (!ctx.therapistId) throw AuthErrors.forbidden();
-    return { organizationId: ctx.organizationId, patientId, therapistId: ctx.therapistId, membershipId: ctx.membershipId, publishedOnly: false };
+    return { organizationId: ctx.organizationId, patientId, therapistId: ctx.therapistId, membershipId: ctx.membershipId, publishedOnly: false, consented: await this.consented(ctx, patientId) };
   }
-  private own(ctx: AuthContext): AnalyticsScope {
+  private async own(ctx: AuthContext): Promise<AnalyticsScope> {
     if (!ctx.patientId) throw AuthErrors.notFound();
-    return { organizationId: ctx.organizationId, patientId: ctx.patientId, therapistId: null, membershipId: ctx.membershipId, publishedOnly: true };
+    return { organizationId: ctx.organizationId, patientId: ctx.patientId, therapistId: null, membershipId: ctx.membershipId, publishedOnly: true, consented: await this.consented(ctx, ctx.patientId) };
+  }
+  private consented(ctx: AuthContext, patientId: string): Promise<boolean> {
+    return this.consents.allActive(ctx.organizationId, patientId, LANDMARK_RESULT_CONSENTS);
   }
 
   private async read<T extends object>(scope: AnalyticsScope, q: PeriodQuery, f: (tx: Tx, base: Base) => Promise<T>): Promise<T> {

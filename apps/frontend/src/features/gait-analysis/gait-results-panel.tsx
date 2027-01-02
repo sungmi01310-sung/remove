@@ -4,6 +4,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 import type { GaitResultDetail } from "@remove/shared-types";
 import { ResultReviewSection } from "@/components/ai/result-review-section";
+import { ValuesHiddenNotice } from "@/components/ai/values-hidden-notice";
 import { ChartFrame } from "@/components/charts/chart-frame";
 import { CONTEXT, SERIES } from "@/components/charts/palette";
 import { Alert } from "@/components/ui/alert";
@@ -31,6 +32,7 @@ export function GaitResultsPanel({ patientId, isTherapist }: { patientId?: strin
   const [selected, setSelected] = useState<string | null>(null);
   const items = list.data?.items ?? [];
   const current = selected ?? items[0]?.id ?? null;
+  const hidden = items.some((r) => r.valuesHidden);
   return (
     <Panel title="보행 분석 결과" description={isTherapist ? "저장된 좌표로 서버에서 계산한 보행 이벤트·시간·각도 추정값입니다. 검토 후 환자에게 공개할 수 있습니다." : "치료사가 검토 후 공개한 보행 분석 결과입니다."}>
       <div className="flex flex-col gap-5" data-testid="gait-results">
@@ -54,19 +56,19 @@ export function GaitResultsPanel({ patientId, isTherapist }: { patientId?: strin
                   <tr key={r.id} className={r.id === current ? "bg-primary-50" : undefined}>
                     <td className="py-2 pr-3 tabular-nums">{formatDateTime(r.createdAt)}</td>
                     <td className="py-2 pr-3">{GAIT_VIEW_LABEL[r.captureView].split("(")[0]} · {DIRECTION_LABEL[r.walkingDirection].split("(")[0]}</td>
-                    <td className="py-2 pr-3 tabular-nums">{r.estimatedStepCount ?? "미확정"}</td>
+                    <td className="py-2 pr-3 tabular-nums">{r.estimatedStepCount ?? (hidden ? "—" : "미확정")}</td>
                     <td className="py-2 pr-3 tabular-nums">{r.cadenceStepsPerMin !== null ? `${r1(r.cadenceStepsPerMin)} steps/min` : "—"}</td>
                     <td className="py-2 pr-3"><Badge tone={QUALITY_TONE[r.qualityStatus]}>{QUALITY_LABEL[r.qualityStatus]}</Badge></td>
                     <td className="py-2 pr-3">{REVIEW_LABEL[r.reviewStatus]}</td>
                     <td className="py-2 pr-3">{r.publication === "PUBLISHED" ? "공개" : "비공개"}</td>
-                    <td className="py-2 pr-3"><Button size="sm" variant="ghost" onClick={() => setSelected(r.id)}>보기</Button></td>
+                    <td className="py-2 pr-3"><Button size="sm" variant="ghost" disabled={hidden} onClick={() => setSelected(r.id)}>보기</Button></td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
         ) : null}
-        {current ? <GaitResultDetailView key={current} id={current} isTherapist={isTherapist} subject={subject} hasHistory={items.length > 1} /> : null}
+        {hidden ? <ValuesHiddenNotice /> : current ? <GaitResultDetailView key={current} id={current} isTherapist={isTherapist} subject={subject} hasHistory={items.length > 1} /> : null}
       </div>
     </Panel>
   );

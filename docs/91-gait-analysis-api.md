@@ -39,6 +39,7 @@ STEP 08 요청에 다음을 추가했다.
 | POST | `/gait-results/:id/reviews` | 치료사 | 검토 이력 추가(CSRF) |
 | POST | `/gait-results/:id/publications` | 치료사 | 최근 검토가 REVIEWED일 때만(409 `GAIT_REVIEW_REQUIRED`), 공개 시점 동의 재확인 |
 
+- **동의 철회 뒤의 치료사 목록:** 기록과 `total`은 남고 걸음 수·분당 걸음 수·시간·유효 주기 수는 null이다(`valuesHidden: true`).
 - **접근 거부:** 없음·비담당·미공개·동의 철회를 구분하지 않고 404로 응답한다(존재를 숨김). ADMIN은 역할 가드에서 403이다(임상 결과·좌표 접근 불가).
 - **감사 로그:** `GAIT_ANALYSIS_VIEWED`·`GAIT_ANALYSIS_REVIEWED`·`GAIT_ANALYSIS_PUBLISHED`. 검토 메모 원문·좌표는 남기지 않는다.
 - **비교:**

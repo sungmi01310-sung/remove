@@ -3,6 +3,7 @@
 import type { AnalyticsComparison, AnalyticsMetricDefinition, MeasurementAnalytics, MetricSeries } from "@remove/shared-types";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
+import { ValuesHiddenNotice } from "@/components/ai/values-hidden-notice";
 import { ChartFrame } from "@/components/charts/chart-frame";
 import { CONTEXT, SERIES } from "@/components/charts/palette";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -44,6 +45,7 @@ export function MeasurementSection({ data, patientId, filter }: { data: Measurem
   const own = data.series.filter((s) => s.group.key === group?.key);
   const series = own.find((s) => s.metricId === metricId) ?? own[0];
   const def = (id: string) => data.metrics.find((m) => m.metricId === id)!;
+  if (data.valuesHidden) return <Panel title="측정값 변화"><ValuesHiddenNotice /></Panel>;
   if (!group || !series) return <Panel title="측정값 변화"><EmptyState title="이 기간에 표시할 확정 측정값이 없습니다" description="기간을 넓히거나, 검토하지 않은 결과가 있으면 먼저 검토하세요." /></Panel>;
   const metric = def(series.metricId);
   return (

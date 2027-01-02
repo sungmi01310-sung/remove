@@ -11,6 +11,7 @@ import {
   type LiveSessionView,
   type LiveSocketTicket,
 } from '@remove/shared-types';
+import { LANDMARK_RESULT_CONSENTS } from '../analysis-results/analysis-result-access.service.js';
 import { AiJobsService } from '../ai-jobs/ai-jobs.service.js';
 import { CreateAnalysisJobDto } from '../ai-jobs/dto/ai-job.dto.js';
 import { AuditService, auditActor } from '../audit/audit.service.js';
@@ -199,8 +200,7 @@ export class LiveSessionsService {
 
   /** Writer가 좌표를 보내도 되는지(원격 분석 동의 유지) */
   async writerConsentsActive(row: LiveSessionRow): Promise<boolean> {
-    for (const t of LIVE_REMOTE_CONSENTS) if (!(await this.consents.hasActive(row.organizationId, row.patientId, t))) return false;
-    return true;
+    return this.consents.allActive(row.organizationId, row.patientId, LIVE_REMOTE_CONSENTS);
   }
 
   async get(ctx: AuthContext, id: string, requestId?: string): Promise<LiveSessionView> {
@@ -285,11 +285,13 @@ export class LiveSessionsService {
     return { aiJobId: accepted.job.id, replayed: accepted.replayed };
   }
 
-  /** 잠정 결과와 확정 결과를 분리해 보여 준다(서로 덮어쓰지 않음). 환자는 공개된 확정 결과만 */
+  /** 잠정 결과와 확정 결과를 분리해 보여 준다(서로 덮어쓰지 않음). 환자는 공개된 확정 결과만.
+   * 동의도 다시 확인한다: 확정 값은 분석 결과 동의, 잠정 값은 AI 처리 동의(실시간 측정은 좌표를 저장하지 않는다) */
   async summary(ctx: AuthContext, id: string, requestId?: string): Promise<LiveSessionSummary> {
     const { row: fresh } = await this.loadAccessible(ctx, id, requestId);
     const prov = (fresh.provisionalSummary as Record<string, unknown> | null) ?? this.summaryFromSnapshot(await this.getSnapshot(id));
     const final: LiveSessionSummary['final'] = { stage: 'PROVISIONAL', aiJobId: fresh.finalAiJobId, aiJobStatus: null, analysisResultId: null, repetitionCount: null, minAngle: null, maxAngle: null, qualityStatus: null, algorithmVersion: null };
+    const provisionalVisible = await this.consents.hasActive(fresh.organizationId, fresh.patientId, 'AI_PROCESSING');
     const notes: string[] = [];
     if (OPEN_STATUSES.includes(fresh.status)) final.stage = 'PROVISIONAL';
     if (fresh.finalAiJobId) {
@@ -304,7 +306,9 @@ export class LiveSessionsService {
         const stage: LiveResultStage = r.publication ? 'PUBLISHED' : r.reviews.length ? 'THERAPIST_REVIEWED' : 'FINAL_ANALYSIS_COMPLETED';
         const visible = ctx.role !== 'PATIENT' || stage === 'PUBLISHED';
         final.stage = stage;
-        if (visible) {
+        if (visible && !(await this.consents.allActive(fresh.organizationId, fresh.patientId, LANDMARK_RESULT_CONSENTS))) {
+          notes.push('FINAL_CONSENT_REQUIRED');
+        } else if (visible) {
           const d = (r.details ?? {}) as { repetitionSummary?: { repetitionCount?: number | null }; movementRangeSummary?: { smoothed?: { observedAngleRange?: { min?: number | null; max?: number | null } } } };
           final.analysisResultId = r.id;
           final.repetitionCount = d.repetitionSummary?.repetitionCount ?? null;
@@ -323,9 +327,9 @@ export class LiveSessionsService {
     return {
       ...this.view(fresh),
       provisional: {
-        repetitionCount: Number(prov.repetitionCount ?? 0),
-        minAngle: (prov.minAngle as number | null) ?? null,
-        maxAngle: (prov.maxAngle as number | null) ?? null,
+        repetitionCount: provisionalVisible ? Number(prov.repetitionCount ?? 0) : null,
+        minAngle: provisionalVisible ? ((prov.minAngle as number | null) ?? null) : null,
+        maxAngle: provisionalVisible ? ((prov.maxAngle as number | null) ?? null) : null,
         observedFrameCount: Number(prov.observedFrameCount ?? 0),
         acceptedFrameCount: Number(prov.acceptedFrameCount ?? 0),
         droppedFrameCount: Number(prov.droppedFrameCount ?? 0),

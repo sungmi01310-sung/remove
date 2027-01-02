@@ -82,12 +82,14 @@ export class GaitAnalysisService {
 
   async forPatient(ctx: AuthContext, patientId: string, page: number, limit: number, requestId?: string): Promise<{ items: GaitResultSummary[]; page: number; limit: number; total: number }> {
     await this.policy.assert(ctx, patientId, 'VIEW_CLINICAL', requestId);
+    const consented = await this.access.consentsActive(ctx, patientId, KIND);
     const where = { organizationId: ctx.organizationId, patientId, analysisType: 'GAIT_ANALYSIS' as const, motionSessionId: { not: null } };
     const [total, rows] = await Promise.all([
       this.prisma.analysisResult.count({ where }),
       this.prisma.analysisResult.findMany({ where, orderBy: { createdAt: 'desc' }, skip: (page - 1) * limit, take: limit, select: RESULT_SELECT }),
     ]);
-    return { items: rows.map((r) => this.summary(r)), page, limit, total };
+    const hidden = { valuesHidden: true, estimatedStepCount: null, cadenceStepsPerMin: null, meanStepTimeMs: null, leftMedianStrideTimeMs: null, rightMedianStrideTimeMs: null, validCycleCount: null };
+    return { items: rows.map((r) => (consented ? this.summary(r) : { ...this.summary(r), ...hidden })), page, limit, total };
   }
 
   async mine(ctx: AuthContext, page: number, limit: number): Promise<{ items: GaitResultSummary[]; page: number; limit: number; total: number }> {

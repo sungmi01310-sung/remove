@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { CLASSIFICATION_CLASSES, type AnalyzedBodySide, type ClassificationConfirmationDecision, type ExerciseClassificationResultDetail } from "@remove/shared-types";
 import { ResultReviewSection } from "@/components/ai/result-review-section";
+import { ValuesHiddenNotice } from "@/components/ai/values-hidden-notice";
 import { BarChart } from "@/components/charts/bar-chart";
 import { ChartFrame } from "@/components/charts/chart-frame";
 import { SERIES } from "@/components/charts/palette";
@@ -32,6 +33,7 @@ export function ClassificationResultsPanel({ patientId, isTherapist }: { patient
   const list = useQuery({ queryKey: classificationKeys.results(orgId, subject), queryFn: () => (patientId ? classificationApi.forPatient(patientId) : classificationApi.mine()) });
   const [selected, setSelected] = useState<string | null>(null);
   const current = selected ?? list.data?.[0]?.id ?? null;
+  const hidden = (list.data ?? []).some((r) => r.valuesHidden);
   return (
     <Panel title="AI 운동 인식 결과" description={isTherapist ? "저장된 좌표로 서버의 학습 모델이 추정한 운동 종류입니다. 확인 후 동작 분석을 요청할 수 있습니다." : "치료사가 검토 후 공개한 결과입니다."}>
       <div className="flex flex-col gap-5" data-testid="classification-results">
@@ -69,7 +71,7 @@ export function ClassificationResultsPanel({ patientId, isTherapist }: { patient
                     <td className="py-2 pr-3">{REVIEW_LABEL[r.reviewStatus]}</td>
                     <td className="py-2 pr-3">{r.publication === "PUBLISHED" ? "공개" : "비공개"}</td>
                     <td className="py-2 pr-3">
-                      <Button size="sm" variant="ghost" onClick={() => setSelected(r.id)}>
+                      <Button size="sm" variant="ghost" disabled={hidden} onClick={() => setSelected(r.id)}>
                         보기
                       </Button>
                     </td>
@@ -79,7 +81,7 @@ export function ClassificationResultsPanel({ patientId, isTherapist }: { patient
             </table>
           </div>
         ) : null}
-        {current ? <ResultDetail key={current} id={current} isTherapist={isTherapist} subject={subject} patientId={patientId} /> : null}
+        {hidden ? <ValuesHiddenNotice /> : current ? <ResultDetail key={current} id={current} isTherapist={isTherapist} subject={subject} patientId={patientId} /> : null}
       </div>
     </Panel>
   );

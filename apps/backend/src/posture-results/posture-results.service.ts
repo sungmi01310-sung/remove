@@ -76,7 +76,7 @@ export class PostureResultsService {
       take: 50,
       select: RESULT_SELECT,
     });
-    return rows.map((r) => (consented ? this.summary(r) : { ...this.summary(r), metrics: [] }));
+    return rows.map((r) => (consented ? this.summary(r) : { ...this.summary(r), valuesHidden: true, metrics: [] }));
   }
 
   async mine(ctx: AuthContext): Promise<PostureResultSummary[]> {

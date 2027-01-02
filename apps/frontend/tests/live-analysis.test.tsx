@@ -92,6 +92,12 @@ describe("잠정·확정 결과 분리 표시", () => {
     expect(t).toContain("반복 4회");
     expect(t).toContain("확정 결과를 기준으로");
   });
+  it("동의가 없으면 0회·기다리는 중이 아니라 동의가 없다고 표시", () => {
+    render(<LiveSummaryCard s={{ ...base, provisional: { ...base.provisional, repetitionCount: null, minAngle: null, maxAngle: null }, final: { ...base.final, stage: "PUBLISHED", aiJobId: "j1" }, differenceNotes: ["FINAL_CONSENT_REQUIRED"] }} />);
+    const t = screen.getByTestId("live-result-summary").textContent!;
+    expect(t.match(/환자 동의가 없어/g)).toHaveLength(2);
+    expect(t).not.toMatch(/잠정 반복|기다리는 중/);
+  });
   it("확정 분석이 끝났지만 반복 수가 판정 불가이면 '기다리는 중'이 아니라 판정 불가로 표시", () => {
     render(<LiveSummaryCard s={{ ...base, final: { ...base.final, stage: "FINAL_ANALYSIS_COMPLETED", analysisResultId: "r1", aiJobId: "j1", qualityStatus: "NOT_ANALYZABLE", algorithmVersion: "1.0.0" } }} />);
     const t = screen.getByTestId("live-final-values").textContent!;

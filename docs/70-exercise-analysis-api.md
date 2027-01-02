@@ -26,7 +26,7 @@
 | POST | `/exercise-analysis-results/:id/review` | THERAPIST | `{decision: REVIEWED|REJECTED, note?}` 이력 추가(결과 불변) |
 | POST | `/exercise-analysis-results/:id/publish` | THERAPIST | 최근 검토가 REVIEWED일 때만(아니면 409 `EXERCISE_REVIEW_REQUIRED`) |
 
-동의(좌표 저장) 철회 시 치료사 조회도 404. 비교 규칙: 측면·운동·지표가 다르면 NOT_COMPARABLE(delta 없음), 정의 해시·기준·Pose 모델·알고리즘 세부 버전이 다르거나 품질 제한·검토 제외가 있으면 COMPARISON_LIMITED. 횟수 판정 불가면 반복 횟수는 비교하지 않는다(0으로 대체 안 함). 카메라 위치 동일 여부는 확인할 수 없어 항상 `CAMERA_POSITION_UNVERIFIED`.
+동의(AI 처리·좌표 저장) 철회 시 치료사 조회도 404이고, 치료사 목록은 기록만 남고 반복 횟수·각도 범위는 null이다(`valuesHidden: true`). 비교 규칙: 측면·운동·지표가 다르면 NOT_COMPARABLE(delta 없음), 정의 해시·기준·Pose 모델·알고리즘 세부 버전이 다르거나 품질 제한·검토 제외가 있으면 COMPARISON_LIMITED. 횟수 판정 불가면 반복 횟수는 비교하지 않는다(0으로 대체 안 함). 카메라 위치 동일 여부는 확인할 수 없어 항상 `CAMERA_POSITION_UNVERIFIED`.
 
 ## 분석 정의·기준 동작(치료사)
 

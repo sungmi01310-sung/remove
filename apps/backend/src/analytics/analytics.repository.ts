@@ -59,6 +59,7 @@ export class AnalyticsRepository {
 
   /** 세션 대표값과 요약을 한 번에 읽는다. 요약은 기간 전체로, 점은 묶음마다 최근 것만. */
   async series(db: Db, s: AnalyticsScope, source: MeasurementSource, metrics: readonly AnalyticsMetricDefinition[], r: Range, includeUnreviewed: boolean): Promise<MetricSeries[]> {
+    if (!s.consented) return [];
     const [row] = await db.$queryRaw<{ stats: StatRow[] | null; sessions: SessionRow[] | null }[]>`
       WITH ${metricValues(s, source, metrics, r, includeUnreviewed)},
       stats AS (
@@ -103,6 +104,7 @@ export class AnalyticsRepository {
   }
 
   async metricBuckets(db: Db, s: AnalyticsScope, def: AnalyticsMetricDefinition, r: Range, includeUnreviewed: boolean, bucket: AnalyticsBucket, timezone: string): Promise<Map<string, AnalyticsBucketPoint[]>> {
+    if (!s.consented) return new Map();
     const rows = await db.$queryRaw<{ group_key: string; bucket: string; n: number; median: number | null; min: number | null; max: number | null }[]>`
       WITH ${metricValues(s, def.sourceType, [def], r, includeUnreviewed)}
       SELECT group_key, bucket, count(value)::int AS n, percentile_cont(0.5) WITHIN GROUP (ORDER BY value) AS median, min(value) AS min, max(value) AS max
@@ -134,6 +136,7 @@ export class AnalyticsRepository {
 
   /** 최근 확정 보행 결과의 한 주기 무릎 각도 곡선(이미 저장된 값) */
   async gaitCycle(db: Db, s: AnalyticsScope, r: Range) {
+    if (!s.consented) return null;
     const [row] = await db.$queryRaw<{ id: string; measured_at: Date; knee: Record<string, { metric: string; cycleCount: number; median: (number | null)[]; q1: (number | null)[]; q3: (number | null)[] } | null> }[]>`
       WITH ${effectiveResults(s, ['GAIT'], r)}
       SELECT e.id, e.measured_at, d.details #> '{waveformSummary,knee}' AS knee FROM effective e JOIN analysis_results d ON d.id = e.id
@@ -141,6 +144,7 @@ export class AnalyticsRepository {
     return row ? { id: row.id, measuredAt: row.measured_at, knee: row.knee } : null;
   }
   async latestConfirmedId(db: Db, s: AnalyticsScope, source: MeasurementSource, r: Range): Promise<string | null> {
+    if (!s.consented) return null;
     const [row] = await db.$queryRaw<{ id: string }[]>`WITH ${effectiveResults(s, [source], r)} SELECT id FROM effective WHERE review = 'REVIEWED' AND quality <> 'INSUFFICIENT' ORDER BY measured_at DESC, id DESC LIMIT 1`;
     return row?.id ?? null;
   }
@@ -155,7 +159,7 @@ export class AnalyticsRepository {
       SELECT x.predicted_exercise_type AS type, count(*) AS n, count(*) FILTER (WHERE EXISTS (SELECT 1 FROM exercise_classification_confirmations k WHERE k.organization_id = x.organization_id AND k.analysis_result_id = x.id)) AS confirmed
       FROM analysis_results x LEFT JOIN motion_sessions ms ON ms.organization_id = x.organization_id AND ms.id = x.motion_session_id
       WHERE x.organization_id = ${s.organizationId}::uuid AND ${patientIs(s)} AND x.analysis_type = 'EXERCISE_CLASSIFICATION' AND ${during(sql`COALESCE(ms.started_at, x.created_at)`, r)} GROUP BY 1 ORDER BY 2 DESC, 1`;
-    return { total: rows.reduce((a, x) => a + num(x.n), 0), therapistConfirmed: rows.reduce((a, x) => a + num(x.confirmed), 0), byType: rows.filter((x) => x.type).map((x) => ({ exerciseType: x.type as string, count: num(x.n) })) };
+    return { total: rows.reduce((a, x) => a + num(x.n), 0), therapistConfirmed: rows.reduce((a, x) => a + num(x.confirmed), 0), byType: rows.filter((x) => x.type && s.consented).map((x) => ({ exerciseType: x.type as string, count: num(x.n) })) };
   }
 
   // ── 운동 ─────────────────────────────────────────────

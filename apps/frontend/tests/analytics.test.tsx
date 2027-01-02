@@ -8,6 +8,8 @@ import { TherapistAnalytics } from "@/features/analytics/dashboards";
 import { BUCKET_LABEL, deltaText, EVENT_LABEL, PERIOD_LABEL, REASON_LABEL, UNIT_LABEL, valueText } from "@/features/analytics/labels";
 import { MeasurementSection } from "@/features/analytics/measurements";
 import { PeriodPicker } from "@/features/analytics/parts";
+import { GaitResultsPanel } from "@/features/gait-analysis/gait-results-panel";
+import { gaitApi } from "@/features/gait-analysis/api";
 import { toAngleRows } from "@/features/pose-estimation/components/exercise-charts";
 import { ApiError } from "@/lib/api-client";
 
@@ -65,6 +67,20 @@ describe("화면", () => {
   it("값이 없으면 그래프 대신 안내를 보여 준다", () => {
     wrap(<MeasurementSection data={{ ...data, series: [] }} filter={{ period: "TODAY" }} />);
     expect(screen.getByText("이 기간에 표시할 확정 측정값이 없습니다")).toBeInTheDocument();
+  });
+  it("동의가 없어 비운 값은 기록이 없는 것과 다르게 안내하고, 결과 상세를 불러오지 않는다", async () => {
+    const { unmount } = wrap(<MeasurementSection data={{ ...data, series: [], valuesHidden: true }} filter={{ period: "TODAY" }} />);
+    expect(screen.getByText("환자 동의가 없어 측정값을 표시하지 않습니다")).toBeTruthy();
+    expect(screen.queryByText(/확정 측정값이 없습니다/)).toBeNull();
+    unmount();
+    const row = { id: "g1", valuesHidden: true, createdAt: "2027-01-01T01:00:00.000Z", captureView: "LEFT_SIDE", walkingDirection: "IMAGE_LEFT_TO_RIGHT", walkingMode: "OVERGROUND", qualityStatus: "VALID", estimatedStepCount: null, cadenceStepsPerMin: null, reviewStatus: "REVIEWED", publication: "PUBLISHED" };
+    vi.spyOn(gaitApi, "forPatient").mockResolvedValue({ items: [row as never], page: 1, limit: 20, total: 1 });
+    const detail = vi.spyOn(gaitApi, "detail");
+    wrap(<GaitResultsPanel patientId="p" isTherapist />);
+    expect(await screen.findByText("환자 동의가 없어 측정값을 표시하지 않습니다")).toBeTruthy();
+    expect(screen.queryByText("미확정")).toBeNull();
+    expect((screen.getByRole("button", { name: "보기" }) as HTMLButtonElement).disabled).toBe(true);
+    expect(detail).not.toHaveBeenCalled();
   });
   it("직접 고른 기간은 앞뒤가 맞아야 적용된다", () => {
     const onChange = vi.fn();

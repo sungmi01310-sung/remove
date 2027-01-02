@@ -364,6 +364,21 @@ describe('운동 동작 분석(MOTION_ANALYSIS)', () => {
       }
     });
 
+    it.each(['AI_PROCESSING', 'LANDMARK_DATA_STORAGE'])('%s 동의 철회: 치료사 목록은 기록만 남고 값은 비운다 → 재동의하면 다시 보임', async (consent) => {
+      const id = await analyzedResult();
+      const row = async () => (await t1.get(`/patients/${W.p1.patientId}/exercise-analysis-results`)).body.data.find((r: { id: string }) => r.id === id);
+      const before = await row();
+      expect(before.repetitionCount).not.toBeNull();
+      expect(before.observedAngleRange).not.toBeNull();
+      await p1.post(`/patients/me/consents/${consent}/revoke`, {});
+      try {
+        expect(await row()).toMatchObject({ valuesHidden: true, repetitionCount: null, countStatus: 'NOT_DETERMINABLE', observedAngleRange: null, exerciseType: before.exerciseType, createdAt: before.createdAt });
+      } finally {
+        await grantAll(p1, [consent]);
+      }
+      expect(await row()).toEqual(before);
+    });
+
     it('비교: 직전 결과와 수치 차이(delta = current − previous)만, 의료적 해석 없음', async () => {
       const a = await analyzedResult();
       const b = await analyzedResult();

@@ -255,6 +255,24 @@ describe('운동 종류 분류(EXERCISE_CLASSIFICATION)', () => {
       await grantAll(p1, ['LANDMARK_DATA_STORAGE']);
     });
 
+    it.each(['AI_PROCESSING', 'LANDMARK_DATA_STORAGE'])('%s 동의 철회: 치료사 목록은 기록만 남고 값은 비운다 → 재동의하면 다시 보임', async (consent) => {
+      const { resultId } = await classified();
+      expect((await t1.post(`/exercise-classification-results/${resultId}/confirmations`, { decision: 'REJECTED_PREDICTION' })).status).toBe(200);
+      const row = async () => (await t1.get(`/patients/${W.p1.patientId}/exercise-classification-results`)).body.data.find((r: { id: string }) => r.id === resultId);
+      const before = await row();
+      expect(before.predictedExerciseType).toBe('ELBOW_FLEXION_EXTENSION');
+      expect(before.latestConfirmation).not.toBeNull();
+      await p1.post(`/patients/me/consents/${consent}/revoke`, {});
+      try {
+        const hidden = await row();
+        expect(hidden).toMatchObject({ valuesHidden: true, predictedExerciseType: null, predictedScore: null, latestConfirmation: null, createdAt: before.createdAt });
+        expect(JSON.stringify(hidden)).not.toContain('ELBOW_FLEXION_EXTENSION');
+      } finally {
+        await grantAll(p1, [consent]);
+      }
+      expect(await row()).toEqual(before);
+    });
+
     it('모델 정보 API: ADMIN·치료사 조회 가능(개인정보·모델 파일 없음), 환자 403', async () => {
       models.value = { ...models.value, models: [{ modelId: MODEL_ID, modelVersion: '0.1.0', architecture: 'CNN1D', promotionStatus: 'EXPERIMENTAL', trainingDataSource: ['SYNTHETIC'], packageChecksum: MODEL_SUM, verification: 'OK', serving: true, metadata: { modelId: MODEL_ID }, evaluation: { testWindow: { macroF1: 0.8 } } }] };
       const a = await admin.get('/ai-models/exercise-classification');

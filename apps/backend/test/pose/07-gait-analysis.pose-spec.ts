@@ -261,6 +261,24 @@ describe('보행 분석(GAIT_ANALYSIS)', () => {
       expect(JSON.stringify(audits)).not.toContain('촬영 조건 확인'); // 검토 메모 원문은 감사 로그에 남기지 않음
     });
 
+    it.each(['AI_PROCESSING', 'LANDMARK_DATA_STORAGE'])('%s 동의 철회: 치료사 목록은 기록만 남고 값은 비운다 → 재동의하면 다시 보임', async (consent) => {
+      const { resultId } = await analyzed();
+      const list = async () => (await t1.get(`/patients/${W.p1.patientId}/gait-results`)).body.data;
+      const row = async () => (await list()).items.find((r: { id: string }) => r.id === resultId);
+      const [before, { total }] = [await row(), await list()];
+      expect(before.cadenceStepsPerMin).not.toBeNull();
+      expect(before.estimatedStepCount).not.toBeNull();
+      await p1.post(`/patients/me/consents/${consent}/revoke`, {});
+      try {
+        // 유효 주기 수도 0이 아니라 null(0은 측정값으로 읽힌다)
+        expect(await row()).toMatchObject({ valuesHidden: true, estimatedStepCount: null, cadenceStepsPerMin: null, meanStepTimeMs: null, leftMedianStrideTimeMs: null, rightMedianStrideTimeMs: null, validCycleCount: null, createdAt: before.createdAt });
+        expect((await list()).total).toBe(total);
+      } finally {
+        await grantAll(p1, [consent]);
+      }
+      expect(await row()).toEqual(before);
+    });
+
     it('목록 페이지(limit 상한 50), 이전 결과 비교: 같은 조건 COMPARABLE/LIMITED, 보행 모드 다르면 NOT_COMPARABLE', async () => {
       const a = await analyzed();
       const b = await analyzed();

@@ -174,6 +174,8 @@ export interface ClassificationConfirmationView {
 export type AssignedExerciseMatch = 'MATCH' | 'EXERCISE_TYPE_MISMATCH' | 'NO_ASSIGNED_EXERCISE' | 'NOT_CLASSIFIED';
 
 export interface ExerciseClassificationResultSummary {
+  /** 동의가 없어 측정값을 비운 목록 행(치료사). 측정하지 못한 것과 구분한다 */
+  valuesHidden?: boolean;
   id: Uuid;
   aiJobId: Uuid;
   patientId: Uuid;

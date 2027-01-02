@@ -54,5 +54,5 @@ NestJS → Outbox → BullMQ → Worker → FastAPI → PyTorch → PostgreSQL(S
 ## 권한·개인정보
 
 - 환자: 본인 공개 결과만. 치료사: 같은 기관 활성 담당 환자만(분류 요청·확인·검토·공개). ADMIN: 결과·좌표 접근 불가, 모델 정보만
-- 동의(카메라·AI 처리·좌표 저장) 확인 시점: 작업 생성 → Worker 실행 직전 → 결과 저장 직전(트랜잭션 FOR SHARE) → 조회·확인·공개. 철회 시 치료사 조회도 404
+- 동의(카메라·AI 처리·좌표 저장) 확인 시점: 작업 생성 → Worker 실행 직전 → 결과 저장 직전(트랜잭션 FOR SHARE) → 조회·확인·공개. 철회 시 치료사 조회도 404이고, 치료사 목록에서는 예측·점수·치료사 확인을 비운다(`valuesHidden: true`)
 - 일반 환자 분석 결과를 학습 데이터에 자동 편입하지 않는다. Experiment Tracking·CI 로그에는 Synthetic 데이터만 있다(환자 정보 없음)

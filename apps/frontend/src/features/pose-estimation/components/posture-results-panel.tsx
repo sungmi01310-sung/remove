@@ -4,6 +4,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 import type { PostureMetricResult, PostureResultDetail, PostureResultSummary } from "@remove/shared-types";
 import { ResultReviewSection } from "@/components/ai/result-review-section";
+import { ValuesHiddenNotice } from "@/components/ai/values-hidden-notice";
 import { BarChart } from "@/components/charts/bar-chart";
 import { ChartFrame } from "@/components/charts/chart-frame";
 import { LineChart } from "@/components/charts/line-chart";
@@ -37,7 +38,7 @@ export function PostureResultsPanel({ patientId, isTherapist }: { patientId?: st
   });
   const [selected, setSelected] = useState<string | null>(null);
   const current = selected ?? list.data?.[0]?.id ?? null;
-
+  const hidden = (list.data ?? []).some((r) => r.valuesHidden);
   return (
     <Panel
       title="자세 측정 결과"
@@ -70,7 +71,7 @@ export function PostureResultsPanel({ patientId, isTherapist }: { patientId?: st
                     <td className="py-2 pr-3">{REVIEW_LABEL[r.reviewStatus]}</td>
                     <td className="py-2 pr-3">{r.publication === "PUBLISHED" ? "공개" : "비공개"}</td>
                     <td className="py-2 pr-3">
-                      <Button size="sm" variant="ghost" onClick={() => setSelected(r.id)}>
+                      <Button size="sm" variant="ghost" disabled={hidden} onClick={() => setSelected(r.id)}>
                         보기
                       </Button>
                     </td>
@@ -80,7 +81,7 @@ export function PostureResultsPanel({ patientId, isTherapist }: { patientId?: st
             </table>
           </div>
         ) : null}
-        {current ? <PostureResultDetailView key={current} id={current} isTherapist={isTherapist} history={list.data ?? []} subject={subject} /> : null}
+        {hidden ? <ValuesHiddenNotice /> : current ? <PostureResultDetailView key={current} id={current} isTherapist={isTherapist} history={list.data ?? []} subject={subject} /> : null}
       </div>
     </Panel>
   );

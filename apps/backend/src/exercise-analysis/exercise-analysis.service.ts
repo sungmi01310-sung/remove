@@ -295,13 +295,14 @@ export class ExerciseAnalysisService {
 
   async forPatient(ctx: AuthContext, patientId: string, requestId?: string): Promise<ExerciseResultSummary[]> {
     await this.policy.assert(ctx, patientId, 'VIEW_CLINICAL', requestId);
+    const consented = await this.access.consentsActive(ctx, patientId, KIND);
     const rows = await this.prisma.analysisResult.findMany({
       where: { organizationId: ctx.organizationId, patientId, analysisType: 'MOTION_ANALYSIS', motionSessionId: { not: null } },
       orderBy: { createdAt: 'desc' },
       take: 50,
       select: RESULT_SELECT,
     });
-    return rows.map((r) => this.summary(r));
+    return rows.map((r) => (consented ? this.summary(r) : { ...this.summary(r), valuesHidden: true, repetitionCount: null, countStatus: 'NOT_DETERMINABLE', observedAngleRange: null }));
   }
 
   async mine(ctx: AuthContext): Promise<ExerciseResultSummary[]> {

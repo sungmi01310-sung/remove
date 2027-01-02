@@ -4,6 +4,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 import type { ExerciseResultDetail, ExerciseResultSummary } from "@remove/shared-types";
 import { ResultReviewSection } from "@/components/ai/result-review-section";
+import { ValuesHiddenNotice } from "@/components/ai/values-hidden-notice";
 import { BarChart } from "@/components/charts/bar-chart";
 import { ChartFrame } from "@/components/charts/chart-frame";
 import { CONTEXT, SERIES } from "@/components/charts/palette";
@@ -51,6 +52,7 @@ export function ExerciseResultsPanel({ patientId, isTherapist }: { patientId?: s
   const list = useQuery({ queryKey: exerciseKeys.results(orgId, subject), queryFn: () => (patientId ? exerciseApi.forPatient(patientId) : exerciseApi.mine()) });
   const [selected, setSelected] = useState<string | null>(null);
   const current = selected ?? list.data?.[0]?.id ?? null;
+  const hidden = (list.data ?? []).some((r) => r.valuesHidden);
   return (
     <Panel title="운동 동작 분석 결과" description={isTherapist ? "저장된 좌표로 서버에서 계산한 관절 각도·반복 인식 결과입니다. 검토 후 환자에게 공개할 수 있습니다." : "치료사가 검토 후 공개한 분석 결과입니다."}>
       <div className="flex flex-col gap-5" data-testid="exercise-results">
@@ -79,7 +81,7 @@ export function ExerciseResultsPanel({ patientId, isTherapist }: { patientId?: s
                     <td className="py-2 pr-3">
                       {SIDE_LABEL[r.analyzedBodySide]} · {EXERCISE_VIEW_LABEL[r.captureView].split("(")[0]}
                     </td>
-                    <td className="py-2 pr-3 tabular-nums">{countText(r)}</td>
+                    <td className="py-2 pr-3 tabular-nums">{hidden ? "—" : countText(r)}</td>
                     <td className="py-2 pr-3">
                       <Badge tone={qualityTone(r.qualityStatus)}>{QUALITY_LABEL[r.qualityStatus]}</Badge>
                     </td>
@@ -87,7 +89,7 @@ export function ExerciseResultsPanel({ patientId, isTherapist }: { patientId?: s
                     <td className="py-2 pr-3">{REVIEW_LABEL[r.reviewStatus]}</td>
                     <td className="py-2 pr-3">{r.publication === "PUBLISHED" ? "공개" : "비공개"}</td>
                     <td className="py-2 pr-3">
-                      <Button size="sm" variant="ghost" onClick={() => setSelected(r.id)}>
+                      <Button size="sm" variant="ghost" disabled={hidden} onClick={() => setSelected(r.id)}>
                         보기
                       </Button>
                     </td>
@@ -97,7 +99,7 @@ export function ExerciseResultsPanel({ patientId, isTherapist }: { patientId?: s
             </table>
           </div>
         ) : null}
-        {current ? <ExerciseResultDetailView key={current} id={current} isTherapist={isTherapist} history={list.data ?? []} subject={subject} /> : null}
+        {hidden ? <ValuesHiddenNotice /> : current ? <ExerciseResultDetailView key={current} id={current} isTherapist={isTherapist} history={list.data ?? []} subject={subject} /> : null}
       </div>
     </Panel>
   );

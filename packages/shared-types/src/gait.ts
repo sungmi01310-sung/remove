@@ -322,6 +322,8 @@ export interface GaitTimeSeries {
 export type GaitReviewDecision = 'REVIEWED' | 'REJECTED';
 
 export interface GaitResultSummary {
+  /** 동의가 없어 측정값을 비운 목록 행(치료사). 측정하지 못한 것과 구분한다 */
+  valuesHidden?: boolean;
   id: Uuid;
   aiJobId: Uuid;
   patientId: Uuid;
@@ -338,7 +340,8 @@ export interface GaitResultSummary {
   meanStepTimeMs: number | null;
   leftMedianStrideTimeMs: number | null;
   rightMedianStrideTimeMs: number | null;
-  validCycleCount: number;
+  /** valuesHidden이면 null(0으로 바꾸지 않음) */
+  validCycleCount: number | null;
   recordingDurationMs: number | null;
   reviewStatus: GaitReviewDecision | 'NOT_REVIEWED';
   publication: 'PUBLISHED' | 'PRIVATE';

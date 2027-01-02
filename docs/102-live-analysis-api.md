@@ -30,6 +30,7 @@
 
 - 실시간 세션은 기존 `POSE_CAPTURE` MotionSession(운동·측면·촬영 방향 지정)에 붙는다.
 - 좌표 저장은 기존 HTTP 배치 경로가 그대로 맡는다. WebSocket으로 대체하지 않았다.
+- 요약은 볼 때마다 동의를 다시 확인한다. 확정 값은 AI 처리·좌표 저장 동의가 모두 있어야 하고(없으면 null과 `FINAL_CONSENT_REQUIRED`), 잠정 값은 AI 처리 동의가 없으면 null이다.
 - 확정 분석은 기존 `AiJobsService.createPatientJob(MOTION_ANALYSIS)`를 호출한다. 기존 검사(완료된 기록·저장 chunk·정의·동의·세션당 진행 중 1개)를 모두 그대로 거친다.
 
 ## 화면

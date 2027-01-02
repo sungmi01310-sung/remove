@@ -96,6 +96,7 @@ export class ExerciseClassificationService {
 
   async forPatient(ctx: AuthContext, patientId: string, requestId?: string): Promise<ExerciseClassificationResultSummary[]> {
     await this.policy.assert(ctx, patientId, 'VIEW_CLINICAL', requestId);
+    const consented = await this.access.consentsActive(ctx, patientId, KIND);
     const rows = await this.prisma.analysisResult.findMany({
       where: { organizationId: ctx.organizationId, patientId, analysisType: 'EXERCISE_CLASSIFICATION', motionSessionId: { not: null } },
       orderBy: { createdAt: 'desc' },
@@ -103,7 +104,7 @@ export class ExerciseClassificationService {
       select: RESULT_SELECT,
     });
     const assigned = await this.assignedTypes(ctx.organizationId, rows);
-    return rows.map((r) => this.summary(r, assigned));
+    return rows.map((r) => (consented ? this.summary(r, assigned) : this.withoutValues(this.summary(r, assigned))));
   }
 
   async mine(ctx: AuthContext): Promise<ExerciseClassificationResultSummary[]> {
@@ -284,6 +285,11 @@ export class ExerciseClassificationService {
       publication: r.publication ? 'PUBLISHED' : 'PRIVATE',
       createdAt: r.createdAt.toISOString(),
     };
+  }
+
+  /** 예측과, 예측을 담고 있는 치료사 확인까지 비운다. 지정 운동과의 일치 여부로도 예측을 알 수 있어 함께 지운다 */
+  private withoutValues(s: ExerciseClassificationResultSummary): ExerciseClassificationResultSummary {
+    return { ...s, valuesHidden: true, predictedExerciseType: null, predictedScore: null, assignedMatch: 'NOT_CLASSIFIED', latestConfirmation: null };
   }
 
   private detail(r: ResultRow, assigned: Map<string, ExerciseType>): ExerciseClassificationResultDetail {

@@ -19,6 +19,11 @@ export class ConsentPolicy {
     return Boolean(row);
   }
 
+  async allActive(organizationId: string, patientId: string, types: readonly ConsentType[], tx?: Prisma.TransactionClient): Promise<boolean> {
+    for (const t of types) if (!(await this.hasActive(organizationId, patientId, t, tx))) return false;
+    return true;
+  }
+
   async assertActive(organizationId: string, patientId: string, types: ConsentType[], tx?: Prisma.TransactionClient): Promise<void> {
     for (const t of types) {
       if (!(await this.hasActive(organizationId, patientId, t, tx))) throw DomainErrors.consentRequired(t);

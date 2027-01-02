@@ -1,3 +1,4 @@
+import { syntheticRecords } from '../../prisma/synthetic-records.js';
 import { LiveAnalysisGateway } from '../../src/live-analysis/live-analysis.gateway.js';
 import type { LiveStore } from '../../src/live-analysis/live-store.js';
 import { LIVE_SERVER_EVENTS } from '@remove/shared-types';
@@ -469,6 +470,40 @@ describe('실시간 분석 Socket.IO', () => {
     const ps = await c.get(`/live-analysis/sessions/${liveSessionId}/summary`);
     expect(ps.body.data.final).toMatchObject({ aiJobId: a.body.data.aiJobId, stage: 'FINAL_ANALYSIS_PENDING', repetitionCount: null });
     expect(await t.prisma.auditLog.count({ where: { action: 'LIVE_FINAL_ANALYSIS_REQUESTED', resourceId: liveSessionId } })).toBe(1);
+  });
+
+  it('28c 동의 철회 뒤의 요약: 확정 값은 분석 동의, 잠정 값은 AI 처리 동의가 있어야 보인다', async () => {
+    const { c, m } = await freshPatient([...LIVE_CONSENTS, 'LIVE_THERAPIST_MONITORING']);
+    const { liveSessionId } = await liveSession(c, w.templateId);
+    const ws = await connectAs(base, c);
+    await subscribe(ws.socket, liveSessionId);
+    await acquire(ws.socket, liveSessionId);
+    await stream(ws.socket, liveSessionId, 1, 1, frameBatches(repsAngle(3), 7500, 10, 5));
+    expect((await c.post(`/live-analysis/sessions/${liveSessionId}/stop`, {})).status).toBe(200);
+    ws.socket.close();
+    // 확정 분석 결과(계약 예시 값)를 이 실시간 세션에 연결한다
+    const made = await syntheticRecords(t.prisma, { organizationId: w.W.o.id, patientId: m.patientId!, therapist: { membershipId: w.W.t1.membershipId, therapistId: w.W.t1.therapistId!, userId: w.W.t1.user.id } }).motion(new Date(Date.now() - 60_000), { repetitions: 4 });
+    await t.prisma.liveAnalysisSession.update({ where: { id: liveSessionId }, data: { finalAiJobId: made.aiJobId } });
+    const summary = async () => (await w.t1.get(`/live-analysis/sessions/${liveSessionId}/summary`)).body.data;
+    const before = await summary();
+    expect(before.provisional.repetitionCount).toBe(3);
+    expect(before.final).toMatchObject({ analysisResultId: made.id, repetitionCount: 4 });
+    expect(before.differenceNotes).toEqual(['PROVISIONAL_AND_FINAL_COUNT_DIFFER']);
+    const none = { analysisResultId: null, repetitionCount: null, minAngle: null, maxAngle: null, qualityStatus: null, algorithmVersion: null };
+
+    await c.post('/patients/me/consents/LANDMARK_DATA_STORAGE/revoke', {});
+    const noStorage = await summary();
+    expect(noStorage.final).toMatchObject(none);
+    expect(noStorage.provisional.repetitionCount).toBe(3); // 실시간 측정은 좌표를 저장하지 않는다
+    expect(noStorage.differenceNotes).toEqual(['FINAL_CONSENT_REQUIRED']); // 두 값이 달랐다는 것도 알리지 않는다
+    await grantAll(c, ['LANDMARK_DATA_STORAGE']);
+
+    await c.post('/patients/me/consents/AI_PROCESSING/revoke', {});
+    const noAi = await summary();
+    expect(noAi.final).toMatchObject(none);
+    expect(noAi.provisional).toMatchObject({ repetitionCount: null, minAngle: null, maxAngle: null });
+    await grantAll(c, ['AI_PROCESSING']);
+    expect(await summary()).toEqual(before);
   });
 
   it('29 연결당 Batch Rate Limit 초과분은 RATE_LIMIT_EXCEEDED(드롭 카운트)', async () => {

@@ -12,6 +12,8 @@ export interface AnalyticsScope {
   membershipId: string;
   /** 환자 본인: 공개된 결과만 */
   publishedOnly: boolean;
+  /** 환자가 분석 결과 이용에 동의하고 있는가. 아니면 측정값을 읽지 않는다(치료사에게는 기록 수만, 환자에게는 그것도 없음) */
+  consented: boolean;
 }
 export type Range = Pick<AnalyticsPeriod, 'start' | 'end'>;
 export const ANALYSIS_TYPE: Record<MeasurementSource, 'POSTURE_ANALYSIS' | 'MOTION_ANALYSIS' | 'GAIT_ANALYSIS'> = { POSTURE: 'POSTURE_ANALYSIS', MOTION: 'MOTION_ANALYSIS', GAIT: 'GAIT_ANALYSIS' };
@@ -57,6 +59,7 @@ export function effectiveResults(s: AnalyticsScope, sources: readonly Measuremen
       ${/* 결과는 촬영보다 먼저 생길 수 없다. 색인을 쓰기 위한 조건 */ r.start ? sql`AND ar.created_at >= ${new Date(r.start)}` : empty}
       AND ${during(measuredAt, r)}
       ${s.publishedOnly ? sql`AND rv.decision = 'REVIEWED' AND EXISTS (SELECT 1 FROM analysis_result_publications p WHERE p.organization_id = ar.organization_id AND p.analysis_result_id = ar.id)` : empty}
+      ${s.publishedOnly && !s.consented ? sql`AND FALSE` : empty}
   ),
   effective AS (
     SELECT * FROM (

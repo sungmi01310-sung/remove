@@ -271,7 +271,8 @@ export interface LiveSessionView {
 
 export interface LiveSessionSummary extends LiveSessionView {
   provisional: {
-    repetitionCount: number;
+    /** AI 처리 동의가 없으면 각도와 함께 null */
+    repetitionCount: number | null;
     minAngle: number | null;
     maxAngle: number | null;
     observedFrameCount: number;

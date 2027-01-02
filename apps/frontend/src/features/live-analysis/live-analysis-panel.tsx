@@ -122,13 +122,15 @@ export function LiveAnalysisPanel({
   );
 }
 
+const CONSENT_TEXT = "환자 동의가 없어 측정값을 표시하지 않습니다.";
+
 /** 잠정 결과와 확정 결과를 나란히(서로 덮어쓰지 않음) */
 export function LiveSummaryCard({ s }: { s: LiveSessionSummary }) {
   return (
     <div className="grid gap-3 md:grid-cols-2" data-testid="live-result-summary">
       <div className="rounded-lg border border-line p-3">
         <p className="text-[13px] font-semibold text-ink">실시간 잠정 결과 <Badge tone="neutral">{STAGE_LABEL.PROVISIONAL}</Badge></p>
-        <p className="mt-1 text-[13px] text-ink-2" data-testid="live-provisional-count">잠정 반복 {s.provisional.repetitionCount}회 · 관측 범위 {fmt(s.provisional.minAngle)}~{fmt(s.provisional.maxAngle)}</p>
+        <p className="mt-1 text-[13px] text-ink-2" data-testid="live-provisional-count">{s.provisional.repetitionCount === null ? CONSENT_TEXT : <>잠정 반복 {s.provisional.repetitionCount}회 · 관측 범위 {fmt(s.provisional.minAngle)}~{fmt(s.provisional.maxAngle)}</>}</p>
         <p className="text-[12px] text-ink-3">처리 프레임 {s.provisional.acceptedFrameCount} · 누락 Sequence {s.provisional.missingSequenceCount} · 건너뛴 프레임 {s.provisional.droppedFrameCount}</p>
       </div>
       <div className="rounded-lg border border-line p-3">
@@ -138,7 +140,7 @@ export function LiveSummaryCard({ s }: { s: LiveSessionSummary }) {
             {s.final.repetitionCount !== null ? `반복 ${s.final.repetitionCount}회` : "반복 수 판정 불가"} · 관측 범위 {fmt(s.final.minAngle)}~{fmt(s.final.maxAngle)} · 품질 {s.final.qualityStatus ?? "—"} · 알고리즘 {s.final.algorithmVersion}
           </p>
         ) : (
-          <p className="mt-1 text-[13px] text-ink-2">{s.final.aiJobId ? "확정 분석 결과를 기다리는 중이거나 아직 공개되지 않았습니다." : "기록 종료 후 담당 치료사가 확정 분석을 요청할 수 있습니다."}</p>
+          <p className="mt-1 text-[13px] text-ink-2">{s.differenceNotes.includes("FINAL_CONSENT_REQUIRED") ? CONSENT_TEXT : s.final.aiJobId ? "확정 분석 결과를 기다리는 중이거나 아직 공개되지 않았습니다." : "기록 종료 후 담당 치료사가 확정 분석을 요청할 수 있습니다."}</p>
         )}
         {s.differenceNotes.includes("PROVISIONAL_AND_FINAL_COUNT_DIFFER") ? <p className="text-[12px] text-ink-3">잠정 결과와 확정 결과의 반복 수가 다릅니다. 확정 결과를 기준으로 확인해 주세요.</p> : null}
       </div>

@@ -284,7 +284,7 @@ describe('자세 분석(POSTURE_ANALYSIS) 작업·결과', () => {
         expect((await t1.post(`/posture-results/${open}/publish`, {})).status).toBe(404); // 이미 공개된 결과의 재요청도 내용을 주지 않는다
         expect((await t1.get(`/analysis/jobs/${aiJobId}/result`)).status).toBe(404);
         expect((await p1.get('/patients/me/posture-results')).body.data).toEqual([]);
-        expect((await listed()).metrics).toEqual([]); // 치료사 목록: 기록이 있다는 것만
+        expect(await listed()).toMatchObject({ valuesHidden: true, metrics: [] }); // 치료사 목록: 기록이 있다는 것만
         expect(await t.prisma.analysisResultPublication.count({ where: { analysisResultId: id } })).toBe(0);
       } finally {
         await grantAll(p1, [consent]);

@@ -1,4 +1,4 @@
-import type { MeasurementAnalytics, MyAnalyticsOverview, TherapistAnalyticsOverview } from '@remove/shared-types';
+import type { DataQualityAnalytics, GaitAnalytics, MeasurementAnalytics, MetricDetailAnalytics, MotionAnalytics, MyAnalyticsOverview, PatientAnalyticsOverview, PeriodComparisonAnalytics, TherapistAnalyticsOverview } from '@remove/shared-types';
 import { type AgentApp, createAgentApp, daysAgo, get, publishResult, setAgentEnv, world, type World } from './helpers.js';
 
 let t: AgentApp;
@@ -66,6 +66,47 @@ describe('역할·기관·담당 관계', () => {
       expect((await w.c.lead.get(`/admin/analytics/${p}`)).status).toBe(403);
       expect((await w.c.p1.get(`/admin/analytics/${p}`)).status).toBe(403);
     }
+  });
+  it.each(['AI_PROCESSING', 'LANDMARK_DATA_STORAGE'] as const)('%s 동의를 철회하면 측정값은 모두 비고 기록 수만 남는다. 환자에게는 공개 결과도 세지 않는다', async (consent) => {
+    const p = `/patients/${w.m.p1.patientId}/analytics`;
+    const gait = await w.records.p1.gait(daysAgo(1), { cadence: 91 });
+    await publishResult(t.prisma, w.a.id, gait.id, w.m.lead.membershipId);
+    await w.records.p1.classification(daysAgo(1));
+    const read = async () => ({
+      posture: await get<MeasurementAnalytics>(w.c.lead, `${p}/posture?includeUnreviewed=true`),
+      motion: await get<MotionAnalytics>(w.c.lead, `${p}/motion?includeUnreviewed=true`),
+      gait: await get<GaitAnalytics>(w.c.lead, `${p}/gait?includeUnreviewed=true`),
+      metric: await get<MetricDetailAnalytics>(w.c.lead, `${p}/metrics/${T}`),
+      compare: await get<PeriodComparisonAnalytics>(w.c.lead, `${p}/compare?metricId=${T}`),
+      overview: await get<PatientAnalyticsOverview>(w.c.lead, `${p}/overview`),
+      quality: await get<DataQualityAnalytics>(w.c.lead, `${p}/data-quality`),
+      mine: await get<GaitAnalytics>(w.c.p1, '/patients/me/analytics/metrics?source=GAIT'),
+      myOverview: await get<MyAnalyticsOverview>(w.c.p1, '/patients/me/analytics/overview'),
+    });
+    const before = await read();
+    for (const k of ['posture', 'motion', 'gait', 'metric', 'mine'] as const) expect([k, before[k].series.length > 0]).toEqual([k, true]);
+    expect(before.gait.cycle).not.toBeNull();
+    expect(before.motion.latestResultId).not.toBeNull();
+    expect(before.motion.experimental!.byType.length).toBeGreaterThan(0);
+    expect(before.myOverview.published.GAIT).toBeGreaterThan(0);
+    await w.revoke('p1', consent);
+    try {
+      const after = await read();
+      for (const k of ['posture', 'motion', 'gait', 'mine'] as const) expect([k, after[k].series, after[k].valuesHidden]).toEqual([k, [], true]);
+      expect(after.metric.series).toEqual([]);
+      expect(after.compare.groups).toEqual([]);
+      expect([after.gait.cycle, after.mine.cycle, after.motion.latestResultId]).toEqual([null, null, null]);
+      expect(after.motion.experimental).toEqual({ ...before.motion.experimental, byType: [] });
+      expect(after.overview.counts).toEqual(before.overview.counts); // 치료사: 기록이 있다는 것은 남는다
+      expect(after.quality.sources.every((s) => s.missingMetrics.length === 0)).toBe(true);
+      expect(after.myOverview.published).toEqual({ POSTURE: 0, MOTION: 0, GAIT: 0 });
+      expect(after.mine.counts.sessions).toBe(0);
+    } finally {
+      await w.records.p1.consent(consent);
+    }
+    const again = await read();
+    expect(again.gait.series).toEqual(before.gait.series);
+    expect(again.mine.series).toEqual(before.mine.series);
   });
   it('로그인하지 않으면 401', async () => {
     const { Client } = await import('../agent/helpers.js');
